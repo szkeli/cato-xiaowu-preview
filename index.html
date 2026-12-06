@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="猫猫小屋 2.0">
+<title>猫猫小屋 2.0 预览</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#f{flex:none;border:0;width:390px;height:848px;background:#000;transform-origin:center center}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="f" title="猫猫小屋 2.0 预览" allow="autoplay; fullscreen"></iframe></div>
+<script>
+(function () {
+  // 默认打开猫猫小屋 2.0；用 ?f=画板文件名 可以看这个文件夹里的别的画板
+  // 网址后面可以加的开关（会原样传给画板）：
+  //   ?tone=a / b / c   导航栏选中小胶囊的颜色：雾粉紫（默认）/ 暮蓝 / 雾粉
+  //   ?secs=30          专注这一轮多少秒（默认 1800，也就是 30 分钟）；想快点看到结束那一下就写 30
+  var p = new URLSearchParams(location.search);
+  var q = (p.get('f') || 'Cab2Home').replace(/[^A-Za-z0-9_\-]/g, '');
+  var extra = '';
+  var tone = (p.get('tone') || '').replace(/[^a-c]/g, '');
+  var secs = (p.get('secs') || '').replace(/[^0-9]/g, '');
+  if (tone) extra += '&tone=' + tone;
+  if (secs) extra += '&secs=' + secs;
+  // 东南西北用的：?at=fold/think/play/card/focus 跳到某一步，?dir=东 固定方向，?fast=1 加快；?fade= 小屋视频淡入淡出
+  ['at', 'dir', 'fast', 'fade'].forEach(function (k) { var v = p.get(k); if (v) extra += '&' + k + '=' + encodeURIComponent(v.slice(0, 12)); });
+  var f = document.getElementById('f');
+  var W = 390, H = 848;
+  f.src = q + '.dc.html?t=' + Date.now() + extra;
+  function fit() {
+    var vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    f.style.transform = 'scale(' + Math.min(vw / W, vh / H) + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>咪陪你专注</title>
+<!--
+  小屋 · 专注页（2026-12-06 新做，参考用户给的白噪音 App 录屏 10550.mov）
+  两种状态：
+    选场景：上半屏是会动的场景，下面一张白色卡片——三个分类、一排可以左右拨的场景封面（中间那张带一张黑胶）、名字；
+            卡片往上拉看全部场景和隐藏场景，往下放回。
+    沉浸专注：点中间那张或播放键，白卡片沉下去、场景铺满整屏，开始倒计时；左右滑动换场景，倒计时不停。
+  场景都是一张图：用 WebGL 让水面波光、麦子和窗帘轻轻晃、灯光呼吸；另一层画浮尘、热气、雨、星星。
+  声音全部用代码现场合成（海浪、雨、风、鸟、钟表、虫鸣），在后台线程里算，不卡画面。
+  嵌在小屋里时（?embed=1）：会告诉外层什么时候显示 / 收起底部导航。
+-->
+<style>
+:root{--ink:#2A2530;--sub:#8F8896;--mute:#B3ACB8;--sheet:#FBF9F8;--pill:#EFEAF1;--ease:cubic-bezier(.22,.8,.2,1);--glass:rgba(255,255,255,.16);--glassb:rgba(255,255,255,.3)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#15131b;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#app{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;inset:0;background:#1b1822}
+#gl,#fx{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,10,20,.34) 0%,rgba(12,10,20,0) 20%,rgba(12,10,20,0) 58%,rgba(12,10,20,.5) 100%);opacity:.55;transition:opacity .9s var(--ease)}
+.imm #shade{opacity:1;background:linear-gradient(180deg,rgba(12,10,20,.4) 0%,rgba(12,10,20,0) 22%,rgba(12,10,20,0) 52%,rgba(12,10,20,.58) 100%)}
+.glass{background:var(--glass);border:1px solid var(--glassb);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.gbtn{position:absolute;top:52px;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:#fff;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.gbtn svg{display:block}
+#back{left:16px;opacity:0;transform:translateX(-8px);pointer-events:none}
+.imm #back{opacity:1;transform:none;pointer-events:auto}
+#snd{right:16px}
+.hideui .gbtn,.hideui #who,.hideui .ctrls,.hideui #floaty{opacity:0 !important;pointer-events:none !important}
+
+/* 选场景时左上角：今天专注了多久 */
+#stat{position:absolute;left:16px;top:0;height:46px;padding:0 16px 0 8px;border-radius:23px;display:flex;align-items:center;gap:9px;color:#fff;will-change:transform,opacity}
+#stat i{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+#stat b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em}
+#stat small{display:block;font-size:11px;opacity:.78;margin-top:1px}
+#stat.run b{font-variant-numeric:tabular-nums}
+
+/* 白卡片 */
+#sheet{position:absolute;left:0;right:0;top:0;height:100%;background:var(--sheet);border-radius:30px 30px 0 0;box-shadow:0 -12px 40px rgba(20,10,30,.14);will-change:transform;touch-action:none}
+.grab{position:absolute;left:50%;top:8px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(42,37,48,.13)}
+#peek{position:absolute;left:0;right:0;top:0;will-change:opacity}
+.tabs{position:relative;display:flex;justify-content:center;gap:4px;margin-top:22px;height:34px}
+.tabpill{position:absolute;top:0;left:0;height:34px;border-radius:17px;background:var(--pill);transition:transform .5s var(--ease),width .5s var(--ease)}
+.tab{position:relative;z-index:1;height:34px;padding:0 15px;border-radius:17px;font-size:13.5px;color:var(--sub);letter-spacing:.02em;transition:color .35s}
+.tab.on{color:var(--ink);font-weight:600}
+#dice{position:absolute;right:14px;top:20px;width:38px;height:38px;border-radius:19px;display:grid;place-items:center;color:#9C93A3;transition:transform .5s var(--ease)}
+#dice:active{transform:scale(.9)}
+#flow{position:relative;height:176px;margin-top:6px;perspective:760px;perspective-origin:50% 45%;touch-action:none}
+.card{position:absolute;left:50%;top:18px;width:140px;height:140px;margin-left:-70px;transform-style:preserve-3d;will-change:transform,opacity}
+.art{position:absolute;inset:0;border-radius:26px;background:#ddd center/cover;box-shadow:0 12px 26px rgba(40,25,50,.2),inset 0 0 0 1px rgba(255,255,255,.28);overflow:hidden}
+.art::after{content:'';position:absolute;inset:0;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 40%)}
+.lockico{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:17px;display:grid;place-items:center;color:#fff}
+.card.lk .art{filter:saturate(.6) brightness(.92)}
+.vinyl{position:absolute;left:50%;top:25px;width:126px;height:126px;margin-left:-63px;will-change:transform}
+.vinyl .rec{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#2b2a30 0 21%,transparent 21.5%),repeating-radial-gradient(circle,#141317 0 1.3px,#232128 1.7px 2.7px);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.vinyl .rec::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,rgba(255,255,255,0),rgba(255,255,255,.14) 8%,rgba(255,255,255,0) 18%,rgba(255,255,255,0) 50%,rgba(255,255,255,.1) 58%,rgba(255,255,255,0) 68%)}
+.vinyl .lab{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#888 center/cover;box-shadow:0 0 0 2px #1a191d}
+.spin .rec{animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.playbtn{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:22px;display:grid;place-items:center;color:#fff;transition:transform .35s var(--ease),opacity .35s}
+.card:active .playbtn{transform:scale(.88)}
+.meta{text-align:center;height:46px;position:relative}
+.meta .nm{font-size:16px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.meta .sb{font-size:12px;color:var(--sub);margin-top:5px;letter-spacing:.03em;white-space:nowrap}
+.meta>div{position:absolute;left:0;right:0;transition:opacity .35s,transform .45s var(--ease)}
+.meta .out{opacity:0;transform:translateY(-6px)}
+.meta .in0{opacity:0;transform:translateY(6px)}
+.hint{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:6px;font-size:11.5px;color:var(--mute);letter-spacing:.06em}
+.hint svg{animation:nudge 2.4s var(--ease) infinite}
+@keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateY(-3px)}}
+
+/* 拉上来：全部场景 */
+#all{position:absolute;left:0;right:0;top:0;bottom:0;padding:26px 16px 120px;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;pointer-events:none;will-change:opacity;scrollbar-width:none}
+#all::-webkit-scrollbar{display:none}
+.full #all{pointer-events:auto}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
+.sec:first-child{margin-top:4px}
+.sec b{font-size:17px;font-weight:650;letter-spacing:.04em}
+.sec span{font-size:12px;color:var(--mute)}
+.sec small{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:4px;letter-spacing:.02em}
+.mos{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:84px;gap:8px}
+.tile{position:relative;border-radius:16px;background:#ddd center/cover;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transform:translateZ(0);transition:transform .3s var(--ease)}
+.tile:active{transform:scale(.96)}
+.tile.big{grid-column:span 2;grid-row:span 2}
+.tile.wide{grid-column:span 2}
+.tile.full{grid-column:span 4}
+.tile span{position:absolute;left:9px;bottom:7px;color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.tile.big span{font-size:14px;left:12px;bottom:10px}
+.tile.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #C98A9C}
+.tile.lk{filter:saturate(.5)}
+.tile.lk::before{content:'';position:absolute;inset:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(255,255,255,.18)}
+.tile .lockico{width:30px;height:30px;margin:-15px 0 0 -15px}
+.tile.lk span{opacity:.9}
+.tile .eq{position:absolute;right:9px;top:9px;display:flex;gap:2px;align-items:flex-end;height:12px}
+.tile .eq i{width:2.5px;border-radius:1px;background:#fff;animation:eq 1s ease-in-out infinite}
+.tile .eq i:nth-child(2){animation-delay:-.3s}.tile .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:4px}50%{height:12px}}
+
+/* 沉浸 */
+#imm{position:absolute;inset:0;pointer-events:none;color:#fff}
+#imm>*{transition:opacity .7s var(--ease),transform .7s var(--ease)}
+#who{position:absolute;left:16px;top:106px;display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(-6px)}
+.imm #who{opacity:1;transform:none;transition-delay:.25s}
+#who .mini{position:relative;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#2b2a30 0 30%,transparent 31%),repeating-radial-gradient(circle,#141317 0 1.2px,#25232a 1.6px 2.5px);box-shadow:0 0 0 2px rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.3);animation:spin 9s linear infinite}
+#who .mini i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#888 center/cover}
+.paused #who .mini,.paused .vinyl .rec{animation-play-state:paused}
+#who .chips{display:flex;flex-direction:column;gap:5px}
+.chip{height:22px;padding:0 9px 0 7px;border-radius:11px;background:rgba(28,22,34,.26) !important;border-color:rgba(255,255,255,.22) !important;display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.03em;white-space:nowrap}
+.chip .wv{display:flex;gap:1.5px;align-items:center;height:10px;margin-left:4px}
+.chip .wv i{width:1.5px;height:3px;border-radius:1px;background:rgba(255,255,255,.85);animation:eq 1.1s ease-in-out infinite}
+.paused .chip .wv i{animation-play-state:paused}
+#floaty{position:absolute;inset:0;pointer-events:none;opacity:0}
+.imm #floaty{opacity:1;transition-delay:.9s}
+.fw{position:absolute;font-size:12.5px;letter-spacing:.08em;color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.3);white-space:nowrap;animation:fw 9s ease-in-out forwards}
+@keyframes fw{0%{opacity:0;transform:translateY(10px)}18%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translateY(-34px)}}
+#moon{position:absolute;left:50%;top:31%;margin-left:-60px;opacity:0;animation:moonf 6s ease-in-out infinite}
+@keyframes moonf{50%{transform:translateY(-5px)}}
+#moon .z{opacity:0;transform-box:fill-box;transform-origin:center;animation:zz 3.6s ease-in-out infinite}
+#moon .z2{animation-delay:.6s}#moon .z3{animation-delay:1.2s}
+@keyframes zz{0%{opacity:0;transform:translate(-2px,5px) scale(.8)}25%,65%{opacity:1;transform:none}100%{opacity:0;transform:translate(4px,-6px) scale(1.1)}}
+.imm.night #moon{opacity:.92;transition-delay:1.1s}
+#clock{position:absolute;left:0;right:0;bottom:132px;text-align:center;opacity:0;transform:translateY(14px)}
+.imm #clock{opacity:1;transform:none;transition-delay:.4s}
+#clock .dg{display:inline-flex;font-size:58px;font-weight:300;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(0,0,0,.28);font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;line-height:1}
+#clock .dg span{display:inline-block;width:.62em;height:1.04em;overflow:hidden;position:relative;text-align:center}
+#clock .dg span.c{width:.3em}
+#clock .dg em{display:block;font-style:normal;line-height:1.04em;transition:transform .5s var(--ease)}
+#clock .sub{margin-top:10px;font-size:12px;letter-spacing:.08em;opacity:.8}
+.paused #clock .dg{opacity:.55;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.ctrls{position:absolute;left:0;right:0;bottom:50px;display:flex;justify-content:center;gap:30px;opacity:0;transform:translateY(20px)}
+.imm .ctrls{opacity:1;transform:none;pointer-events:auto;transition-delay:.5s}
+.cb{width:54px;height:54px;border-radius:27px;display:grid;place-items:center;color:#fff;transition:transform .3s var(--ease),background .3s}
+.cb:active{transform:scale(.9);background:rgba(255,255,255,.3)}
+#swipeHint{position:absolute;left:0;right:0;top:56%;text-align:center;font-size:12px;letter-spacing:.1em;color:rgba(255,255,255,.85);opacity:0;transition:opacity .8s}
+#swipeHint.on{opacity:1}
+#swipeHint i{display:inline-block;animation:sw 1.8s var(--ease) infinite;font-style:normal}
+@keyframes sw{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+#nameT{position:absolute;left:0;right:0;top:170px;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s var(--ease)}
+#nameT.on{opacity:1;transform:none}
+#nameT b{display:block;font-size:20px;font-weight:600;letter-spacing:.14em;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+#nameT small{display:block;font-size:12px;margin-top:6px;opacity:.85;letter-spacing:.08em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+/* 毛玻璃弹层：时长 / 结束确认 / 完成 */
+.gsheet{position:absolute;left:12px;right:12px;bottom:14px;border-radius:34px;color:#fff;background:rgba(32,27,40,.46);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);transform:translateY(calc(100% + 30px));visibility:hidden;transition:transform .55s var(--ease),visibility 0s .55s;pointer-events:auto;padding:22px 0 22px}
+.gsheet.on{transform:none;visibility:visible;transition:transform .55s var(--ease),visibility 0s;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gsheet h4{margin:0;text-align:center;font-size:15px;font-weight:600;letter-spacing:.08em}
+.gsheet .x{position:absolute;right:16px;top:16px;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.tbig{text-align:center;margin-top:14px}
+.tbig b{display:block;font-size:44px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif}
+.tbig small{display:block;font-size:11px;opacity:.7;margin-top:4px;letter-spacing:.1em}
+.ruler{position:relative;height:58px;margin-top:10px;overflow:hidden;touch-action:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.ruler canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.ruler::after{content:'';position:absolute;left:50%;top:10px;width:2px;height:30px;margin-left:-1px;border-radius:1px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.6)}
+.eta{text-align:center;font-size:12px;opacity:.75;margin-top:6px;letter-spacing:.08em}
+.gbtn2{display:block;margin:18px auto 0;width:150px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.55);font-size:15px;letter-spacing:.2em;text-indent:.2em;transition:transform .3s var(--ease),background .3s}
+.gbtn2:active{transform:scale(.95);background:rgba(255,255,255,.14)}
+.row2{display:flex;gap:12px;justify-content:center;margin-top:20px}
+.row2 .gbtn2{margin:0;width:132px;letter-spacing:.1em;text-indent:.1em}
+.row2 .solid{background:#fff;color:#2A2530;border-color:#fff}
+.gsheet p{text-align:center;margin:10px 0 0;font-size:13px;opacity:.8;letter-spacing:.04em;line-height:1.6}
+.seal{display:block;margin:6px auto 0;width:84px;height:84px}
+.seal.pop{animation:seal .8s cubic-bezier(.3,1.5,.4,1) both}
+@keyframes seal{0%{transform:scale(1.8) rotate(-18deg);opacity:0}60%{opacity:1}100%{transform:rotate(-8deg)}}
+#toast{position:absolute;left:50%;top:54px;transform:translate(-50%,-8px);padding:9px 16px;border-radius:18px;color:#fff;font-size:12.5px;letter-spacing:.04em;opacity:0;transition:opacity .4s,transform .4s var(--ease);pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#boot{position:absolute;inset:0;background:#1b1822;transition:opacity .8s;pointer-events:none}
+#boot.off{opacity:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="gl"></canvas><canvas id="fx"></canvas><div id="shade"></div></div>
+
+  <div id="imm">
+    <div id="floaty"></div>
+    <svg id="moon" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><path d="M30 18a20 20 0 1 0 22 26A16 16 0 0 1 30 18z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="z z1" d="M62 26h8l-8 8h8"/><path class="z z2" d="M76 14h6l-6 6h6"/><path class="z z3" d="M88 4h5l-5 5h5"/></g></svg>
+    <div id="who"><div class="mini"><i></i></div><div class="chips"><div class="chip glass"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg><span id="ppl">128 人和咪一起专注</span><span class="wv"><i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.35s"></i><i style="animation-delay:-.65s"></i></span></div><div class="chip glass"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 3c-.6 3.6-3.4 5.4-6 6.2 2.6.8 5.4 2.6 6 6.2.6-3.6 3.4-5.4 6-6.2-2.6-.8-5.4-2.6-6-6.2z"/></svg><span id="scnm">海边伞下 · 浪声</span></div></div></div>
+    <div id="nameT"><b></b><small></small></div>
+    <div id="swipeHint"><i>‹</i>&nbsp; 左右滑动 换个地方 &nbsp;<i>›</i></div>
+    <div id="clock"><div class="dg" aria-live="off"></div><div class="sub"></div></div>
+    <div class="ctrls">
+      <button class="cb glass" id="bStop" aria-label="结束专注"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="#fff"/></svg></button>
+      <button class="cb glass" id="bPause" aria-label="暂停"><svg width="18" height="18" viewBox="0 0 18 18" id="pIco"><rect x="3.5" y="2.5" width="3.6" height="13" rx="1.4" fill="#fff"/><rect x="10.9" y="2.5" width="3.6" height="13" rx="1.4" fill="#fff"/></svg></button>
+      <button class="cb glass" id="bTime" aria-label="设置时长"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.6 1.6M9.5 2.8h5"/></svg></button>
+    </div>
+  </div>
+
+  <button id="back" class="gbtn glass" aria-label="回到选场景"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+  <button id="snd" class="gbtn glass" aria-label="声音"></button>
+  <div id="stat" class="glass"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><div><b>今天专注</b><small>0 分钟</small></div></div>
+
+  <div id="sheet">
+    <div class="grab"></div>
+    <div id="peek">
+      <div class="tabs"><div class="tabpill"></div></div>
+      <button id="dice" aria-label="让咪帮我挑一个"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button>
+      <div id="flow"></div>
+      <div class="meta"></div>
+      <div class="hint"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>上滑查看全部</div>
+    </div>
+    <div id="all"></div>
+  </div>
+
+  <div id="tsheet" class="gsheet" role="dialog" aria-label="专注时长">
+    <h4>专注多久</h4><button class="x" data-close aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+    <div class="tbig"><b id="tMin">25</b><small>分钟</small></div>
+    <div class="ruler" id="ruler"><canvas></canvas></div>
+    <div class="eta" id="tEta">预计 --:-- 结束</div>
+    <button class="gbtn2" id="tGo">开始</button>
+  </div>
+  <div id="esheet" class="gsheet" role="dialog" aria-label="结束专注">
+    <h4>先停在这里？</h4>
+    <p id="eTxt">已经专注了 0 分钟</p>
+    <div class="row2"><button class="gbtn2" id="eEnd">结束</button><button class="gbtn2 solid" id="eGo">继续专注</button></div>
+  </div>
+  <div id="dsheet" class="gsheet" role="dialog" aria-label="专注完成">
+    <svg class="seal" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="#F3A7B6" stroke-width="3"/><circle cx="42" cy="42" r="30" fill="none" stroke="#F3A7B6" stroke-width="1.2" stroke-dasharray="2 3"/><text x="42" y="40" text-anchor="middle" fill="#F3A7B6" font-size="13" font-weight="700" letter-spacing="2">咪 盖 章</text><text x="42" y="56" text-anchor="middle" fill="#F3A7B6" font-size="10" letter-spacing="1" id="dStamp">25 MIN</text></svg>
+    <h4 id="dTitle">专注完成</h4>
+    <p id="dTxt">咪全程陪着你，今天也很棒</p>
+    <div class="row2"><button class="gbtn2" id="dRest">休息一下</button><button class="gbtn2 solid" id="dAgain">再来一轮</button></div>
+  </div>
+  <div id="toast" class="glass"></div>
+  <div id="boot"></div>
+</div>
+<script src="focus.js?v=1"></script>
+</body>
+</html>

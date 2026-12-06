@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>猫猫小屋 2.0</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.h2{position:relative;width:390px;height:848px;overflow:hidden;background:#2B2540;color:#fff;font-family:'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.h2 button{font-family:inherit;cursor:pointer;-webkit-touch-callout:none}
+.h2-poster{position:absolute;inset:0;background:url('./assets/house2-poster.jpg') 60% 50%/cover no-repeat}
+.h2-vid{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;pointer-events:none}
+.h2-dusk-t{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(43,37,64,.5) 0%,rgba(43,37,64,0) 100%);pointer-events:none}
+.h2-dusk-b{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(43,37,64,0) 0%,rgba(43,37,64,.55) 45%,rgba(43,37,64,.9) 100%);pointer-events:none;transition:height 500ms ease}
+.m-type .h2-dusk-b,.m-voice .h2-dusk-b{height:500px}
+.h2-out{margin:0;position:absolute;inset:0;border:0;padding:0;background:none;pointer-events:none}
+.m-type .h2-out{pointer-events:auto}
+
+.h2-rem{position:absolute;left:20px;top:74px;right:104px;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,0.35)}
+.h2-live{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px;border-radius:4px;background:rgba(255,255,255,0.88);color:#4A4038;font-size:10px;font-weight:700;text-shadow:none;letter-spacing:0.5px}
+.h2-live i{width:5px;height:5px;border-radius:50%;background:#FF5A4E}
+.h2-say{margin-top:11px}
+.h2-say-t{font-size:10px;color:rgba(255,255,255,0.55);font-variant-numeric:tabular-nums}
+.h2-say-x{margin-top:2px;font-size:12px;line-height:17px;color:rgba(255,255,255,0.94)}
+.h2-new{display:none}
+.got .h2-new{display:block;animation:h2New 500ms ease both}
+.h2-vol{margin:0;position:absolute;right:16px;top:56px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);padding:0;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:flex;align-items:center;justify-content:center}
+.h2-vol:active{transform:scale(.96)}
+.h2-vol .von{display:none}
+.loud .h2-vol .voff{display:none}
+.loud .h2-vol .von{display:block}
+
+.tone-a{--nb:rgba(250,247,252,.9);--sel:linear-gradient(165deg,#F2E6F0 0%,#E1D2E6 100%);--selsh:rgba(126,98,140,.2)}
+.tone-b{--nb:rgba(246,247,252,.9);--sel:linear-gradient(165deg,#E7EAF7 0%,#D2D8EE 100%);--selsh:rgba(96,106,150,.2)}
+.tone-c{--nb:rgba(252,248,249,.9);--sel:linear-gradient(165deg,#F7E7EB 0%,#EDD2DA 100%);--selsh:rgba(150,104,118,.2)}
+.h2-nav{position:absolute;left:20px;bottom:46px;width:162px;height:52px;box-sizing:border-box;padding:5px;border-radius:26px;display:flex;gap:2px;background:var(--nb);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);box-shadow:0 8px 20px rgba(30,26,48,.16);transition:left 520ms cubic-bezier(.3,1.08,.3,1),opacity 400ms ease,transform 400ms ease}
+.away .h2-nav{left:114px}
+.m-voice .h2-nav,.m-send .h2-nav{opacity:0;transform:translateY(10px);pointer-events:none}
+.h2-ni{position:relative;flex:1;height:42px;margin:0;padding:0;border:0;border-radius:21px;background:none;display:flex;align-items:center;justify-content:center}
+.h2-ni::before{content:"";position:absolute;inset:0;border-radius:21px;background:var(--sel);box-shadow:0 1px 5px var(--selsh),inset 0 1px 0 rgba(255,255,255,.75);opacity:0;transform:scale(.86);transition:opacity 300ms ease,transform 380ms cubic-bezier(.3,1.2,.4,1)}
+.h2-ni.on::before{opacity:1;transform:none}
+.h2-ni svg{position:absolute;left:50%;top:50%;margin:-17px 0 0 -17px;overflow:visible;transition:opacity 280ms ease}
+.h2-ni .i0{filter:drop-shadow(0 1px .6px rgba(84,80,96,.26))}
+.h2-ni .i1{opacity:0;filter:drop-shadow(0 1.2px 1.2px var(--selsh))}
+.h2-ni.on .i0{opacity:0}
+.h2-ni.on .i1{opacity:1}
+.h2-ni g{transform-box:fill-box}
+.h2-ni{--fan:1}
+.h2-ni.on{--fan:.4}
+.h2-ni g.pk{transform-box:view-box;transform-origin:20px 21px;transition:transform 300ms ease}
+.h2-ni.on g.pk{transform:scale(1.2);transition:transform 460ms cubic-bezier(.3,1.7,.4,1) 240ms}
+.h2-ni g.pg-b{transform-box:view-box;transform-origin:15px 19px;transform:rotate(-17deg);transition:transform 380ms cubic-bezier(.3,.9,.3,1)}
+.h2-ni g.pg-m{transform-box:view-box;transform-origin:24px 18px;transform:rotate(15deg);transition:transform 380ms cubic-bezier(.3,.9,.3,1)}
+.h2-ni.on g.pg-b{transform:translate(7.4px,-.6px) rotate(0deg)}
+.h2-ni.on g.pg-m{transform:translate(-2.7px,1.9px) rotate(0deg)}
+.lp-pb{transform-origin:50% 100%;animation:h2Fan1 3200ms ease-in-out infinite}
+.lp-pm{transform-origin:50% 100%;animation:h2Fan2 3200ms ease-in-out infinite}
+.lp-pf{animation:h2Bob 3200ms ease-in-out infinite}
+.lp-b1{transform-origin:50% 50%;animation:h2Fl1 3000ms ease-in-out infinite}
+.lp-b2{transform-origin:50% 50%;animation:h2Fl2 2400ms ease-in-out infinite}
+.lp-cl{transform-origin:50% 100%;animation:h2Step 3400ms ease-in-out infinite}
+.kk-c{transform-origin:50% 100%}
+.ka .kk-b{animation:h2PopA 560ms ease-out both}
+.kb .kk-b{animation:h2PopB 560ms ease-out both}
+.ka .kk-c{animation:h2SqA 620ms ease-out both}
+.kb .kk-c{animation:h2SqB 620ms ease-out both}
+.h2-send{position:absolute;left:302px;bottom:32px;width:80px;height:80px;transition:opacity 320ms ease,transform 420ms cubic-bezier(.3,1.1,.3,1);margin:0;border:0;padding:0;background:none;color:#fff;touch-action:none}
+.away .h2-send{opacity:0;transform:scale(.7);pointer-events:none}
+.h2-core,.h2-rip{position:absolute;left:12px;top:12px;width:56px;height:56px;box-sizing:border-box;border-radius:50%}
+.h2-core{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;transition:transform 300ms ease,border-color 300ms ease,box-shadow 400ms ease,background 300ms ease}
+.h2-send:active .h2-core{transform:scale(.96)}
+.m-type .h2-core{border-color:rgba(255,255,255,.95)}
+.m-voice .h2-core{border:2px solid #fff;background:rgba(255,255,255,.12);box-shadow:0 0 26px rgba(255,255,255,.55),inset 0 0 16px rgba(255,255,255,.3);animation:h2Breath 1500ms ease-in-out infinite alternate}
+.m-send .h2-core{border-color:#fff;animation:h2Lit 900ms ease-out both}
+.h2-rip{border:1px solid rgba(255,255,255,.75);opacity:0;pointer-events:none}
+.m-voice .h2-rip{animation:h2Rip 2200ms ease-out infinite}
+.m-voice .h2-rip.r2{animation-delay:1100ms}
+.h2-core svg{transition:opacity 250ms ease}
+.h2-core .g-up{position:absolute;opacity:0}
+.m-type .h2-core .g-dots,.m-voice .h2-core .g-dots,.m-send .h2-core .g-dots{opacity:0}
+.m-type .h2-core .g-up{opacity:1}
+
+.h2-cmp{position:absolute;left:0;right:0;top:484px;text-align:center;opacity:0;pointer-events:none;transition:opacity 400ms ease}
+.m-type .h2-cmp,.m-voice .h2-cmp{opacity:1}
+.h2-cmp-k{font-size:12px;line-height:17px;letter-spacing:.14em;color:rgba(255,255,255,.72);text-shadow:0 1px 12px rgba(43,37,64,.5)}
+.h2-cmp-k span{display:none}
+.m-type .h2-cmp-k .b,.m-voice .h2-cmp-k .c{display:inline}
+.h2-in,.h2-heard,.h2-fly{font-size:22px;line-height:32px;font-weight:500;letter-spacing:.02em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.45),0 1px 16px rgba(43,37,64,.5)}
+.h2-in{display:block;box-sizing:border-box;width:236px;margin:6px auto 0;padding:2px 0 8px;border:0;border-bottom:1px solid rgba(255,255,255,.6);border-radius:0;background:transparent;outline:none;caret-color:#fff;font-family:inherit;text-align:center;-webkit-user-select:text;user-select:text}
+.h2-in::placeholder{color:rgba(255,255,255,.6);font-weight:400}
+.m-type .h2-in{pointer-events:auto}
+.m-voice .h2-in,.m-send .h2-in{display:none}
+.h2-heard{display:none;margin:6px auto 0;padding:2px 20px 8px;min-height:32px}
+.m-voice .h2-heard{display:block}
+.h2-blobs{display:none;justify-content:center;margin-top:14px}
+.m-voice .h2-blobs{display:flex}
+.h2-blobs i{width:17px;height:17px;border-radius:50%;background:#fff;margin:0 -3px;box-shadow:0 0 14px 3px rgba(255,255,255,.6);animation:h2Blob 1100ms ease-in-out infinite alternate}
+.h2-blobs i + i{animation-delay:-1100ms;animation-direction:alternate-reverse}
+.h2-done{display:none;height:44px;margin:16px 0 0;padding:0 22px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:rgba(255,255,255,.72);font-size:13.5px;letter-spacing:.08em;transition:background 300ms ease,color 300ms ease,border-color 300ms ease}
+.m-type .h2-done{display:inline-block;pointer-events:auto}
+.h2-done.on{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.85);color:#fff}
+
+.h2-fly{position:absolute;left:50%;top:509px;white-space:nowrap;transform-origin:0 0;transform:translate(-50%,0);opacity:0;pointer-events:none}
+.m-send .h2-fly{animation:h2Fly 520ms ease-out both}
+.h2-toast{position:absolute;left:0;right:0;bottom:150px;text-align:center;opacity:0;transform:translateY(6px);transition:opacity 250ms ease,transform 250ms ease;pointer-events:none}
+.h2-toast b{display:inline-block;padding:7px 14px;border-radius:16px;background:rgba(30,26,48,.8);font-size:12.5px;line-height:18px;font-weight:400}
+.tst .h2-toast{opacity:1;transform:none}
+
+.pg{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;z-index:0}
+.pg.prev{opacity:1;visibility:visible;z-index:1}
+.pg.cur{opacity:1;visibility:visible;z-index:2;pointer-events:auto}
+.pg.cur.fade{animation:pgIn 820ms cubic-bezier(.42,0,.58,1) both}
+.h2-nav,.h2-send,.h2-toast{z-index:6}
+.p-focus.f-quiet .h2-nav,.p-focus.f-paused .h2-nav,.p-focus.f-done .h2-nav{opacity:0;transform:translateY(10px);pointer-events:none}
+.h2-glow{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(64% 30% at 24% 62%,rgba(190,214,255,.8) 0%,rgba(170,200,255,.32) 48%,rgba(170,200,255,0) 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 19%,#000 27%);mask-image:linear-gradient(90deg,transparent 0,transparent 19%,#000 27%)}
+.gl-a .h2-glow{animation:h2GlowA 2100ms ease-out both}
+.gl-b .h2-glow{animation:h2GlowB 2100ms ease-out both}
+
+.h2-qk{position:absolute;left:0;right:0;bottom:110px;display:flex;gap:7px;padding:0 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 84%,transparent 100%);transition:opacity 320ms ease,transform 320ms ease}
+.h2-qk::-webkit-scrollbar{display:none}
+.m-voice .h2-qk,.m-send .h2-qk{opacity:0;transform:translateY(8px);pointer-events:none}
+.h2-q{flex:none;margin:0;height:28px;padding:0 10px 0 8px;display:flex;align-items:center;gap:4px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:rgba(255,255,255,.62);font-size:11.5px;letter-spacing:.03em;white-space:nowrap;transition:background 200ms ease}
+.h2-q svg{flex:none;opacity:.7}
+.h2-q:active{background:rgba(255,255,255,.26)}
+.h2-q-end{flex:none;width:36px;height:1px}
+.h2-rem{transition:opacity 320ms ease}
+/* 第十四轮：左上角的字整体大一点点 */
+.h2-live{height:19px;padding:0 7px;font-size:11px}
+.h2-say{margin-top:12px}
+.h2-say-t{font-size:11px}
+.h2-say-x{margin-top:2px;font-size:13.5px;line-height:19px}
+.h2-fresh{animation:h2New 500ms ease both}
+.still .h2-fresh{animation:none}
+.h2-heard,.h2-fly{font-size:17px;line-height:27px}
+.h2-heard{padding:2px 34px 8px}
+.h2-fly{white-space:normal;width:322px;text-align:center}
+.h2-bdg{position:absolute;right:3px;top:0;z-index:2;min-width:15px;height:15px;box-sizing:border-box;padding:0 4px;border-radius:8px;background:#CC7378;color:#fff;font-size:9.5px;line-height:15px;font-weight:700;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(250,247,252,.95)}
+.h2-bdg.ba{animation:h2BdgA 340ms cubic-bezier(.3,1.6,.4,1) both}
+.h2-bdg.bb{animation:h2BdgB 340ms cubic-bezier(.3,1.6,.4,1) both}
+.h2-ni.ha svg{animation:h2HitA 340ms ease-out}
+.h2-ni.hb svg{animation:h2HitB 340ms ease-out}
+.still .h2-bdg{animation:none}
+
+.pg-book{background:#F8F8F8;color:#1F1D1D}
+.pg-book::after{content:"";position:absolute;left:0;right:0;top:0;height:52px;background:linear-gradient(180deg,#F8F8F8 30%,rgba(248,248,248,0) 100%);pointer-events:none}
+.tl-sc{position:absolute;inset:0;overflow-y:auto;padding:62px 0 140px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tl-sc::-webkit-scrollbar{display:none}
+.tl-hd{display:flex;align-items:center;justify-content:space-between;margin:0 16px}
+.tl-pill{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 15px 0 10px;border-radius:16px;background:#2A2828;color:#fff;font-size:15px;font-weight:600}
+.tl-all{font-size:13px;color:#A9A9A9}
+.tl-goals{margin:12px 16px 0;padding:0 16px 16px;border-radius:20px;background:#fff}
+.tl-g{padding-top:18px}
+.tl-g-n{margin:0 4px;font-size:15px;line-height:20px;font-weight:600}
+.tl-g.dim .tl-g-n{color:#A9A9A9;font-weight:500}
+.tl-bar{position:relative;height:24px;margin-top:10px;border-radius:12px;background:#EEEEEE;overflow:hidden}
+.tl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:12px;background:repeating-linear-gradient(-45deg,#FF5FAE 0 9px,#FF7DBF 9px 18px)}
+.tl-g.dim .tl-bar i{background:repeating-linear-gradient(-45deg,#A3A3A3 0 9px,#B5B5B5 9px 18px)}
+.tl-bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#8E8E8E;font-variant-numeric:tabular-nums}
+.tl-g.dim .tl-bar b{color:#fff}
+.tl-rule{margin:34px 16px 24px;border-top:1.5px dashed #E6E6E6}
+.tl-cal{width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.tl-week{display:flex;justify-content:space-between;margin:12px 16px 0}
+.tl-d{position:relative;width:46px;height:48px;margin:0;padding:0;border:0;border-radius:14px;background:#F0F0F0;color:#2A2828;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tl-d small{font-size:11px;line-height:13px;font-weight:600}
+.tl-d b{font-size:14.5px;line-height:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.tl-d.on{background:repeating-linear-gradient(-45deg,#FF5FAE 0 10px,#FF7DBF 10px 20px);color:#fff}
+.tl-d.dot::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#CC7378}
+.tl-d.on.dot::after{background:#fff}
+.tl-list{position:relative;margin:24px 16px 0;padding-left:35px;min-height:300px}
+.tl-list::before{content:"";position:absolute;left:12px;top:8px;bottom:-60px;width:6px;border-radius:3px;background:#EFEFEF}
+.tl-t{position:relative;height:22px;margin:0 0 12px;padding:6px 0 0 4px;font-size:15px;line-height:22px;font-weight:700;color:#2A2828;font-variant-numeric:tabular-nums}
+.tl-t::before{content:"";position:absolute;left:-26px;top:11px;width:12px;height:12px;border-radius:50%;background:#FF5FAE;box-shadow:0 0 0 2px #F8F8F8}
+.tl-t.dim{color:#B5B5B5}
+.tl-t.rec{color:#C4C4C4}
+.tl-t.rec::before{background:#D9D9D9}
+.tl-c{display:flex;align-items:center;justify-content:space-between;height:76px;margin-bottom:12px;padding:0 12px 0 16px;border-radius:18px;background:#fff}
+.tl-c.new{box-shadow:inset 0 0 0 1.5px #FFD3E6}
+.tl-c.tl-n{height:60px}
+.tl-tag{flex:none;margin-right:4px;padding:3px 9px;border-radius:10px;background:#FDEAF3;color:#B5788F;font-size:11px;font-style:normal}
+.tl-c-n{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:#1F1D1D}
+.tl-c-n svg{flex:none}
+.tl-c.done .tl-c-n{color:#ABABAB;font-weight:500}
+.tl-ck{position:relative;flex:none;width:44px;height:44px;margin:0;padding:0;border:0;background:none}
+.tl-ck i{position:absolute;left:4px;top:4px;width:36px;height:36px;box-sizing:border-box;border-radius:50%;border:3.5px solid #FFDCEC;transition:opacity 160ms ease}
+.tl-ck svg{position:absolute;left:4px;top:4px;opacity:0;transform:scale(.4) rotate(-24deg)}
+.tl-c.done .tl-ck i{opacity:0}
+.tl-c.done .tl-ck svg{opacity:1;transform:none;transition:opacity 160ms ease,transform 340ms cubic-bezier(.3,1.6,.4,1)}
+.tl-r{display:flex;align-items:center;height:76px;margin-bottom:12px;padding:0 16px;border-radius:18px;background:#ECECEC;font-size:15px;color:#A9A9A9;font-weight:500}
+.tl-empty{padding:44px 0 20px;margin-left:-35px;text-align:center;font-size:13.5px;color:#B5B5B5}
+
+.pg-focus{background:#04060C;color:#fff}
+.fc-vwrap{position:absolute;inset:0;overflow:hidden;background:url('./assets/focus-poster.jpg') center/cover no-repeat,radial-gradient(120% 60% at 50% 42%,#0F1B3D 0%,#070B18 55%,#04060C 100%)}
+.fc-vid{position:absolute;left:0;top:-84px;width:440px;height:956px;object-fit:fill;opacity:0;transition:opacity 380ms ease;pointer-events:none}
+.fc-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.45) 0%,rgba(4,6,12,0) 24%,rgba(4,6,12,0) 62%,rgba(4,6,12,.66) 100%);pointer-events:none}
+.fc-hit{position:absolute;inset:0;margin:0;padding:0;border:0;background:none;touch-action:none}
+.fc-mid{position:absolute;left:0;right:0;top:292px;text-align:center;pointer-events:none;transition:opacity 360ms ease,transform 420ms ease}
+.fc-k{font-size:12px;line-height:17px;letter-spacing:.34em;text-indent:.34em;color:rgba(255,255,255,.6)}
+.fc-time{margin-top:8px;font-family:-apple-system,'SF Pro Display','Helvetica Neue','PingFang SC','Noto Sans CJK SC',sans-serif;font-size:78px;line-height:88px;font-weight:200;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 34px rgba(150,180,255,.32),0 2px 22px rgba(0,0,0,.55)}
+.fc-bar{width:72px;height:2px;margin:10px auto 0;border-radius:1px;background:rgba(255,255,255,.16);overflow:hidden}
+.fc-bar i{display:block;width:0;height:100%;background:#fff}
+.f-hold .fc-bar i{width:100%;transition:width 650ms linear}
+.f-hold .fc-mid{transform:scale(.985)}
+.fc-sub{margin-top:12px;font-size:12.5px;line-height:18px;color:rgba(255,255,255,.56)}
+.fc-hint{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:11.5px;letter-spacing:.08em;color:rgba(255,255,255,.36);pointer-events:none;transition:opacity 400ms ease}
+.p-focus:not(.f-quiet) .fc-hint{opacity:0}
+.fc-sheet{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px;background:rgba(4,6,12,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity 340ms ease}
+.f-paused .fc-sheet,.f-done .fc-sheet{opacity:1;pointer-events:auto}
+.f-paused .fc-mid,.f-done .fc-mid,.f-paused .fc-hint,.f-done .fc-hint{opacity:0}
+.fc-sh-k{font-size:13px;line-height:18px;letter-spacing:.12em;color:rgba(255,255,255,.66)}
+.fc-sh-t{margin:6px 0 34px;font-family:-apple-system,'SF Pro Display','Helvetica Neue','PingFang SC','Noto Sans CJK SC',sans-serif;font-size:40px;line-height:48px;font-weight:300;font-variant-numeric:tabular-nums}
+.h2 .fc-row{display:flex;align-items:center;gap:14px;width:168px;height:56px;margin:0;padding:0;border:0;background:none;color:#fff;font-size:16px;font-weight:600;letter-spacing:.04em;text-align:left}
+.fc-row i{flex:none;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.fc-row i.x{background:#E5484D}
+.fc-row:active{opacity:.7}
+
+.pg-chat{position:absolute;inset:0;overflow:hidden;z-index:8;transform:translateY(103%);visibility:hidden;pointer-events:none;transition:transform 340ms cubic-bezier(.5,0,.85,.55),visibility 0s 340ms;box-shadow:0 -10px 30px rgba(30,26,48,.25);display:flex;flex-direction:column;background:radial-gradient(90% 42% at 6% 0%,rgba(246,230,238,.75) 0%,rgba(246,230,238,0) 72%),radial-gradient(80% 36% at 100% 4%,rgba(232,229,243,.6) 0%,rgba(232,229,243,0) 70%),linear-gradient(180deg,#FAF6F2 0%,#FBF8F3 55%,#F9F4F2 100%);color:#6B5A66}
+.c-open .pg-chat{transform:none;visibility:visible;pointer-events:auto;transition:transform 480ms cubic-bezier(.2,.85,.25,1)}
+.c2-grab{position:absolute;left:50%;top:40px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(107,90,102,.2);pointer-events:none}
+.c2-hd{touch-action:none;flex:none;height:104px;box-sizing:border-box;padding:50px 12px 0;display:flex;align-items:center;gap:6px}
+.h2 .c2-rb{flex:none;position:relative;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.82);color:#6B5A66;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 10px rgba(190,170,185,.2)}
+.c2-who{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding-left:2px}
+.c2-who b{display:block;font-size:17px;line-height:22px;font-weight:600;color:#5E4E59}
+.c2-who small{display:block;font-size:11.5px;line-height:16px;color:#A3939D}
+.c2-av{flex:none;width:40px;height:40px;border-radius:50%;background:#fff url('./assets/f7352b9bd95324c9773d7a578e733e5c.webp') center 60%/84% no-repeat;box-shadow:0 1px 10px rgba(190,170,185,.22)}
+.c2-msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 12px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16px);mask-image:linear-gradient(180deg,transparent 0,#000 16px)}
+.c2-msgs::-webkit-scrollbar{display:none}
+.c2-day{align-self:center;margin:4px 0 0;font-size:11.5px;color:#B3A6AE;font-variant-numeric:tabular-nums}
+.c2-row{display:flex;max-width:100%}
+.c2-row.me{justify-content:flex-end}
+.c2-bub{max-width:256px;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);box-shadow:0 2px 12px rgba(196,176,190,.14);font-size:15px;line-height:22px;color:#6B5A66}
+.c2-bub.me{background:rgba(246,232,240,.92);border-color:rgba(250,240,246,.95);color:#6B5A66;box-shadow:0 2px 12px rgba(196,176,190,.1)}
+.c2-stk{display:block;width:104px;height:96px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.c2-stk-cute{background-image:url('./assets/f7352b9bd95324c9773d7a578e733e5c.webp')}
+.c2-stk-happy{background-image:url('./assets/85b014902ea5aa460655538844b087be.webp')}
+.c2-stk-moved{background-image:url('./assets/c6611994fe815a6a3d60a70aea2d289c.webp')}
+.c2-stk-phone{background-image:url('./assets/133eb04268f4d12a3a0cd9e8227b2187.webp')}
+.c2-stk-books{background-image:url('./assets/b63894afb56911d24e67b932411e225b.webp')}
+.c2-stk-fish{background-image:url('./assets/95f19981923d73235b2a2b06155f99ed.webp')}
+.c2-stk-cool{background-image:url('./assets/60e9538778b16a3172a81a13eade8265.webp')}
+.c2-stk-sleepy{background-image:url('./assets/2a0df10fae188806b577d42a4ede9e8f.webp')}
+.c2-stk-pen{background-image:url('./assets/83d76ee5716f0bb723913c0928ea304f.webp')}
+.c2-stk-clean{background-image:url('./assets/1d033f4db9fdf51e53879a8af3be8906.webp')}
+.c2-stk-work{background-image:url('./assets/87a3d420ea8b5ffc507e5b75639f3b04.webp')}
+.c2-task{width:236px;padding:12px 14px 12px;border-radius:18px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);box-shadow:0 2px 12px rgba(196,176,190,.14)}
+.c2-task>small{display:block;font-size:11.5px;line-height:16px;color:#A3939D}
+.c2-task-r{display:flex;align-items:baseline;gap:8px;margin-top:4px;color:#5E4E59}
+.c2-task-r b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.c2-task-r span{font-size:15px}
+.c2-li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(107,90,102,.16);font-size:14px;line-height:19px}
+.c2-li b{flex:none;width:44px;font-variant-numeric:tabular-nums;color:#A3939D;font-weight:500}
+.h2 .c2-task-a{height:30px;margin:10px 0 0;padding:0 12px;border:0;border-radius:15px;background:rgba(246,232,240,.95);color:#8A6F80;font-size:12.5px}
+.c2-opts{display:flex;flex-wrap:wrap;gap:8px}
+.h2 .c2-opt{height:32px;margin:0;padding:0 13px;border-radius:16px;border:1px solid rgba(160,140,154,.32);background:rgba(255,255,255,.4);color:#7A6874;font-size:13px}
+.c2-opt:active{background:rgba(246,232,240,.95)}
+.c2-typing{display:flex;gap:4px;padding:15px}
+.c2-typing i{width:6px;height:6px;border-radius:50%;background:#C9B6C2;animation:c2Dot 1.2s ease-in-out infinite}
+.c2-typing i:nth-child(2){animation-delay:.2s}
+.c2-typing i:nth-child(3){animation-delay:.4s}
+.c2-chips{flex:none;display:flex;gap:8px;padding:4px 14px 10px;overflow-x:auto;scrollbar-width:none}
+.c2-chips::-webkit-scrollbar{display:none}
+.h2 .c2-chip{flex:none;height:32px;margin:0;padding:0 12px 0 10px;display:flex;align-items:center;gap:5px;border:0;border-radius:16px;background:rgba(255,255,255,.72);font-size:12.5px;color:#7A6874;white-space:nowrap}
+.c2-chip svg{flex:none;color:#A3939D}
+.c2-chip.on{background:rgba(246,232,240,1)}
+.c2-tray{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 14px 10px;padding:8px;border-radius:20px;background:rgba(255,255,255,.8)}
+.h2 .c2-trayb{height:62px;margin:0;padding:0;border:0;border-radius:12px;background:none;display:flex;align-items:center;justify-content:center}
+.c2-trayb .c2-stk{width:54px;height:54px}
+.c2-trayb:active{background:rgba(246,232,240,.95)}
+.c2-bar{flex:none;margin:0 14px 28px;height:54px;padding:0 8px 0 18px;display:flex;align-items:center;gap:8px;border-radius:22px;background:rgba(255,255,255,.92);box-shadow:0 2px 16px rgba(196,176,190,.22);transition:margin 200ms}
+.pg-chat.kb .c2-bar{margin-bottom:310px}
+.c2-in{flex:1;min-width:0;height:44px;padding:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:16px;color:#5E4E59;-webkit-user-select:text;user-select:text}
+.c2-in::placeholder{color:#B7ABB3}
+.c2-bar.listen .c2-in::placeholder{color:#C77A9E}
+.h2 .c2-send{flex:none;width:38px;height:38px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#8A7482;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.3px #A8959F;transition:background 160ms,color 160ms,box-shadow 160ms}
+.c2-send .m-up{display:none}
+.c2-send.on{background:#8A7482;color:#fff;box-shadow:none}
+.c2-send.on .m-wv{display:none}
+.c2-send.on .m-up{display:block}
+.c2-send.listen{background:#E3A6C2;color:#fff;box-shadow:none;animation:c2Listen 1.1s ease-in-out infinite}
+
+/* ===== 第十五轮 ===== */
+/* 2. 快捷指令：跟导航栏一套材质（白色磨砂、细白边、软阴影） */
+.h2-qk{padding-top:4px;padding-bottom:12px;margin-bottom:-12px}
+.h2-q{height:30px;padding:0 12px 0 10px;border-radius:15px;background:rgba(250,247,252,.72);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);box-shadow:0 5px 14px rgba(30,26,48,.12),inset 0 1px 0 rgba(255,255,255,.75);color:#6A6474;font-size:11.5px}
+.h2-q svg{opacity:1;color:#9A94A4}
+.h2-q:active{background:var(--sel);box-shadow:0 1px 5px var(--selsh),inset 0 1px 0 rgba(255,255,255,.75)}
+.tone-b .h2-q{background:rgba(246,247,252,.72)}
+.tone-c .h2-q{background:rgba(252,248,249,.72)}
+/* 3. 咪的回话：一条一条往上堆 */
+.h2-bubs{position:absolute;right:152px;bottom:540px;width:218px;max-height:226px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px);mask-image:linear-gradient(180deg,transparent 0,#000 40px)}
+.h2-bw{flex:none;display:flex;justify-content:flex-end;width:100%;max-height:140px;padding-top:6px;overflow:hidden;animation:h2BwIn 380ms cubic-bezier(.3,.9,.3,1) both;transition:opacity 360ms ease,max-height 360ms ease 200ms,padding 360ms ease 200ms}
+.h2-bw .h2-bub{width:max-content;max-width:218px;box-sizing:border-box;padding:9px 13px;border-radius:16px;background:rgba(228,225,234,.86);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);color:#45404E;font-size:13.5px;line-height:20px;letter-spacing:.02em;box-shadow:0 6px 16px rgba(30,26,48,.14);transform-origin:100% 100%;animation:h2BubIn 380ms cubic-bezier(.3,1.3,.4,1) both;transition:border-radius 300ms ease,opacity 300ms ease}
+.h2-bw.tip .h2-bub{border-radius:16px 16px 4px 16px}
+.h2-bw.old .h2-bub{opacity:.82}
+.h2-bw.out{opacity:0;max-height:0;padding-top:0}
+.many .h2-rem{opacity:0}
+.still .h2-bw,.still .h2-bw .h2-bub{animation:none}
+@keyframes h2BwIn{from{max-height:0;padding-top:0}to{max-height:140px;padding-top:6px}}
+@keyframes h2BubIn{0%{opacity:0;transform:translateY(8px) scale(.88)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.h2-bw,.h2-bw .h2-bub{animation:none}}
+
+.still *{transition:none !important;animation-play-state:paused !important}
+.still .pg.cur.fade{animation:none}
+.still.m-voice .h2-core{animation-delay:-1100ms}
+.still.m-voice .h2-rip{animation-delay:-700ms}
+.still.m-voice .h2-rip.r2{animation-delay:-1500ms}
+.still.m-send .h2-fly,.still.m-send .h2-core{animation-delay:-380ms}
+.still.gl-a .h2-glow{animation:none;opacity:.9}
+
+@keyframes h2Breath{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes h2Rip{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.95)}}
+@keyframes h2Lit{0%{background:rgba(255,255,255,.55);box-shadow:0 0 30px rgba(255,255,255,.8)}100%{background:rgba(255,255,255,.05);box-shadow:0 0 0 rgba(255,255,255,0)}}
+@keyframes h2Blob{from{transform:scale(.72) translateX(2px);opacity:.55}to{transform:scale(1.08) translateX(-2px);opacity:1}}
+@keyframes h2Fly{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-22px)}}
+@keyframes h2Fan1{0%,100%{transform:rotate(calc(var(--fan)*5deg))}50%{transform:rotate(calc(var(--fan)*-9deg))}}
+@keyframes h2Fan2{0%,100%{transform:rotate(calc(var(--fan)*-5deg))}50%{transform:rotate(calc(var(--fan)*9deg))}}
+@keyframes h2Bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1.6px)}}
+@keyframes h2Fl1{0%,100%{transform:translateY(1.8px) scale(.97)}50%{transform:translateY(-2.2px) scale(1.04)}}
+@keyframes h2Fl2{0%,100%{transform:translate(-.8px,2.4px) scale(.9)}50%{transform:translate(1.6px,-3px) scale(1.12)}}
+@keyframes h2PopA{0%{transform:translateY(0)}38%{transform:translateY(-3.6px)}100%{transform:translateY(0)}}
+@keyframes h2PopB{0%{transform:translateY(0)}38%{transform:translateY(-3.6px)}100%{transform:translateY(0)}}
+@keyframes h2Step{0%,100%{transform:translateY(0) scale(1,1)}22%{transform:translateY(-2.2px) scale(1,1)}44%{transform:translateY(0) scale(1,1)}54%{transform:translateY(0) scale(1.16,.7)}66%{transform:translateY(-1.4px) scale(.93,1.13)}78%{transform:translateY(0) scale(1.05,.95)}88%{transform:translateY(0) scale(1,1)}}
+@keyframes h2SqA{0%{transform:scale(1,1)}28%{transform:scale(1.12,.7)}58%{transform:scale(.95,1.1)}80%{transform:scale(1.03,.97)}100%{transform:scale(1,1)}}
+@keyframes h2SqB{0%{transform:scale(1,1)}28%{transform:scale(1.12,.7)}58%{transform:scale(.95,1.1)}80%{transform:scale(1.03,.97)}100%{transform:scale(1,1)}}
+@keyframes h2New{from{opacity:0}to{opacity:1}}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+@keyframes c2Dot{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes c2Listen{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes h2GlowA{0%{opacity:0}9%{opacity:1}20%{opacity:.62}32%{opacity:.95}100%{opacity:0}}
+@keyframes h2FbX{0%{transform:translateX(0)}100%{transform:translateX(var(--dx))}}
+@keyframes h2FbY{0%{transform:translateY(0) scale(.3);opacity:0;animation-timing-function:ease-out}13%{transform:translateY(-16px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.5,0,.85,.6)}85%{transform:translateY(508px) scale(.92);opacity:1;animation-timing-function:ease-out}92%{transform:translateY(508px) scale(1.7);opacity:.55}100%{transform:translateY(508px) scale(2.2);opacity:0}}
+@keyframes h2BdgA{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@keyframes h2BdgB{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@keyframes h2HitA{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes h2HitB{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes h2GlowB{0%{opacity:0}9%{opacity:1}20%{opacity:.62}32%{opacity:.95}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.h2-ni g{animation:none !important}.m-voice .h2-core{animation:none}.m-voice .h2-rip{animation:none}}
+</style>
+</helmet>
+<div class="h2 {{cls}}">
+<div class="{{pgHome}}">
+<div class="h2-poster"></div>
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><video ref="{{refVid}}" class="h2-vid" muted="" playsinline="" loop="" aria-label="咪在书桌前写字"></video></sc-if>
+<div class="h2-dusk-t"></div>
+<div class="h2-dusk-b"></div>
+<div class="h2-glow"></div>
+
+<div class="h2-rem" aria-label="接下来的安排">
+<span class="h2-live"><i></i>接下来</span>
+<sc-if value="{{hasFresh}}" hint-placeholder-val="{{ false }}"><div class="h2-say h2-fresh"><div class="h2-say-t">刚记下</div><div class="h2-say-x">{{freshTxt}}</div></div></sc-if>
+<sc-for list="{{later}}" as="it" hint-placeholder-count="3"><div class="h2-say"><div class="h2-say-t">{{it.t}}</div><div class="h2-say-x">{{it.n}}</div></div></sc-for>
+</div>
+<button type="button" class="h2-vol" onClick="{{toggleLoud}}" aria-label="{{volLabel}}">
+<svg class="voff" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"></path><path d="M14.5 8.8l4 4.4M18.5 8.8l-4 4.4"></path></svg>
+<svg class="von" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"></path><path d="M14.2 8.4a3.6 3.6 0 0 1 0 5.2M16.6 6a7 7 0 0 1 0 10"></path></svg>
+</button>
+
+
+<div class="h2-cmp">
+<div class="h2-cmp-k"><span class="c">咪在听</span></div>
+<div class="h2-heard">{{heard}}</div>
+<div class="h2-blobs" aria-hidden="true"><i></i><i></i></div>
+</div>
+
+<div class="h2-bubs {{bubsCls}}" aria-live="polite"><sc-for list="{{bubs}}" as="b" hint-placeholder-count="1"><div class="{{b.cls}}"><div class="h2-bub">{{b.x}}</div></div></sc-for></div>
+<div class="h2-fly">{{sent}}</div>
+
+<div class="h2-qk" aria-label="快捷指令">
+<button type="button" class="h2-q" onClick="{{q0}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.2h12a6 6 0 0 1-12 0z"></path><path d="M7 6.4c0-1.1.9-1.1.9-2.2M10.6 6.4c0-1.1.9-1.1.9-2.2"></path></svg>中午12点提醒我吃饭</button>
+<button type="button" class="h2-q" onClick="{{q1}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5.8" width="14" height="6.4" rx="3.2" transform="rotate(-40 9 9)"></rect><path d="M7 6.6l4 4.8"></path></svg>晚上20点提醒我买药</button>
+<button type="button" class="h2-q" onClick="{{q2}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.6c2.6 3.1 4.3 5.3 4.3 7.6a4.3 4.3 0 0 1-8.6 0c0-2.3 1.7-4.5 4.3-7.6z"></path></svg>小咪我喝水了</button>
+<span class="h2-q-end" aria-hidden="true"></span>
+</div>
+</div>
+
+<div class="{{pgBook}}">
+<div class="tl-sc" ref="{{refTl}}">
+<div class="tl-hd"><span class="tl-pill"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.4 12.5l-1.6 5 3-1.2L10 18.6l2.2-2.3 3 1.2-1.6-5z" fill="#fff"></path><path d="M10 1.6l1.7 1.3 2.1-.3.8 2 2 .8-.3 2.1L17.6 9l-1.3 1.7.3 2.1-2 .8-.8 2-2.1-.3L10 16.6l-1.7-1.3-2.1.3-.8-2-2-.8.3-2.1L2.4 9l1.3-1.7-.3-2.1 2-.8.8-2 2.1.3z" fill="#fff"></path><path d="M10 6l.95 1.9 2.1.3-1.5 1.5.35 2.1L10 10.8l-1.9 1 .35-2.1L6.95 8.2l2.1-.3z" fill="#FF5FAE"></path></svg>目标进展</span><span class="tl-all">全部 ▸</span></div>
+<div class="tl-goals">
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="3"><div class="{{g.cls}}"><div class="tl-g-n">{{g.n}}</div><div class="tl-bar"><i style="width: {{g.w}}"></i><b>{{g.label}}</b></div></div></sc-for>
+</div>
+<div class="tl-rule"></div>
+<div class="tl-hd"><span class="tl-pill"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="3.6" fill="#fff"></rect><path d="M6 2.6v3M10 2.6v3M14 2.6v3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"></path><path d="M6 3.4v2.2M10 3.4v2.2M14 3.4v2.2" stroke="#2A2828" stroke-width=".9" stroke-linecap="round"></path><circle cx="13.6" cy="13.4" r="1.7" fill="#FF5FAE"></circle></svg>今日待办</span><button type="button" class="tl-cal" aria-label="月历（这一页还没接）"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.8" y="4.2" width="14.4" height="13" rx="2.6" stroke="#2A2828" stroke-width="1.6"></rect><path d="M6.4 2.6v3M13.6 2.6v3M10 2.6v3" stroke="#2A2828" stroke-width="1.6" stroke-linecap="round"></path><path d="M6 9.4h.01M8.7 9.4h.01M11.4 9.4h.01M14 9.4h.01M6 12h.01M8.7 12h.01M11.4 12h.01M14 12h.01M6 14.5h.01M8.7 14.5h.01M11.4 14.5h.01" stroke="#2A2828" stroke-width="1.5" stroke-linecap="round"></path></svg></button></div>
+<div class="tl-week"><sc-for list="{{week}}" as="d" hint-placeholder-count="7"><button type="button" class="{{d.cls}}" onClick="{{d.tap}}" aria-label="{{d.aria}}"><small>{{d.w}}</small><b>{{d.d}}</b></button></sc-for></div>
+<div class="tl-list">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<sc-if value="{{r.isT}}" hint-placeholder-val="{{ false }}"><div class="{{r.cls}}">{{r.t}}</div></sc-if>
+<sc-if value="{{r.isC}}" hint-placeholder-val="{{ true }}"><div class="{{r.cls}}"><span class="tl-c-n">{{r.n}}<sc-if value="{{r.rep}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#B9B9B9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.6a5 5 0 0 1 8.8-2.9M13 8.4a5 5 0 0 1-8.8 2.9"></path><path d="M12.2 2.4v2.6H9.6M3.8 13.6V11h2.6"></path></svg></sc-if></span><button type="button" class="tl-ck" onClick="{{r.tap}}" aria-label="{{r.aria}}"><i></i><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#F660B3"></circle><text x="18" y="7.4" transform="rotate(-49 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">2</text><text x="18" y="7.4" transform="rotate(-35 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">6</text><text x="18" y="7.4" transform="rotate(-21 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">/</text><text x="18" y="7.4" transform="rotate(-7 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">1</text><text x="18" y="7.4" transform="rotate(7 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">1</text><text x="18" y="7.4" transform="rotate(21 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">/</text><text x="18" y="7.4" transform="rotate(35 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">{{r.d1}}</text><text x="18" y="7.4" transform="rotate(49 18 18)" text-anchor="middle" font-size="5.2" font-weight="700" fill="#fff">{{r.d2}}</text><path d="M10.2 20.6l.5-5 4 2.6zM25.8 20.6l-.5-5-4 2.6z" fill="#fff"></path><path d="M9.6 24.2c0-4.6 3.6-7.8 8.4-7.8s8.4 3.2 8.4 7.8c0 3.7-3.5 6-8.4 6s-8.4-2.3-8.4-6z" fill="#fff"></path><path d="M16.2 17.2a1.3 1.3 0 1 1 1.8 0 1.3 1.3 0 1 1 1.8 0M18 17.2v2" fill="none" stroke="#F660B3" stroke-width=".9" stroke-linecap="round"></path><path d="M12.6 24.2q1.7-2.6 3.4 0M20 24.2q1.7-2.6 3.4 0" fill="none" stroke="#F660B3" stroke-width="1.15" stroke-linecap="round"></path><ellipse cx="18" cy="26.7" rx="1.25" ry="1.5" fill="#F660B3"></ellipse></svg></button></div></sc-if>
+<sc-if value="{{r.isR}}" hint-placeholder-val="{{ false }}"><div class="tl-r">{{r.n}}</div></sc-if>
+<sc-if value="{{r.isN}}" hint-placeholder-val="{{ false }}"><div class="{{r.cls}}"><span class="tl-c-n">{{r.n}}</span><em class="tl-tag">{{r.tag}}</em></div></sc-if>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div class="tl-empty">这一天还没有安排</div></sc-if>
+</div>
+</div>
+</div>
+
+<div class="{{pgFocus}}">
+<div class="fc-vwrap"><sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><video ref="{{refFVid}}" class="fc-vid" muted="" playsinline="" loop="" aria-label="夜里的窗边，窗帘在动"></video></sc-if></div>
+<div class="fc-shade"></div>
+<button type="button" class="fc-hit" onPointerDown="{{fDown}}" onPointerUp="{{fUp}}" onPointerLeave="{{fLeave}}" onPointerCancel="{{fLeave}}" onContextMenu="{{noMenu}}" aria-label="专注中：轻点一下显示导航栏，长按暂停"></button>
+<div class="fc-mid"><div class="fc-k">专注中</div><div class="fc-time">{{fTime}}</div><div class="fc-bar"><i></i></div><div class="fc-sub">{{fSub}}</div></div>
+<div class="fc-hint">长按屏幕，可以暂停</div>
+<div class="fc-sheet">
+<div class="fc-sh-k">{{fShK}}</div>
+<div class="fc-sh-t">{{fShT}}</div>
+<button type="button" class="fc-row" onClick="{{fQuit}}"><i class="x"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></i>{{fQuitTxt}}</button>
+<button type="button" class="fc-row" onClick="{{fGo}}"><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><path d="M5.2 3.2v9.6c0 .5.5.8.9.5l7.2-4.8a.6.6 0 0 0 0-1L6.1 2.7c-.4-.3-.9 0-.9.5z"></path></svg></i>{{fGoTxt}}</button>
+</div>
+</div>
+
+<div class="{{pgChat}}" ref="{{refChat}}" onPointerDown="{{cDown}}" onPointerMove="{{cMove}}" onPointerUp="{{cUp}}" onPointerCancel="{{cUp}}" onTouchStart="{{cTStart}}" onTouchMove="{{cTMove}}" onTouchEnd="{{cTEnd}}" onTouchCancel="{{cTEnd}}">
+<i class="c2-grab" aria-hidden="true"></i>
+<div class="c2-hd"><button type="button" class="c2-rb" onClick="{{closeChat}}" aria-label="收起对话，回小屋"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"></path></svg></button><div class="c2-who"><span class="c2-av"></span><div><b>咪</b><small>在家 · 正在书桌前写字</small></div></div><button type="button" class="c2-rb" onClick="{{toggleLoud}}" aria-label="{{volLabel}}"><sc-if value="{{loud}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h3l4.5-4v13L8 14.5H5z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg></sc-if><sc-if value="{{notLoud}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h3l4.5-4v13L8 14.5H5z"></path><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"></path></svg></sc-if></button><button type="button" class="c2-rb" onClick="{{chatBook}}" aria-label="看看咪的本子"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M4 5.5C4 4.4 4.9 3.5 6 3.5h11.5c.8 0 1.5.7 1.5 1.5v13.5c0 .6-.4 1-1 1H6.2c-1.2 0-2.2-.9-2.2-2.1z" fill="currentColor"></path><path d="M8 3.5v16" stroke="rgba(255,255,255,0.6)" stroke-width="1.2"></path><path d="M11 8h5M11 11h4" stroke="rgba(255,255,255,0.6)" stroke-width="1.4" stroke-linecap="round"></path></svg></button></div>
+<div class="c2-msgs" ref="{{refMsgs}}"><sc-for list="{{msgs}}" as="m" hint-placeholder-count="6"><sc-if value="{{m.isDay}}" hint-placeholder-val="{{ false }}"><div class="c2-day">{{m.t}}</div></sc-if><sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}"><div class="c2-row me"><div class="c2-bub me">{{m.x}}</div></div></sc-if><sc-if value="{{m.isMeStk}}" hint-placeholder-val="{{ false }}"><div class="c2-row me"><span class="{{m.stkCls}}"></span></div></sc-if><sc-if value="{{m.isCat}}" hint-placeholder-val="{{ true }}"><div class="c2-row"><div class="c2-bub">{{m.x}}</div></div></sc-if><sc-if value="{{m.isStk}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><span class="{{m.stkCls}}"></span></div></sc-if><sc-if value="{{m.isTask}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><div class="c2-task"><small>{{m.tday}}</small><div class="c2-task-r"><b>{{m.tt}}</b><span>{{m.tn}}</span></div><button type="button" class="c2-task-a" onClick="{{m.book}}">去看看 ›</button></div></div></sc-if><sc-if value="{{m.isList}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><div class="c2-task"><sc-for list="{{m.rows}}" as="r" hint-placeholder-count="3"><div class="c2-li"><b>{{r.t}}</b><span>{{r.n}}</span></div></sc-for><button type="button" class="c2-task-a" onClick="{{m.book}}">打开咪的本子 ›</button></div></div></sc-if><sc-if value="{{m.isAsk}}" hint-placeholder-val="{{ false }}"><div class="c2-opts"><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="3"><button type="button" class="c2-opt" onClick="{{o.tap}}">{{o.o}}</button></sc-for></div></sc-if><sc-if value="{{m.isTyping}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><div class="c2-bub c2-typing"><i></i><i></i><i></i></div></div></sc-if></sc-for></div>
+<div class="c2-chips"><button type="button" class="{{stkBtnCls}}" onClick="{{toggleTray}}" aria-label="表情包"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5L6.2 4l4 3.2h3.6L17.8 4 19 9.5c.7 1.3 1 2.6 1 4 0 4-3.6 6.5-8 6.5s-8-2.5-8-6.5c0-1.4.3-2.7 1-4z"></path><path d="M9.2 13.2h.01M14.8 13.2h.01" stroke-width="2.6"></path><path d="M10.6 16q1.4 1.2 2.8 0"></path></svg>表情</button><button type="button" class="c2-chip" onClick="{{chip0}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>中午12点提醒我吃饭</button><button type="button" class="c2-chip" onClick="{{chip1}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h10M9 12h10M9 17h7"></path><path d="M4.8 7h.01M4.8 12h.01M4.8 17h.01" stroke-width="2.8"></path></svg>今天还剩什么</button><button type="button" class="c2-chip" onClick="{{chip2}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c3.4 4 5.6 6.9 5.6 9.9a5.6 5.6 0 0 1-11.2 0c0-3 2.2-5.9 5.6-9.9z"></path></svg>小咪我喝水了</button></div>
+<sc-if value="{{tray}}" hint-placeholder-val="{{ false }}"><div class="c2-tray"><sc-for list="{{stks}}" as="k" hint-placeholder-count="10"><button type="button" class="c2-trayb" onClick="{{k.tap}}" aria-label="发这个表情"><span class="{{k.cls}}"></span></button></sc-for></div></sc-if>
+<div class="{{cbarCls}}"><input class="c2-in" type="text" ref="{{refCin}}" value="{{cText}}" onChange="{{onC}}" onKeyDown="{{onCKey}}" onFocus="{{cFocus}}" onBlur="{{cBlur}}" placeholder="{{cHolder}}" aria-label="跟咪说点什么" maxlength="40" enterkeyhint="send"><button type="button" class="{{cSendCls}}" onClick="{{sendC}}" aria-label="{{cSendAria}}"><svg aria-hidden="true" class="m-wv" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 10.5v3M10.3 8v8M13.7 6.2v11.6M17 10v4"></path></svg><svg aria-hidden="true" class="m-up" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"></path></svg></button></div>
+</div>
+
+<div class="h2-nav">
+<button type="button" class="h2-ni {{homeCls}}" onClick="{{tabHome}}" aria-label="猫猫小屋"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb0" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#F5F2F4"></stop><stop offset="1" stop-color="#B0AAB2"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".7"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".7"></ellipse></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb1" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".95"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".95"></ellipse></g></g></svg></button>
+<button type="button" class="h2-ni {{bookCls}}" onClick="{{tabBook}}" aria-label="{{bookAria}}"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="pk"><g class="pg-b"><g class="lp-pb"><rect x="6.5" y="8" width="17" height="22" rx="3.5" fill="#B0A9AF" stroke="#A6A0A8" stroke-width=".7"></rect></g></g><g class="pg-m"><g class="lp-pm"><rect x="15.5" y="6.5" width="17" height="22" rx="3.5" fill="#C6C0C6" stroke="#A6A0A8" stroke-width=".7"></rect></g></g><g class="lp-pf"><rect x="11.5" y="10" width="17" height="22" rx="3.5" fill="url(#h2g0)" stroke="#A6A0A8" stroke-width=".9"></rect><path d="M15.5 17h9M15.5 21.5h9M15.5 26h5" stroke="#9B959E" stroke-width="1.7" stroke-linecap="round" fill="none"></path></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1p" cx=".36" cy=".3" r=".95"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="pk"><g class="pg-b"><g class="lp-pb"><rect x="6.5" y="8" width="17" height="22" rx="3.5" fill="#CFE0E4" stroke="#BFD3DA" stroke-width=".7"></rect></g></g><g class="pg-m"><g class="lp-pm"><rect x="15.5" y="6.5" width="17" height="22" rx="3.5" fill="#EBDCE3" stroke="#BFD3DA" stroke-width=".7"></rect></g></g><g class="lp-pf"><rect x="11.5" y="10" width="17" height="22" rx="3.5" fill="url(#h2g1p)" stroke="#BFD3DA" stroke-width=".9"></rect><path d="M15.5 17h9M15.5 21.5h9M15.5 26h5" stroke="#A9C2CB" stroke-width="1.7" stroke-linecap="round" fill="none"></path></g></g></svg><sc-if value="{{hasBadge}}" hint-placeholder-val="{{ false }}"><b class="{{bdgCls}}">{{badge}}</b></sc-if></button>
+<button type="button" class="h2-ni {{focusCls}}" onClick="{{tabFocus}}" aria-label="小咪专注"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0c" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g0c)" stroke="#A6A0A8" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".55"></ellipse></g></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1c" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g1c)" stroke="#BFD3DA" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".95"></ellipse></g></g></g></svg></button>
+</div>
+
+<button type="button" class="h2-send" onPointerDown="{{down}}" onPointerUp="{{up}}" onPointerLeave="{{leave}}" onPointerCancel="{{leave}}" onContextMenu="{{noMenu}}" onClick="{{keyTap}}" aria-label="跟咪说话：点一下打开对话，按住不放直接说">
+<span class="h2-rip"></span>
+<span class="h2-rip r2"></span>
+<span class="h2-core">
+<svg class="g-dots" width="30" height="30" viewBox="0 0 30 30" fill="#fff" aria-hidden="true"><circle cx="15" cy="15" r="1.3"></circle><g opacity=".9"><circle cx="19.2" cy="15" r="1.05"></circle><circle cx="17.1" cy="18.64" r="1.05"></circle><circle cx="12.9" cy="18.64" r="1.05"></circle><circle cx="10.8" cy="15" r="1.05"></circle><circle cx="12.9" cy="11.36" r="1.05"></circle><circle cx="17.1" cy="11.36" r="1.05"></circle></g><g opacity=".6"><circle cx="23.4" cy="15" r=".8"></circle><circle cx="22.27" cy="19.2" r=".8"></circle><circle cx="19.2" cy="22.27" r=".8"></circle><circle cx="15" cy="23.4" r=".8"></circle><circle cx="10.8" cy="22.27" r=".8"></circle><circle cx="7.73" cy="19.2" r=".8"></circle><circle cx="6.6" cy="15" r=".8"></circle><circle cx="7.73" cy="10.8" r=".8"></circle><circle cx="10.8" cy="7.73" r=".8"></circle><circle cx="15" cy="6.6" r=".8"></circle><circle cx="19.2" cy="7.73" r=".8"></circle><circle cx="22.27" cy="10.8" r=".8"></circle></g></svg>
+<svg class="g-up" width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 20V6.5M7 12.2l6-6 6 6"></path></svg>
+</span>
+</button>
+
+<div class="h2-toast" aria-live="polite"><b>{{toast}}</b></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"demo":{"editor":"enum","options":["none","home","got","fly","noted","voice","chat","book","focus","pause"],"default":"none"},"tone":{"editor":"enum","options":["a","b","c"],"default":"a"},"secs":{"editor":"int","default":1800,"min":5,"max":10800},"$preview":{"width":390,"height":848}}'>
+class Component extends DCLogic {
+  voiceLine() { return '明天下午三点和沛杰聊首页，记得提醒我。还有个想法，小猫可以帮我做月刊。刚刚咖啡花了 23 元。' }
+
+  isStill() { return (this.props.demo || 'none') !== 'none' }
+
+  query(k) { try { return new URLSearchParams(window.location.search).get(k) || '' } catch (e) { return '' } }
+
+  // 导航栏的配色：a 雾粉紫 / b 暮蓝 / c 雾粉。局域网预览可以在网址后面加 ?tone=b 来换
+  tone() {
+    const v = this.query('tone') || this.props.tone || 'a'
+    return v === 'b' || v === 'c' ? v : 'a'
+  }
+
+  // 这一轮专注多少秒：默认 30 分钟。想快点看到结束那一下，网址后面加 ?secs=30
+  total() {
+    const v = Number(this.query('secs')) || Number(this.props.secs) || 1800
+    return Math.max(5, Math.min(3 * 3600, Math.round(v)))
+  }
+
+  st() {
+    const base = { loud: false, tab: 'home', chat: false, prev: '', navN: 0, kick: '', kickN: 0, mode: 'home', heard: 0, say: '', sayOn: false, bubs: [], badge: 0, badgeK: 0, hitN: 0, fresh: '', glowN: 0, toast: '', tst: false, sent: '', day: 23, rev: 0, fLeft: null, fPaused: false, fPause: 0, fDone: false, fQuiet: false, fHold: false, cText: '', cvOn: false, tray: false, ckb: false }
+    const demos = {
+      book: { tab: 'book' },
+      focus: { tab: 'focus', fLeft: this.total() - 18, fQuiet: true },
+      pause: { tab: 'focus', fLeft: this.total() - 18, fPaused: true, fPause: 7 },
+      chat: { chat: true },
+      voice: { mode: 'voice', heard: 26 },
+      got: { bubs: [{ id: 1, x: '收到～帮老大记了 3 件：明天 15:00 和沛杰聊首页，一个想法，咖啡 23 元' }], badge: 3, glowN: 1 },
+      stack: { bubs: [{ id: 1, x: '记下啦～今天 12:00 吃饭，到点咪叫你' }, { id: 2, x: '记下啦～今天 20:00 买药，到点咪叫你' }, { id: 3, x: '喝水记上啦，今天第 4 杯' }], badge: 2, glowN: 1 },
+      noted: { badge: 3, fresh: '明天 15:00 和沛杰聊首页 等 3 件' },
+    }
+    if (this.isStill()) return Object.assign(base, demos[this.props.demo] || {})
+    return Object.assign(base, this.state || {})
+  }
+
+  page() { return this.st().tab }
+
+  timers() { if (!this._tm) this._tm = {}; return this._tm }
+  stop(k) { const t = this.timers(); if (t[k]) { clearTimeout(t[k]); clearInterval(t[k]); t[k] = null } }
+  componentWillUnmount() { const t = this.timers(); for (const k in t) this.stop(k) }
+  componentDidMount() { this.after() }
+  componentDidUpdate() { this.after() }
+
+  // 每次画面更新以后：对话滚到最底下，两段视频该放的放、该停的停
+  after() {
+    if (this._needScroll && this._msgs) { this._msgs.scrollTop = this._msgs.scrollHeight; this._needScroll = false }
+    if (this._tlTop && this._tl) { this._tl.scrollTop = 0; this._tlTop = false }
+    if (this.isStill()) return
+    const s = this.st()
+    const p = this.page()
+    const on = (k) => p === k || s.prev === k
+    this.playIf(this._vid, on('home') && !s.chat)
+    this.playIf(this._fv, on('focus') && !s.fPaused && !s.fDone)
+  }
+
+  playIf(v, yes) {
+    if (!v) return
+    if (yes) { if (v.paused) { try { const r = v.play(); if (r && r.catch) r.catch(() => {}) } catch (e) {} } }
+    else if (!v.paused) v.pause()
+  }
+
+  // ---------- 预置的内容：本子里的事、对话里的话（示范数据） ----------
+  D() {
+    if (this._d) return this._d
+    let seq = 0
+    const T = (t, n, o) => Object.assign({ id: 'i' + (seq += 1), t, n }, o || {})
+    this._d = {
+      goals: [
+        { n: '完成任意3个任务', w: '33.4%', label: '1/3' },
+        { n: '今年存5万', w: '24.7%', label: '12345.5/50000 元' },
+        { n: '坚持早起7天', w: '71.4%', label: '5/7', dim: true },
+      ],
+      days: {
+        20: [T('08:00', '吃药', { done: 1, rep: 1 }), T('19:00', '健身', { done: 1 }), T('20:00', '睡前阅读', { done: 1, rep: 1 })],
+        21: [T('全天', '洗床单', { done: 1 }), T('08:00', '吃药', { done: 1, rep: 1 }), T('20:00', '睡前阅读', { done: 1, rep: 1 })],
+        22: [T('08:00', '吃药', { done: 1, rep: 1 }), T('10:30', '大扫除', { done: 1 }), T('14:00', '和妈妈视频', { done: 1 }), T('16:30', '买菜', { done: 1 }), T('20:00', '睡前阅读', { rep: 1 })],
+        23: [
+          T('全天', '给妈妈打电话'), T('全天', '买牛奶和面包'), T('全天', '预约下周牙医'), T('全天', '整理书桌', { done: 1 }),
+          T('07:30', '早起打卡', { done: 1, rep: 1 }),
+          T('09:00', '团队站会'), T('09:30', '专注了5min 团队站会', { rec: 1 }), T('09:35', '专注了10min 团队站会', { rec: 1 }),
+          T('14:00', '完成设计评审文档'), T('14:00', '整理会议纪要', { done: 1 }), T('14:30', '专注了25min 完成设计评审文档', { rec: 1 }),
+          T('19:30', '取快递'), T('20:00', '睡前阅读', { rep: 1 }), T('21:30', '交周报'),
+        ],
+        24: [T('全天', '交电费'), T('08:00', '吃药', { rep: 1 }), T('10:00', '周会'), T('15:30', '看牙医'), T('20:00', '睡前阅读', { rep: 1 })],
+        25: [T('全天', '小林生日'), T('08:00', '吃药', { rep: 1 }), T('18:00', '取蛋糕'), T('20:00', '睡前阅读', { rep: 1 })],
+        26: [T('08:00', '吃药', { rep: 1 }), T('20:00', '睡前阅读', { rep: 1 })],
+      },
+      // 对话里咪说过的话
+      msgs: [
+        { k: 'day', t: '18:50' },
+        { k: 'cat', x: '今晚 21:30 要交周报，咪先帮你把标题写好了' },
+        { k: 'me', x: '知道啦' },
+        { k: 'day', t: '19:05' },
+        { k: 'cat', x: '睡前阅读咪帮你放在 20:00 了' },
+        { k: 'stk', s: 'work' },
+        { k: 'day', t: '19:20' },
+        { k: 'cat', x: '老大，还有 10 分钟要去拿快递啦' },
+        { k: 'ask', opts: ['中午12点提醒我吃饭', '晚上20点提醒我买药', '小咪我喝水了'] },
+      ],
+      water: 3,
+      seq: () => (seq += 1),
+    }
+    return this._d
+  }
+
+  key(t) { return t === '全天' ? '00:00' : t }
+
+  // 记一件：要做的事进对应那天；想法、花的钱记在今天现在这个时间
+  addItem(it) {
+    const D = this.D()
+    const d = it.kind === 'task' ? it.d : 23
+    if (!D.days[d]) D.days[d] = []
+    if (it.kind === 'task') D.days[d].push({ id: 'i' + D.seq(), t: it.t || '全天', n: it.n, fresh: 1 })
+    else D.days[d].push({ id: 'i' + D.seq(), t: '19:21', n: it.n, note: 1, tag: it.kind === 'cost' ? '记账' : '想法', fresh: 1 })
+  }
+
+  // 一段话里可能有好几件事：按句号拆开，一句一句认（提醒 / 想法 / 花了多少钱）
+  digest(text) {
+    const out = []
+    String(text || '').split(/[。；;！!？?\n]+/).map((x) => x.trim()).filter(Boolean).forEach((seg) => {
+      let m
+      if ((m = /^(.*?)(?:一共)?(?:花了|花|付了|用了)\s*(\d+(?:\.\d+)?)\s*(?:元|块)/.exec(seg))) {
+        const what = m[1].replace(/^(刚刚|刚才|今天|我|买)+/, '').replace(/[，,\s]+$/, '') || '花销'
+        out.push({ kind: 'cost', n: what + ' ' + m[2] + ' 元', brief: what + ' ' + m[2] + ' 元', when: '记账' })
+        return
+      }
+      if (/想法|灵感|点子|备忘|记一下/.test(seg)) {
+        const n = seg.replace(/^.*?(想法|灵感|点子|备忘|记一下)[，,：:\s]*/, '').trim() || seg
+        out.push({ kind: 'idea', n: n.slice(0, 16), brief: '一个想法', when: '想法' })
+        return
+      }
+      const r = this.parse(seg)
+      if (r.isTask) out.push({ kind: 'task', d: r.d, t: r.t, n: r.n, dayTxt: r.dayTxt, when: r.when, brief: r.when + ' ' + r.n })
+    })
+    return out
+  }
+
+  // 把一句话拆成「哪天、几点、什么事」（照 1.6 对话页的写法）
+  parse(text) {
+    const raw = String(text || '').trim()
+    let rest = raw
+    let off = 0
+    let dayTxt = '今天'
+    let hasDay = false
+    const take = (re) => { const m = re.exec(rest); if (m) rest = rest.replace(m[0], ' '); return m }
+    let m
+    if ((m = take(/大后天/))) { off = 3; dayTxt = '大后天'; hasDay = true }
+    else if ((m = take(/后天/))) { off = 2; dayTxt = '后天'; hasDay = true }
+    else if ((m = take(/明天|明早|明晚/))) { off = 1; dayTxt = '明天'; hasDay = true; if (m[0] === '明早') rest = '早上 ' + rest; if (m[0] === '明晚') rest = '晚上 ' + rest }
+    else if ((m = take(/今天|今晚/))) { hasDay = true; if (m[0] === '今晚') rest = '晚上 ' + rest }
+    else if ((m = take(/(下)?(?:周|星期)([一二三四五六日天])/))) { const k = '一二三四五六日天'.indexOf(m[2]); off = Math.min(k, 6) + (m[1] ? 7 : 0); dayTxt = (m[1] ? '下' : '') + '周' + m[2]; hasDay = true }
+    let h = -1
+    let mi = 0
+    if ((m = take(/(\d{1,2})\s*[:：]\s*(\d{2})/))) { h = Number(m[1]); mi = Number(m[2]) }
+    else if ((m = take(/(\d{1,2}|[一二两三四五六七八九十]{1,3})\s*点\s*(半|一刻|(\d{1,2})\s*分?)?/))) {
+      const cn = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12 }
+      h = /\d/.test(m[1]) ? Number(m[1]) : (cn[m[1]] || -1)
+      mi = m[2] === '半' ? 30 : m[2] === '一刻' ? 15 : m[3] ? Number(m[3]) : 0
+    }
+    const pm = /下午|晚上|傍晚/.exec(rest)
+    const noon = /中午/.exec(rest)
+    const am = /早上|上午|早晨/.exec(rest)
+    if (h >= 0) {
+      if (pm && h < 12) h += 12
+      else if (noon && h < 6) h += 12
+      else if (!am && h >= 1 && h <= 6) h += 12
+    } else if (pm) h = /晚上/.test(pm[0]) ? 20 : /傍晚/.test(pm[0]) ? 18 : 14
+    else if (noon) h = 12
+    else if (am) h = 9
+    rest = rest.replace(/下午|晚上|傍晚|中午|早上|上午|早晨/g, ' ')
+    let n = rest.replace(/^[\s，,。]*/, '').replace(/^(小咪|咪)[\s，,]*/, '').replace(/^(提醒我|提醒|记得|帮我|我要|要|去)/, '').replace(/[，,\s]*(记得)?提醒(我)?(一下)?$/, '').replace(/[\s，,。！!]+/g, ' ').trim()
+    if (!n) n = raw
+    if (n.length > 14) n = n.slice(0, 14)
+    const t = h >= 0 && h < 24 ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : ''
+    const isTask = Boolean(t) || hasDay || /提醒|记得|别忘|开会|交|买|取|约/.test(raw)
+    return { d: 23 + off, t, n, dayTxt, when: dayTxt + (t ? ' ' + t : ''), isTask }
+  }
+
+  left(day) {
+    return (this.D().days[day] || []).filter((x) => !x.rec && !x.note && !x.done).sort((a, b) => this.key(a.t).localeCompare(this.key(b.t))).map((x) => [x.t, x.n])
+  }
+
+  // 咪怎么回一句话：返回要放进对话里的几条，和小屋左上角显示的那一句
+  respond(text) {
+    const D = this.D()
+    if (/喝水了|喝了水|喝过水|喝完水/.test(text)) {
+      D.water += 1
+      const say = '喝水记上啦，今天第 ' + D.water + ' 杯'
+      return { say, out: [{ k: 'cat', x: say }, { k: 'stk', s: 'happy' }] }
+    }
+    if (/还剩|今天.*(什么|啥|哪些)|安排/.test(text)) {
+      const L = this.left(23)
+      const say = '今天还剩 ' + L.length + ' 件，咪帮你排好了'
+      return { say, out: [{ k: 'cat', x: say }, { k: 'list', rows: L.slice(0, 6) }] }
+    }
+    const items = this.digest(text)
+    if (items.length) {
+      items.forEach((it) => this.addItem(it))
+      const one = items[0]
+      const say = items.length > 1
+        ? '收到～帮老大记了 ' + items.length + ' 件：' + items.map((it) => it.brief).join('，')
+        : (one.kind === 'task' ? '记下啦～' + one.when + ' ' + one.n + (one.t ? '，到点咪叫你' : '，咪帮你记着') : (one.kind === 'cost' ? '记上啦，' + one.n : '这个想法咪帮你收好了'))
+      const cards = items.map((it) => ({ k: 'task', tt: it.kind === 'task' ? (it.t || '全天') : '', tn: it.n, tday: it.kind === 'task' ? '记到「咪的本子」 · ' + it.dayTxt : (it.kind === 'cost' ? '记了一笔账' : '收进想法里'), d: it.kind === 'task' ? it.d : 23 }))
+      return { say, items, out: [{ k: 'cat', x: say }].concat(cards) }
+    }
+    if (/你好|在吗|在不在|咪|喵|hi|hello/i.test(text)) return { say: '在呢！刚刚在窗边看云', out: [{ k: 'cat', x: '在呢！刚刚在窗边看云' }, { k: 'stk', s: 'cute' }] }
+    if (/累|烦|难过|不想/.test(text)) return { say: '辛苦了老大，先歇一会儿，咪陪着你', out: [{ k: 'cat', x: '辛苦了老大，先歇一会儿，咪陪着你' }, { k: 'stk', s: 'moved' }] }
+    const say = '唔…这句咪没太懂。说「几点提醒我做什么」，咪就帮你记下'
+    return { say, out: [{ k: 'cat', x: say }] }
+  }
+
+  stamp() {
+    const M = this.D().msgs
+    if (!this._stamped) { this._stamped = true; M.push({ k: 'day', t: '22:05' }) }
+    return M
+  }
+
+  bump() { this._needScroll = true; this.setState({ rev: (this.st().rev + 1) % 99999 }) }
+
+  // ---------- 小屋 ----------
+  setVid(el) {
+    this._vid = el
+    if (!el || el._ready) return
+    el._ready = true
+    el.muted = true; el.defaultMuted = true; el.loop = true; el.playsInline = true
+    el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
+    el.preload = 'auto'
+    el.poster = './assets/house2-poster.jpg'
+    el.src = './assets/house2-loop.mp4'
+    this.after()
+  }
+
+  // 专注页的视频：是一段手机录屏，画面放大一点、往上挪一点，把顶上的状态栏、右上的叉和右下的图标裁到屏幕外面
+  setFVid(el) {
+    this._fv = el
+    if (!el || el._ready) return
+    el._ready = true
+    el.muted = true; el.defaultMuted = true; el.loop = true; el.playsInline = true
+    el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
+    el.preload = 'auto'
+    el.addEventListener('playing', () => { if (!this._dip) el.style.opacity = '1' })
+    el.src = './assets/focus-loop.mp4'
+    this.after()
+  }
+
+  // 视频放到头会跳回开头：跳之前先暗下去，回到开头再亮起来，接缝就不显眼
+  loopDip() {
+    const v = this._fv
+    if (!v || !v.duration || v.paused) return
+    const near = v.currentTime > v.duration - 0.5
+    if (near !== Boolean(this._dip)) { this._dip = near; v.style.opacity = near ? '0' : '1' }
+  }
+
+  // 换页：旧的一页留在底下不动，新的一页在它上面慢慢显出来（照 Somo 的过场）
+  go(patch) {
+    const s = this.st()
+    const from = s.tab
+    const to = patch.tab || s.tab
+    const next = Object.assign({}, patch)
+    if (to !== from) {
+      this.stop('pv')
+      next.prev = from
+      next.navN = s.navN + 1
+      this.timers().pv = setTimeout(() => this.setState({ prev: '' }), 900)
+      if (to === 'book') this._tlTop = true
+      if (from === 'book') { const days = this.D().days; for (const k in days) days[k].forEach((x) => { x.fresh = 0 }) }
+    }
+    this.setState(next)
+    if (to === 'focus' && from !== 'focus') this.focusEnter()
+  }
+
+  goTab(tab) {
+    this.stop('kick')
+    const patch = { tab, chat: false, mode: 'home', bubs: this.clearBubs(), tray: false, cvOn: false, ckb: false, kick: tab, kickN: this.st().kickN + 1 }
+    if (tab === 'book') Object.assign(patch, { badge: 0, fresh: '' })
+    this.go(patch)
+    this.timers().kick = setTimeout(() => this.setState({ kick: '' }), 900)
+  }
+
+  toast(msg) {
+    this.stop('toast')
+    this.setState({ toast: msg, tst: true })
+    this.timers().toast = setTimeout(() => this.setState({ tst: false }), 1800)
+  }
+
+  // 对话页从底下升上来；往下拖或者点左上角的小箭头收回去
+  openChat() { this._needScroll = true; this.setState({ chat: true, bubs: this.clearBubs(), tst: false }) }
+  closeChat() { if (this._cin) this._cin.blur(); this.setState({ chat: false, tray: false, cvOn: false, ckb: false }) }
+
+  dragStart(y, x, target) {
+    this._cd = null
+    if (!this.st().chat || !target || !target.closest) return
+    if (target.closest('.c2-chips, .c2-tray, .c2-bar, button')) return
+    if (target.closest('.c2-msgs') && this._msgs && this._msgs.scrollTop > 0) return
+    this._cd = { y, x, dy: 0, on: false }
+  }
+
+  dragMove(y, x) {
+    const g = this._cd
+    if (!g) return
+    const dy = y - g.y
+    const dx = x - g.x
+    if (!g.on) {
+      if (dy > 10 && dy > Math.abs(dx) * 1.3) g.on = true
+      else { if (dy < -8 || Math.abs(dx) > 16) this._cd = null; return }
+    }
+    g.dy = Math.max(0, dy)
+    const c = this._chat
+    if (c) { c.style.transition = 'none'; c.style.transform = 'translateY(' + g.dy.toFixed(1) + 'px)' }
+  }
+
+  dragEnd() {
+    const g = this._cd
+    this._cd = null
+    if (!g || !g.on) return
+    const c = this._chat
+    if (c) { c.style.transition = ''; c.style.transform = '' }
+    if (g.dy > 90) this.closeChat()
+  }
+
+  // 发出去的那一声：很轻的一下「咻」
+  ping() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return
+      if (!this._ac) this._ac = new AC()
+      const ac = this._ac
+      if (ac.state === 'suspended') ac.resume()
+      const t = ac.currentTime + 0.01
+      const g = ac.createGain()
+      g.connect(ac.destination)
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.03)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24)
+      const o = ac.createOscillator()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(520, t)
+      o.frequency.exponentialRampToValueAtTime(1040, t + 0.13)
+      o.connect(g)
+      o.start(t)
+      o.stop(t + 0.26)
+    } catch (e) {}
+  }
+
+  startVoice() {
+    this.timers().hold = null
+    this.setState({ mode: 'voice', heard: 0, tst: false })
+    const n = this.voiceLine().length
+    this.timers().talk = setInterval(() => {
+      const h = this.st().heard
+      if (h < n) this.setState({ heard: h + 1 })
+    }, 85)
+    this.timers().full = setTimeout(() => this.endVoice(), 6500)
+  }
+
+  endVoice() {
+    this.stop('talk'); this.stop('full')
+    const h = this.st().heard
+    if (h < 2) { this.setState({ mode: 'home', heard: 0 }); this.toast('按久一点，咪才听得清'); return }
+    this.send(this.voiceLine().slice(0, h), true)
+  }
+
+  // 在小屋里发一句：响一声，屏幕那边的光亮一下，0.75 秒后咪头上冒出回话。
+  // 连着发的话，回话一条压一条往上堆（最多看得见 4 条），每条停一会儿自己淡掉。
+  // 记下了事情，本子图标右上角直接加数，左上角多一条「刚记下」。
+  send(line, viaVoice) {
+    this.stop('s1')
+    const M = this.stamp()
+    const r = this.respond(line)
+    M.push({ k: 'me', x: line })
+    r.out.forEach((x) => M.push(x))
+    this._needScroll = true
+    this.ping()
+    const s0 = this.st()
+    this.setState({ mode: viaVoice ? 'send' : 'home', sent: viaVoice ? line : '', heard: 0, glowN: s0.glowN + 1 })
+    if (viaVoice) this.timers().s1 = setTimeout(() => this.setState({ mode: 'home' }), 520)
+    const items = r.items || []
+    this._bid = (this._bid || 0) + 1
+    const id = this._bid
+    this.timers()['bi' + id] = setTimeout(() => {
+      const s = this.st()
+      let list = s.bubs.concat([{ id, x: r.say }])
+      const live = list.filter((b) => !b.out)
+      if (live.length > 4) { const old = live[0]; list = list.map((b) => (b === old ? Object.assign({}, b, { out: true }) : b)); this.timers()['bx' + old.id] = setTimeout(() => this.dropBub(old.id), 600) }
+      const patch = { bubs: list }
+      if (items.length) {
+        const one = items[0]
+        Object.assign(patch, { badge: s.badge + items.length, badgeK: s.badgeK + 1, hitN: s.hitN + 1, fresh: (one.kind === 'task' ? one.when + ' ' : '') + one.n + (items.length > 1 ? ' 等 ' + items.length + ' 件' : '') })
+        this.stop('s5'); this.timers().s5 = setTimeout(() => this.setState({ fresh: '' }), 9000)
+      }
+      this.setState(patch)
+      const life = items.length > 1 ? 6500 : 5200
+      this.timers()['bo' + id] = setTimeout(() => {
+        this.setState({ bubs: this.st().bubs.map((b) => (b.id === id ? Object.assign({}, b, { out: true }) : b)) })
+        this.timers()['bx' + id] = setTimeout(() => this.dropBub(id), 600)
+      }, life)
+    }, 750)
+  }
+
+  dropBub(id) { this.setState({ bubs: this.st().bubs.filter((b) => b.id !== id) }) }
+  clearBubs() { const t = this.timers(); for (const k in t) if (/^b[iox]\d/.test(k)) this.stop(k); return [] }
+
+  // ---------- 对话 ----------
+  cSend(text) {
+    const M = this.stamp()
+    M.push({ k: 'me', x: text })
+    this.ping()
+    this.setState({ cText: '', tray: false })
+    this.reply(() => {
+      const r = this.respond(text)
+      r.out.forEach((x) => M.push(x))
+      if (r.items && r.items.length) this.setState({ badge: this.st().badge + r.items.length, badgeK: this.st().badgeK + 1 })
+    })
+  }
+
+  cSticker(k) {
+    const M = this.stamp()
+    M.push({ k: 'mestk', s: k })
+    this.setState({ tray: false })
+    this.reply(() => {
+      const back = ['happy', 'cute', 'moved', 'fish', 'cool'].filter((x) => x !== k)
+      M.push({ k: 'cat', x: ['嘿嘿', '收到了喵', '老大今天也很好看', '咪也想你了'][M.length % 4] }, { k: 'stk', s: back[M.length % back.length] })
+    })
+  }
+
+  untype() { const M = this.D().msgs; for (let i = M.length - 1; i >= 0; i -= 1) if (M[i].k === 'typing') M.splice(i, 1) }
+
+  reply(fn) {
+    this.untype()
+    this.D().msgs.push({ k: 'typing' })
+    this.bump()
+    this.stop('rp')
+    this.timers().rp = setTimeout(() => { this.untype(); fn(); this.bump() }, 800)
+  }
+
+  cvToggle() {
+    if (this.st().cvOn) { this.stop('cv'); this.setState({ cvOn: false }); return }
+    const L = ['今天还剩什么', '明天早上八点叫我起床', '周五晚上七点和小林吃饭']
+    const p = L[(this._cvp || 0) % L.length]
+    this._cvp = (this._cvp || 0) + 1
+    let i = 0
+    this.setState({ cvOn: true, cText: '', tray: false })
+    this.stop('cv')
+    this.timers().cv = setInterval(() => {
+      i += 1
+      if (i > p.length) { this.stop('cv'); this.setState({ cvOn: false }); return }
+      this.setState({ cText: p.slice(0, i) })
+    }, 130)
+  }
+
+  // ---------- 专注 ----------
+  focusEnter() {
+    const s = this.st()
+    if (!this._fEnd || s.fDone) this.focusStart()
+    this.quiet(2600)
+  }
+
+  focusStart() {
+    const n = this.total()
+    this._fEnd = Date.now() + n * 1000
+    this.stop('ft')
+    this.setState({ fLeft: n, fPaused: false, fDone: false, fPause: 0, fHold: false })
+    this.timers().ft = setInterval(() => this.focusTick(), 100)
+  }
+
+  focusTick() {
+    const s = this.st()
+    this.loopDip()
+    if (s.fDone) return
+    if (s.fPaused) { const p = Math.floor((Date.now() - this._fPauseAt) / 1000); if (p !== s.fPause) this.setState({ fPause: p }); return }
+    const left = Math.max(0, Math.ceil((this._fEnd - Date.now()) / 1000))
+    if (left !== s.fLeft) this.setState(left === 0 ? { fLeft: 0, fDone: true } : { fLeft: left })
+  }
+
+  focusPause() {
+    this._fPauseAt = Date.now()
+    this._fRemain = this._fEnd - Date.now()
+    this.setState({ fPaused: true, fPause: 0, fHold: false })
+  }
+
+  focusResume() {
+    this._fEnd = Date.now() + this._fRemain
+    this.setState({ fPaused: false })
+    this.quiet(1400)
+  }
+
+  focusQuit() {
+    this.stop('ft'); this.stop('fq')
+    this._fEnd = 0
+    this.goTab('home')
+    this.timers().fz = setTimeout(() => this.setState({ fPaused: false, fDone: false, fLeft: null }), 900)
+  }
+
+  // 专注时导航栏先露一会儿再自己收起来，画面里只留时间
+  quiet(ms) {
+    this.stop('fq')
+    this.setState({ fQuiet: false })
+    this.timers().fq = setTimeout(() => this.setState({ fQuiet: true }), ms)
+  }
+
+  mmss(n) { const v = Math.max(0, Math.round(n || 0)); return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0') }
+
+  H() {
+    if (this._H) return this._H
+    const live = (fn) => (e) => { if (!this.isStill()) fn(e) }
+    const quick = (line) => live(() => { if (this.st().mode === 'home') this.send(line) })
+    this._H = {
+      refVid: (el) => this.setVid(el),
+      refFVid: (el) => this.setFVid(el),
+      refMsgs: (el) => { this._msgs = el },
+      refTl: (el) => { this._tl = el },
+      toggleLoud: live(() => {
+        const loud = !this.st().loud
+        if (this._vid) this._vid.muted = !loud
+        this.setState({ loud })
+      }),
+      q0: quick('中午12点提醒我吃饭'), q1: quick('晚上20点提醒我买药'), q2: quick('小咪我喝水了'),
+      tabBook: live(() => this.goTab('book')),
+      tabHome: live(() => this.goTab('home')),
+      tabFocus: live(() => this.goTab('focus')),
+      noMenu: (e) => e.preventDefault(),
+      // 右下的圆钮：点一下，对话页从底下升上来；按住不放是说话
+      down: live(() => {
+        const m = this.st().mode
+        if (m === 'home') this.timers().hold = setTimeout(() => this.startVoice(), 350)
+      }),
+      up: live(() => {
+        const m = this.st().mode
+        if (this.timers().hold) { this.stop('hold'); if (m === 'home') this.openChat(); return }
+        if (m === 'voice') this.endVoice()
+      }),
+      leave: live(() => {
+        if (this.timers().hold) { this.stop('hold'); return }
+        if (this.st().mode === 'voice') this.endVoice()
+      }),
+      keyTap: live((e) => { if (e.detail === 0 && this.st().mode === 'home') this.openChat() }),
+      // 对话：往下拖收起来（手指用触摸事件，鼠标用指针事件）
+      refChat: (el) => { this._chat = el },
+      refCin: (el) => { this._cin = el },
+      closeChat: live(() => this.closeChat()),
+      chatBook: live(() => this.goTab('book')),
+      cDown: live((e) => { if (e.pointerType !== 'touch') this.dragStart(e.clientY, e.clientX, e.target) }),
+      cMove: live((e) => { if (e.pointerType !== 'touch') this.dragMove(e.clientY, e.clientX) }),
+      cUp: live((e) => { if (e.pointerType !== 'touch') this.dragEnd() }),
+      cTStart: live((e) => { const t = e.touches && e.touches[0]; if (t) this.dragStart(t.clientY, t.clientX, e.target) }),
+      cTMove: live((e) => { const t = e.touches && e.touches[0]; if (t) this.dragMove(t.clientY, t.clientX) }),
+      cTEnd: live(() => this.dragEnd()),
+      onC: live((e) => this.setState({ cText: e.target.value })),
+      onCKey: live((e) => {
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); const t = (this.st().cText || '').trim(); if (t) this.cSend(t) }
+      }),
+      cFocus: live(() => { let coarse = false; try { coarse = window.matchMedia('(pointer: coarse)').matches } catch (e) {} if (coarse) { this._needScroll = true; this.setState({ ckb: true }) } }),
+      cBlur: live(() => this.setState({ ckb: false })),
+      sendC: live(() => { const s = this.st(); const t = (s.cText || '').trim(); if (s.cvOn || !t) this.cvToggle(); else this.cSend(t) }),
+      chip0: live(() => this.cSend('中午12点提醒我吃饭')), chip1: live(() => this.cSend('今天还剩什么')), chip2: live(() => this.cSend('小咪我喝水了')),
+      toggleTray: live(() => { this._needScroll = true; this.setState({ tray: !this.st().tray }) }),
+      // 专注：轻点一下把导航栏叫出来，按住 0.65 秒暂停
+      fDown: live(() => {
+        const s = this.st()
+        if (s.fPaused || s.fDone) return
+        this._fTap = true
+        this.setState({ fHold: true })
+        this.timers().fh = setTimeout(() => { this._fTap = false; this.timers().fh = null; this.focusPause() }, 650)
+      }),
+      fUp: live(() => {
+        if (this.timers().fh) { this.stop('fh'); this.setState({ fHold: false }); if (this._fTap) this.quiet(3200) }
+        this._fTap = false
+      }),
+      fLeave: live(() => {
+        if (this.timers().fh) { this.stop('fh'); this.setState({ fHold: false }) }
+        this._fTap = false
+      }),
+      fQuit: live(() => this.focusQuit()),
+      fGo: live(() => { if (this.st().fDone) { this.focusStart(); this.quiet(1400) } else this.focusResume() }),
+    }
+    return this._H
+  }
+
+  renderVals() {
+    const s = this.st()
+    const D = this.D()
+    const live = !this.isStill()
+    const p = this.page()
+    const cls = [s.bubs.filter((b) => !b.out).length > 1 ? 'many' : '', 'tone-' + this.tone(), 'p-' + p, s.chat ? 'c-open' : '', s.tab === 'home' ? '' : 'away', s.loud ? 'loud' : '', 'm-' + s.mode,  s.glowN ? (s.glowN % 2 ? 'gl-a' : 'gl-b') : '', s.tst ? 'tst' : '', s.fQuiet ? 'f-quiet' : '', s.fPaused ? 'f-paused' : '', s.fDone ? 'f-done' : '', s.fHold ? 'f-hold' : '', live ? '' : 'still'].join(' ')
+    const pg = (k, extra) => 'pg pg-' + k + (p === k ? ' cur' + (s.navN ? ' fade' : '') : (s.prev === k ? ' prev' : '')) + (extra || '')
+    // 左上角：接下来要做的几件（今天、还没做、时间在现在之后），半小时以内的在时间后面写上「几分钟后」
+    const NOW = 19 * 60 + 20
+    const later = (D.days[23] || []).filter((x) => !x.rec && !x.note && !x.done && /^\d\d:\d\d$/.test(x.t) && Number(x.t.slice(0, 2)) * 60 + Number(x.t.slice(3)) > NOW)
+      .sort((a, b) => a.t.localeCompare(b.t)).slice(0, 2).map((x) => {
+        const gap = Number(x.t.slice(0, 2)) * 60 + Number(x.t.slice(3)) - NOW
+        const tag = gap <= 30 ? (gap === 30 ? '半小时后' : gap + ' 分钟后') : ''
+        return { t: x.t + (tag ? ' · ' + tag : ''), n: x.n }
+      })
+    const nc = (k) => (s.tab === k ? 'on' : '') + (s.kick === k ? (s.kickN % 2 ? ' ka' : ' kb') : '') + (k === 'book' && s.hitN ? (s.hitN % 2 ? ' ha' : ' hb') : '')
+
+    // 本子：一天的事按时间排，全天的在最前
+    const day = s.day
+    const items = (D.days[day] || []).slice().sort((a, b) => this.key(a.t).localeCompare(this.key(b.t)))
+    const rows = []
+    let last = null
+    items.forEach((it) => {
+      if (it.t !== last) {
+        last = it.t
+        const g = items.filter((x) => x.t === it.t)
+        const todo = g.filter((x) => !x.rec && !x.note)
+        rows.push({ isT: true, t: it.t, cls: 'tl-t' + (todo.length === 0 ? ' rec' : (todo.every((x) => x.done) ? ' dim' : '')) })
+      }
+      if (it.rec) rows.push({ isR: true, n: it.n })
+      else if (it.note) rows.push({ isN: true, n: it.n, tag: it.tag, cls: 'tl-c tl-n' + (it.fresh ? ' new' : '') })
+      else rows.push({ isC: true, n: it.n, rep: Boolean(it.rep), cls: 'tl-c' + (it.done ? ' done' : '') + (it.fresh ? ' new' : ''), d1: String(Math.floor(day / 10)), d2: String(day % 10), aria: it.done ? '已经做完，点一下取消' : '点一下，做完了', tap: () => { if (live) { it.done = !it.done; this.bump() } } })
+    })
+    const W = ['五', '六', '日', '一', '二', '三', '四']
+    const week = W.map((w, i) => ({ w, d: 20 + i, cls: 'tl-d' + (day === 20 + i ? ' on' : '') + ((D.days[20 + i] || []).some((x) => x.fresh) ? ' dot' : ''), aria: '11 月 ' + (20 + i) + ' 日', tap: () => { if (live) this.setState({ day: 20 + i }) } }))
+
+    // 对话
+    const has = Boolean((s.cText || '').trim())
+    const msgs = D.msgs.map((m, i) => ({
+      isDay: m.k === 'day', isMe: m.k === 'me', isMeStk: m.k === 'mestk', isCat: m.k === 'cat', isStk: m.k === 'stk',
+      isTask: m.k === 'task', isList: m.k === 'list', isAsk: m.k === 'ask' && !m.used, isTyping: m.k === 'typing',
+      t: m.t || '', x: m.x || '', stkCls: 'c2-stk c2-stk-' + (m.s || 'cute'),
+      tt: m.tt || '', tn: m.tn || '', tday: m.tday || '',
+      rows: (m.rows || []).map((r) => ({ t: r[0], n: r[1] })),
+      opts: (m.opts || []).map((o) => ({ o, tap: () => { if (live && !m.used) { m.used = true; this.cSend(o) } } })),
+      book: () => { if (live) { this.setState({ day: m.d >= 20 && m.d <= 26 ? m.d : 23 }); this.goTab('book') } },
+    }))
+    const ST = ['cute', 'happy', 'moved', 'phone', 'books', 'fish', 'cool', 'sleepy', 'pen', 'clean']
+
+    // 专注
+    const total = this.total()
+    const fLeft = s.fLeft === null ? total : s.fLeft
+    const mins = Math.max(1, Math.round(total / 60))
+    const span = total >= 60 ? mins + ' 分钟' : total + ' 秒'
+
+    return Object.assign({
+      bookCls: nc('book'), homeCls: nc('home'), focusCls: nc('focus'),
+      cls,
+      pgHome: pg('home'), pgBook: pg('book'), pgFocus: pg('focus'), pgChat: 'pg-chat' + (s.ckb ? ' kb' : ''),
+      heard: this.voiceLine().slice(0, s.heard),
+      sent: s.sent,
+      toast: s.toast,
+      live,
+      loud: s.loud, notLoud: !s.loud,
+      volLabel: s.loud ? '关掉小屋的声音' : '打开小屋的声音',
+      later: s.fresh ? later.slice(0, 1) : later,   // 多出「刚记下」那条时，下面只留一条，免得被咪的气泡压到
+      hasFresh: Boolean(s.fresh), freshTxt: s.fresh,
+      bubs: (() => { const L = s.bubs; const live = L.filter((b) => !b.out); const last = live[live.length - 1]; return L.map((b) => ({ x: b.x, cls: 'h2-bw' + (b.out ? ' out' : b === last ? ' tip' : ' old') })) })(),
+      bubsCls: '',
+      bookAria: '咪的本子' + (s.badge > 0 ? '，有 ' + s.badge + ' 件新记下的事' : ''),
+      hasBadge: s.badge > 0, badge: s.badge > 9 ? '9+' : String(s.badge), bdgCls: 'h2-bdg' + (s.badgeK ? (s.badgeK % 2 ? ' ba' : ' bb') : ''),
+      goals: D.goals.map((g) => ({ n: g.n, w: g.w, label: g.label, cls: 'tl-g' + (g.dim ? ' dim' : '') })),
+      week, rows, noRows: rows.length === 0,
+      msgs, cText: s.cText, tray: s.tray,
+      stks: ST.map((k) => ({ cls: 'c2-stk c2-stk-' + k, tap: () => { if (live) this.cSticker(k) } })),
+      stkBtnCls: 'c2-chip' + (s.tray ? ' on' : ''),
+      cbarCls: 'c2-bar' + (s.cvOn ? ' listen' : ''),
+      cSendCls: 'c2-send' + (s.cvOn ? ' listen' : (has ? ' on' : '')),
+      cSendAria: s.cvOn ? '正在听，点一下停' : (has ? '发送' : '点击说话'),
+      cHolder: s.cvOn ? '正在听…' : '跟咪说点什么',
+      fTime: this.mmss(fLeft),
+      fSub: '这一轮 ' + span + '，咪陪着你',
+      fShK: s.fDone ? '这一轮结束啦' : '暂停中 · 已停 ' + this.mmss(s.fPause),
+      fShT: s.fDone ? span : '还剩 ' + this.mmss(fLeft),
+      fQuitTxt: s.fDone ? '回到小屋' : '结束专注',
+      fGoTxt: s.fDone ? '再来一轮' : '继续专注',
+    }, this.H())
+  }
+}
+</script>
+</body>
+</html>

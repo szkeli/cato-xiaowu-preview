@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>东南西北 · 带咪出门</title>
+<script src="./assets/three-r160.min.js"></script>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.fd{position:relative;width:390px;height:848px;overflow:hidden;color:#5B4636;font-family:'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:#C99A6B}
+.fd *{box-sizing:border-box}
+.fd button{font-family:inherit;cursor:pointer;border:0;-webkit-touch-callout:none}
+.fd-desk{position:absolute;inset:0;background-size:cover;background-position:center}
+.fd-desk::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 42%,rgba(255,240,220,0) 40%,rgba(60,30,10,.28) 100%)}
+.fd-gl{position:absolute;inset:0;touch-action:none}
+.fd-gl canvas{display:block;width:100%!important;height:100%!important}
+.fd-hd{position:absolute;left:0;right:0;top:46px;text-align:center;pointer-events:none;transition:opacity .5s}
+.fd-hd b{display:block;font-size:13px;letter-spacing:.32em;font-weight:600;color:rgba(255,248,238,.92);text-shadow:0 1px 2px rgba(80,40,10,.35)}
+.fd-hd small{display:block;margin-top:5px;font-size:11px;letter-spacing:.12em;color:rgba(255,244,230,.7)}
+.fd-cap{position:absolute;left:24px;right:24px;top:628px;text-align:center;font-size:14px;letter-spacing:.08em;color:#FFF7EC;text-shadow:0 1px 3px rgba(70,35,10,.45);transition:opacity .4s,transform .4s;pointer-events:none}
+.fd-cap.off{opacity:0;transform:translateY(6px)}
+.fd-n{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:64px;font-weight:200;color:#FFF8EE;text-shadow:0 2px 10px rgba(80,40,10,.35);opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;font-variant-numeric:tabular-nums}
+.fd-n.on{opacity:1;transform:none}
+.fd-n small{display:block;font-size:12px;font-weight:500;letter-spacing:.2em;margin-top:-4px;color:rgba(255,246,234,.8)}
+/* 第一页：想带咪出去多久 */
+.fd-pick{position:absolute;left:0;right:0;bottom:0;padding:0 18px 26px;transition:opacity .5s,transform .6s cubic-bezier(.3,.8,.3,1)}
+.fd-pick.off{opacity:0;transform:translateY(40px);pointer-events:none}
+.fd-sheet{position:relative;border-radius:28px;padding:20px 18px 18px;background:linear-gradient(180deg,rgba(255,251,246,.94),rgba(250,243,234,.94));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 40px rgba(70,35,10,.26),inset 0 1px 0 rgba(255,255,255,.9)}
+.fd-q{font-size:15px;font-weight:600;letter-spacing:.14em;color:#8C6F5C;text-align:center}
+.fd-big{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:6px;color:#4E3A2C}
+.fd-big b{font-size:58px;font-weight:300;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums}
+.fd-big span{font-size:15px;color:#9A8270;letter-spacing:.1em}
+.fd-ruler{position:relative;height:46px;margin:10px -18px 0;overflow:hidden;touch-action:none;cursor:ew-resize;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.fd-rt{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.fd-rt i{position:absolute;bottom:20px;width:1.5px;height:9px;border-radius:1px;background:rgba(120,90,70,.32)}
+.fd-rt i.m{height:16px;background:rgba(120,90,70,.55)}
+.fd-rt b{position:absolute;bottom:0;transform:translateX(-50%);font-size:11px;font-weight:500;color:#B09784;font-variant-numeric:tabular-nums}
+.fd-needle{position:absolute;left:50%;bottom:18px;width:3px;height:24px;margin-left:-1.5px;border-radius:2px;background:#E07F86;box-shadow:0 0 0 3px rgba(224,127,134,.15)}
+.fd-folds{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;height:30px}
+.fd-ics{display:flex;gap:4px}
+.fd-ics svg{display:block;animation:fdPop .38s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes fdPop{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.fd-folds em{font-style:normal;font-size:12.5px;color:#9A8270;letter-spacing:.06em}
+.fd-folds em b{color:#D9767D;font-weight:600}
+.fd-prow{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px}
+.fd-pname{font-size:12px;letter-spacing:.12em;color:#FFF8EE;text-shadow:0 1px 3px rgba(70,35,10,.5)}
+.fd-pps{display:flex;gap:9px}
+.fd-pp{flex:none;width:22px;height:22px;border-radius:50%;background-size:cover;box-shadow:0 1px 3px rgba(70,35,10,.35),inset 0 0 0 1px rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s}
+.fd-pp.on{transform:scale(1.18);box-shadow:0 0 0 2px #FFF8EE,0 2px 6px rgba(70,35,10,.35)}
+.fd-go{margin-top:14px;width:100%;height:52px;border-radius:26px;background:#4E3A2C;color:#FFF6EA;font-size:16px;font-weight:600;letter-spacing:.12em;box-shadow:0 8px 18px rgba(60,30,10,.3)}
+.fd-go:active{transform:scale(.98)}
+/* 咪的心里话 */
+.fd-think{position:absolute;left:20px;right:20px;top:104px;display:flex;align-items:flex-end;gap:10px;opacity:0;transition:opacity .45s;pointer-events:none}
+.fd-think.on{opacity:1}
+.fd-mi{position:absolute;left:18px;right:70px;top:96px;display:flex;align-items:center;gap:9px;opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s;pointer-events:none}
+.fd-mi.on{opacity:1;transform:none}
+.fd-mi .fd-av{width:38px;height:38px}
+.fd-mi span{padding:7px 13px;border-radius:15px 15px 15px 4px;background:rgba(236,232,240,.86);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#45404E;font-size:13.5px;line-height:1.45;box-shadow:0 5px 14px rgba(60,30,10,.16)}
+.fd-mi span.pop{animation:fdBub .4s cubic-bezier(.3,1.3,.4,1) both}
+.fd-av{flex:none;width:44px;height:44px;border-radius:50%;background-size:520% auto;background-position:62% 47%;box-shadow:0 0 0 2px rgba(255,255,255,.8),0 4px 10px rgba(60,30,10,.3)}
+.fd-bubs{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:relative}
+.fd-bubs small{font-size:10.5px;letter-spacing:.18em;color:rgba(255,248,238,.85);text-shadow:0 1px 2px rgba(70,35,10,.4);margin:0 0 2px 4px}
+.fd-bub{position:relative;max-width:250px;padding:9px 14px;border-radius:16px 16px 16px 4px;background:rgba(236,232,240,.86);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);color:#45404E;font-size:14px;line-height:1.55;box-shadow:0 6px 18px rgba(60,30,10,.16);animation:fdBub .42s cubic-bezier(.3,1.3,.4,1) both;transition:opacity .5s}
+.fd-bub.old{opacity:.55;border-radius:16px}
+.fd-bub b{font-weight:600;color:#C0566A}
+.fd-bub i.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.fd-bub i.dots u{width:5px;height:5px;border-radius:50%;background:#8E8597;animation:fdDot 1s infinite ease-in-out}
+.fd-bub i.dots u:nth-child(2){animation-delay:.15s}.fd-bub i.dots u:nth-child(3){animation-delay:.3s}
+@keyframes fdDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes fdBub{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+.fd-cnt{position:absolute;left:0;right:0;top:96px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;opacity:0;transition:opacity .4s}
+.fd-cnt.on{opacity:1}
+.fd-cnt b{font-size:60px;font-weight:200;color:#FFF8EE;line-height:1;text-shadow:0 2px 10px rgba(80,40,10,.35);font-variant-numeric:tabular-nums}
+.fd-cnt b.pop{animation:fdNum .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fdNum{from{transform:scale(.6);opacity:.2}to{transform:none;opacity:1}}
+.fd-cnt span{display:flex;gap:7px}
+.fd-cnt span i{width:8px;height:8px;border-radius:50%;background:rgba(255,248,238,.35);transition:background .3s,transform .3s}
+.fd-cnt span i.on{background:#FFF8EE;transform:scale(1.15)}
+.fd-cnt small{font-size:11.5px;letter-spacing:.24em;color:rgba(255,246,234,.82)}
+.fd-card{position:absolute;left:30px;right:30px;bottom:38px;border-radius:20px;padding:0;background:#FFFBF5;box-shadow:0 20px 44px rgba(70,35,10,.32);text-align:center;opacity:0;transform:perspective(900px) rotateX(-75deg) translateY(30px);transform-origin:50% 100%;transition:opacity .45s,transform .8s cubic-bezier(.2,1.25,.35,1);pointer-events:none;overflow:hidden}
+.fd-card.on{opacity:1;transform:perspective(900px) rotateX(0);pointer-events:auto}
+.fd-card .art{height:96px;background:linear-gradient(180deg,#BFE0F2,#E9F3F6 70%,#F6EBD8);position:relative;overflow:hidden}
+.fd-card .art svg{position:absolute;left:0;bottom:0;width:100%}
+.fd-card .bd{padding:14px 20px 16px;position:relative}
+.fd-card .bd::before{content:'';position:absolute;left:14px;right:14px;top:0;border-top:1.5px dashed rgba(160,130,110,.35)}
+.fd-card small{font-size:11px;letter-spacing:.28em;color:#C08A86}
+.fd-card h3{margin:4px 0 2px;font-size:30px;font-weight:700;letter-spacing:.16em;color:#4E3A2C}
+.fd-card p{margin:0;font-size:12.5px;color:#9A8270;line-height:1.6}
+.fd-card .meta{display:flex;justify-content:center;gap:18px;margin-top:10px;font-size:11.5px;color:#A88E7B}
+.fd-card .meta b{display:block;font-size:14px;color:#5B4636;font-weight:600;margin-top:1px}
+.fd-card .fd-go{margin-top:14px}
+.fd-card .say{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 12px 5px 5px;border-radius:16px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(160,130,110,.14)}
+.fd-card .say .fd-av{width:24px;height:24px;box-shadow:0 0 0 1.5px #fff}
+.fd-card .say span{font-size:12.5px;color:#6B5547;letter-spacing:.04em}
+.fd-again{margin-top:10px;background:none;color:#B09784;font-size:12.5px;padding:6px}
+/* 专注场景 */
+.fd-fx{position:absolute;inset:0;background:url('./assets/focus-poster.jpg') center/cover no-repeat,#04060C;opacity:0;pointer-events:none;transition:opacity 1.4s ease;color:#fff}
+.fd-fx.on{opacity:1;pointer-events:auto}
+.fd-fx video{position:absolute;left:0;top:-84px;width:440px;height:956px;object-fit:fill;opacity:0;transition:opacity .6s}
+.fd-fx video.ok{opacity:1}
+.fd-fx .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.45) 0%,rgba(4,6,12,0) 24%,rgba(4,6,12,0) 62%,rgba(4,6,12,.66) 100%);pointer-events:none}
+.fd-fhit{position:absolute;inset:0;margin:0;padding:0;border:0;background:none;touch-action:none}
+.fd-fm{position:absolute;left:0;right:0;top:292px;text-align:center;pointer-events:none;transition:opacity .36s,transform .42s}
+.fd-fm small{display:block;font-size:12px;line-height:17px;letter-spacing:.34em;text-indent:.34em;color:rgba(255,255,255,.6)}
+.fd-fm b{display:block;margin-top:8px;font-family:-apple-system,'SF Pro Display','Helvetica Neue','PingFang SC','Noto Sans CJK SC',sans-serif;font-size:78px;line-height:88px;font-weight:200;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 34px rgba(150,180,255,.28)}
+.fd-fm i{display:block;width:72px;height:2px;margin:10px auto 0;border-radius:1px;background:rgba(255,255,255,.16);overflow:hidden}
+.fd-fm i u{display:block;height:100%;width:0;background:#fff;transition:width .65s linear}
+.fd-fm span{display:block;margin-top:12px;font-size:12.5px;line-height:18px;color:rgba(255,255,255,.56)}
+.fd-fhint{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:11.5px;letter-spacing:.08em;color:rgba(255,255,255,.36);pointer-events:none;transition:opacity .4s}
+.fd-fsnd{position:absolute;right:16px;top:52px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transition:opacity .4s}
+.fd-fx.quiet .fd-fsnd,.fd-fx.quiet .fd-tag{opacity:0;pointer-events:none}
+.fd-fsheet{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px;background:rgba(4,6,12,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .4s}
+.fd-fx.paused .fd-fsheet,.fd-fx.done .fd-fsheet{opacity:1;pointer-events:auto}
+.fd-fx.paused .fd-fm,.fd-fx.done .fd-fm,.fd-fx.paused .fd-fhint,.fd-fx.done .fd-fhint{opacity:0}
+.fd-fsheet .k{font-size:13px;line-height:18px;letter-spacing:.12em;color:rgba(255,255,255,.66)}
+.fd-fsheet .t{margin:6px 0 34px;font-family:-apple-system,'SF Pro Display','Helvetica Neue','PingFang SC','Noto Sans CJK SC',sans-serif;font-size:40px;line-height:48px;font-weight:300;font-variant-numeric:tabular-nums}
+.fd-fsheet .t.cn{font-family:inherit;font-size:24px;font-weight:600;letter-spacing:.1em}
+.fd-row{display:flex;align-items:center;gap:14px;width:168px;height:56px;margin:0;padding:0;background:none!important;color:#fff;font-size:16px;font-weight:600;letter-spacing:.04em;text-align:left}
+.fd-row i{flex:none;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.fd-row i.x{background:#E5484D}
+.fd-iris{position:absolute;inset:0;background:#04060C;clip-path:circle(0% at 50% 40%);pointer-events:none;transition:clip-path 1.3s cubic-bezier(.6,0,.3,1)}
+.fd-iris.on{clip-path:circle(120% at 50% 40%)}
+.fd-iris span{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:13px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,255,255,.75);opacity:0;transition:opacity .6s .5s}
+.fd-iris.on span{opacity:1}
+.fd-tag{position:absolute;left:20px;top:56px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font-size:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fd-tag i{width:24px;height:24px;border-radius:50%;background-size:520% auto;background-position:62% 47%}
+.emb .fd-hd{display:none}
+.fd-back{position:absolute;left:14px;top:50px;height:32px;padding:0 13px 0 9px;border-radius:16px;background:rgba(255,248,238,.24);color:#FFF8EE;font-size:12.5px;display:none;align-items:center;gap:2px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .3s}
+.emb.ph-pick .fd-back{display:flex}
+.fd-skip{position:absolute;right:16px;top:50px;height:30px;padding:0 12px;border-radius:15px;background:rgba(255,248,238,.22);color:#FFF8EE;font-size:12px;opacity:0;pointer-events:none;transition:opacity .4s}
+.fd-skip.on{opacity:1;pointer-events:auto}
+</style>
+</helmet>
+<div class="fd" ref="{{refRoot}}"></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":848}}'>
+class Component extends DCLogic {
+  // 第一轮（夜里循环的第 1 次）：东南西北折纸 + 带咪出门的完整流程
+  // 想带咪出去多久 → 选时间和纸 → 咪折纸（一张纸折成东南西北）→ 咪的心里话（往哪边、开合几次）
+  // → 自动开合 N 次（N = 分钟 ÷ 10）→ 停在一格上 → 去海边（测试时总是海边）→ 进专注场景 + 海浪白噪音
+  // 网址参数：?at=think / play / card / focus 直接跳到某一步看；?dir=东 固定方向；?fast=1 加快
+  query(k) { try { return new URLSearchParams(window.location.search).get(k) || '' } catch (e) { return '' } }
+
+  componentWillUnmount() { if (this._app) this._app.dispose() }
+
+  renderVals() {
+    if (!this._rr) this._rr = (el) => { if (el && !this._app) this._app = this.boot(el) }
+    return { refRoot: this._rr }
+  }
+
+  boot(root) {
+    const T = window.THREE
+    const Q = (k) => this.query(k)
+    const FAST = Q('fast') ? 0.45 : 1
+    const POSTER = './assets/house2-poster.jpg'
+    const FVID = './assets/focus-loop.mp4'
+    const DIRS = ['东', '南', '西', '北']
+    const TIMES = [10, 20, 30, 40, 50, 60]
+    const DEST = [
+      { n: '海边', s: '去海边吹吹风，听海浪' },
+      { n: '森林公园', s: '在树荫下走一走' },
+      { n: '山顶', s: '爬上去看云' },
+      { n: '小镇集市', s: '凑凑热闹，买小鱼干' },
+      { n: '花田', s: '在花里打个滚' },
+      { n: '湖边', s: '看鸭子划水' },
+      { n: '星空营地', s: '躺下来数星星' },
+      { n: '图书馆', s: '安安静静看本书' },
+    ]
+    const timers = []
+    const later = (ms, fn) => { const t = setTimeout(fn, ms * FAST); timers.push(t); return t }
+    const clearLater = () => { while (timers.length) clearTimeout(timers.pop()) }
+    const S = { mins: 30, paper: 0, phase: 'pick', dir: '东', n: 3 }
+    // 放在小屋 2.0 的专注页里时（?embed=1）：不显示自己的标题；回小屋、露导航栏都发消息给小屋
+    const EMB = Q('embed') === '1'
+    const post = (m) => { if (!EMB) return; try { window.parent.postMessage({ fold: m }, '*') } catch (e) {} }
+    let asleep = false
+
+    // ---------------- 纸：几种内置的纸，全部用代码画出来 ----------------
+    const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 } })()
+    const grain = (g, w, h, a, n) => {
+      for (let i = 0; i < n; i++) {
+        const x = rnd() * w, y = rnd() * h, r = rnd() * 1.4 + .3
+        g.fillStyle = rnd() < .5 ? 'rgba(255,255,255,' + a + ')' : 'rgba(90,60,30,' + a * .8 + ')'
+        g.fillRect(x, y, r, r)
+      }
+    }
+    const fibers = (g, w, h, col, n) => {
+      g.strokeStyle = col; g.lineWidth = 1
+      for (let i = 0; i < n; i++) {
+        const x = rnd() * w, y = rnd() * h, l = 6 + rnd() * 22, a = rnd() * Math.PI
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + .4) * l * .5, y + Math.sin(a + .4) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke()
+      }
+    }
+    const star = (g, x, y, r, col) => {
+      g.fillStyle = col; g.beginPath()
+      for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r; const a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) }
+      g.closePath(); g.fill()
+    }
+    const PAPERS = [
+      { k: 'gingham', name: '蓝格子', back: '#EEF3FA', ink: '#3E4C63', draw(g, w) {
+        g.fillStyle = '#F6F8FC'; g.fillRect(0, 0, w, w)
+        const st = w / 16
+        g.fillStyle = 'rgba(122,160,214,.34)'
+        for (let i = 0; i < 16; i += 2) { g.fillRect(i * st, 0, st, w); g.fillRect(0, i * st, w, st) }
+        fibers(g, w, w, 'rgba(255,255,255,.35)', 260); grain(g, w, w, .08, 5000)
+      } },
+      { k: 'kraft', name: '牛皮纸', back: '#D2B48E', ink: '#4A3423', draw(g, w) {
+        g.fillStyle = '#C9A77E'; g.fillRect(0, 0, w, w)
+        const gr = g.createRadialGradient(w * .3, w * .3, 10, w * .5, w * .5, w * .8); gr.addColorStop(0, 'rgba(255,240,215,.18)'); gr.addColorStop(1, 'rgba(110,70,30,.16)')
+        g.fillStyle = gr; g.fillRect(0, 0, w, w)
+        fibers(g, w, w, 'rgba(120,80,40,.22)', 700); fibers(g, w, w, 'rgba(255,235,200,.25)', 400); grain(g, w, w, .14, 9000)
+      } },
+      { k: 'stars', name: '星星卡纸', back: '#FBF4E2', ink: '#5A4632', draw(g, w) {
+        g.fillStyle = '#FBF2DA'; g.fillRect(0, 0, w, w)
+        for (let i = 0; i < 70; i++) star(g, rnd() * w, rnd() * w, 5 + rnd() * 7, ['#F2C94C', '#F6D77A', '#EDB8C0'][i % 3])
+        for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(242,201,76,.5)'; g.beginPath(); g.arc(rnd() * w, rnd() * w, 1.5 + rnd() * 1.5, 0, 7); g.fill() }
+        grain(g, w, w, .07, 4000)
+      } },
+      { k: 'dots', name: '粉色波点', back: '#F9E3EA', ink: '#6A3E4C', draw(g, w) {
+        g.fillStyle = '#F6D3DF'; g.fillRect(0, 0, w, w)
+        const st = w / 12
+        g.fillStyle = 'rgba(255,255,255,.92)'
+        for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) { g.beginPath(); g.arc(x * st + (y % 2 ? st / 2 : 0), y * st, st * .17, 0, 7); g.fill() }
+        grain(g, w, w, .07, 4000)
+      } },
+      { k: 'lined', name: '横线作业纸', back: '#FBFBF7', ink: '#3E4A5C', draw(g, w) {
+        g.fillStyle = '#FCFCF8'; g.fillRect(0, 0, w, w)
+        g.strokeStyle = 'rgba(110,150,205,.45)'; g.lineWidth = 2
+        for (let y = w / 18; y < w; y += w / 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() }
+        g.strokeStyle = 'rgba(225,110,120,.5)'; g.beginPath(); g.moveTo(w * .12, 0); g.lineTo(w * .12, w); g.stroke()
+        grain(g, w, w, .06, 4000)
+      } },
+      { k: 'lime', name: '青柠绿', back: '#E2EDC8', ink: '#3E4D2A', draw(g, w) {
+        g.fillStyle = '#CFE3A6'; g.fillRect(0, 0, w, w)
+        const gr = g.createLinearGradient(0, 0, w, w); gr.addColorStop(0, 'rgba(255,255,230,.25)'); gr.addColorStop(1, 'rgba(120,150,60,.12)')
+        g.fillStyle = gr; g.fillRect(0, 0, w, w)
+        fibers(g, w, w, 'rgba(255,255,240,.3)', 300); grain(g, w, w, .08, 5000)
+      } },
+      { k: 'dusk', name: '咪的夜色', back: '#E6DEEF', ink: '#433A5A', draw(g, w) {
+        g.fillStyle = '#DDD3EC'; g.fillRect(0, 0, w, w)
+        for (let i = 0; i < 40; i++) { const x = rnd() * w, y = rnd() * w, r = 6 + rnd() * 5; g.fillStyle = 'rgba(255,248,225,.8)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#DDD3EC'; g.beginPath(); g.arc(x + r * .45, y - r * .3, r * .85, 0, 7); g.fill() }
+        for (let i = 0; i < 120; i++) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(rnd() * w, rnd() * w, 2, 2) }
+        grain(g, w, w, .07, 4000)
+      } },
+    ]
+    const patCache = {}
+    const pattern = (i) => {
+      if (patCache[i]) return patCache[i]
+      const c = document.createElement('canvas'); c.width = c.height = 512
+      PAPERS[i].draw(c.getContext('2d'), 512)
+      return (patCache[i] = c)
+    }
+
+    // ---------------- 页面骨架 ----------------
+    root.innerHTML = '' +
+      '<div class="fd-desk"></div><div class="fd-gl"></div>' +
+      '<div class="fd-hd"><b>东 南 西 北</b><small>带咪出门</small></div>' +
+      '<div class="fd-n"></div>' +
+      '<div class="fd-think"><i class="fd-av"></i><div class="fd-bubs"><small>咪的心里话</small></div></div>' +
+      '<div class="fd-cnt"><small></small><b></b><span></span></div>' +
+      '<div class="fd-cap off"></div>' +
+      '<div class="fd-mi"><i class="fd-av"></i><span></span></div>' +
+      '<button type="button" class="fd-skip">跳过</button>' +
+      '<button type="button" class="fd-back" aria-label="回到小屋"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>小屋</button>' +
+      '<div class="fd-pick">' +
+        '<div class="fd-prow"><div class="fd-pname"></div><div class="fd-pps"></div></div>' +
+        '<div class="fd-sheet">' +
+          '<div class="fd-q">想带咪出去多久？</div>' +
+          '<div class="fd-big"><b>30</b><span>分钟</span></div>' +
+          '<div class="fd-ruler" aria-label="左右拖动选时间"><div class="fd-rt"></div><i class="fd-needle"></i></div>' +
+          '<div class="fd-folds"><span class="fd-ics"></span><em></em></div>' +
+          '<button type="button" class="fd-go fd-start">就这张，撕下来让咪折</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fd-card"><div class="art"></div><div class="bd"><small>今 天 去</small><h3></h3><p></p><div class="say"><i class="fd-av"></i><span></span></div><div class="meta"><span>时长<b class="m1"></b></span><span>方向<b class="m2"></b></span><span>同行<b>咪</b></span></div><button type="button" class="fd-go fd-depart">带咪出发</button><br><button type="button" class="fd-again">再折一次</button></div></div>' +
+      '<div class="fd-iris"><span></span></div>' +
+      '<div class="fd-fx quiet"><video muted playsinline loop preload="auto" aria-label="夜里的窗边，窗帘在动"></video><div class="sh"></div>' +
+        '<button type="button" class="fd-fhit" aria-label="专注中：轻点一下显示按钮，长按暂停"></button>' +
+        '<div class="fd-tag"><i></i><span></span></div>' +
+        '<button type="button" class="fd-fsnd" aria-label="海浪声"></button>' +
+        '<div class="fd-fm"><small>专注中</small><b>30:00</b><i><u></u></i><span></span></div>' +
+        '<div class="fd-fhint">长按屏幕，可以暂停</div>' +
+        '<div class="fd-fsheet"><div class="k"></div><div class="t"></div>' +
+          '<button type="button" class="fd-row fd-end"><i class="x"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></i><span>结束专注</span></button>' +
+          '<button type="button" class="fd-row fd-goon"><i><svg width="16" height="16" viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><path d="M5.2 3.2v9.6c0 .5.5.8.9.5l7.2-4.8a.6.6 0 0 0 0-1L6.1 2.7c-.4-.3-.9 0-.9.5z"/></svg></i><span>继续专注</span></button>' +
+        '</div>' +
+      '</div>'
+    const $ = (s) => root.querySelector(s)
+    if (EMB) root.classList.add('emb')
+    const elN = $('.fd-n'), elCap = $('.fd-cap'), elThink = $('.fd-think'), elPick = $('.fd-pick'), elCard = $('.fd-card'), elFx = $('.fd-fx'), elSkip = $('.fd-skip'), elHd = $('.fd-hd')
+    root.querySelectorAll('.fd-av,.fd-tag i').forEach((e) => { e.style.backgroundImage = 'url(' + POSTER + ')' })
+
+    // 桌面：浅色木纹
+    ;(() => {
+      const c = document.createElement('canvas'); c.width = 390; c.height = 848
+      const g = c.getContext('2d')
+      g.fillStyle = '#CFA273'; g.fillRect(0, 0, 390, 848)
+      for (let i = 0; i < 140; i++) {
+        const y = rnd() * 848, a = .04 + rnd() * .07
+        g.strokeStyle = rnd() < .5 ? 'rgba(120,70,30,' + a + ')' : 'rgba(255,230,190,' + a + ')'
+        g.lineWidth = .6 + rnd() * 2.2
+        g.beginPath(); g.moveTo(-10, y)
+        for (let x = 0; x <= 400; x += 40) g.lineTo(x, y + Math.sin(x * .012 + i) * (3 + rnd() * 4))
+        g.stroke()
+      }
+      for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(110,60,25,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, i * 150 + 40); g.lineTo(390, i * 150 + 44); g.stroke() }
+      grain(g, 390, 848, .05, 9000)
+      $('.fd-desk').style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', .9) + ')'
+    })()
+
+    // ---------------- 三维 ----------------
+    const box = $('.fd-gl')
+    const W = 390, H = 848
+    // 手机上：屏幕本来就清楚（像素比 2、3），就不再开多重采样抗锯齿；像素比最多 2，省电省发热
+    const DPR = Math.min(2, window.devicePixelRatio || 1)
+    const ren = new T.WebGLRenderer({ antialias: DPR < 2, alpha: true, powerPreference: 'low-power' })
+    ren.setPixelRatio(DPR)
+    ren.setSize(W, H, false)
+    ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap
+    ren.outputColorSpace = T.SRGBColorSpace
+    box.appendChild(ren.domElement)
+    const scene = new T.Scene()
+    const cam = new T.PerspectiveCamera(30, W / H, .1, 50)
+    scene.add(new T.HemisphereLight(0xfff8ee, 0xa07a5a, 2.1))
+    const sun = new T.DirectionalLight(0xfff3e2, 2.3)
+    sun.position.set(-2.2, 5.5, 2.6); sun.castShadow = true
+    sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 6
+    const sc = sun.shadow.camera; sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3; sc.near = 1; sc.far = 14
+    scene.add(sun)
+    const ground = new T.Mesh(new T.PlaneGeometry(14, 14), new T.ShadowMaterial({ opacity: .2 }))
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
+
+    const stage = new T.Group(); scene.add(stage)     // 晃动、拖动都作用在这里
+    const camA = { p: new T.Vector3(0, 6.2, 9.6), t: new T.Vector3(0, -1.55, 0) }
+    const camNow = { p: camA.p.clone(), t: camA.t.clone() }
+    let camTo = { p: camA.p.clone(), t: camA.t.clone() }, camK = .05
+    const setCam = (p, t, k) => { camTo = { p: new T.Vector3(...p), t: new T.Vector3(...t) }; camK = k || .05 }
+
+    const texOf = (canvas) => { const t = new T.CanvasTexture(canvas); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t }
+    // 纸面颗粒：一张通用的凹凸贴图（纤维 + 细小颗粒），侧光下纸会有一点粗糙的质感
+    const bumpTex = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')
+      g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512)
+      fibers(g, 512, 512, 'rgba(255,255,255,.35)', 900); fibers(g, 512, 512, 'rgba(0,0,0,.25)', 700)
+      grain(g, 512, 512, .35, 26000)
+      const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t
+    })()
+    const mat = (map, extra) => new T.MeshStandardMaterial(Object.assign({ map, roughness: .9, metalness: 0, side: T.DoubleSide, bumpMap: bumpTex, bumpScale: 1.4 }, extra || {}))
+
+    // ---------- 成品东南西北：程序算出来的四个小口袋，不用建模 ----------
+    // 第 2 轮改成和参考一样：合上时是一个四棱锥，每一面是一个口袋，写一个字（南在前、西在右、北在后、东在左）。
+    // 开合时沿对角线分成两半，像两顶小帐篷往两边倒，露出对角线上的里面三角（写地点）。
+    const HF = .8, HT = .95                       // 底面半边长、尖尖高度
+    const C4 = { a: [-HF, HF], b: [HF, HF], c: [HF, -HF], d: [-HF, -HF] }     // 四个底角（x, z），a 左前 b 右前 c 右后 d 左后
+    const FACE = { 南: ['a', 'b'], 西: ['b', 'c'], 北: ['c', 'd'], 东: ['d', 'a'] }
+    // 两条对角线：A 经过 a、c；B 经过 b、d
+    const PLANE = { A: { cs: ['a', 'c'], n: new T.Vector3(1, 0, 1).normalize() }, B: { cs: ['b', 'd'], n: new T.Vector3(1, 0, -1).normalize() } }
+    const planeOf = (ck) => (PLANE.A.cs.indexOf(ck) >= 0 ? 'A' : 'B')
+    const faceMid = (k) => { const [p, q] = FACE[k]; return [(C4[p][0] + C4[q][0]) / 2, (C4[p][1] + C4[q][1]) / 2] }
+
+    const outerCanvas = document.createElement('canvas'); outerCanvas.width = outerCanvas.height = 1024
+    const innerCanvas = document.createElement('canvas'); innerCanvas.width = 1024; innerCanvas.height = 512
+    const outerTex = texOf(outerCanvas), innerTex = texOf(innerCanvas)
+    let slots = []   // 8 个里面的三角：{ pocket, corner, plane, dest, mesh, mirror }
+
+    const px = (v) => (v / HF + 1) / 2 * 1024        // 俯视坐标 → 外面贴图的像素
+    const paintOuter = () => {
+      const g = outerCanvas.getContext('2d'), w = 1024, P = PAPERS[S.paper]
+      g.drawImage(pattern(S.paper), 0, 0, w, w)
+      // 纸边：一圈很细的亮边，像纸的切口
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, w - 8)
+      g.strokeStyle = 'rgba(90,60,40,.12)'; g.lineWidth = 2; g.strokeRect(9, 9, w - 18, w - 18)
+      // 折痕：中间的十字（每个字的中线）淡淡的，对角线是棱
+      g.strokeStyle = 'rgba(80,60,50,.16)'; g.lineWidth = 2
+      g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, w); g.moveTo(0, w / 2); g.lineTo(w, w / 2); g.stroke()
+      g.strokeStyle = 'rgba(80,60,50,.28)'; g.lineWidth = 2.5
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(w, w); g.moveTo(w, 0); g.lineTo(0, w); g.stroke()
+      // 四个字：描边的手写感，字头朝尖尖
+      const doodle = { 东: ['flower', '#F08BA0'], 北: ['star', '#F2C94C'], 西: ['heart', '#F07A9A'], 南: ['clover', '#7CC08A'] }
+      for (const k in FACE) {
+        const m = faceMid(k), x = px(m[0] * .5), y = px(m[1] * .5)
+        const dx = -m[0], dy = -m[1], L = Math.hypot(dx, dy)
+        g.save(); g.translate(x, y); g.rotate(Math.atan2(dx / L, -dy / L))
+        g.font = '900 150px "PingFang SC","Noto Sans CJK SC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+        g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = P.ink; g.strokeText(k, 0, 6)
+        g.fillStyle = '#FFFDF8'; g.fillText(k, 0, 6)
+        const d = doodle[k]; g.translate(-104, -54)
+        if (d[0] === 'star') star(g, 0, 0, 24, d[1])
+        else if (d[0] === 'heart') { g.fillStyle = d[1]; g.beginPath(); g.moveTo(0, 15); g.bezierCurveTo(-28, -4, -13, -28, 0, -11); g.bezierCurveTo(13, -28, 28, -4, 0, 15); g.fill() }
+        else { const nn = d[0] === 'clover' ? 4 : 5; g.fillStyle = d[1]; for (let i = 0; i < nn; i++) { const an = i * Math.PI * 2 / nn; g.beginPath(); g.arc(Math.cos(an) * 12, Math.sin(an) * 12, 11, 0, 7); g.fill() } g.fillStyle = '#FFE9A8'; g.beginPath(); g.arc(0, 0, 6.5, 0, 7); g.fill() }
+        g.restore()
+      }
+      outerTex.needsUpdate = true
+    }
+    const SW = 256, SH = 256
+    const paintInner = (pick, soft) => {
+      const g = innerCanvas.getContext('2d'), P = PAPERS[S.paper]
+      g.clearRect(0, 0, 1024, 512)
+      for (let i = 0; i < 8; i++) {
+        const sx = (i % 4) * SW, sy = Math.floor(i / 4) * SH, sl = slots[i]
+        g.save(); g.beginPath(); g.rect(sx, sy, SW, SH); g.clip()
+        g.drawImage(pattern(S.paper), sx, sy, SW, SH)
+        g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(sx, sy, SW, SH)    // 里面淡一点，像纸的背面
+        if (sl && pick === i) { g.fillStyle = soft ? 'rgba(255,236,200,.55)' : 'rgba(244,150,175,.6)'; g.fillRect(sx, sy, SW, SH) }
+        if (sl) {
+          const ax = sl.mirror ? sx + SW * .96 : sx + SW * .04, by = sy + SH * .96
+          const lg = g.createLinearGradient(ax, 0, sl.mirror ? ax - SW * .42 : ax + SW * .42, 0)
+          lg.addColorStop(0, 'rgba(70,40,25,.36)'); lg.addColorStop(1, 'rgba(70,40,25,0)')
+          g.fillStyle = lg; g.fillRect(sx, sy, SW, SH)
+          const rg = g.createRadialGradient(ax, by, 0, ax, by, SW * .55)
+          rg.addColorStop(0, 'rgba(60,30,20,.46)'); rg.addColorStop(1, 'rgba(60,30,20,0)')
+          g.fillStyle = rg; g.fillRect(sx, sy, SW, SH)
+        }
+        if (sl) {
+          const m = sl.mirror
+          g.fillStyle = P.ink; g.textAlign = 'center'; g.textBaseline = 'middle'
+          const cx = m ? sx + SW * .7 : sx + SW * .3, cy = sy + SH * .72
+          const name = sl.dest.n
+          const fs = name.length > 3 ? 28 : (name.length > 2 ? 32 : 40)
+          g.font = '800 ' + fs + 'px "PingFang SC","Noto Sans CJK SC",sans-serif'
+          g.translate(cx, cy); if (sl.flip) g.rotate(Math.PI)
+          if (name.length > 3) { g.fillText(name.slice(0, 2), 0, -17); g.fillText(name.slice(2), 0, 17) } else g.fillText(name, 0, 0)
+        }
+        g.restore()
+      }
+      innerTex.needsUpdate = true
+    }
+
+    const teller = new T.Group(); stage.add(teller)
+    const pockets = {}
+    const outerMat = mat(outerTex), innerMat = mat(innerTex)
+    const v3 = (xz, y) => new T.Vector3(xz[0], y || 0, xz[1])
+    const edgeLine = new T.LineBasicMaterial({ color: 0x5A3E2C, transparent: true, opacity: .38 })
+    const tri = (a, b, c, ua, ub, uc, m) => {
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.Float32BufferAttribute([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z], 3))
+      geo.setAttribute('uv', new T.Float32BufferAttribute([ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]], 2))
+      geo.computeVertexNormals()
+      const me = new T.Mesh(geo, m); me.castShadow = true; me.receiveShadow = true
+      me.add(new T.LineSegments(new T.EdgesGeometry(geo), edgeLine))
+      return me
+    }
+    const uvTop = (xz) => [(xz[0] / HF + 1) / 2, 1 - (xz[1] / HF + 1) / 2]
+    let slotI = 0
+    for (const k of DIRS) {
+      const grp = new T.Group(); teller.add(grp)
+      const [ca, cb] = FACE[k]
+      const P3 = new T.Vector3(0, HT, 0), M3 = new T.Vector3(0, 0, 0)
+      grp.add(tri(P3, v3(C4[ca]), v3(C4[cb]), [.5, .5], uvTop(C4[ca]), uvTop(C4[cb]), outerMat))
+      const fm = faceMid(k)
+      for (const ck of [ca, cb]) {
+        const i = slotI++, sx = (i % 4) * SW / 1024, sy = Math.floor(i / 4) * SH / 512
+        const pl = planeOf(ck), n = PLANE[pl].n.clone()
+        const side = Math.sign(n.dot(v3(fm)))
+        const vis = n.clone().multiplyScalar(-side)            // 这一面朝外（朝缝隙）的方向
+        const right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), vis)
+        const mirror = right.dot(v3(C4[ck])) < 0
+        const u0 = sx + .04 * SW / 1024, u1 = sx + .96 * SW / 1024
+        const vTop = 1 - (sy + .06 * SH / 512), vBot = 1 - (sy + .96 * SH / 512)
+        const uP = mirror ? u1 : u0, uS = mirror ? u0 : u1
+        const me = tri(P3, M3, v3(C4[ck]), [uP, vTop], [uP, vBot], [uS, vBot], innerMat)
+        grp.add(me)
+        // 张开时，靠近镜头那一半的里面，尖尖朝着看的人，字要倒过来写才是正的
+        const flip = side * n.z > 0
+        slots.push({ pocket: k, corner: ck, plane: pl, mirror, flip, mesh: me, dest: DEST[i] })
+      }
+      pockets[k] = { grp, side: { A: Math.sign(PLANE.A.n.dot(v3(fm))), B: Math.sign(PLANE.B.n.dot(v3(fm))) } }
+    }
+    // 开合：沿一条对角线分成两半，两半各自绕「中间那条对角线」往外倒，尖尖分开、露出里面；
+    // 外侧的底角会往下沉，所以整体抬起一点，看起来像被手指撑在半空
+    const openPose = { A: 0, B: 0 }, OPEN_MAX = { A: .44, B: .44 }
+    const poseTeller = () => {
+      for (const k of DIRS) {
+        const { grp, side: sd } = pockets[k]
+        const q = new T.Quaternion(), pos = new T.Vector3()
+        for (const pl of ['A', 'B']) {
+          const a = openPose[pl]
+          if (Math.abs(a) <= 0.0001) continue
+          const n = PLANE[pl].n, side = sd[pl]
+          const axis = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), n).normalize()
+          const th = side * a * OPEN_MAX[pl]
+          const qq = new T.Quaternion().setFromAxisAngle(axis, th)
+          q.premultiply(qq); pos.applyQuaternion(qq)
+          pos.add(n.clone().multiplyScalar(side * a * .06))
+          pos.y += Math.sin(Math.abs(a * OPEN_MAX[pl])) * HF * 1.414 * .62
+        }
+        grp.quaternion.copy(q); grp.position.copy(pos)
+      }
+    }
+
+    // ---------- 折纸过程：一张正方形纸，四个角往中间折两轮 ----------
+    // 第 3 轮：角是会弯的（折到一半时纸是弯的弧，不是一块硬板），折痕画在纸上、一笔一笔压出来，折起来的角会投影
+    let sheet = null
+    const LAT = 10                                   // 每个角切成小三角，方便弯
+    const makeSheet = (half, rot) => {
+      const grp = new T.Group(); grp.rotation.y = rot
+      const cv = document.createElement('canvas'); cv.width = cv.height = 512
+      const tx = texOf(cv)
+      const m = mat(tx)
+      const creases = []                              // { a:[x,z], b:[x,z], p: 0..1 }
+      const toPx = (q) => [(q[0] / half + 1) / 2 * 512, (q[1] / half + 1) / 2 * 512]
+      const paint = () => {
+        const g = cv.getContext('2d')
+        g.drawImage(pattern(S.paper), 0, 0, 512, 512)
+        for (const c of creases) {
+          if (c.p <= 0) continue
+          const A = toPx(c.a), Bp = toPx(c.b), E = [A[0] + (Bp[0] - A[0]) * c.p, A[1] + (Bp[1] - A[1]) * c.p]
+          g.lineCap = 'round'
+          g.strokeStyle = 'rgba(70,45,30,.28)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(E[0], E[1]); g.stroke()
+          g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(A[0] + 1.6, A[1] + 1.2); g.lineTo(E[0] + 1.6, E[1] + 1.2); g.stroke()
+        }
+        tx.needsUpdate = true
+      }
+      const uv = (x, z) => [(x / half + 1) / 2, 1 - (z / half + 1) / 2]
+      const mids = [[half, 0], [0, -half], [-half, 0], [0, half]]
+      const cen = new T.BufferGeometry()
+      const pts = [mids[0], mids[1], mids[2], mids[0], mids[2], mids[3]]
+      cen.setAttribute('position', new T.Float32BufferAttribute(pts.flatMap((q) => [q[0], 0, q[1]]), 3))
+      cen.setAttribute('uv', new T.Float32BufferAttribute(pts.flatMap((q) => uv(q[0], q[1])), 2))
+      cen.computeVertexNormals()
+      const cm = new T.Mesh(cen, m); cm.receiveShadow = true; cm.castShadow = true; grp.add(cm)
+      const corners = [[half, -half], [-half, -half], [-half, half], [half, half]]
+      const flaps = []
+      for (let i = 0; i < 4; i++) {
+        const c = corners[i], a = mids[i], bb = mids[(i + 1) % 4]
+        const A = new T.Vector2(a[0], a[1]), Bv = new T.Vector2(bb[0], bb[1]), Cv = new T.Vector2(c[0], c[1])
+        const u = Bv.clone().sub(A).normalize()
+        const wv = Cv.clone().sub(A); wv.sub(u.clone().multiplyScalar(wv.dot(u))); const dmax = wv.length(); wv.normalize()
+        // 三角格点
+        const sd = [], posA = [], uvA = [], idx = []
+        const id = (ii, jj) => { let k = 0; for (let r = 0; r < ii; r++) k += LAT + 1 - r; return k + jj }
+        for (let ii = 0; ii <= LAT; ii++) for (let jj = 0; jj <= LAT - ii; jj++) {
+          // 从角 C 出发：ii 往 A 走，jj 往 B 走
+          const P = Cv.clone().add(A.clone().sub(Cv).multiplyScalar(ii / LAT)).add(Bv.clone().sub(Cv).multiplyScalar(jj / LAT))
+          const rel = P.clone().sub(A)
+          sd.push([rel.dot(u), rel.dot(wv)])
+          posA.push(P.x, 0, P.y); uvA.push(...uv(P.x, P.y))
+        }
+        for (let ii = 0; ii < LAT; ii++) for (let jj = 0; jj < LAT - ii; jj++) {
+          idx.push(id(ii, jj), id(ii + 1, jj), id(ii, jj + 1))
+          if (jj < LAT - ii - 1) idx.push(id(ii + 1, jj), id(ii + 1, jj + 1), id(ii, jj + 1))
+        }
+        const geo = new T.BufferGeometry()
+        geo.setAttribute('position', new T.Float32BufferAttribute(posA, 3))
+        geo.setAttribute('uv', new T.Float32BufferAttribute(uvA, 2))
+        geo.setIndex(idx); geo.computeVertexNormals()
+        const fm = new T.Mesh(geo, m); fm.castShadow = true; fm.receiveShadow = true; grp.add(fm)
+        flaps.push({ geo, sd, A, u, wv, dmax, order: i, t: 0 })
+      }
+      paint()
+      return { grp, flaps, creases, paint, half }
+    }
+    // 角折到 t（0 平放，1 盖到中间）。中途纸是弯的：越靠外弯得越多
+    const setFlap = (f, t) => {
+      f.t = t
+      const pos = f.geo.attributes.position, K = 1.7 / f.dmax
+      const kap = K * Math.sin(Math.PI * t), th0 = Math.PI * t - .5 * kap * f.dmax
+      const lift = (.003 + .0025 * f.order) * Math.min(1, t * 4)
+      for (let i = 0; i < f.sd.length; i++) {
+        const [sv, d] = f.sd[i]
+        let X, Y
+        if (Math.abs(kap) < 1e-4) { X = d * Math.cos(th0); Y = d * Math.sin(th0) } else { X = (Math.sin(th0 + kap * d) - Math.sin(th0)) / kap; Y = (Math.cos(th0) - Math.cos(th0 + kap * d)) / kap }
+        pos.setXYZ(i, f.A.x + f.u.x * sv + f.wv.x * X, Y + lift, f.A.y + f.u.y * sv + f.wv.y * X)
+      }
+      pos.needsUpdate = true; f.geo.computeVertexNormals()
+    }
+
+    // 便签本：第一页上面就是它，七种纸一张叠一张，上下滑动翻页，喜欢就「撕下来」开始折
+    const pad = new T.Group(); stage.add(pad); pad.visible = false
+    const PW = 2.0, ST = .016
+    const edgeMat = new T.MeshStandardMaterial({ color: 0xF6F1E8, roughness: .95 })
+    const sheetMats = PAPERS.map((q, i) => mat(texOf(pattern(i)), { side: T.FrontSide }))
+    const padHinges = []
+    let padBusy = false
+    const backBoard = new T.Mesh(new T.BoxGeometry(PW + .08, .05, PW + .1), new T.MeshStandardMaterial({ color: 0xB78F62, roughness: .9 }))
+    backBoard.position.set(0, -ST * 8 - .03, .02); backBoard.castShadow = backBoard.receiveShadow = true
+    const rings = new T.Group()
+    for (let i = 0; i < 11; i++) {
+      const r = new T.Mesh(new T.TorusGeometry(.075, .013, 8, 24), new T.MeshStandardMaterial({ color: 0xE9875F, roughness: .45, metalness: .3 }))
+      r.rotation.y = Math.PI / 2; r.position.set(-.85 + i * .17, .02, -PW / 2 + .02); r.castShadow = true; rings.add(r)
+    }
+    const renderPad = () => {
+      while (pad.children.length) pad.remove(pad.children[0])
+      padHinges.length = 0
+      pad.add(backBoard); pad.add(rings)
+      for (let k = 6; k >= 0; k--) {
+        const i = (S.paper + k) % PAPERS.length
+        const h = new T.Group(); h.position.set(0, -k * ST, -PW / 2)
+        const me = new T.Mesh(new T.BoxGeometry(PW - k * .004, ST * .8, PW - .01), [edgeMat, edgeMat, sheetMats[i], edgeMat, edgeMat, edgeMat])
+        me.position.set(k * .006 * (k % 2 ? 1 : -1), 0, PW / 2); me.castShadow = true; me.receiveShadow = true
+        h.add(me); pad.add(h); padHinges[k] = h
+      }
+    }
+    // 翻一页：最上面这张绕着装订线往后翻上去（dir=1），或者从后面翻回来（dir=-1）
+    const flipPad = (dir) => {
+      if (padBusy || S.phase !== 'pick') return
+      padBusy = true
+      if (dir > 0) {
+        const h = padHinges[0]
+        tween(420, (k) => { h.rotation.x = -2.9 * k; h.position.y = .25 * Math.sin(Math.PI * k) }, ease, () => { S.paper = (S.paper + 1) % PAPERS.length; renderPad(); afterPaper(); padBusy = false })
+      } else {
+        S.paper = (S.paper + PAPERS.length - 1) % PAPERS.length; renderPad(); afterPaper()
+        const h = padHinges[0]; h.rotation.x = -2.9
+        tween(420, (k) => { h.rotation.x = -2.9 * (1 - k); h.position.y = .25 * Math.sin(Math.PI * k) }, ease, () => { padBusy = false })
+      }
+    }
+
+    // ---------- 动画工具 ----------
+    const tweens = []
+    const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const spring = (t) => (t >= 1 ? 1 : 1 - Math.exp(-6 * t) * Math.cos(9 * t))
+    const bump = () => tween(170, (k) => { const q = Math.sin(Math.PI * k); teller.scale.set(1 + .035 * q, 1 - .05 * q, 1 + .035 * q) }, (x) => x, () => teller.scale.set(1, 1, 1))
+    const back = (t) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2) }
+    const tween = (ms, fn, ez, done) => { tweens.push({ t0: performance.now(), ms: ms * FAST, fn, ez: ez || ease, done }) }
+    const seq = (steps) => { let t = 0; for (const s of steps) { t += s[0]; later(t, s[1]) } return t }
+
+    // 晃动 + 拖动
+    let wob = 1, drag = null
+    const rot = { x: 0, y: 0, vx: 0, vy: 0 }
+    box.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, rx: rot.x, ry: rot.y }; try { box.setPointerCapture(e.pointerId) } catch (er) {} })
+    box.addEventListener('pointermove', (e) => { if (!drag || S.phase === 'pick') return; rot.y = drag.ry + (e.clientX - drag.x) * .008; rot.x = drag.rx + (e.clientY - drag.y) * .006 })
+    const up = (e) => {
+      if (drag && S.phase === 'pick' && e && e.clientY !== undefined) { const dy = e.clientY - drag.y; if (Math.abs(dy) > 26) flipPad(dy < 0 ? 1 : -1) }
+      drag = null
+    }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up)
+
+    let raf = 0, last = performance.now(), alive = true
+    const loop = (now) => {
+      if (!alive) return
+      raf = requestAnimationFrame(loop)
+      const dt = Math.min(.05, (now - last) / 1000); last = now
+      for (let i = tweens.length - 1; i >= 0; i--) {
+        const w = tweens[i], p = Math.min(1, (now - w.t0) / w.ms)
+        w.fn(w.ez(p), p)
+        if (p >= 1) { tweens.splice(i, 1); if (w.done) w.done() }
+      }
+      if (!drag) { rot.x += (0 - rot.x) * .06; rot.y += (0 - rot.y) * .06 }
+      const t = now / 1000
+      stage.rotation.x = rot.x + wob * .07 * Math.sin(t * .9)
+      stage.rotation.z = wob * .05 * Math.sin(t * .7 + 1)
+      stage.rotation.y = rot.y + wob * .06 * Math.sin(t * .5 + 2)
+      stage.position.y = wob * .04 * (1 + Math.sin(t * 1.1))
+      camNow.p.lerp(camTo.p, camK); camNow.t.lerp(camTo.t, camK)
+      cam.position.copy(camNow.p); cam.lookAt(camNow.t)
+      poseTeller()
+      if (!asleep && S.phase !== 'focus') ren.render(scene, cam)
+    }
+
+    // ---------- 文案、按钮 ----------
+    // 折纸的时候：说明不放在下面，改成左上角咪自己嘀咕（后面换成咪折纸的动画）
+    const elMi = root.querySelector('.fd-mi')
+    const cap = (txt) => {
+      if (!txt) { elCap.classList.add('off'); elMi.classList.remove('on'); return }
+      if (S.phase === 'fold') {
+        elCap.classList.add('off')
+        const sp = elMi.querySelector('span'); sp.textContent = txt; sp.classList.remove('pop'); void sp.offsetWidth; sp.classList.add('pop')
+        elMi.classList.add('on'); return
+      }
+      elMi.classList.remove('on'); elCap.textContent = txt; elCap.classList.remove('off')
+    }
+    // 心里话：一句一句冒出来（先是三个点在想），前面那句变淡，像小屋 2.0 里咪的气泡
+    const bubs = () => elThink.querySelector('.fd-bubs')
+    const clearThink = () => { elThink.classList.remove('on'); bubs().querySelectorAll('.fd-bub').forEach((b) => b.remove()) }
+    const say = (lines, done) => {
+      elThink.classList.add('on')
+      let k = 0
+      const next = () => {
+        if (k >= lines.length) { if (done) later(1000, done); return }
+        const [html, wait] = lines[k++]
+        bubs().querySelectorAll('.fd-bub').forEach((b) => b.classList.add('old'))
+        const b = document.createElement('div'); b.className = 'fd-bub'; b.innerHTML = '<i class="dots"><u></u><u></u><u></u></i>'
+        bubs().appendChild(b)
+        const all = bubs().querySelectorAll('.fd-bub'); if (all.length > 2) all[0].remove()
+        later(620, () => { b.innerHTML = html; later(wait || 900, next) })
+      }
+      next()
+    }
+    const elCnt = root.querySelector('.fd-cnt')
+    const num = (n) => {
+      const b = elCnt.querySelector('b'); b.textContent = n; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop')
+      elCnt.querySelectorAll('span i').forEach((d, i) => d.classList.toggle('on', i < n))
+    }
+
+    // 刻度尺：每格 5 分钟，左右拖，松手停在整 10 分钟；上面大数字，下面画出要开合几次
+    const PPM = 4.6, RMIN = 10, RMAX = 60
+    const rEl = $('.fd-ruler'), rtEl = $('.fd-rt')
+    let rv = S.mins, rDrag = null
+    ;(() => {
+      let h = ''
+      for (let m = 0; m <= 70; m += 5) {
+        h += '<i class="' + (m % 10 ? '' : 'm') + '" style="left:' + (m * PPM) + 'px"></i>'
+        if (m % 10 === 0 && m >= RMIN && m <= RMAX) h += '<b style="left:' + (m * PPM) + 'px">' + m + '</b>'
+      }
+      rtEl.innerHTML = h
+    })()
+    const tellerIcon = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 20 11 11 20 2 11Z" fill="#F6D7D9" stroke="#D9767D" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 2v18M2 11h18" stroke="#D9767D" stroke-width="1" opacity=".55"/></svg>'
+    let lastN = 0
+    const drawRuler = (v, anim) => {
+      rtEl.style.transition = anim ? 'transform .35s cubic-bezier(.2,1.2,.4,1)' : 'none'
+      rtEl.style.transform = 'translateX(' + (rEl.clientWidth / 2 - v * PPM) + 'px)'
+      const m = Math.round(v / 10) * 10, n = m / 10
+      root.querySelector('.fd-big b').textContent = m
+      if (n !== lastN) {
+        lastN = n
+        root.querySelector('.fd-ics').innerHTML = Array(n).fill(tellerIcon).join('')
+        root.querySelector('.fd-folds em').innerHTML = '东南西北开合 <b>' + n + '</b> 次'
+      }
+    }
+    rEl.addEventListener('pointerdown', (e) => { rDrag = { x: e.clientX, v: rv }; try { rEl.setPointerCapture(e.pointerId) } catch (er) {} })
+    rEl.addEventListener('pointermove', (e) => { if (!rDrag) return; rv = Math.max(RMIN - 4, Math.min(RMAX + 4, rDrag.v - (e.clientX - rDrag.x) / PPM)); drawRuler(rv) })
+    const rUp = (e) => {
+      if (!rDrag) return
+      if (Math.abs(e.clientX - rDrag.x) < 4) { const r = rEl.getBoundingClientRect(); rv = rv + (e.clientX - (r.left + r.width / 2)) / PPM }
+      rDrag = null
+      S.mins = Math.max(RMIN, Math.min(RMAX, Math.round(rv / 10) * 10)); rv = S.mins; drawRuler(rv, true)
+    }
+    rEl.addEventListener('pointerup', rUp); rEl.addEventListener('pointercancel', rUp)
+    const pEl = $('.fd-pps')
+    PAPERS.forEach((p, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fd-pp'; b.setAttribute('aria-label', p.name)
+      const c = document.createElement('canvas'); c.width = c.height = 68; c.getContext('2d').drawImage(pattern(i), 0, 0, 512, 512, 0, 0, 68, 68)
+      b.style.backgroundImage = 'url(' + c.toDataURL() + ')'
+      b.onclick = () => { if (padBusy) return; S.paper = i; renderPad(); afterPaper() }
+      pEl.appendChild(b)
+    })
+    const syncPick = () => {
+      rv = S.mins; drawRuler(rv)
+      pEl.querySelectorAll('.fd-pp').forEach((b, i) => b.classList.toggle('on', i === S.paper))
+      $('.fd-pname').textContent = PAPERS[S.paper].name + '　·　在便签本上上下滑，换一张纸'
+    }
+    const afterPaper = () => { paintOuter(); paintInner(); syncPick() }
+
+    // ---------- 各个步骤 ----------
+    const showTeller = (y) => { teller.visible = true; teller.scale.set(1, y, 1) }
+    const pickScene = () => {
+      clearLater(); S.phase = 'pick'; root.classList.add('ph-pick')
+      if (sheet) { stage.remove(sheet.grp); sheet = null }
+      openPose.A = openPose.B = 0
+      teller.visible = false
+      pad.visible = true; pad.position.set(0, 0, 0); pad.rotation.set(0, 0, 0); renderPad()
+      paintOuter(); paintInner()
+      wob = .5
+      setCam([0, 9.4, 6.6], [0, -1.42, .9], .06)
+      elPick.classList.remove('off'); elCard.classList.remove('on'); clearThink(); elCnt.classList.remove('on'); elSkip.classList.remove('on'); cap('')
+      elHd.style.opacity = '1'
+      syncPick()
+    }
+
+    const foldScene = () => {
+      clearLater(); S.phase = 'fold'; root.classList.remove('ph-pick')
+      elPick.classList.add('off'); elSkip.classList.add('on')
+      teller.visible = false; teller.position.set(0, 0, 0); teller.scale.set(1, 1, 1); teller.rotation.set(0, 0, 0)
+      openPose.A = openPose.B = 0
+      wob = .3
+      setCam([0, 9.6, 5.6], [0, 0, .45], .05)
+      if (sheet) stage.remove(sheet.grp)
+      const s1 = makeSheet(1.0, 0); sheet = s1; stage.add(s1.grp)
+      pad.visible = true; if (padHinges[0]) padHinges[0].visible = false
+      s1.grp.position.y = .006
+      cap('就用这张' + PAPERS[S.paper].name + '吧～')
+      // 拿起来：纸抬高、稍微转一点，便签本滑走
+      tween(900, (k) => { s1.grp.position.y = .03 + Math.sin(Math.PI * k) * .5; s1.grp.rotation.y = -.18 * Math.sin(Math.PI * k) }, ease)
+      later(350, () => tween(800, (k) => { pad.position.x = 3.4 * k; pad.position.y = -.05 * k; pad.rotation.y = -.25 * k }, ease, () => { pad.visible = false }))
+      const crease = (sh, a, bq, ms) => { const c = { a, b: bq, p: 0 }; sh.creases.push(c); tween(ms || 520, (k) => { c.p = k; sh.paint() }) }
+      const fl = (sh, i, d) => tween(d || 620, (k) => setFlap(sh.flaps[i], k), ease)
+      const turn = (g, dx, dy, ms, done) => { const x0 = g.rotation.x, y0 = g.rotation.y; tween(ms, (k) => { g.rotation.x = x0 + dx * k; g.rotation.y = y0 + dy * k; g.position.y = Math.sin(Math.PI * k) * .6 }, ease, done) }
+      const t = seq([
+        [1100, () => { cap('先对折，压出两条斜线……'); crease(s1, [-1, -1], [1, 1]) }],
+        [560, () => crease(s1, [1, -1], [-1, 1])],
+        [800, () => cap('四个角，往中间折')],
+        [150, () => fl(s1, 0)], [480, () => fl(s1, 1)], [480, () => fl(s1, 2)], [480, () => fl(s1, 3)],
+        [900, () => { cap('翻个面～'); turn(s1.grp, Math.PI, Math.PI / 4, 950) }],
+        [1050, () => {
+          stage.remove(s1.grp)
+          const s2 = makeSheet(1.0 / Math.SQRT2, 0); sheet = s2; stage.add(s2.grp)
+          cap('再压一次斜线')
+          crease(s2, [-.707, -.707], [.707, .707], 380)
+        }],
+        [400, () => crease(sheet, [.707, -.707], [-.707, .707], 380)],
+        [600, () => cap('四个角，再往中间折……')],
+        [100, () => fl(sheet, 0, 520)], [400, () => fl(sheet, 1, 520)], [400, () => fl(sheet, 2, 520)], [400, () => fl(sheet, 3, 520)],
+        [800, () => { cap('写上 东 南 西 北'); turn(sheet.grp, 0, Math.PI / 4, 650) }],
+        [700, () => {
+          stage.remove(sheet.grp); sheet = null
+          paintOuter()
+          teller.visible = true; teller.rotation.y = 0; teller.scale.set(.625, .015, .625)
+          setCam([0, 8.2, 6.4], [0, .1, .1], .05)
+        }],
+        [900, () => {
+          cap('用爪子撑开——')
+          tween(1000, (k, q) => { teller.scale.set(.625 + .375 * q, .015 + .985 * k, .625 + .375 * q) }, back)
+          setCam([0, 6.6, 8.6], [0, .2, 0], .04)
+        }],
+        [1200, () => cap('折好啦！')],
+      ])
+      later(t + 1100, thinkScene)
+    }
+
+    const thinkScene = () => {
+      clearLater(); S.phase = 'think'
+      elPick.classList.add('off'); elSkip.classList.remove('on')
+      if (sheet) { stage.remove(sheet.grp); sheet = null }
+      pad.visible = false
+      teller.visible = true; teller.rotation.y = 0; teller.scale.set(1, 1, 1); teller.position.set(0, 0, 0)
+      slots.forEach((x) => x.mesh.position.set(0, 0, 0))
+      wob = 1
+      setCam([0, 6.6, 8.6], [0, .2, 0], .05)
+      const fd = Q('dir')
+      S.dir = DIRS.indexOf(fd) >= 0 ? fd : DIRS[Math.floor(Math.random() * 4)]
+      S.n = Math.max(1, Math.round(S.mins / 10))
+      cap('')
+      // 最后停在哪条缝上：一共开合 n 次，单数开 A 缝、双数开 B 缝
+      S.plane = S.n % 2 ? 'A' : 'B'
+      // 只在远处那一半的里面挑（张开时正对着看的人，字最清楚）
+      const vis = slots.map((s, i) => (s.plane === S.plane && !s.flip ? i : -1)).filter((i) => i >= 0)
+      S.pick = vis[Math.floor(Math.random() * vis.length)]
+      // 测试：选中的那格总是海边
+      const sea = slots.findIndex((s) => s.dest.n === '海边')
+      const tmp = slots[sea].dest; slots[sea].dest = slots[S.pick].dest; slots[S.pick].dest = tmp
+      paintInner()
+      const cn = ['', '一', '两', '三', '四', '五', '六'][S.n] || S.n
+      const other = DIRS.filter((d) => d !== S.dir)[Math.floor(Math.random() * 3)]
+      const lines = [['嗯……今天往哪边走呢', 700]]
+      if (Q('dir') ? false : Math.random() < .5) lines.push(['往<b>' + other + '</b>边？', 500], ['不不，还是往<b>' + S.dir + '</b>边！', 700])
+      else lines.push(['就往<b>' + S.dir + '</b>边吧', 700])
+      lines.push(['我们出去 ' + S.mins + ' 分钟，开合<b>' + cn + '</b>次～', 600])
+      later(300, () => say(lines, playScene))
+    }
+
+    const playScene = () => {
+      clearLater(); S.phase = 'play'
+      clearThink()
+      cap('')
+      elCnt.querySelector('small').textContent = '往 ' + S.dir + ' · 开 合'
+      elCnt.querySelector('b').textContent = ''
+      elCnt.querySelector('span').innerHTML = Array(S.n).fill('<i></i>').join('')
+      elCnt.classList.add('on')
+      setCam([0, 8.2, 7.0], [0, .2, -.55], .05)
+      let t = 400
+      for (let i = 1; i <= S.n; i++) {
+        const pl = i % 2 ? 'A' : 'B', last = i === S.n
+        later(t, () => {
+          // 张开：像被手指一下撑开，冲过头一点再弹回来；数字在张到最大时跳出来
+          tween(600, (k) => { openPose[pl] = k }, spring)
+          later(170, () => num(i))
+          // 合上：越合越快，两半碰在一起时整个东南西北被挤一下
+          if (!last) later(680, () => tween(240, (k) => { openPose[pl] = 1 - k }, (x) => x * x, bump))
+        })
+        t += last ? 0 : 1050
+      }
+      later(t + 900, chooseScene)
+    }
+
+    const chooseScene = () => {
+      S.phase = 'choose'
+      elCnt.classList.remove('on')
+      const vis = slots.map((s, i) => (s.plane === S.plane ? i : -1)).filter((i) => i >= 0)
+      cap('咪在挑一格……')
+      tween(700, (k) => { openPose[S.plane] = 1 + .5 * k }, back)
+      setCam([0, 9.6, 4.4], [0, .1, .1], .04)
+      // 跳的顺序：绕着四格转圈，最后一下正好停在要选的那格
+      const ring = vis.slice().sort((a, b) => a - b)
+      let k = ring.indexOf(S.pick) - 13; while (k < 0) k += ring.length * 8
+      let d = 90, steps = 13
+      const hop = () => {
+        paintInner(ring[k % ring.length], true); k++; steps--
+        if (steps > 0) { d = d * 1.16; later(d, hop) } else {
+          paintInner(S.pick)
+          // 选中的那格从纸里微微鼓出来一点（朝着缝隙那边）
+          { const sl = slots[S.pick], n = PLANE[sl.plane].n, sd = pockets[sl.pocket].side[sl.plane]
+            const dv = n.clone().multiplyScalar(-sd); dv.y = .35; dv.normalize()
+            tween(420, (q) => sl.mesh.position.copy(dv).multiplyScalar(.07 * q), back) }
+          // 停住：东南西北轻轻弹一下
+          tween(520, (q, p) => { const sc = 1 + .06 * Math.sin(Math.PI * p) * (1 - p * .4); teller.scale.set(sc, sc, sc) }, (x) => x)
+          later(700, () => {
+            cap('就这一格！')
+            say([['<b>' + slots[S.pick].dest.n + '</b>！就去这儿～', 300]])
+            later(1500, () => { clearThink(); cardScene(slots[S.pick].dest) })
+          })
+        }
+      }
+      later(500, hop)
+    }
+
+    const cardScene = (dest) => {
+      S.phase = 'card'; S.dest = dest
+      cap(''); elCnt.classList.remove('on')
+      elCard.querySelector('h3').textContent = dest.n
+      elCard.querySelector('p').textContent = dest.s
+      elCard.querySelector('.m1').textContent = S.mins + ' 分钟'
+      elCard.querySelector('.m2').textContent = '往' + S.dir
+      const MIW = { 海边: '带上耳机，我们去听海', 森林公园: '我想去踩落叶', 山顶: '爬累了就趴你肩上', 花田: '我要闻每一朵花', 湖边: '看看有没有小鸭子', 星空营地: '今晚数星星', 图书馆: '你看书，我睡觉', 小镇集市: '给我买条小鱼干' }
+      elCard.querySelector('.say span').textContent = MIW[dest.n] || '走吧，我等不及啦'
+      try {
+        const pc = document.createElement('canvas'); pc.width = pc.height = 160; pc.getContext('2d').drawImage(pattern(S.paper), 0, 0, 160, 160)
+        elCard.querySelector('.bd').style.background = 'linear-gradient(rgba(255,251,245,.8),rgba(255,251,245,.8)),url(' + pc.toDataURL() + ') 0 0/120px'
+      } catch (e) {}
+      elCard.querySelector('.art').innerHTML = dest.n === '海边'
+        ? '<svg viewBox="0 0 330 96" preserveAspectRatio="none" aria-hidden="true"><circle cx="250" cy="34" r="16" fill="#FFE2A6"/><path d="M0 58 Q40 50 80 58 T160 58 T240 58 T330 58 V96 H0Z" fill="#8CC3DE"/><path d="M0 68 Q40 60 80 68 T160 68 T240 68 T330 68 V96 H0Z" fill="#6FAFD0"/><path d="M0 82 Q60 74 120 82 T240 80 T330 84 V96 H0Z" fill="#F1E1C4"/><path d="M40 63 q6 -4 12 0 M190 73 q6 -4 12 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>'
+        : '<svg viewBox="0 0 330 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q80 50 165 66 T330 62 V96 H0Z" fill="#B9D9A0"/></svg>'
+      elCard.classList.add('on')
+      later(900, prepSea)
+      setCam([0, 8.4, 4.6], [0, -.15, .25], .05)
+    }
+
+    // 专注场景 + 海浪白噪音（用代码合成，不需要音频文件）
+    // 海浪：远处一直有低低的轰轰声；一阵一阵大小不同的浪涌上来、拍碎、沙沙地退下去；左右声道的浪前后差一点点
+    let actx = null, sea = null, fEnd = 0, fTimer = 0, sndOn = true, fState = 'run', fPauseAt = 0, fRemain = 0, fTotal = 0
+    const makeSeaBuffer = (ctx) => {
+      const sr = ctx.sampleRate, L = 32, len = sr * L, buf = ctx.createBuffer(2, len, sr)
+      // 浪：开始时间、大小、长短（秒），首尾留空，循环接得上
+      const waves = []
+      let t = 1.2
+      while (t < L - 6) { const big = Math.random(); waves.push({ s: t, a: .45 + .75 * big, d: 3.6 + 3.2 * big }); t += 4.2 + Math.random() * 3.6 }
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch)
+        let b = 0, p0 = 0, p1 = 0, p2 = 0, lp = 0
+        const off = ch ? .18 : 0
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1
+          b = (b + .02 * w) / 1.02
+          p0 = .99765 * p0 + w * .099046; p1 = .963 * p1 + w * .2965164; p2 = .57 * p2 + w * 1.0526913
+          const pink = (p0 + p1 + p2 + w * .1848) * .2
+          const tt = i / sr - off
+          let E = 0, F = 0
+          for (const wv of waves) {
+            const x = tt - wv.s
+            if (x < 0 || x > wv.d * 1.9) continue
+            const peak = wv.d * .42
+            if (x < peak) E += wv.a * Math.pow(x / peak, 2) * .7
+            else { const dec = Math.exp(-(x - peak) / (wv.d * .38)); E += wv.a * dec; F += wv.a * dec * Math.exp(-(x - peak) / (wv.d * .55)) }
+          }
+          lp = lp + .08 * (b * 3.4 - lp)
+          d[i] = (lp * (.28 + 1.15 * E) + pink * (.035 + .55 * F * F) + b * .9 * E) * .5
+        }
+      }
+      return buf
+    }
+    let seaBuf = null
+    const prepSea = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (!seaBuf) seaBuf = makeSeaBuffer(actx) } catch (e) {} }
+    const startSea = () => {
+      try {
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) {}
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)()
+        if (actx.state === 'suspended') actx.resume()
+        if (sea) return
+        const src = actx.createBufferSource(); src.buffer = seaBuf || (seaBuf = makeSeaBuffer(actx)); src.loop = true
+        const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = .4
+        const gn = actx.createGain(); gn.gain.value = 0
+        src.connect(lp); lp.connect(gn); gn.connect(actx.destination); src.start()
+        gn.gain.setValueAtTime(0, actx.currentTime)
+        gn.gain.linearRampToValueAtTime(sndOn ? .95 : 0, actx.currentTime + 4)
+        sea = { src, gn }
+      } catch (e) {}
+    }
+    const stopSea = () => { if (sea && actx) { sea.gn.gain.cancelScheduledValues(actx.currentTime); sea.gn.gain.setValueAtTime(sea.gn.gain.value, actx.currentTime); sea.gn.gain.linearRampToValueAtTime(0, actx.currentTime + 1.2); const s0 = sea; sea = null; setTimeout(() => { try { s0.src.stop() } catch (e) {} }, 1400) } }
+    const sndIcon = (on) => on
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.6 7.6 0 0 1 0 11"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'
+    const setSnd = (on) => {
+      sndOn = on; const b = $('.fd-fsnd'); b.innerHTML = sndIcon(on); b.setAttribute('aria-label', on ? '关掉海浪声' : '打开海浪声')
+      if (sea && actx) { sea.gn.gain.cancelScheduledValues(actx.currentTime); sea.gn.gain.setValueAtTime(sea.gn.gain.value, actx.currentTime); sea.gn.gain.linearRampToValueAtTime(on ? .95 : 0, actx.currentTime + .6) }
+    }
+    const mmss = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')
+    const fCls = () => { elFx.classList.toggle('paused', fState === 'paused'); elFx.classList.toggle('done', fState === 'done') }
+    let quietT = 0
+    const quiet = (ms) => { post('nav'); elFx.classList.remove('quiet'); clearTimeout(quietT); quietT = setTimeout(() => elFx.classList.add('quiet'), ms) }
+    const fTick = () => {
+      const fm = elFx.querySelector('.fd-fm'), sh = elFx.querySelector('.fd-fsheet')
+      if (fState === 'paused') { sh.querySelector('.k').textContent = '暂停中 · 已停 ' + mmss(Math.floor((Date.now() - fPauseAt) / 1000)); return }
+      if (fState === 'done') return
+      const left = Math.max(0, Math.ceil((fEnd - Date.now()) / 1000))
+      fm.querySelector('b').textContent = mmss(left)
+      fm.querySelector('u').style.width = (100 * (1 - left / fTotal)) + '%'
+      if (left === 0) {
+        fState = 'done'; fCls()
+        sh.querySelector('.k').textContent = '这一轮结束啦'
+        const t = sh.querySelector('.t'); t.textContent = '咪在' + ((S.dest && S.dest.n) || '海边') + '玩得很开心'; t.classList.add('cn')
+        sh.querySelector('.fd-end span').textContent = '回到开始'; sh.querySelector('.fd-goon span').textContent = '再折一个'
+      }
+    }
+    const focusScene = () => {
+      S.phase = 'focus'; clearLater()
+      startSea()
+      const v = elFx.querySelector('video')
+      if (!v.getAttribute('src')) { v.src = FVID; v.muted = true; v.playsInline = true; v.addEventListener('playing', () => v.classList.add('ok')) }
+      try { const r = v.play(); if (r && r.catch) r.catch(() => {}) } catch (e) {}
+      const dn = (S.dest && S.dest.n) || '海边'
+      elFx.querySelector('.fd-tag span').textContent = '咪在' + dn
+      elFx.querySelector('.fd-fm span').textContent = '这一轮 ' + S.mins + ' 分钟，咪在' + dn + '陪着你'
+      const secs = parseInt(Q('secs'), 10)
+      fTotal = secs > 0 ? secs : S.mins * 60
+      fEnd = Date.now() + fTotal * 1000
+      fState = 'run'; fCls()
+      const sh = elFx.querySelector('.fd-fsheet'); sh.querySelector('.t').classList.remove('cn'); sh.querySelector('.fd-end span').textContent = '结束专注'; sh.querySelector('.fd-goon span').textContent = '继续专注'
+      setSnd(sndOn)
+      fTick(); clearInterval(fTimer); fTimer = setInterval(fTick, 250)
+      elCard.classList.remove('on')
+      elFx.classList.add('on'); quiet(2600)
+    }
+    // 出发：票被收走 → 东南西北合上、飘远 → 夜色从中间漫开 →「出发去海边」→ 专注
+    const depart = () => {
+      if (S.phase !== 'card') return
+      S.phase = 'go'
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) {}
+      try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume() } catch (e) {}
+      elCard.classList.remove('on')
+      tween(700, (k) => { openPose[S.plane] = 1.5 * (1 - k) }, ease)
+      tween(1400, (k) => { teller.position.y = 1.6 * k; teller.rotation.y = 1.2 * k; const sc = 1 - .45 * k; teller.scale.set(sc, sc, sc) }, ease)
+      const ir = root.querySelector('.fd-iris'); ir.querySelector('span').textContent = '出发去' + ((S.dest && S.dest.n) || '海边')
+      later(500, () => ir.classList.add('on'))
+      // 字先淡掉（不等），再进专注页，免得「出发去海边」和计时叠在一起
+      later(1850, () => { const sp = ir.querySelector('span'); sp.style.transition = 'opacity .35s'; sp.style.opacity = '0' })
+      later(2300, () => { focusScene(); setTimeout(() => { const sp = ir.querySelector('span'); ir.style.transition = 'none'; ir.classList.remove('on'); sp.style.opacity = ''; void ir.offsetWidth; ir.style.transition = ''; sp.style.transition = '' }, 1600) })
+    }
+    const endFocus = () => {
+      clearInterval(fTimer); elFx.classList.remove('on'); fState = 'run'; fCls()
+      stopSea()
+      try { elFx.querySelector('video').pause() } catch (e) {}
+      pickScene()
+      post('home')
+    }
+    // 专注页手势：轻点一下露出按钮，按住 0.65 秒暂停（和小屋 2.0 一样）
+    ;(() => {
+      const hit = $('.fd-fhit'); let ht = 0, held = false
+      hit.addEventListener('pointerdown', () => { held = false; clearTimeout(ht); ht = setTimeout(() => { held = true; if (fState === 'run') { fState = 'paused'; fPauseAt = Date.now(); fRemain = fEnd - Date.now(); const sh = elFx.querySelector('.fd-fsheet'); sh.querySelector('.t').textContent = '还剩 ' + mmss(Math.ceil(fRemain / 1000)); fCls(); fTick() } }, 650) })
+      const up = () => { clearTimeout(ht); if (!held && fState === 'run') quiet(2600) }
+      hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', () => clearTimeout(ht)); hit.addEventListener('pointerleave', () => clearTimeout(ht))
+      hit.addEventListener('contextmenu', (e) => e.preventDefault())
+    })()
+
+    $('.fd-start').onclick = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume() } catch (e) {} foldScene() }
+    elSkip.onclick = () => thinkScene()
+    $('.fd-back').onclick = () => post('home')
+    // 小屋切走时歇着：不画三维、海浪声先静音；切回来接着
+    const onMsg = (e) => {
+      const d = e && e.data; if (!d || !d.fold || e.source !== window.parent) return
+      if (d.fold === 'sleep') { asleep = true; if (sea && actx) { sea.gn.gain.cancelScheduledValues(actx.currentTime); sea.gn.gain.setValueAtTime(sea.gn.gain.value, actx.currentTime); sea.gn.gain.linearRampToValueAtTime(0, actx.currentTime + .5) } }
+      if (d.fold === 'wake') { asleep = false; if (sea && actx && sndOn) { sea.gn.gain.cancelScheduledValues(actx.currentTime); sea.gn.gain.setValueAtTime(sea.gn.gain.value, actx.currentTime); sea.gn.gain.linearRampToValueAtTime(.95, actx.currentTime + 1.5) } if (S.phase === 'focus') quiet(2600) }
+    }
+    window.addEventListener('message', onMsg)
+    $('.fd-depart').onclick = () => depart()
+    $('.fd-again').onclick = () => pickScene()
+    $('.fd-end').onclick = () => endFocus()
+    $('.fd-fsnd').onclick = () => setSnd(!sndOn)
+    $('.fd-goon').onclick = () => { if (fState === 'paused') { fEnd = Date.now() + fRemain; fState = 'run'; fCls(); quiet(1400) } else if (fState === 'done') { endFocus(); foldScene() } }
+
+    { const pq = parseInt(Q('paper'), 10); if (pq >= 0 && pq < PAPERS.length) S.paper = pq }
+    paintOuter(); paintInner()
+    pickScene()
+    const at = Q('at')
+    if (at === 'fold') foldScene()
+    else if (at === 'think' || at === 'play' || at === 'card' || at === 'focus') {
+      thinkScene()
+      if (at !== 'think') { clearLater(); clearThink(); playScene() }
+      if (at === 'card') { clearLater(); openPose[S.plane] = 1.5; paintInner(S.pick); cardScene(slots[S.pick].dest) }
+      if (at === 'focus') { clearLater(); S.dest = slots[S.pick].dest; focusScene() }
+    }
+    raf = requestAnimationFrame(loop)
+
+    return {
+      dispose() { window.removeEventListener('message', onMsg); alive = false; cancelAnimationFrame(raf); clearLater(); clearInterval(fTimer); try { ren.dispose() } catch (e) {} if (sea) try { sea.src.stop() } catch (e) {} },
+    }
+  }
+}
+</script>
+</body>
+</html>

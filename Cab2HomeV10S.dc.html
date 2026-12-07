@@ -114,6 +114,36 @@ body{margin:0}
 .m-voice .h2-heard{display:block}
 .h2-blobs{display:none;justify-content:center;margin-top:14px}
 .m-voice .h2-blobs{display:none}
+.h2-wave{display:none;justify-content:center;align-items:center;gap:3px;height:36px;margin-top:10px;animation:h2WaveEnv 2600ms ease-in-out infinite}
+.m-voice .h2-wave{display:flex}
+.h2-wave i{display:block;width:3px;height:32px;border-radius:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.55);transform:scaleY(.14);animation:h2Wave 600ms ease-in-out infinite alternate}
+.h2-wave i:nth-child(1){--a:0.36;animation-duration:437ms;animation-delay:-404ms}
+.h2-wave i:nth-child(2){--a:0.4;animation-duration:397ms;animation-delay:-548ms}
+.h2-wave i:nth-child(3){--a:0.42;animation-duration:658ms;animation-delay:-59ms}
+.h2-wave i:nth-child(4){--a:0.51;animation-duration:469ms;animation-delay:-38ms}
+.h2-wave i:nth-child(5){--a:0.51;animation-duration:574ms;animation-delay:-71ms}
+.h2-wave i:nth-child(6){--a:0.59;animation-duration:642ms;animation-delay:-434ms}
+.h2-wave i:nth-child(7){--a:0.63;animation-duration:649ms;animation-delay:-126ms}
+.h2-wave i:nth-child(8){--a:0.82;animation-duration:682ms;animation-delay:-642ms}
+.h2-wave i:nth-child(9){--a:0.82;animation-duration:391ms;animation-delay:-590ms}
+.h2-wave i:nth-child(10){--a:0.88;animation-duration:385ms;animation-delay:-226ms}
+.h2-wave i:nth-child(11){--a:0.8;animation-duration:799ms;animation-delay:-136ms}
+.h2-wave i:nth-child(12){--a:0.86;animation-duration:433ms;animation-delay:-553ms}
+.h2-wave i:nth-child(13){--a:0.82;animation-duration:517ms;animation-delay:-573ms}
+.h2-wave i:nth-child(14){--a:0.92;animation-duration:452ms;animation-delay:-105ms}
+.h2-wave i:nth-child(15){--a:0.82;animation-duration:687ms;animation-delay:-192ms}
+.h2-wave i:nth-child(16){--a:0.73;animation-duration:640ms;animation-delay:-729ms}
+.h2-wave i:nth-child(17){--a:0.63;animation-duration:390ms;animation-delay:-633ms}
+.h2-wave i:nth-child(18){--a:0.58;animation-duration:708ms;animation-delay:-544ms}
+.h2-wave i:nth-child(19){--a:0.54;animation-duration:520ms;animation-delay:-476ms}
+.h2-wave i:nth-child(20){--a:0.49;animation-duration:592ms;animation-delay:-370ms}
+.h2-wave i:nth-child(21){--a:0.43;animation-duration:766ms;animation-delay:-184ms}
+.h2-wave i:nth-child(22){--a:0.4;animation-duration:484ms;animation-delay:-83ms}
+.h2-wave i:nth-child(23){--a:0.37;animation-duration:628ms;animation-delay:-506ms}
+@keyframes h2Wave{from{transform:scaleY(.14)}to{transform:scaleY(var(--a,.6))}}
+@keyframes h2WaveEnv{0%,100%{transform:scaleY(1)}22%{transform:scaleY(.55)}40%{transform:scaleY(1)}63%{transform:scaleY(.38)}78%{transform:scaleY(.9)}}
+@media (prefers-reduced-motion:reduce){.h2-wave,.h2-wave i{animation:none}.h2-wave i{transform:scaleY(var(--a,.6))}}
+
 .h2-blobs i{width:17px;height:17px;border-radius:50%;background:#fff;margin:0 -3px;box-shadow:0 0 14px 3px rgba(255,255,255,.6);animation:h2Blob 1100ms ease-in-out infinite alternate}
 .h2-blobs i + i{animation-delay:-1100ms;animation-direction:alternate-reverse}
 .h2-done{display:none;height:44px;margin:16px 0 0;padding:0 22px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:rgba(255,255,255,.72);font-size:13.5px;letter-spacing:.08em;transition:background 300ms ease,color 300ms ease,border-color 300ms ease}
@@ -373,7 +403,7 @@ body{margin:0}
 <div class="h2-cmp">
 <div class="h2-cmp-k"><span class="c">咪在听</span></div>
 <div class="h2-heard">{{heard}}</div>
-<div class="h2-blobs" aria-hidden="true"><i></i><i></i></div>
+<div class="h2-blobs" aria-hidden="true"><i></i><i></i></div> <div class="h2-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 
 <div class="h2-bubs {{bubsCls}}" aria-live="polite"><sc-for list="{{bubs}}" as="b" hint-placeholder-count="1"><div class="{{b.cls}}"><div class="h2-bub">{{b.x}}</div></div></sc-for></div>

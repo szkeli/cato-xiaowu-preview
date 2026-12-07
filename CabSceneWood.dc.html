@@ -1397,7 +1397,7 @@ class Component extends DCLogic {
   }
 }
 </script>
-<!-- 场景切换（2026-12-08）：右上角「场景」按钮，点开选 木桌 / 白桌 / 娃娃。娃娃场景只在局域网有（local/ 文件夹），线上没有时自动不显示 -->
+<!-- 场景切换（2026-12-08）：右上角「场景」按钮，点开选 木桌 / 白桌 / 娃娃。娃娃场景的视频没放进来时自动不显示 -->
 <style>
 #scx-btn{position:fixed;z-index:99999;height:34px;padding:0 13px 0 11px;border-radius:17px;border:1px solid rgba(255,255,255,.5);background:rgba(60,50,70,.34);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:600 12.5px/1 'PingFang SC',-apple-system,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:100% 0}
 #scx-btn svg{flex:none}
@@ -1414,7 +1414,7 @@ class Component extends DCLogic {
 (function () {
   var CUR = 'wood';
   var inLocal = /\/local\//.test(location.pathname), root = inLocal ? '../' : './';
-  var S = [['wood', '木桌', root + '?f=CabSceneWood'], ['white', '白桌', root + '?f=CabSceneWhite'], ['doll', '娃娃', root + 'local/?f=CabSceneDoll']];
+  var S = [['wood', '木桌', root + '?f=CabSceneWood'], ['white', '白桌', root + '?f=CabSceneWhite'], ['doll', '娃娃', root + '?f=CabSceneDoll']];
   var host = null; try { if (window.parent !== window && typeof window.parent.__scxHost === 'function') host = window.parent.__scxHost; } catch (er) {}
   var btn = document.getElementById('scx-btn'), menu = document.getElementById('scx-menu'), nm = document.getElementById('scx-name');
   function draw() {
@@ -1438,7 +1438,7 @@ class Component extends DCLogic {
   btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
   document.addEventListener('click', function () { toggle(false); });
   window.addEventListener('resize', place); setInterval(place, 800); place(); draw();
-  if (!host && CUR !== 'doll') fetch(root + 'local/CabSceneDoll.dc.html', { method: 'HEAD' }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { S = S.filter(function (s) { return s[0] !== 'doll'; }); draw(); });
+  if (!host && CUR !== 'doll') fetch(root + 'CabSceneDoll.dc.html', { method: 'HEAD' }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { S = S.filter(function (s) { return s[0] !== 'doll'; }); draw(); });
 })();
 </script>
 

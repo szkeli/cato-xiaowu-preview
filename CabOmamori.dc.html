@@ -162,14 +162,14 @@ function relief(draw,img){
 // ================= WebGL：一枚厚硬币 =================
 const cv=$('#gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
 const VS=`attribute vec3 p;attribute vec2 uv;attribute float k;uniform mat4 M,VP;varying vec2 vU;varying float vK;varying vec3 vW,vL;void main(){vU=uv;vK=k;vL=p;vec4 w=M*vec4(p,1.);vW=w.xyz;gl_Position=VP*w;}`;
-const FS=`precision highp float;varying vec2 vU;varying float vK;varying vec3 vW,vL;uniform mat4 M;uniform sampler2D A,B;uniform vec3 F0,PAT,EYE;uniform float PA,GL,AL,TM;
+const FS=`precision highp float;varying vec2 vU;varying float vK;varying vec3 vW,vL;uniform mat4 M;uniform sampler2D A,B;uniform vec3 F0,PAT,EYE;uniform float PA,GL,AL,TM,EX;
 float hsh(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
 vec3 env(vec3 r,float ro){ // 一间黑屋子，灯不动：正前偏左一盏竖长的灯，头顶一片柔光，右后一道勾边的光
  float w=mix(.075,.36,ro);
  float strip=smoothstep(w,0.,abs(r.x+.13-r.y*.10))*smoothstep(-.8,-.15,r.y)*smoothstep(1.,.5,r.y)*smoothstep(-.15,.3,r.z);
  float top=smoothstep(.42,.95,r.y)*.6;
  float rimL=pow(max(dot(r,normalize(vec3(.95,.08,-.22))),0.),mix(44.,10.,ro))*1.7;
- float s=strip*mix(5.2,2.1,ro)+top+rimL+.055+.10*max(r.z,0.);
+ float s=strip*mix(6.6,2.5,ro)+top*.62+rimL+.024+.05*max(r.z,0.);
  return vec3(s)*vec3(1.,.95,.86);}
 void main(){vec3 N;float h=.5,cav=1.;vec2 g=vec2(0.);
  if(vK<1.5){vec4 t=vK<.5?texture2D(A,vU):texture2D(B,vU);vec3 n=vec3(t.rg*2.-1.,0.);n.z=sqrt(max(1.-dot(n.xy,n.xy),0.));h=t.b;
@@ -179,16 +179,16 @@ void main(){vec3 N;float h=.5,cav=1.;vec2 g=vec2(0.);
  N=normalize(mat3(M)*N);vec3 V=normalize(EYE-vW),R=reflect(-V,N);float nv=max(dot(N,V),0.);
  float ro=mix(.22,.62,PA)+(1.-cav)*.3*PA;
  vec3 F=F0+(1.-F0)*pow(1.-nv,5.);
- vec3 c=F*env(R,ro)*1.3+F0*F0*(.07+.30*pow(max(dot(N,normalize(vec3(-.35,.55,.76))),0.),2.));
+ vec3 c=F*env(R,ro)*1.3+F0*F0*(.045+.21*pow(max(dot(N,normalize(vec3(-.35,.55,.76))),0.),2.));
  if(vK<1.5){vec2 tt=normalize((vU-.5)*vec2(1.,-1.)+1e-4);vec3 T=normalize(mat3(M)*(vK<.5?vec3(tt,0.):vec3(tt.x,-tt.y,0.)));vec3 L=normalize(vec3(-.22,.30,.93)),Hv=normalize(L+V);float ca=dot(T,Hv);c+=F*pow(max(1.-ca*ca,0.),110.)*max(dot(N,L),0.)*.5*cav;} // 币面上跟着转的那道「车轮光」
  c*=mix(1.,.55+.45*cav,.8);                      // 凹下去的地方暗一点
  c=mix(c,PAT*(.35+.8*env(R,1.).r),(1.-cav)*PA);  // 做旧：凹处留着深色包浆
- c*=1.+g.x*.10;c+=F0*GL;                         // 蓄力时自己发一点光
+ c*=1.+g.x*.10;c*=EX;c+=F0*GL;                         // 蓄力时自己发一点光
  c=c/(1.+c*.42);c=pow(c,vec3(.9));float lm=dot(c,vec3(.3,.6,.1));c*=mix(mix(vec3(1.,.62,.26),vec3(1.),smoothstep(0.,.5,lm)),vec3(1.),PA);c=mix(vec3(lm),c,1.18);
  gl_FragColor=vec4(c*AL,AL);}`;
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
-const U={};['M','VP','A','B','F0','PAT','EYE','PA','GL','AL','TM'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+const U={};['M','VP','A','B','F0','PAT','EYE','PA','GL','AL','TM','EX'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 // 几何：正面、反面、侧边
 const TH=.115,SEG=128,vb=[];
 const face=(z,k)=>{for(let i=0;i<SEG;i++){const a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,P=[[0,0],[Math.cos(a0),Math.sin(a0)],[Math.cos(a1),Math.sin(a1)]];(k?[P[0],P[2],P[1]]:P).forEach(q=>vb.push(q[0],q[1],z,q[0]*.5+.5,k?.5+q[1]*.5:.5-q[1]*.5,k))}};
@@ -216,16 +216,21 @@ function viewProj(){ // 镜头在以硬币为中心的球面上：az 左右绕�
  const cr=Math.cos(cam.roll),sr=Math.sin(cam.roll),x2=x.map((v,i)=>v*cr+y[i]*sr),y2=y.map((v,i)=>y[i]*cr-x[i]*sr);
  const dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V=[x2[0],y2[0],z[0],0,x2[1],y2[1],z[1],0,x2[2],y2[2],z[2],0,-dt3(x2,e),-dt3(y2,e),-dt3(z,e),1],o=new Float32Array(16);
  for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k2=0;k2<4;k2++)s+=PJ[k2*4+r]*V[c*4+k2];o[c*4+r]=s}return o}
-function model(o){ // 先绕 X 翻（抛硬币的那种翻面），再绕 Y 转（陀螺那样转），再倾一点，最后放大平移
- const cx=Math.cos(o.flip),sx=Math.sin(o.flip),cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),cz=Math.cos(o.roll),sz=Math.sin(o.roll),s=o.s;
- // R = Rz * Ry * Rx
- const r00=cz*cy,r01=cz*sy*sx-sz*cx,r02=cz*sy*cx+sz*sx,r10=sz*cy,r11=sz*sy*sx+cz*cx,r12=sz*sy*cx-cz*sx,r20=-sy,r21=cy*sx,r22=cy*cx;
- return new Float32Array([r00*s,r10*s,r20*s,0,r01*s,r11*s,r21*s,0,r02*s,r12*s,r22*s,0,o.x,o.y,o.z,1])}
+// 朝向用 3×3 旋转矩阵记（行优先），这样可以绕任意轴翻滚
+function rotAx(a,t){const c=Math.cos(t),s=Math.sin(t),k=1-c,x=a[0],y=a[1],z=a[2];return [c+x*x*k,x*y*k-z*s,x*z*k+y*s,y*x*k+z*s,c+y*y*k,y*z*k-x*s,z*x*k-y*s,z*y*k+x*s,c+z*z*k]}
+function mul3(a,b){const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]);return o}
+function m2q(m){const w=Math.sqrt(Math.max(0,1+m[0]+m[4]+m[8]))/2;if(w>1e-4)return [w,(m[7]-m[5])/(4*w),(m[2]-m[6])/(4*w),(m[3]-m[1])/(4*w)];const x=Math.sqrt(Math.max(0,1+m[0]-m[4]-m[8]))/2,y=Math.sqrt(Math.max(0,1-m[0]+m[4]-m[8]))/2,z=Math.sqrt(Math.max(0,1-m[0]-m[4]+m[8]))/2;return [0,x,y*Math.sign(m[1]+m[3]||1),z*Math.sign(m[2]+m[6]||1)]}
+function q2m(q){const w=q[0],x=q[1],y=q[2],z=q[3];return [1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]}
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}if(d>.9995){const o=a.map((v,i)=>v+(b[i]-v)*t),l=Math.hypot(o[0],o[1],o[2],o[3]);return o.map(v=>v/l)}const th=Math.acos(d),s=Math.sin(th),p=Math.sin((1-t)*th)/s,q=Math.sin(t*th)/s;return a.map((v,i)=>v*p+b[i]*q)}
+function model(o){ // 有矩阵用矩阵；没有就用老办法：先绕 X 翻，再绕 Y 转，再倾一点
+ let m=o.R;if(!m){const cx=Math.cos(o.flip),sx=Math.sin(o.flip),cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),cz=Math.cos(o.roll),sz=Math.sin(o.roll);
+  m=[cz*cy,cz*sy*sx-sz*cx,cz*sy*cx+sz*sx,sz*cy,sz*sy*sx+cz*cx,sz*sy*cx-cz*sx,-sy,cy*sx,cy*cx]}
+ const s=o.s;return new Float32Array([m[0]*s,m[3]*s,m[6]*s,0,m[1]*s,m[4]*s,m[7]*s,0,m[2]*s,m[5]*s,m[8]*s,0,o.x,o.y,o.z,1])}
 function draw(o,blurAmt){
  size();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!o.vis){gx.clearRect(0,0,glow.width,glow.height);return}
- const m=MAT[coin];gl.uniformMatrix4fv(U.VP,false,viewProj());gl.uniform3fv(U.F0,m.F0);gl.uniform3fv(U.PAT,m.PAT);gl.uniform1f(U.PA,m.PA);gl.uniform3fv(U.EYE,EYE);gl.uniform1f(U.GL,o.glow||0);gl.uniform1f(U.TM,now());
+ const m=MAT[coin];gl.uniformMatrix4fv(U.VP,false,viewProj());gl.uniform3fv(U.F0,m.F0);gl.uniform3fv(U.PAT,m.PAT);gl.uniform1f(U.PA,m.PA);gl.uniform3fv(U.EYE,EYE);gl.uniform1f(U.GL,o.glow||0);gl.uniform1f(U.TM,now());gl.uniform1f(U.EX,1+clamp((cam.d-15)/12,0,1)*1.250);
  const n=blurAmt>.5?8:blurAmt>.25?5:blurAmt>.1?3:1; // 转得快的时候叠几帧，做出拖影
- for(let i=0;i<n;i++){const f=n>1?(i/(n-1)-.5):0,q=Object.assign({},o,{flip:o.flip+f*o.df,yaw:o.yaw+f*o.dy});
+ for(let i=0;i<n;i++){const f=n>1?(i/(n-1)-.5):0,q=Object.assign({},o,{flip:o.flip+f*o.df,yaw:o.yaw+f*o.dy,y:o.y+f*(o.dv||0)*2.600,R:o.Rb?mul3(o.Rb,rotAx([1,0,0],o.rx+f*o.drx)):o.R?(o.wa?mul3(rotAx(o.wx,f*o.wa),o.R):o.R):null});
   if(i){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(i+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.clear(gl.DEPTH_BUFFER_BIT)}else gl.disable(gl.BLEND);
   gl.uniform1f(U.AL,o.a==null?1:o.a);gl.uniformMatrix4fv(U.M,false,model(q));gl.drawArrays(gl.TRIANGLES,0,NV)}
  // 泛光：把画面缩小拷一份，压暗中间调只留高光，CSS 里再模糊、叠亮
@@ -269,26 +274,29 @@ function reset(){ph='idle';o.vis=0;k=0;o.glow=0;o.a=1;fin.style.transition='opac
  sw.classList.add('on');sw.classList.remove('lt');$('#again').style.display='none';swUp()}
 function toss(){audio();if(AC&&AC.state==='suspended')AC.resume();
  ph='toss';t0=now();res=Q.get('r')==='yes'?1:Q.get('r')==='no'?0:(Math.random()<.5?1:0);
- pull.classList.remove('on','drag');sw.classList.remove('on');o.vis=1;o.flip=0;o.yaw=.3;o.roll=-.1;wF=0;hm=null;cp=0;slo=0;
+ pull.classList.remove('on','drag');sw.classList.remove('on');o.vis=1;o.flip=0;o.yaw=0;o.roll=0;o.y=11;o.R=rotAx([.3,.9,.3].map(v=>v/Math.hypot(.3,.9,.3)),.9);o.Rb=null;wF=0;hm=null;cp=0;slo=0;
  ping(2960,.42,5.200,1.500,.7);ping(4435,.16,3.600,1.200,.5);buzz(12)}
 function herm(p0,v0,p1,d,u){const u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*p0+(u3-2*u2+u)*d*v0+(-2*u3+3*u2)*p1}
 function target(from,v,yes){const want=yes?Math.PI:0,min=from+Math.max(v,3)*.55;let n=Math.ceil((min-want)/(2*Math.PI));return want+n*2*Math.PI}
 function tick(){
- const t=now(),dt=Math.min(.05,(t-lastT)||.016);lastT=t;const e=t-t0;let bl=0;o.df=0;o.dy=0;
+ const t=now(),dt=Math.min(.05,(t-lastT)||.016);lastT=t;const e=t-t0;let bl=0;o.df=0;o.dy=0;o.dv=0;
  if(ph==='toss'){
-  // 一个连续的长镜头：距离基本不变，镜头绕着硬币慢慢转过去；硬币落下来快转 → 中间一小段慢动作（看清币面和光带）→ 再甩起来
-  const R=Math.PI/180,wp=1-.94*sm((e-1.450)/.34)*(1-sm((e-2.300)/.5));
-  if(e>1.400&&!slo){slo=1;whoosh(.13)}if(e>2.350&&slo===1){slo=2;whoosh(.1)}
-  cp=Math.min(1,cp+dt*(.2+.8*wp)/3.200);const q=sm(cp);
-  cam.az=mix(-68,44,q)*R;cam.el=(19*Math.cos(cp*Math.PI)+3)*R;cam.d=14.800-1.900*Math.sin(cp*Math.PI);cam.tx=0;cam.ty=-CY;cam.roll=mix(-6,4,q)*R;
-  const dr=clamp(e/1.050,0,1);o.y=mix(7.800,0,1-Math.pow(1-dr,2.400))-Math.sin(clamp((e-.6)/.45,0,1)*Math.PI)*.22;o.x=0;o.z=0;
-  wF=24*wp;o.flip+=wF*dt;o.df=wF*dt;o.yaw=.24*Math.sin(e*1.700+.6);o.roll=.09*Math.sin(e*1.100);bl=wF/60;
-  if(e>=TOSS){ph='settle';t0=t;hm={a:o.flip,v:wF,b:target(o.flip,wF,res),yaw:o.yaw,roll:o.roll,az:cam.az,el:cam.el,d:cam.d,cr:cam.roll}}
+  const wp=1-.94*sm((e-1.500)/.34)*(1-sm((e-2.500)/.5));
+  if(e>1.450&&!slo){slo=1;whoosh(.13)}if(e>2.550&&slo===1){slo=2;whoosh(.1)}
+  // 镜头：锁在正前方不绕，离得远，硬币只占屏幕宽度三成左右；整段很慢地往前推，慢动作那一下多推一点
+  cam.az=cam.el=cam.roll=0;cam.tx=0;cam.ty=-CY;cam.d=mix(27.500,22,sm(e/TOSS))-2.600*sm((e-1.500)/.5)*(1-sm((e-2.600)/.6));
+  // 入场：从顶上很快地射下来（拖成一道影子），冲过头一点，再弹回来停在半空
+  const tin=.24;let y;if(e<tin){y=mix(11,-.75,e/tin)}else{const k2=e-tin;y=-.75*Math.exp(-k2*4)*Math.cos(k2*8.500)}o.dv=e<tin+.05?y-o.y:0;o.y=y;o.x=o.z=0;
+  // 翻滚：转轴自己也在慢慢变，所以一会儿正对、一会儿侧立、一会儿斜着，不是只朝一个方向翻
+  const a1=e*1.150+.4,a2=e*.730+1.300,ax=[Math.cos(a1),Math.sin(a1)*.75,Math.sin(a2)*.5],al=Math.hypot(ax[0],ax[1],ax[2]);ax[0]/=al;ax[1]/=al;ax[2]/=al;
+  wF=26*wp;o.wx=ax;o.wa=wF*dt;o.R=mul3(rotAx(ax,o.wa),o.R);bl=wF/60+(e<tin?.6:0);
+  if(e>=TOSS){ph='settle';t0=t;hm={q:m2q(o.R),qt:m2q(rotAx([1,0,0],res?Math.PI:0)),v:wF,d:cam.d};o.R=null;o.wa=0}
  }else if(ph==='settle'){
-  const D=2.100,u=clamp(e/D,0,1);o.flip=herm(hm.a,hm.v,hm.b,D,u);o.df=(herm(hm.a,hm.v,hm.b,D,Math.min(1,u+dt/D))-o.flip);wF=o.df/dt;bl=wF/60;
-  const dmp=Math.exp(-e*2.200),q=sm(u);o.yaw=hm.yaw*dmp*Math.cos(e*5)+Math.sin(e*7)*.05*dmp;o.roll=hm.roll*dmp;o.x=o.y=o.z=0;
-  cam.az=mix(hm.az,0,q);cam.el=mix(hm.el,0,q);cam.d=mix(hm.d,15,q);cam.tx=0;cam.ty=-CY;cam.roll=mix(hm.cr,0,q);
-  if(u>=1){ph='rest';t0=t;o.flip=hm.b;ping(4180,.12,1.600,.8,.3);buzz(8);setTimeout(()=>{if(ph==='rest'){hold.classList.add('on');sw.classList.add('on')}},900)}
+  // 收：一边把朝向摆正到结果那一面，一边再翻最后三圈、越翻越慢；镜头这时才推近到能看清币面
+  const D=2.300,u=clamp(e/D,0,1),sp=6*Math.PI,rx=herm(sp,-hm.v,0,D,u),rx2=herm(sp,-hm.v,0,D,Math.min(1,u+dt/D));
+  o.Rb=q2m(slerp(hm.q,hm.qt,sm(u*1.300)));o.rx=rx;o.drx=rx2-rx;wF=-o.drx/dt;bl=wF/60;o.x=o.y=o.z=0;
+  cam.az=cam.el=cam.roll=0;cam.tx=0;cam.ty=-CY;cam.d=mix(hm.d,15,sm(u));
+  if(u>=1){ph='rest';t0=t;o.Rb=null;o.R=null;o.flip=res?Math.PI:0;o.yaw=0;o.roll=0;ping(4180,.12,1.600,.8,.3);buzz(8);setTimeout(()=>{if(ph==='rest'){hold.classList.add('on');sw.classList.add('on')}},900)}
  }else if(ph==='rest'||ph==='charge'){
   // 停住以后还活着：很慢地左右摆、上下浮
   const br=t-t0;let ty=Math.sin(br*.7)*.11,tr=Math.sin(br*.5)*.02;

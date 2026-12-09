@@ -9,7 +9,7 @@
    加场景：把图放进 assets/scenes/，在 assets/scenes/scenes.json 里加一行 {"name":"名字","src":"assets/scenes/文件名.jpg"}，然后发布。
    也可以不放文件，直接用链接：CabScene.html?img=图片网址（网址要先转码）。?f=画板文件名 可以换成别的小屋版本，默认 Cab2HomeV10。
    选轮次：右上角「轮次」按钮，打开就是最新一轮（小屋风格复现每轮出的图）；点屏幕右边下一张、左边三分之一上一张，电脑上用 ← →；
-   ?r=R18 直接打开某一轮。轮次的图和清单 assets/rounds/rounds.json 由 脚本/加轮次到试看.py 生成，新一轮出完跑一次再发布。 */
+   ?r=R18 直接打开某一轮。长按屏幕：在「铺满屏幕」和「完整画面」之间切换（和小屋里长按日程本一样），默认铺满，记在这台手机上；?big=0 先用完整画面。轮次的图和清单 assets/rounds/rounds.json 由 脚本/加轮次到试看.py 生成，新一轮出完跑一次再发布。 */
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation;font-family:-apple-system,"PingFang SC",sans-serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #f{flex:none;border:0;width:390px;height:848px;background:#000;transform-origin:center center}
@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
 #rp button.off{border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 10px 10px;margin-top:4px}
 #rp button.off b{font-size:12.5px}
 #rp .tip{margin:4px 6px 2px;font-size:11px;color:rgba(255,255,255,.5);line-height:1.5}
-#tap{position:fixed;inset:0;z-index:8;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tap{position:fixed;inset:0;z-index:8;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #cap{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:calc(100vw - 30px);font-size:12.5px;line-height:1.4;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cap.on{opacity:1}
 </style>
@@ -63,14 +63,14 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
     if (!d) return;
     var vids = d.querySelectorAll('.h2-vid:not(.swap)'); if (!vids.length) return;
     // 小屋的视频会轮流切片段、每次把新片段的层级调高，会把盖上去的图挡住：有图时把原视频藏起来
-    if (!d.getElementById('swapcss')) { var st = d.createElement('style'); st.id = 'swapcss'; st.textContent = '.has-swap>.h2-vid:not(.swap){visibility:hidden!important}'; (d.head || d.documentElement).appendChild(st) }
+    if (!d.getElementById('swapcss')) { var st = d.createElement('style'); st.id = 'swapcss'; st.textContent = '.has-swap>.h2-vid:not(.swap){visibility:hidden!important}.h2-vid.swap.big{left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important;-webkit-mask-image:none!important;mask-image:none!important}'; (d.head || d.documentElement).appendChild(st) }
     var box = vids[0].parentNode, src = curSrc(), old = d.querySelector('.swap');
     if (!src) { box.classList.remove('has-swap'); if (old) old.remove(); return }
     box.classList.add('has-swap');
-    if (old && old.dataset.src === src && old.isConnected) return;
+    if (old && old.dataset.src === src && old.isConnected) { old.classList.toggle('big', big); return }
     if (old) old.remove();
     var isV = /\.(mp4|webm|mov)(\?|$)/i.test(src), el = d.createElement(isV ? 'video' : 'img');
-    el.className = 'h2-vid swap'; el.dataset.src = src; el.src = src;
+    el.className = 'h2-vid swap' + (big ? ' big' : ''); el.dataset.src = src; el.src = src;
     el.style.cssText = 'object-fit:cover;object-position:50% 50%;opacity:1;z-index:1';
     if (isV) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', '') }
     var last = vids[vids.length - 1]; last.parentNode.insertBefore(el, last.nextSibling);
@@ -88,6 +88,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
 
   // ---- 选轮次：小屋风格复现每一轮出的图（assets/rounds/rounds.json）。打开时点屏幕右边下一张、左边三分之一上一张
   var mode = 'scene', rounds = [], rk = 0, ri = 0, onlyPick = true, capT;
+  // 放大：铺满屏幕（图盖满整个小屋，没有上下的渐变过渡）/ 完整画面（小屋原来的样子，上下垫模糊）。默认铺满，长按屏幕切换
+  var big = true;
+  try { var bv = localStorage.getItem('cabscene-big'); if (bv) big = bv === '1' } catch (e) {}
+  if (p.get('big') === '0') big = false; else if (p.get('big') === '1') big = true;
+  function say(t) { cap.textContent = t; cap.classList.add('on'); clearTimeout(capT); capT = setTimeout(function () { cap.classList.remove('on') }, 1800) }
   var rd = document.getElementById('rd'), rp = document.getElementById('rp'), tap = document.getElementById('tap'), cap = document.getElementById('cap');
   function ritems() { var r = rounds[rk]; if (!r) return []; return onlyPick ? r.items.filter(function (x) { return x.pick }) : r.items }
   function curSrc() { if (mode === 'round') { var a = ritems(); return a.length ? a[ri].src : '' } return list[cur].src }
@@ -111,7 +116,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
       h += '<button type="button" data-k="' + k + '"' + (mode === 'round' && k === rk ? ' class="cur"' : '') + '><b>' + r.id + '</b><span>' + (r.note || '') + '</span><i>' + n + ' 张</i></button>';
     });
     h += '<button type="button" data-k="-1" class="off"><b>关掉</b><span>回到上面的场景按钮；这时可以点小屋里的界面</span></button>';
-    h += '<p class="tip">轮次打开时：点屏幕右边是下一张，点左边三分之一是上一张；电脑上用 ← →。</p>';
+    h += '<p class="tip">轮次打开时：点屏幕右边是下一张，点左边三分之一是上一张；电脑上用 ← →。长按屏幕：铺满屏幕 / 完整画面 切换（现在是' + (big ? '铺满屏幕' : '完整画面') + '）。</p>';
     rp.innerHTML = h;
     rp.querySelectorAll('button').forEach(function (b) {
       b.onclick = function () {
@@ -124,8 +129,23 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
   }
   rd.onclick = function (e) { e.stopPropagation(); rp.classList.toggle('open') };
   document.addEventListener('click', function () { rp.classList.remove('open') });
+  // 长按 0.55 秒切换铺满 / 完整；长按松手后的那一下点击不翻页
+  var lpT = 0, lpDone = false;
+  function lpCancel() { clearTimeout(lpT) }
+  tap.addEventListener('pointerdown', function () {
+    lpDone = false; lpCancel();
+    lpT = setTimeout(function () {
+      lpDone = true; big = !big;
+      try { localStorage.setItem('cabscene-big', big ? '1' : '0') } catch (e) {}
+      apply(); drawRounds(); say(big ? '铺满屏幕' : '完整画面');
+      try { navigator.vibrate && navigator.vibrate(12) } catch (e) {}
+    }, 550);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { tap.addEventListener(n, lpCancel) });
+  tap.addEventListener('contextmenu', function (e) { e.preventDefault() });
   tap.onclick = function (e) {
     e.stopPropagation();
+    if (lpDone) { lpDone = false; return }
     if (rp.classList.contains('open')) { rp.classList.remove('open'); return }
     ri += e.clientX < window.innerWidth / 3 ? -1 : 1; show();
   };

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>猫猫小屋 · 小沐片段试看</title>
+<title>猫猫小屋 2.0</title>
 <script src="./_runtime/react.js"></script>
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
@@ -14,18 +14,17 @@
 body{margin:0}
 .h2{position:relative;width:390px;height:848px;overflow:hidden;background:#2B2540;color:#fff;font-family:'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .h2 button{font-family:inherit;cursor:pointer;-webkit-touch-callout:none}
-.h2-poster{position:absolute;inset:0;background:url('./assets/somo/A01.jpg') 60% 50%/cover no-repeat}
+.h2-poster{position:absolute;inset:0;background:url('./assets/bg_CabBGWhite.jpg') 60% 50%/cover no-repeat}
 /* 完整画面：视频宽度占满、上下居中，上下空出来的地方用同一画面的模糊版垫底，边缘渐隐 */
 .h2-poster::before,.h2-poster::after{content:'';position:absolute;display:none}
 .fit-full .h2-poster{background:#3A3140;overflow:hidden}
-.fit-full .h2-poster::before{display:block;inset:-40px;background:url('./assets/somo/A01.jpg') 50% 50%/cover no-repeat;filter:blur(26px) brightness(.82)}
-.fit-full .h2-poster::after{display:block;top:77.33px;height:693.33px;width:390px;left:0;background:url('./assets/somo/A01.jpg') 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.fit-full .h2-poster::before{display:block;inset:-40px;background:url('./assets/bg_CabBGWhite.jpg') 50% 50%/cover no-repeat;filter:blur(26px) brightness(.82)}
+.fit-full .h2-poster::after{display:block;top:77.33px;height:693.33px;width:390px;left:0;background:url('./assets/bg_CabBGWhite.jpg') 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
 .fit-full .h2-vid{top:77.33px;height:693.33px;width:390px;left:0;object-fit:fill;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
 .fit-full .h2-glow{top:77.33px;height:693.33px;width:390px;left:0;transform:none;aspect-ratio:auto}
 .h2-nav .h2-ni{-webkit-touch-callout:none}
 .h2-vid{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;pointer-events:none}
 .h2-vids{position:absolute;inset:0;z-index:0}
-.h2-glow{display:none!important}
 .h2-clip{opacity:0;transition-property:opacity;transition-timing-function:linear}
 .h2-load{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:9px;padding:13px 18px 12px;border-radius:16px;background:rgba(250,247,252,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:12px;letter-spacing:.04em;transition:opacity .45s ease;pointer-events:none}
 .h2-load b{display:block;width:124px;height:3px;border-radius:2px;background:rgba(107,90,102,.16);overflow:hidden}
@@ -163,7 +162,7 @@ body{margin:0}
 .pg.cur.fade{animation:pgIn 820ms cubic-bezier(.42,0,.58,1) both}
 .h2-nav,.h2-send,.h2-toast{z-index:6}
 .p-focus.f-quiet .h2-nav,.p-focus.f-paused .h2-nav,.p-focus.f-done .h2-nav{opacity:0;transform:translateY(10px);pointer-events:none}
-.h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-ratio:9/16;left:60%;transform:translateX(-60%);pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(6% 12% at 24.6% 60%,rgba(214,228,255,.5) 0%,rgba(200,218,255,.18) 55%,rgba(200,218,255,0) 100%),radial-gradient(40% 15% at 24.6% 60%,rgba(190,214,255,.78) 0%,rgba(176,204,255,.3) 42%,rgba(170,200,255,0) 100%),radial-gradient(46% 15% at 34% 62%,rgba(180,206,255,.14) 0%,rgba(180,206,255,0) 100%);-webkit-clip-path:polygon(8.5% 0,100% 0,100% 100%,35% 100%);clip-path:polygon(8.5% 0,100% 0,100% 100%,35% 100%)}
+.h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-ratio:9/16;left:60%;transform:translateX(-60%);pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(6% 12% at 24.3% 61.5%,rgba(214,228,255,.5) 0%,rgba(200,218,255,.18) 55%,rgba(200,218,255,0) 100%),radial-gradient(40% 15% at 24.3% 61.5%,rgba(190,214,255,.78) 0%,rgba(176,204,255,.3) 42%,rgba(170,200,255,0) 100%),radial-gradient(46% 15% at 34% 62%,rgba(180,206,255,.14) 0%,rgba(180,206,255,0) 100%);-webkit-clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%);clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%)}
 .gl-a .h2-glow{animation:h2GlowA 2100ms ease-out both}
 .gl-b .h2-glow{animation:h2GlowB 2100ms ease-out both}
 
@@ -498,7 +497,7 @@ class Component extends DCLogic {
   }
   voiceLine() { return this._vline || this.voiceLines()[0] }
 
-  isStill() { return (this.props.demo || 'none') !== 'none' }
+  isStill() { return true }
 
   query(k) { try { return new URLSearchParams(window.location.search).get(k) || '' } catch (e) { return '' } }
 
@@ -748,143 +747,7 @@ class Component extends DCLogic {
   //   任何两段之间：下一段提前 0.15 秒开始放，两段叠着淡入淡出 0.15 秒（网址后面加 ?fade=0.3 可换）。
   // 打开页面先把几段视频整段下载进手机内存（中间有进度），下完才开始放，之后切换、循环都不再等网络。
   xf() { const v = parseFloat(this.query('fade')); return isFinite(v) && v >= 0 && v <= 3 ? v : 0.15 }
-  clipSrc() { return { write: this.somoItem(this.somoId()).src, daze: '', type: '', back: '' } }
-
-  // ---------- 小沐片段试看（只在 CabSomoTest 里） ----------
-  // 片段是小沐直播录屏里截的：裁掉直播界面，只留中间干净的场景带，上下用同一画面延伸、虚化、压暗，垫成 9:16。
-  // 右上角「换片段」：点一段就淡入换过去并循环这一段；「模拟连播」按 待机 → 点播 → 回待机 的顺序一段接一段放。
-  // 其余片段在后台依次下载进内存，下完以后切换不等网络。
-  somoData() {
-    /*SOMO_DATA_START*/
-    return { clips: [{"id": "A01", "name": "基础待机", "group": "书桌·待机", "dur": 3.2, "src": "./assets/somo/A01.mp4", "poster": "./assets/somo/A01.jpg"}, {"id": "A02", "name": "待机（第二处）", "group": "书桌·待机", "dur": 3.5, "src": "./assets/somo/A02.mp4", "poster": "./assets/somo/A02.jpg"}, {"id": "A00", "name": "小物件靠嘴", "group": "书桌·短互动", "dur": 3.8, "src": "./assets/somo/A00.mp4", "poster": "./assets/somo/A00.jpg"}, {"id": "A03", "name": "抬手短互动", "group": "书桌·短互动", "dur": 4.9, "src": "./assets/somo/A03.mp4", "poster": "./assets/somo/A03.jpg"}, {"id": "T03", "name": "待机→阅读", "group": "书桌·阅读（拆开的）", "dur": 6.5, "src": "./assets/somo/T03.mp4", "poster": "./assets/somo/T03.jpg"}, {"id": "R01", "name": "阅读保持", "group": "书桌·阅读（拆开的）", "dur": 12.5, "src": "./assets/somo/R01.mp4", "poster": "./assets/somo/R01.jpg"}, {"id": "R02", "name": "翻页", "group": "书桌·阅读（拆开的）", "dur": 7.0, "src": "./assets/somo/R02.mp4", "poster": "./assets/somo/R02.jpg"}, {"id": "R03", "name": "困倦与恢复", "group": "书桌·阅读（拆开的）", "dur": 10.0, "src": "./assets/somo/R03.mp4", "poster": "./assets/somo/R03.jpg"}, {"id": "T04", "name": "阅读→待机", "group": "书桌·阅读（拆开的）", "dur": 7.5, "src": "./assets/somo/T04.mp4", "poster": "./assets/somo/T04.jpg"}, {"id": "B02", "name": "完整阅读", "group": "书桌·点播完整叙事", "dur": 46.0, "src": "./assets/somo/B02.mp4", "poster": "./assets/somo/B02.jpg"}, {"id": "B03", "name": "弹尤克里里", "group": "书桌·点播完整叙事", "dur": 18.5, "src": "./assets/somo/B03.mp4", "poster": "./assets/somo/B03.jpg"}, {"id": "B07", "name": "浇花", "group": "书桌·点播完整叙事", "dur": 20.0, "src": "./assets/somo/B07.mp4", "poster": "./assets/somo/B07.jpg"}, {"id": "B05", "name": "壁炉短场景", "group": "书桌·点播完整叙事", "dur": 9.0, "src": "./assets/somo/B05.mp4", "poster": "./assets/somo/B05.jpg"}, {"id": "T01", "name": "待机→厨房", "group": "书桌·去厨房做抹茶", "dur": 2.8, "src": "./assets/somo/T01.mp4", "poster": "./assets/somo/T01.jpg"}, {"id": "B01", "name": "做抹茶", "group": "书桌·去厨房做抹茶", "dur": 32.6, "src": "./assets/somo/B01.mp4", "poster": "./assets/somo/B01.jpg"}, {"id": "T02", "name": "厨房→待机", "group": "书桌·去厨房做抹茶", "dur": 5.0, "src": "./assets/somo/T02.mp4", "poster": "./assets/somo/T02.jpg"}, {"id": "B04", "name": "第二次阅读", "group": "书桌·重复对照", "dur": 40.0, "src": "./assets/somo/B04.mp4", "poster": "./assets/somo/B04.jpg"}, {"id": "B08", "name": "再次浇花（录屏截断）", "group": "书桌·重复对照", "dur": 17.5, "src": "./assets/somo/B08.mp4", "poster": "./assets/somo/B08.jpg"}], seq: ["A01", "A03", "A02", "B02", "A01", "B03", "A02", "B07", "A01", "B05", "A01", "T01", "B01", "T02", "A00"], wseq: [] }
-    /*SOMO_DATA_END*/
-  }
-  somoId() { return this._sid || this.somoData().clips[0].id }
-  somoItem(id) { const c = this.somoData().clips; return c.find((x) => x.id === id) || c[0] }
-  somoBlob(id) {
-    if (!this._sb) this._sb = {}
-    if (!this._sb[id]) {
-      const it = this.somoItem(id)
-      this._sb[id] = fetch(it.src).then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.blob() })
-        .then((b) => { this._sbn = (this._sbn || 0) + 1; this.somoPaint(); return URL.createObjectURL(b) })
-        .catch(() => it.src)
-    }
-    return this._sb[id]
-  }
-  somoPrefetch() {
-    if (this._pf) return
-    this._pf = true
-    const ids = this.somoData().clips.map((c) => c.id)
-    let i = 0
-    const next = () => { if (i < ids.length) this.somoBlob(ids[i++]).then(next) }
-    next()
-  }
-  somoGo(id) {
-    this._sid = id
-    this.somoPaint()
-    const slot = this.cur() === 'write' ? 'daze' : 'write'
-    const el = this.clipEl(slot)
-    if (!el) return
-    const tok = (this._stok = (this._stok || 0) + 1)
-    this._busy = true
-    this.somoBlob(id).then((u) => {
-      if (tok !== this._stok) return
-      const go = () => { if (tok !== this._stok) return; this._busy = false; this.goClip(slot) }
-      if (el._src === u && el.readyState >= 2) { go(); return }
-      el._src = u; el.src = u
-      try { el.load() } catch (e) {}
-      el.addEventListener('loadeddata', go, { once: true })
-    })
-  }
-  somoStep(d) {
-    const c = this.somoData().clips
-    const i = c.findIndex((x) => x.id === this.somoId())
-    this._auto = false
-    this.somoGo(c[(i + d + c.length) % c.length].id)
-  }
-  somoNext() {
-    const D = this.somoData()
-    if (this._qi == null || this._qi < 0) this._qs = this.somoId()[0] === 'W' && D.wseq.length ? D.wseq : D.seq
-    const q = this._qs || D.seq
-    this._qi = ((this._qi == null ? -1 : this._qi) + 1) % q.length
-    return q[this._qi]
-  }
-  somoPaint() {
-    const r = this._sroot
-    if (!r) return
-    const it = this.somoItem(this.somoId())
-    const lab = r.querySelector('.sm-cur'); if (lab) lab.textContent = it.id + ' ' + it.name
-    const n = this.somoData().clips.length
-    const got = r.querySelector('.sm-got'); if (got) got.textContent = (this._sbn || 0) >= n ? '已全部缓存' : '缓存 ' + (this._sbn || 0) + '/' + n
-    r.querySelectorAll('.sm-card').forEach((b) => b.classList.toggle('on', b.getAttribute('data-id') === it.id))
-    r.querySelectorAll('.sm-mode b').forEach((b) => b.classList.toggle('on', (b.getAttribute('data-m') === 'auto') === Boolean(this._auto)))
-  }
-  somoUI() {
-    if (this._sroot || this.isStill()) return
-    const d = document, root = d.createElement('div')
-    root.className = 'sm-root'
-    const css = d.createElement('style')
-    css.textContent = [
-      '.sm-root{position:fixed;inset:0;pointer-events:none;z-index:9999;font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;color:#fff;-webkit-user-select:none;user-select:none}',
-      '.sm-bar{position:absolute;right:12px;top:112px;display:flex;gap:6px;pointer-events:auto}',
-      '.sm-bar button,.sm-sheet button{font-family:inherit;border:0;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}',
-      '.sm-pill{height:30px;padding:0 12px;border-radius:15px;background:rgba(24,20,36,.56);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:12px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22)}',
-      '.sm-arr{width:30px;height:30px;border-radius:15px;background:rgba(24,20,36,.56);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:15px;line-height:30px;padding:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22)}',
-      '.sm-mask{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;transition:opacity .2s;pointer-events:none}',
-      '.sm-sheet{position:absolute;left:0;right:0;bottom:0;max-height:66%;display:flex;flex-direction:column;background:rgba(26,22,38,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:18px 18px 0 0;transform:translateY(102%);transition:transform .26s ease;pointer-events:auto;box-shadow:0 -6px 24px rgba(0,0,0,.3)}',
-      '.sm-open .sm-sheet{transform:none}.sm-open .sm-mask{opacity:1;pointer-events:auto}',
-      '.sm-hd{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}',
-      '.sm-hd h3{margin:0;font-size:15px;font-weight:600;flex:1}',
-      '.sm-got{font-size:11px;opacity:.6}',
-      '.sm-x{width:28px;height:28px;border-radius:14px;background:rgba(255,255,255,.1);font-size:15px;padding:0}',
-      '.sm-mode{display:flex;margin:0 16px 6px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}',
-      '.sm-mode b{flex:1;text-align:center;font-weight:400;font-size:12px;padding:6px 0;border-radius:8px;opacity:.7;cursor:pointer}',
-      '.sm-mode b.on{background:rgba(255,255,255,.16);opacity:1}',
-      '.sm-tip{font-size:11px;opacity:.55;margin:2px 16px 6px;line-height:1.5}',
-      '.sm-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 22px}',
-      '.sm-g{font-size:12px;opacity:.6;margin:12px 0 6px}',
-      '.sm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
-      '.sm-card{display:block;padding:0;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden;text-align:left;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}',
-      '.sm-card.on{box-shadow:inset 0 0 0 2px #C9B8FF}',
-      '.sm-card i{display:block;aspect-ratio:4/3;background-size:cover;background-position:50% 40%}',
-      '.sm-card span{display:block;font-size:11px;line-height:1.35;padding:5px 7px 7px}',
-      '.sm-card em{font-style:normal;opacity:.55}'
-    ].join('\n')
-    root.appendChild(css)
-    const D = this.somoData()
-    const groups = []
-    D.clips.forEach((c) => { let g = groups.find((x) => x.n === c.group); if (!g) groups.push(g = { n: c.group, a: [] }); g.a.push(c) })
-    const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m])
-    root.insertAdjacentHTML('beforeend',
-      '<div class="sm-bar"><button class="sm-arr" data-a="prev" aria-label="上一段">‹</button><button class="sm-pill" data-a="open"><span class="sm-cur"></span> ▾</button><button class="sm-arr" data-a="next" aria-label="下一段">›</button></div>' +
-      '<div class="sm-mask" data-a="close"></div>' +
-      '<div class="sm-sheet"><div class="sm-hd"><h3>小沐片段试看</h3><span class="sm-got"></span><button class="sm-x" data-a="close" aria-label="关闭">×</button></div>' +
-      '<div class="sm-mode"><b data-m="one">单段循环</b><b data-m="auto">模拟连播</b></div>' +
-      '<div class="sm-tip">录屏里截的片段，已裁掉直播界面；画面上下是同一画面延伸虚化的底。右上角喇叭打开能听到原片的声音。</div>' +
-      '<div class="sm-list">' + groups.map((g) => '<div class="sm-g">' + esc(g.n) + '</div><div class="sm-grid">' +
-        g.a.map((c) => '<button class="sm-card" data-id="' + esc(c.id) + '"><i style="background-image:url(' + esc(c.poster) + ')"></i><span>' + esc(c.id + ' ' + c.name) + ' <em>' + esc(c.dur) + 's</em></span></button>').join('') +
-        '</div>').join('') + '</div></div>')
-    root.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-a],[data-id],[data-m]')
-      if (!t) return
-      const a = t.getAttribute('data-a'), id = t.getAttribute('data-id'), m = t.getAttribute('data-m')
-      if (a === 'open') root.classList.add('sm-open')
-      else if (a === 'close') root.classList.remove('sm-open')
-      else if (a === 'prev') this.somoStep(-1)
-      else if (a === 'next') this.somoStep(1)
-      else if (id) { this._auto = false; root.classList.remove('sm-open'); this.somoGo(id) }
-      else if (m) {
-        this._auto = m === 'auto'
-        if (this._auto) { this._qi = -1; root.classList.remove('sm-open'); this.somoGo(this.somoNext()) }
-        this.somoPaint()
-      }
-    })
-    d.body.appendChild(root)
-    this._sroot = root
-    this.somoPaint()
-    const wait = () => { if (this._vready) setTimeout(() => this.somoPrefetch(), 1500); else setTimeout(wait, 400) }
-    wait()
-  }
+  clipSrc() { return { write: './assets/house2-write-hq.mp4', daze: './assets/house2-daze-al.mp4', type: './assets/house2-type2-al.mp4', back: '' } }
   clips() { if (!this._cl) this._cl = {}; return this._cl }
   clipEl(k) { return this.clips()[k] || null }
   clipAll() { const c = this.clips(); return Object.keys(c).map((k) => c[k]).filter(Boolean) }
@@ -898,8 +761,7 @@ class Component extends DCLogic {
     el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
     el.preload = 'auto'
     el.style.transitionDuration = this.xf() + 's'
-    if (k === 'write') setTimeout(() => this.somoUI(), 0)
-    if (k === 'write') { el.poster = './assets/somo/A01.jpg'; el.style.opacity = '1'; el.style.zIndex = '1' }
+    if (k === 'write') { el.poster = './assets/bg_CabBGWhite.jpg'; el.style.opacity = '1'; el.style.zIndex = '1' }
     el.addEventListener('ended', () => this.clipEnd(k))
     el.addEventListener('playing', () => this.watchEnd(el, k))
     this.attachClip(k)
@@ -971,11 +833,6 @@ class Component extends DCLogic {
     if (c === 'write' || c === 'daze') this._want = true
   }
   clipEnd(k) {
-    if (k !== this.cur() || this._busy) return
-    if (this._auto) { this.somoGo(this.somoNext()); return }
-    this.goClip(k)
-  }
-  clipEnd0(k) {
     if (k !== this.cur()) return
     let n
     if (k === 'type') n = this.has('back') ? 'back' : 'write'
@@ -1076,8 +933,8 @@ class Component extends DCLogic {
   fitFull() {
     const f = this.st().fit
     if (f) return f === 'full'
-    try { const v = localStorage.getItem('h2fit-somo'); if (v) return v === 'full' } catch (e) {}
-    return 'full' === 'full'
+    try { const v = localStorage.getItem('h2fit-house2'); if (v) return v === 'full' } catch (e) {}
+    return 'fill' === 'full'
   }
   setNav(el) {
     if (!el || el._lp) return
@@ -1092,7 +949,7 @@ class Component extends DCLogic {
       t = setTimeout(() => {
         this._lpBook = true
         const full = !this.fitFull()
-        try { localStorage.setItem('h2fit-somo', full ? 'full' : 'fill') } catch (e) {}
+        try { localStorage.setItem('h2fit-house2', full ? 'full' : 'fill') } catch (e) {}
         this.setState({ fit: full ? 'full' : 'fill' })
         this.toast(full ? '小屋：完整画面' : '小屋：铺满屏幕')
         try { navigator.vibrate && navigator.vibrate(12) } catch (e) {}

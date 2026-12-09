@@ -1,5 +1,157 @@
 [
  {
+  "id": "R26",
+  "note": "12-10 · 两步法 + 内核 v7.1（白平衡中性）· 2K · 卧室、夜晚小房间、书桌、条纹房间达标",
+  "items": [
+   {
+    "name": "沙发 A · 评审选中 7.98",
+    "src": "assets/rounds/R26/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R26/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R26/desk_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 B · 评审选中 8.03 ✓达标",
+    "src": "assets/rounds/R26/desk_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R26/kitchen_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 B · 评审选中 7.90",
+    "src": "assets/rounds/R26/kitchen_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R26/bed_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 B · 评审选中 8.17 ✓达标",
+    "src": "assets/rounds/R26/bed_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 A · 评审选中 8.10 ✓达标",
+    "src": "assets/rounds/R26/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R26/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A · 评审选中 8.02 ✓达标",
+    "src": "assets/rounds/R26/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R26/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A · 评审选中 7.98",
+    "src": "assets/rounds/R26/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R26/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R25",
+  "note": "12-10 · 两步法（先空场景再放咪）+ 内核 v7 · 2K · 雾没了、咪统一，但整张偏暖",
+  "items": [
+   {
+    "name": "沙发 A · 评审选中 7.86",
+    "src": "assets/rounds/R25/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R25/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A · 评审选中 8.07 ✓达标",
+    "src": "assets/rounds/R25/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R25/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A · 评审选中 7.84",
+    "src": "assets/rounds/R25/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R25/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A · 评审选中 8.19 ✓达标",
+    "src": "assets/rounds/R25/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R25/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A · 评审选中 8.03 ✓达标",
+    "src": "assets/rounds/R25/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R25/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A · 评审选中 7.91",
+    "src": "assets/rounds/R25/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R25/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A · 评审选中 7.86",
+    "src": "assets/rounds/R25/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R25/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
   "id": "R24",
   "note": "12-09 · 内核 v6 第 2 轮 · 咪只露头肩爪 · 卧室、夜晚小房间、沙发、书桌达标（含 2K）",
   "items": [

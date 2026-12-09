@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>猫猫御守 · 问问小咪</title>
+<link rel="preload" as="image" href="assets/omamori-no-s.jpg">
+<link rel="preload" as="image" href="assets/omamori-yes-s.jpg">
+<link rel="preload" as="image" href="assets/omamori-pray.png">
+<style>
+/* 猫猫御守：碰一下 NFC 进到这一页。心里想好问题 → 硬币从顶上弹出来 → 转 → 停在「是 / 否」→ 长按蓄力 → 硬币弹开，一句话从金色的雾里显出来。
+   硬币是实时画出来的（不是视频），所以能跟着手加速、能换材质。链接后面加 ?coin=gold 或 ?coin=bronze 可以指定哪一枚。 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+body{font-family:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC",serif;color:#fff;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+#st{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 42%,#0b0906 0%,#040303 55%,#000 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#glow{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;mix-blend-mode:screen;opacity:.7;filter:blur(9px) brightness(1.8)}
+/* 硬币背后一点点暖光，让它不是贴在纯黑上 */
+#aura{position:absolute;left:50%;top:42%;width:120vmin;height:120vmin;margin:-60vmin 0 0 -60vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,120,.16),rgba(255,190,90,.05) 45%,rgba(0,0,0,0) 70%);opacity:0;pointer-events:none;will-change:opacity,transform}
+/* 蓄力时四周往里收的金色光晕 */
+#halo{position:absolute;inset:-6% 0;pointer-events:none;opacity:0;will-change:opacity,transform;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(255,232,170,.75),rgba(255,206,120,.22) 16%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 66%,rgba(255,206,120,.22) 84%,rgba(255,226,160,.75));animation:hb 1.1s ease-in-out infinite alternate;animation-play-state:paused}
+@keyframes hb{from{transform:scaleY(1)}to{transform:scaleY(1.14)}}
+#sun{position:absolute;left:50%;top:42%;width:100vmax;height:100vmax;margin:-50vmax 0 0 -50vmax;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.1);will-change:transform,opacity;background:radial-gradient(closest-side,rgba(255,236,186,1) 0%,rgba(250,212,132,.97) 20%,rgba(232,178,88,.9) 44%,rgba(196,134,48,.55) 70%,rgba(140,86,20,0) 100%)}
+#wv{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#wv u{position:absolute;left:50%;top:42%;width:44vmin;height:44vmin;margin:-22vmin 0 0 -22vmin;border-radius:50%;border:1.5px solid rgba(255,246,222,.95);box-shadow:0 0 18px rgba(255,220,150,.8),inset 0 0 18px rgba(255,220,150,.45);animation:wv 1s cubic-bezier(.2,.6,.3,1) forwards;will-change:transform,opacity}
+@keyframes wv{0%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(6)}}
+#bloom{position:absolute;left:50%;top:42%;width:20vmax;height:20vmax;margin:-10vmax 0 0 -10vmax;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fff 0%,#fff6dc 22%,rgba(255,226,160,.85) 46%,rgba(255,206,120,0) 100%);will-change:transform,opacity}
+.t{position:absolute;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s ease,transform 1.2s ease,filter 1.2s ease}
+.t.on{opacity:1}
+#pull{position:absolute;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity 1.1s ease}
+#pull.on{opacity:1}
+#pull span{font-size:13px;letter-spacing:.42em;text-indent:.42em;color:rgba(255,240,214,.55)}
+#pull.on span{animation:tb 3.6s ease-in-out infinite}
+@keyframes tb{0%,100%{opacity:.62}12%{opacity:1}45%{opacity:.62}}
+#pull b{position:relative;margin-top:26px;width:84px;height:84px}
+#pull u{position:absolute;inset:0;border-radius:50%;border:1.5px solid #ffe6b0;box-shadow:0 0 10px rgba(255,206,120,.55),inset 0 0 10px rgba(255,206,120,.3);opacity:0;transform:scale(.06);will-change:transform,opacity}
+#pull.on u{animation:rp 3.6s cubic-bezier(.16,.6,.3,1) infinite}
+#pull.on u:nth-child(2){animation-name:rq;animation-delay:.42s}
+#pull.on u:nth-child(3){animation-delay:1.8s}
+#pull.on u:nth-child(4){animation-name:rq;animation-delay:2.22s}
+@keyframes rp{0%{opacity:0;transform:scale(.06)}12%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes rq{0%{opacity:0;transform:scale(.06)}12%{opacity:.6}100%{opacity:0;transform:scale(.8)}}
+.tap{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:1.5px solid rgba(255,226,170,.9);pointer-events:none;animation:tp .9s cubic-bezier(.16,.6,.3,1) forwards}
+@keyframes tp{0%{opacity:.9;transform:scale(.05)}100%{opacity:0;transform:scale(1)}}
+#res{top:63%;transform:translateY(14px);filter:blur(8px)}
+#res.on{transform:none;filter:none}
+#res b{display:block;font-size:46px;line-height:56px;font-weight:400;color:rgba(255,241,214,.92);text-shadow:0 0 28px rgba(255,200,110,.35)}
+#res span{display:block;margin-top:8px;font-family:"Cormorant Garamond","Times New Roman",serif;font-size:12px;letter-spacing:.62em;text-indent:.62em;color:rgba(255,236,200,.38)}
+/* 长按：样子跟小屋右下角发消息那颗一样，整体很淡 */
+#hold{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));width:180px;margin-left:-90px;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+#hold.on{opacity:1;pointer-events:auto}
+#hold i{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.10),rgba(255,214,140,0));transition:transform .25s ease,background .3s,filter .3s}
+#hold i::before{content:"";width:64px;height:64px;opacity:.86;background:linear-gradient(180deg,#ffedc6,#e6bd72);-webkit-mask:url(assets/omamori-pray.png) center/contain no-repeat;mask:url(assets/omamori-pray.png) center/contain no-repeat}
+#hold span{margin-top:8px;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,238,206,.5);white-space:nowrap;transition:opacity .4s}
+#hold em{margin-top:9px;font-style:normal;font-size:10px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,238,206,.28);white-space:nowrap;transition:opacity .4s}
+#hold.press i{transform:scale(.92);background:radial-gradient(closest-side,rgba(255,214,140,.42),rgba(255,214,140,0));filter:drop-shadow(0 0 10px rgba(255,206,120,.8))}
+#hold.press span,#hold.press em{opacity:.25}
+/* ===== 结尾：金色的雾 ===== */
+#fin{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#f3e0b4 0%,#e9cc8f 34%,#dfbb78 62%,#e6c98f 100%)}
+#fin.on{pointer-events:auto}
+#fin .m{position:absolute;border-radius:50%;filter:blur(38px);will-change:transform}
+#fin .m1{left:-30%;top:-18%;width:160%;height:62%;background:radial-gradient(closest-side,rgba(255,252,240,.98),rgba(255,244,214,.55) 55%,rgba(255,236,190,0));animation:d1 16s ease-in-out infinite alternate}
+#fin .m2{left:-40%;top:46%;width:120%;height:50%;background:radial-gradient(closest-side,rgba(255,226,160,.9),rgba(246,206,130,0));animation:d2 19s ease-in-out infinite alternate}
+#fin .m3{left:30%;top:58%;width:120%;height:56%;background:radial-gradient(closest-side,rgba(255,246,222,.85),rgba(255,236,190,0));animation:d3 23s ease-in-out infinite alternate}
+#fin .m4{left:-20%;top:78%;width:140%;height:44%;background:radial-gradient(closest-side,rgba(214,160,84,.55),rgba(214,160,84,0));animation:d2 27s ease-in-out infinite alternate-reverse}
+@keyframes d1{to{transform:translate(4%,5%) scale(1.08)}}
+@keyframes d2{to{transform:translate(14%,-6%) scale(1.12)}}
+@keyframes d3{to{transform:translate(-12%,-8%) scale(.94)}}
+/* 从上面落下来的光 */
+#rays{position:absolute;left:50%;top:-34vmax;width:190vmax;height:190vmax;margin-left:-95vmax;opacity:.5;mix-blend-mode:soft-light;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,0) 0deg,rgba(255,255,255,.9) 1.6deg,rgba(255,255,255,0) 4deg,rgba(255,255,255,0) 9deg,rgba(255,255,255,.55) 10.5deg,rgba(255,255,255,0) 13deg);-webkit-mask-image:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 40%,transparent 72%);mask-image:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 40%,transparent 72%);animation:sway 46s linear infinite;filter:blur(3px)}
+@keyframes sway{to{transform:rotate(360deg)}}
+/* 一圈一圈的光环 */
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;border:1px solid rgba(255,255,255,.55);box-shadow:0 0 26px rgba(255,255,255,.4),inset 0 0 40px rgba(255,255,255,.28)}
+#fin.on .ring{animation:rg 2.8s cubic-bezier(.2,.7,.2,1) forwards,bre 7s ease-in-out 2.8s infinite}
+.r1{display:none}.r2{width:74vmin;height:74vmin;border-color:rgba(255,255,255,.34)}.r3{width:128vmin;height:128vmin;border-color:rgba(255,255,255,.2)}
+#fin.on .r2{animation-delay:.25s,3.05s}#fin.on .r3{animation-delay:.5s,3.3s}
+@keyframes rg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes bre{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.035)}}
+#orb{display:none;position:absolute;left:50%;top:34%;width:15vmin;height:15vmin;margin:-7.5vmin 0 0 -7.5vmin;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0%,#fff8e4 30%,rgba(255,232,170,.85) 62%,rgba(255,214,140,.2) 100%);box-shadow:0 0 60px 18px rgba(255,250,230,.75),0 0 160px 60px rgba(255,236,190,.5);opacity:0;transform:scale(.4)}
+#fin.on #orb{animation:ob 3s cubic-bezier(.2,.7,.2,1) .2s forwards}
+@keyframes ob{to{opacity:1;transform:none}}
+#dust{position:absolute;inset:0;pointer-events:none}
+#dust s{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));opacity:0;will-change:transform,opacity}
+#dust s.x::before,#dust s.x::after{content:"";position:absolute;left:50%;top:50%;width:340%;height:1px;margin:0 0 0 -170%;background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0))}
+#dust s.x::after{transform:rotate(90deg)}
+#fin.on #dust s{animation:fl linear infinite}
+@keyframes fl{0%{opacity:0;transform:translateY(0)}12%{opacity:var(--o)}38%{opacity:calc(var(--o)*.3)}62%{opacity:var(--o)}100%{opacity:0;transform:translateY(-34vh)}}
+#fin:not(.on) *{animation-play-state:paused!important}
+#fin .grain{position:absolute;inset:0;opacity:.35;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+#msg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 34px;text-align:center}
+#veil{position:absolute;left:50%;top:50%;width:120vmin;height:70vmin;margin:-35vmin 0 0 -60vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(196,146,66,.42),rgba(206,160,84,0));filter:blur(20px)}
+#msg small{display:block;font-size:12px;letter-spacing:.6em;text-indent:.6em;color:rgba(255,255,255,.62);opacity:0;transition:opacity 2s ease 1.6s}
+#fin.on #msg small{opacity:1}
+#msg p{margin:20px 0 0;font-size:25px;line-height:42px;font-weight:600;letter-spacing:.14em;color:rgba(255,255,255,.96);text-shadow:0 0 22px rgba(255,255,255,.75),0 2px 30px rgba(190,130,40,.45)}
+#msg p span{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(10px)}
+#fin.on #msg p span{animation:ch 1.8s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ch{to{opacity:1;filter:none;transform:none}}
+#msg em{display:block;margin-top:26px;font-style:normal;font-family:"Cormorant Garamond","Times New Roman",serif;font-size:11px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,255,255,.5);opacity:0;transition:opacity 2s ease 4.4s}
+#fin.on #msg em{opacity:1}
+/* 试看用：换一枚硬币、再来一次（很淡，放最下面） */
+#sw{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px;font-family:-apple-system,"PingFang SC",sans-serif;font-size:11px;letter-spacing:.2em;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
+#sw.on{opacity:1;pointer-events:auto}
+#sw button{padding:8px 4px;color:rgba(255,236,200,.3)}
+#sw button.cur{color:rgba(255,236,200,.75)}
+#sw.lt button{color:rgba(120,84,30,.5)}#sw.lt button.cur{color:rgba(120,84,30,.95)}
+@media (prefers-reduced-motion:reduce){#fin .m,#rays{animation:none}}
+</style>
+</head>
+<body>
+<div id="st">
+  <div id="aura"></div>
+  <div id="sun"></div>
+  <div id="wv"></div>
+  <canvas id="gl"></canvas>
+  <canvas id="glow"></canvas>
+  <div id="halo"></div>
+  <div id="pull"><span>心里想着你的问题</span><b><u></u><u></u><u></u><u></u></b></div>
+  <div class="t" id="res"><b id="resB">是</b><span id="resS">YES</span></div>
+  <div id="hold"><i></i><span>问问小咪</span></div>
+  <div id="fin">
+    <div class="m m1"></div><div class="m m2"></div><div class="m m3"></div><div class="m m4"></div>
+    <div id="rays"></div>
+    <div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div><div id="orb"></div>
+    <div id="veil"></div>
+    <div id="dust"></div>
+    <div class="grain"></div>
+    <div id="msg"><small>小咪来信</small><p id="line"></p><em id="tail"></em></div>
+  </div>
+  <div id="bloom"></div>
+  <div id="sw"><button data-c="gold">金币</button><button data-c="bronze">铜币</button><button data-c="again" id="again" style="display:none">再问一次</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+let coin=Q.get('coin')==='bronze'?'bronze':'gold';
+
+// ================= 答案（和是 / 否对应） =================
+const ANS={yes:['弄清轻重缓急，是此事的重中之重','你心里早就有答案了，去吧','现在开始，一点也不晚','照你的直觉走，它这次是对的','值得，而且比你以为的更值得','往前一步，路会自己亮起来','别等万事俱备，先迈出去','这一次，可以相信自己','勇敢一点，好事正在路上','答应下来，然后认真对待它'],
+no:['弄清轻重缓急，是此事的重中之重','先放一放，时间会替你回答','不必勉强，你值得更好的','现在不是时候，再等一等','把手松开，才接得住新的东西','别急着决定，先好好睡一觉','退一步，不是输','这件事，不值得你这样为难自己','留一点余地给明天的自己','听听心里那个小小的声音，它在说不']};
+
+// ================= 硬币的浮雕：在画布上画出高低，再算成法线贴图 =================
+const TS=512,TK=TS/1024; // 画法里的坐标还是按 1024 写的，画的时候整体缩一半
+function rimAndBeads(c){ // 外圈凸边 + 一圈小珠
+ c.lineWidth=40;c.beginPath();c.arc(512,512,490,0,7);c.stroke();
+ for(let i=0;i<96;i++){const a=i/96*Math.PI*2;c.beginPath();c.arc(512+Math.cos(a)*456,512+Math.sin(a)*456,3.600,0,7);c.fill()}}
+// 两面都一样的底：凸边、一圈小珠、里面一道细环；图案（涂鸦小猫 + NO / YES）来自高度图
+function drawPlain(c,e){
+ c.fillStyle=c.strokeStyle='#fff';rimAndBeads(c);
+ c.lineWidth=3;c.beginPath();c.arc(512,512,434,0,7);c.stroke();
+ return null}
+function blur(src,r){ // 三次盒式模糊 ≈ 高斯
+ let a=src,b=new Float32Array(src.length);
+ for(let p=0;p<3;p++){
+  for(let y=0;y<TS;y++){let s=0,o=y*TS;for(let x=-r;x<=r;x++)s+=a[o+clamp(x,0,TS-1)];for(let x=0;x<TS;x++){b[o+x]=s/(2*r+1);s+=a[o+Math.min(TS-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+  for(let x=0;x<TS;x++){let s=0;for(let y=-r;y<=r;y++)s+=b[clamp(y,0,TS-1)*TS+x];for(let y=0;y<TS;y++){a[y*TS+x]=s/(2*r+1);s+=b[Math.min(TS-1,y+r+1)*TS+x]-b[Math.max(0,y-r)*TS+x]}}
+ }return a}
+function relief(draw,img){
+ const mk=()=>{const cv=document.createElement('canvas');cv.width=cv.height=TS;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#000';c.fillRect(0,0,TS,TS);c.scale(TK,TK);return c};
+ const rd=cx=>{const d=cx.getImageData(0,0,TS,TS).data,f=new Float32Array(TS*TS);for(let i=0;i<f.length;i++)f[i]=d[i*4]/255;return f};
+ const c=mk();draw(c);const R=rd(c),sharp=blur(Float32Array.from(R),1),soft=blur(R,6);
+ let G=null;if(img){c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,TS,TS);c.scale(TK,TK);c.drawImage(img,132,132,760,760);G=rd(c)}
+ const H=sharp; // 高度直接写回 sharp，省一块内存
+ for(let i=0;i<H.length;i++)H[i]=.22+.5*sharp[i]+.3*soft[i]*sharp[i]+(G?.70*Math.pow(clamp((G[i]-.05)/.95,0,1),1.150):0);
+ const out=new Uint8Array(TS*TS*4),S=7.500;
+ for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const i=y*TS+x,dx=(H[y*TS+Math.min(TS-1,x+1)]-H[y*TS+Math.max(0,x-1)])*.5*TS/256,dy=(H[Math.min(TS-1,y+1)*TS+x]-H[Math.max(0,y-1)*TS+x])*.5*TS/256;
+  let nx=-dx*S,ny=dy*S,nz=1;const l=Math.hypot(nx,ny,nz);out[i*4]=(nx/l*.5+.5)*255;out[i*4+1]=(ny/l*.5+.5)*255;out[i*4+2]=clamp(H[i],0,1)*255;out[i*4+3]=255}
+ c.canvas.width=c.canvas.height=1;return out}
+
+// ================= WebGL：一枚厚硬币 =================
+const cv=$('#gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
+const VS=`attribute vec3 p;attribute vec2 uv;attribute float k;uniform mat4 M,VP;varying vec2 vU;varying float vK;varying vec3 vW,vL;void main(){vU=uv;vK=k;vL=p;vec4 w=M*vec4(p,1.);vW=w.xyz;gl_Position=VP*w;}`;
+const FS=`precision highp float;varying vec2 vU;varying float vK;varying vec3 vW,vL;uniform mat4 M;uniform sampler2D A,B;uniform vec3 F0,PAT,EYE;uniform float PA,GL,AL,TM,EX;
+float hsh(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+vec3 env(vec3 r,float ro){ // 一间黑屋子，灯不动：正前偏左一盏竖长的灯，头顶一片柔光，右后一道勾边的光
+ float w=mix(.075,.36,ro);
+ float strip=smoothstep(w,0.,abs(r.x+.13-r.y*.10))*smoothstep(-.8,-.15,r.y)*smoothstep(1.,.5,r.y)*smoothstep(-.15,.3,r.z);
+ float top=smoothstep(.42,.95,r.y)*.6;
+ float rimL=pow(max(dot(r,normalize(vec3(.95,.08,-.22))),0.),mix(44.,10.,ro))*1.7;
+ float s=strip*mix(6.6,2.5,ro)+top*.62+rimL+.024+.05*max(r.z,0.);
+ return vec3(s)*vec3(1.,.95,.86);}
+void main(){vec3 N;float h=.5,cav=1.;vec2 g=vec2(0.);
+ if(vK<1.5){vec4 t=vK<.5?texture2D(A,vU):texture2D(B,vU);vec3 n=vec3(t.rg*2.-1.,0.);n.z=sqrt(max(1.-dot(n.xy,n.xy),0.));h=t.b;
+  g=vec2(hsh(floor(vU*900.)),hsh(floor(vU*900.)+7.))-.5;n.xy+=g*.03;n.xy+=(vU-.5)*vec2(1.,-1.)*.30;n=normalize(n);
+  N=vK<.5?n:vec3(n.x,-n.y,-n.z);cav=smoothstep(.16,.62,h);}
+ else{float a=atan(vL.y,vL.x);N=normalize(vec3(vL.xy,0.)+vec3(-sin(a),cos(a),0.)*sin(a*150.)*.38);N.z+=vL.z*1.6;N=normalize(N);h=.7;}
+ N=normalize(mat3(M)*N);vec3 V=normalize(EYE-vW),R=reflect(-V,N);float nv=max(dot(N,V),0.);
+ float ro=mix(.22,.62,PA)+(1.-cav)*.3*PA;
+ vec3 F=F0+(1.-F0)*pow(1.-nv,5.);
+ vec3 c=F*env(R,ro)*1.3+F0*F0*(.045+.21*pow(max(dot(N,normalize(vec3(-.35,.55,.76))),0.),2.));
+ if(vK<1.5){vec2 tt=normalize((vU-.5)*vec2(1.,-1.)+1e-4);vec3 T=normalize(mat3(M)*(vK<.5?vec3(tt,0.):vec3(tt.x,-tt.y,0.)));vec3 L=normalize(vec3(-.22,.30,.93)),Hv=normalize(L+V);float ca=dot(T,Hv);c+=F*pow(max(1.-ca*ca,0.),110.)*max(dot(N,L),0.)*.5*cav;} // 币面上跟着转的那道「车轮光」
+ c*=mix(1.,.55+.45*cav,.8);                      // 凹下去的地方暗一点
+ c=mix(c,PAT*(.35+.8*env(R,1.).r),(1.-cav)*PA);  // 做旧：凹处留着深色包浆
+ c*=1.+g.x*.10;c*=EX;c+=F0*GL;                         // 蓄力时自己发一点光
+ c=c/(1.+c*.42);c=pow(c,vec3(.9));float lm=dot(c,vec3(.3,.6,.1));c*=mix(mix(vec3(1.,.62,.26),vec3(1.),smoothstep(0.,.5,lm)),vec3(1.),PA);c=mix(vec3(lm),c,1.18);
+ gl_FragColor=vec4(c*AL,AL);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const U={};['M','VP','A','B','F0','PAT','EYE','PA','GL','AL','TM','EX'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+// 几何：正面、反面、侧边
+const TH=.115,SEG=128,vb=[];
+const face=(z,k)=>{for(let i=0;i<SEG;i++){const a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,P=[[0,0],[Math.cos(a0),Math.sin(a0)],[Math.cos(a1),Math.sin(a1)]];(k?[P[0],P[2],P[1]]:P).forEach(q=>vb.push(q[0],q[1],z,q[0]*.5+.5,k?.5+q[1]*.5:.5-q[1]*.5,k))}};
+face(TH,0);face(-TH,1);
+for(let i=0;i<SEG;i++){const a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+ [[c0,s0,TH],[c0,s0,-TH],[c1,s1,TH],[c1,s1,TH],[c0,s0,-TH],[c1,s1,-TH]].forEach(q=>vb.push(q[0],q[1],q[2],0,0,2))}
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vb),gl.STATIC_DRAW);
+[['p',3,0],['uv',2,12],['k',1,20]].forEach(a=>{const l=gl.getAttribLocation(pr,a[0]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,a[1],gl.FLOAT,false,24,a[2])});
+const NV=vb.length/6;
+function tex(unit,data){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,TS,TS,0,gl.RGBA,gl.UNSIGNED_BYTE,data);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,8)}
+gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);
+[['assets/omamori-no-s.jpg',0],['assets/omamori-yes-s.jpg',1]].forEach(a=>{const im=new Image();im.onload=im.onerror=()=>{tex(a[1],relief(drawPlain,im.naturalWidth?im:null));if(++rdy>=2)setTimeout(()=>{warm();if(pend){pend=0;toss()}},0)};im.src=a[0]});
+let rdy=0,pend=0; // 正面 = NO，反面 = YES
+const MAT={gold:{F0:[1,.71,.26],PAT:[.42,.22,.05],PA:.12},bronze:{F0:[.80,.63,.40],PAT:[.07,.095,.075],PA:.92}};
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(0,0,0,0);
+let W=0,Hh=0,PJ=null;const cam={az:0,el:0,d:15,tx:0,ty:0,roll:0};let EYE=[0,0,15];
+const glow=document.getElementById('glow'),gx=glow.getContext('2d');
+function size(){const d=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(w*d===W&&h*d===Hh)return;W=cv.width=Math.round(w*d);Hh=cv.height=Math.round(h*d);gl.viewport(0,0,W,Hh);
+ const f=1/Math.tan(.5*26*Math.PI/180),as=W/Hh,n=.4,fa=60;PJ=[f/as,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
+ glow.width=Math.round(W/6);glow.height=Math.round(Hh/6);}
+function viewProj(){ // 镜头在以硬币为中心的球面上：az 左右绕，el 上下，d 远近，roll 歪头
+ const ce=Math.cos(cam.el),e=[cam.tx+cam.d*Math.sin(cam.az)*ce,cam.ty+cam.d*Math.sin(cam.el),cam.d*Math.cos(cam.az)*ce],t=[cam.tx,cam.ty,0];EYE=e;
+ let z=[e[0]-t[0],e[1]-t[1],e[2]-t[2]];const zl=Math.hypot(z[0],z[1],z[2]);z=z.map(v=>v/zl);
+ let x=[z[2],0,-z[0]];const xl=Math.hypot(x[0],x[2])||1;x=x.map(v=>v/xl);let y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+ const cr=Math.cos(cam.roll),sr=Math.sin(cam.roll),x2=x.map((v,i)=>v*cr+y[i]*sr),y2=y.map((v,i)=>y[i]*cr-x[i]*sr);
+ const dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V=[x2[0],y2[0],z[0],0,x2[1],y2[1],z[1],0,x2[2],y2[2],z[2],0,-dt3(x2,e),-dt3(y2,e),-dt3(z,e),1],o=new Float32Array(16);
+ for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k2=0;k2<4;k2++)s+=PJ[k2*4+r]*V[c*4+k2];o[c*4+r]=s}return o}
+// 朝向用 3×3 旋转矩阵记（行优先），这样可以绕任意轴翻滚
+function rotAx(a,t){const c=Math.cos(t),s=Math.sin(t),k=1-c,x=a[0],y=a[1],z=a[2];return [c+x*x*k,x*y*k-z*s,x*z*k+y*s,y*x*k+z*s,c+y*y*k,y*z*k-x*s,z*x*k-y*s,z*y*k+x*s,c+z*z*k]}
+function mul3(a,b){const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]);return o}
+function m2q(m){const w=Math.sqrt(Math.max(0,1+m[0]+m[4]+m[8]))/2;if(w>1e-4)return [w,(m[7]-m[5])/(4*w),(m[2]-m[6])/(4*w),(m[3]-m[1])/(4*w)];const x=Math.sqrt(Math.max(0,1+m[0]-m[4]-m[8]))/2,y=Math.sqrt(Math.max(0,1-m[0]+m[4]-m[8]))/2,z=Math.sqrt(Math.max(0,1-m[0]-m[4]+m[8]))/2;return [0,x,y*Math.sign(m[1]+m[3]||1),z*Math.sign(m[2]+m[6]||1)]}
+function q2m(q){const w=q[0],x=q[1],y=q[2],z=q[3];return [1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]}
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}if(d>.9995){const o=a.map((v,i)=>v+(b[i]-v)*t),l=Math.hypot(o[0],o[1],o[2],o[3]);return o.map(v=>v/l)}const th=Math.acos(d),s=Math.sin(th),p=Math.sin((1-t)*th)/s,q=Math.sin(t*th)/s;return a.map((v,i)=>v*p+b[i]*q)}
+function model(o){ // 有矩阵用矩阵；没有就用老办法：先绕 X 翻，再绕 Y 转，再倾一点
+ let m=o.R;if(!m){const cx=Math.cos(o.flip),sx=Math.sin(o.flip),cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),cz=Math.cos(o.roll),sz=Math.sin(o.roll);
+  m=[cz*cy,cz*sy*sx-sz*cx,cz*sy*cx+sz*sx,sz*cy,sz*sy*sx+cz*cx,sz*sy*cx-cz*sx,-sy,cy*sx,cy*cx]}
+ const s=o.s;return new Float32Array([m[0]*s,m[3]*s,m[6]*s,0,m[1]*s,m[4]*s,m[7]*s,0,m[2]*s,m[5]*s,m[8]*s,0,o.x,o.y,o.z,1])}
+function draw(o,blurAmt){
+ size();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!o.vis){gx.clearRect(0,0,glow.width,glow.height);return}
+ const m=MAT[coin];gl.uniformMatrix4fv(U.VP,false,viewProj());gl.uniform3fv(U.F0,m.F0);gl.uniform3fv(U.PAT,m.PAT);gl.uniform1f(U.PA,m.PA);gl.uniform3fv(U.EYE,EYE);gl.uniform1f(U.GL,o.glow||0);gl.uniform1f(U.TM,now());gl.uniform1f(U.EX,1+clamp((cam.d-15)/12,0,1)*1.250);
+ const n=blurAmt>.5?8:blurAmt>.25?5:blurAmt>.1?3:1; // 转得快的时候叠几帧，做出拖影
+ for(let i=0;i<n;i++){const f=n>1?(i/(n-1)-.5):0,q=Object.assign({},o,{flip:o.flip+f*o.df,yaw:o.yaw+f*o.dy,y:o.y+f*(o.dv||0)*2.600,R:o.Rb?mul3(o.Rb,rotAx([1,0,0],o.rx+f*o.drx)):o.R?(o.wa?mul3(rotAx(o.wx,f*o.wa),o.R):o.R):null});
+  if(i){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(i+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.clear(gl.DEPTH_BUFFER_BIT)}else gl.disable(gl.BLEND);
+  gl.uniform1f(U.AL,o.a==null?1:o.a);gl.uniformMatrix4fv(U.M,false,model(q));gl.drawArrays(gl.TRIANGLES,0,NV)}
+ // 泛光：把画面缩小拷一份，压暗中间调只留高光，CSS 里再模糊、叠亮
+ gx.globalCompositeOperation='source-over';gx.fillStyle='#000';gx.fillRect(0,0,glow.width,glow.height);gx.drawImage(cv,0,0,glow.width,glow.height);gx.globalCompositeOperation='multiply';gx.drawImage(glow,0,0);gx.drawImage(glow,0,0)}
+
+// ================= 声音（全部现场合成，不用音频文件） =================
+let AC=null,OUT=null,REV=null,ECHO=null,spinG=null,chg=null;
+let IRD=null;function irData(){if(!IRD){const len=286000;IRD=[0,1].map(()=>{const d=new Float32Array(len);for(let i=0;i<len;i++){const q=1-i/len;d[i]=(Math.random()*2-1)*q*q*q*Math.sqrt(Math.sqrt(q))}return d})}return IRD}
+function audio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
+ OUT=AC.createDynamicsCompressor();OUT.threshold.value=-10;OUT.ratio.value=6;OUT.connect(AC.destination);
+ const IR=irData(),len=IR[0].length,ir=AC.createBuffer(2,len,AC.sampleRate);for(let ch=0;ch<2;ch++)ir.getChannelData(ch).set(IR[ch]);
+ REV=AC.createConvolver();REV.buffer=ir;const rg=AC.createGain();rg.gain.value=.5;REV.connect(rg);rg.connect(OUT);
+ ECHO=AC.createGain();const dl=AC.createDelay(1.5),fb=AC.createGain(),lp=AC.createBiquadFilter(),eo=AC.createGain();dl.delayTime.value=.47;fb.gain.value=.62;lp.type='lowpass';lp.frequency.value=2300;eo.gain.value=.55;ECHO.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(eo);eo.connect(OUT);eo.connect(REV);
+ // 硬币在空中转的「嘤——」：两个很高的泛音，音量跟着转速走
+ spinG=AC.createGain();spinG.gain.value=0;spinG.connect(OUT);spinG.connect(REV);[3520,4690,6130].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();g.gain.value=[.5,.3,.14][i];o.connect(g);g.connect(spinG);o.start()})}
+function ping(f0,vol,len,wet,echo){if(!AC)return;const t=AC.currentTime;[[1,1],[2.32,.55],[3.86,.34],[5.31,.2],[7.07,.11],[9.4,.06]].forEach((p,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f0*p[0]*(1+(Math.random()-.5)*.004);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*p[1],t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+len/(1+i*.55));o.connect(g);g.connect(OUT);if(wet){const w=AC.createGain();w.gain.value=wet;g.connect(w);w.connect(REV)}if(echo){const w2=AC.createGain();w2.gain.value=echo;g.connect(w2);w2.connect(ECHO)}o.start(t);o.stop(t+len+.1)});
+ const nb=AC.createBuffer(1,AC.sampleRate*.03,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const ns=AC.createBufferSource();ns.buffer=nb;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=3000;const ng=AC.createGain();ng.gain.value=vol*.9;ns.connect(hp);hp.connect(ng);ng.connect(OUT);ns.start(t)}
+function chargeOn(){if(!AC||chg)return;const t=AC.currentTime,g=AC.createGain();g.gain.value=0;g.connect(OUT);g.connect(REV);
+ const o1=AC.createOscillator();o1.type='sine';o1.frequency.value=98;const o2=AC.createOscillator();o2.type='triangle';o2.frequency.value=147;const og=AC.createGain();og.gain.value=.5;o1.connect(og);o2.connect(og);og.connect(g);
+ const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.400;bp.frequency.value=300;const ng=AC.createGain();ng.gain.value=.55;ns.connect(bp);bp.connect(ng);ng.connect(g);
+ o1.start();o2.start();ns.start();chg={g,o1,o2,bp,ns}}
+function chargeSet(k){if(!chg)return;const t=AC.currentTime;chg.g.gain.setTargetAtTime(.05+k*k*.5,t,.05);chg.o1.frequency.setTargetAtTime(98*Math.pow(2,k*2.200),t,.05);chg.o2.frequency.setTargetAtTime(147*Math.pow(2,k*2.200),t,.05);chg.bp.frequency.setTargetAtTime(300+k*k*5200,t,.05)}
+function chargeOff(){if(!chg)return;const c=chg,t=AC.currentTime;chg=null;c.g.gain.setTargetAtTime(0,t,.08);setTimeout(()=>{try{c.o1.stop();c.o2.stop();c.ns.stop()}catch(e){}},600)}
+function holy(){if(!AC)return;const t=AC.currentTime; // 弹开的那一下：一声亮的 + 一声沉的 + 慢慢升起来的和声
+ ping(1568,.5,3.200,.9);ping(2349,.26,2.600,.9);
+ const b=AC.createOscillator(),bg=AC.createGain();b.frequency.setValueAtTime(92,t);b.frequency.exponentialRampToValueAtTime(38,t+1.200);bg.gain.setValueAtTime(.7,t);bg.gain.exponentialRampToValueAtTime(.0001,t+1.600);b.connect(bg);bg.connect(OUT);b.start(t);b.stop(t+1.700);
+ const pad=AC.createGain();pad.gain.setValueAtTime(0,t);pad.gain.linearRampToValueAtTime(.16,t+2.600);pad.gain.setTargetAtTime(.07,t+7,3);pad.gain.setTargetAtTime(0,t+13,3);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(500,t);lp.frequency.linearRampToValueAtTime(2600,t+4);pad.connect(lp);lp.connect(OUT);lp.connect(REV);
+ [146.83,220,293.66,369.99,440,587.33,739.99,880].forEach((f,i)=>{[-4,4].forEach(dt=>{const o=AC.createOscillator();o.type=i<3?'triangle':'sine';o.frequency.value=f;o.detune.value=dt+Math.random()*3;const g=AC.createGain();g.gain.value=(i<5?.16:.07);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.08+Math.random()*.22;lg.gain.value=g.gain.value*.5;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(pad);o.start(t);l.start(t);o.stop(t+27);l.stop(t+27)})});
+ clearTimeout(zz);zz=setTimeout(()=>{if(ph==='fin'&&AC)AC.suspend()},28500);
+ [2,3.100,4.300,5.800].forEach((d,i)=>setTimeout(()=>ping([2349,2794,3136,3520][i],.05,2.400,1),d*1000))}
+function whoosh(v){if(!AC)return;const t=AC.currentTime,nb=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const ns=AC.createBufferSource();ns.buffer=nb;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(260,t);bp.frequency.exponentialRampToValueAtTime(2400,t+.16);bp.frequency.exponentialRampToValueAtTime(320,t+.38);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.09);g.gain.exponentialRampToValueAtTime(.0001,t+.38);ns.connect(bp);bp.connect(g);g.connect(OUT);g.connect(REV);ns.start(t)}
+let zz=0;const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+// ================= 流程 =================
+// idle 等一下轻点 → toss 弹出来、翻着转 → settle 慢下来停住 → rest 亮出是/否 → charge 长按蓄力 → fling 弹开 → fin 来信
+let ph='idle',t0=0,res=1,o={vis:0,x:0,y:3,z:0,s:1,flip:0,yaw:0,roll:0,df:0,dy:0,glow:0,a:1},wF=0,wY=0,hm=null,held=0,pressT=0,k=0,lastT=0,shake=0;
+const pull=$('#pull'),st=$('#st'),halo=$('#halo'),aura=$('#aura'),sun=$('#sun'),wv=$('#wv'),bloom=$('#bloom'),hold=$('#hold'),fin=$('#fin'),sw=$('#sw');
+const TOSS=4.100;let cp=0,slo=0;
+const HOLD=2.100,CY=.55; // 蓄满要按多久（秒）；硬币停在画面里的高度
+function swUp(){sw.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('cur',b.dataset.c===coin))}
+function reset(){ph='idle';o.vis=0;k=0;o.glow=0;o.a=1;fin.style.transition='opacity .9s';fin.style.opacity=0;fin.classList.remove('on');st.style.background='';
+ pull.classList.add('on');pull.style.transform='';$('#res').classList.remove('on');hold.classList.remove('on','press');halo.style.opacity=0;aura.style.opacity=0;bloom.style.opacity=0;sun.style.opacity=0;wv.innerHTML='';
+ sw.classList.add('on');sw.classList.remove('lt');$('#again').style.display='none';swUp()}
+function toss(){audio();clearTimeout(zz);if(AC&&AC.state==='suspended')AC.resume();
+ if(rdy<2){pend=1;return} // 贴图还没好：先记着，好了马上开始
+ ph='toss';ae=0;th=0;run();res=Q.get('r')==='yes'?1:Q.get('r')==='no'?0:(Math.random()<.5?1:0);
+ pull.classList.remove('on','drag');sw.classList.remove('on');o.vis=1;o.R=null;o.Rb=null;o.flip=0;o.yaw=Y0;o.roll=T0;o.s=1;o.z=0;wF=0;hm=null;slo=0;
+ if(FLICK){const hh=27.500*Math.tan(13*Math.PI/180);fx=(px/st.clientWidth*2-1)*hh*st.clientWidth/st.clientHeight;fy=-CY+(1-2*py/st.clientHeight)*hh;o.x=fx;o.y=fy}else{o.x=0;o.y=11}
+ ping(2960,.42,5.200,1.500,.7);ping(4435,.16,3.600,1.200,.5);buzz(12)}
+const FLICK=Q.get('m')!=='top',Y0=-1.950,T0=.5;let ae=0,th=0,px=0,py=0,fx=0,fy=0;
+function warm(){const v=o.vis,a=o.a;o.vis=1;o.a=0;draw(o,.3);o.vis=v;o.a=a;draw(o,0)} // 先悄悄画一遍（全透明），把着色器和贴图都准备好
+function herm(p0,v0,p1,d,u){const u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*p0+(u3-2*u2+u)*d*v0+(-2*u3+3*u2)*p1}
+let wvp=0,wvt=0;
+function thump(k){if(!AC)return;const t=AC.currentTime,b=AC.createOscillator(),g=AC.createGain();b.frequency.setValueAtTime(mix(74,128,k),t);b.frequency.exponentialRampToValueAtTime(mix(40,62,k),t+.22);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16+.3*k,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.3);b.connect(g);g.connect(OUT);g.connect(REV);b.start(t);b.stop(t+.34);buzz(6+k*14)}
+let raf=0;function run(){if(!raf){lastT=now();raf=requestAnimationFrame(tick)}}
+function tick(){
+ const t=now();if(ph==='rest'&&!held&&k<=0&&t-lastT<.030){raf=requestAnimationFrame(tick);return} // 停住等人长按的时候，半速就够
+ const dt=Math.min(.05,(t-lastT)||.016);lastT=t;const air=ph==='toss'||ph==='settle';if(air)ae+=dt;const e=air?ae:t-t0;let bl=0;o.df=0;o.dy=0;o.dv=0;
+ if(air){
+  // 整段只绕一根轴、朝一个方向翻；身子（yaw）和歪头（roll）从斜着慢慢转正，也只朝一个方向
+  const all=TOSS+2.500,pe=1-Math.pow(1-clamp((ph==='toss'?e:TOSS+e)/all,0,1),2);o.yaw=Y0*(1-pe);o.roll=T0*(1-pe);
+  cam.az=cam.el=cam.roll=0;cam.tx=0;cam.ty=-CY;
+ }
+ if(ph==='toss'){
+  const wp=1-.94*sm((e-1.500)/.34)*(1-sm((e-2.500)/.5)); // 中间一小段慢动作
+  if(e>1.450&&!slo){slo=1;whoosh(.13)}if(e>2.550&&slo===1){slo=2;whoosh(.1)}
+  // 镜头：锁在正前方不绕，离得远；整段很慢地往前推，慢动作那一下多推一点
+  cam.d=mix(27.500,22,sm(e/TOSS))-2.600*sm((e-1.500)/.5)*(1-sm((e-2.600)/.6));
+  let y;
+  if(FLICK){ // 从手指摁的地方被弹起来：先快后慢地升到高处，悬一下，再落到中间
+   const q=clamp(e/1.700,0,1),eo=1-Math.pow(1-q,3),ap=clamp(fy+3.200,1.800,3.800);
+   y=e<2.300?mix(fy,ap,eo):mix(ap,0,sm((e-2.300)/(TOSS-2.300)));o.x=mix(fx,0,eo);o.s=mix(.5,1,sm(e/.22));
+  }else{ // 从顶上进来：减速落下，过头一点点再浮回来
+   const tin=.62;if(e<tin){y=mix(11,-.4,1-Math.pow(1-e/tin,2.400))}else{const k2=e-tin;y=-.4*Math.exp(-k2*3)*Math.cos(k2*5)}o.x=0}
+  o.dv=e<.7?(y-o.y)*.5:0;o.y=y;
+  wF=26*wp;th+=wF*dt;o.df=wF*dt;o.flip=th;bl=wF/60+(e<.3?.35:0);
+  if(e>=TOSS){ // 收：匀减速翻到结果那一面正好停住
+   const want=res?Math.PI:0,n=Math.ceil((th+wF*1.150-want)/(2*Math.PI)),tg=want+n*2*Math.PI;
+   ph='settle';ae=0;hm={a:th,b:tg,v:wF,D:2*(tg-th)/wF,d:cam.d}}
+ }else if(ph==='settle'){
+  const u=clamp(e/hm.D,0,1),nt=hm.a+(hm.b-hm.a)*(2*u-u*u);o.df=nt-th;th=nt;o.flip=th;wF=o.df/dt;bl=wF/60;o.x=o.y=o.z=0;o.s=1;
+  cam.d=mix(hm.d,15,sm(u)); // 镜头这时才推近到能看清币面
+  if(u>=1){ph='rest';t0=t;o.flip=res?Math.PI:0;o.yaw=0;o.roll=0;ping(4180,.12,1.600,.8,.3);buzz(8);setTimeout(()=>{if(ph==='rest'){hold.classList.add('on');sw.classList.add('on')}},900)}
+ }else if(ph==='rest'||ph==='charge'){
+  // 停住以后还活着：很慢地左右摆、上下浮
+  const br=t-t0;let ty=Math.sin(br*.7)*.11,tr=Math.sin(br*.5)*.02;
+  if(held){k=clamp(k+dt/HOLD,0,1)}else if(k>0){k=Math.max(0,k-dt*1.600)}
+  if(k>0){ // 蓄力：像陀螺一样越转越快，镜头再近一点，整个画面开始发抖
+   wY=held?mix(3,74,k*k):wY*Math.pow(.02,dt)+0;o.yaw+=wY*dt;o.dy=wY*dt;bl=wY/55;
+   if(!held&&k<=.001){k=0}
+   if(!held){const near=Math.round(o.yaw/(2*Math.PI))*2*Math.PI;o.yaw=mix(o.yaw,near,1-Math.pow(.004,dt));wY=0;o.dy=0;bl=0}
+   o.glow=k*k*.85;shake=held?k*k*5:0;
+   if(held){chargeSet(k);if(Math.random()<.05+k*.5)buzz(4+k*10)}
+   if(k>=1&&held)fling();
+  }else{o.yaw=mix(o.yaw%(2*Math.PI)>Math.PI?o.yaw%(2*Math.PI)-2*Math.PI:o.yaw%(2*Math.PI),ty,.06);o.glow=0;shake=0}
+  o.roll=tr;o.y=Math.sin(br*.9)*.03;o.z=0;cam.az=cam.el=cam.roll=0;cam.tx=0;cam.ty=-CY;cam.d=15-k*k*2.400;
+  // 金光从硬币背后往外涨：越蓄越大，自己还在一下一下地鼓，蓄满时盖住整屏
+  wvp+=dt*mix(7,26,k);const beat=1+.07*k*Math.sin(wvp);
+  sun.style.opacity=clamp(k*2.200,0,1).toFixed(3);sun.style.transform='scale('+((.14+3.300*Math.pow(k,2.300))*beat).toFixed(3)+')';
+  halo.style.opacity=(k*k*.9).toFixed(3);halo.style.animationPlayState=k>0?'running':'paused';aura.style.opacity=(.55+k*.45).toFixed(3);aura.style.transform='scale('+(1+k*.35).toFixed(3)+')';
+  if(held){wvt-=dt;if(wvt<=0){wvt=mix(.62,.14,k);const r=document.createElement('u');wv.appendChild(r);r.addEventListener('animationend',()=>r.remove());thump(k)}}else wvt=0;
+  if(spinG)spinG.gain.setTargetAtTime(clamp(wY/74,0,1)*.05*(held?1:0),AC.currentTime,.05);
+ }else if(ph==='fling'){
+  // 弹开：硬币翻着冲向镜头、往上飞出去，同时一团光从硬币的位置炸开
+  const u=clamp(e/.52,0,1);o.y=u*u*5;o.z=u*7;wF=40;o.flip+=wF*dt;o.df=wF*dt;o.yaw+=30*dt;o.dy=30*dt;bl=.8;o.a=1-sm((u-.6)/.4);o.glow=.5+u;
+  if(u>=1)o.vis=0;
+ }
+ if(ph==='toss'||ph==='settle'){aura.style.opacity=(sm(e/2)*(ph==='toss'?.4:.55)+(ph==='settle'?.0:0)).toFixed(3);if(spinG)spinG.gain.setTargetAtTime(clamp(wF/23,0,1)*.035*(.6+.4*Math.abs(Math.sin(o.flip))),AC.currentTime,.03)}
+ cv.style.transform=shake?'translate('+((Math.random()-.5)*shake).toFixed(2)+'px,'+((Math.random()-.5)*shake).toFixed(2)+'px)':'';
+ draw(o,bl);if(ph==='idle'||ph==='fin'){raf=0;return} // 开头和结尾没有硬币，不用画
+ raf=requestAnimationFrame(tick)}
+function fling(){ph='fling';t0=now();held=0;hold.classList.remove('on','press');$('#res').classList.remove('on');sw.classList.remove('on');chargeOff();if(spinG)spinG.gain.setTargetAtTime(0,AC.currentTime,.05);holy();buzz([30,40,80]);shake=0;
+ const list=ANS[res?'yes':'no'],line=Q.get('a')?list[+Q.get('a')%list.length]:list[Math.floor(Math.random()*list.length)];
+ $('#line').innerHTML=[...line].map((ch,i)=>ch==='，'?'<br>':'<span style="animation-delay:'+(2.200+i*.11).toFixed(2)+'s">'+ch+'</span>').join('');
+ $('#tail').textContent=res?'· YES ·':'· NO ·';
+ bloom.style.transition='none';bloom.style.opacity=0;bloom.style.transform='scale(.2)';void bloom.offsetWidth;
+ bloom.style.transition='transform 1.05s cubic-bezier(.3,.0,.2,1),opacity .35s ease';bloom.style.opacity=1;bloom.style.transform='scale(16)';
+ halo.style.transition='opacity .6s';halo.style.opacity=0;
+ setTimeout(()=>{fin.style.transition='none';fin.style.opacity=1;fin.classList.add('on');aura.style.opacity=0;sun.style.opacity=0;wv.innerHTML='';halo.style.animationPlayState='paused';halo.style.transition='';
+  bloom.style.transition='opacity 2.6s ease';bloom.style.opacity=0;ph='fin';
+  setTimeout(()=>{sw.classList.add('on','lt');$('#again').style.display=''},6500)},820)}
+// 金色雾里往上飘的细小光点
+{let h='';for(let i=0;i<40;i++){const r=(2.2+Math.random()*6.5).toFixed(1),d=(9+Math.random()*14).toFixed(1);h+='<s'+(i%5?'':' class="x"')+' style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(18+Math.random()*90).toFixed(1)+'%;width:'+r+'px;height:'+r+'px;--o:'+(.5+Math.random()*.5).toFixed(2)+';animation-duration:'+d+'s;animation-delay:-'+(Math.random()*d).toFixed(1)+'s"></s>'}$('#dust').innerHTML=h}
+const now=()=>performance.now()/1000;
+// ---------- 手势 ----------
+let sy=null;
+st.addEventListener('pointerdown',e=>{if(e.target.closest('#sw'))return;if(ph==='idle'){sy=e.clientY;px=e.clientX;py=e.clientY;audio();buzz(8);const r=document.createElement('u');r.className='tap';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';st.appendChild(r);r.addEventListener('animationend',()=>r.remove());return}
+ if(ph==='rest'&&e.target.closest('#hold')){audio();held=1;pressT=now();hold.classList.add('press');chargeOn();buzz(10);try{e.target.setPointerCapture(e.pointerId)}catch(er){}}});
+const rel=e=>{if(ph==='idle'&&sy!=null){sy=null;toss();return} // 松手的那一下才算一次触碰，声音在这里解锁
+ if(held&&ph==='rest'){held=0;hold.classList.remove('press');chargeOff()}};
+['touchend','click'].forEach(n=>document.addEventListener(n,()=>{if(AC&&AC.state==='suspended')AC.resume()},true));
+st.addEventListener('pointerup',rel);st.addEventListener('pointercancel',rel);
+st.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(ph!=='idle'&&ph!=='fin')AC.resume()});
+sw.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='again'){reset();return}coin=b.dataset.c;swUp();if(ph==='fin')reset()});
+reset();warm();setTimeout(irData,400);
+window.__coin={get ph(){return ph},toss,fling,o,set(c){coin=c;swUp()},press(v){if(v){held=1;hold.classList.add('press');chargeOn()}else rel()}};
+})();
+</script>
+</body>
+</html>

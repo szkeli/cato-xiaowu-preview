@@ -195,7 +195,7 @@ void main(){vec3 N;float h=.5,cav=1.;vec2 g=vec2(0.);
  if(vK<1.5){vec2 tt=normalize((vU-.5)*vec2(1.,-1.)+1e-4);vec3 T=normalize(mat3(M)*(vK<.5?vec3(tt,0.):vec3(tt.x,-tt.y,0.)));vec3 L=normalize(vec3(-.22,.30,.93)),Hv=normalize(L+V);float ca=dot(T,Hv);c+=F*pow(max(1.-ca*ca,0.),110.)*max(dot(N,L),0.)*.5*cav;} // 币面上跟着转的那道「车轮光」
  c*=mix(1.,.55+.45*cav,.8);                      // 凹下去的地方暗一点
  c=mix(c,PAT*(.35+.8*env(R,1.).r),(1.-cav)*PA);  // 做旧：凹处留着深色包浆
- c*=1.+g.x*.10;c*=EX;c+=F0*GL;                         // 蓄力时自己发一点光
+ c*=1.+g.x*.10;c*=EX;c+=F0*GL+F0*pow(1.-nv,2.200)*GL*1.500;                         // 蓄力时自己发一点光
  c=c/(1.+c*.42);c=pow(c,vec3(.9));float lm=dot(c,vec3(.3,.6,.1));c*=mix(mix(vec3(1.,.62,.26),vec3(1.),smoothstep(0.,.5,lm)),vec3(1.),PA);c=mix(vec3(lm),c,1.18);
  gl_FragColor=vec4(c*AL,AL);}`;
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
@@ -210,6 +210,37 @@ for(let i=0;i<SEG;i++){const a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,c0=Math.c
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vb),gl.STATIC_DRAW);
 [['p',3,0],['uv',2,12],['k',1,20]].forEach(a=>{const l=gl.getAttribLocation(pr,a[0]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,a[1],gl.FLOAT,false,24,a[2])});
 const NV=vb.length/6;
+// ---------- 第二遍：整屏的光 + 震荡波 ----------
+const AT=[['p',3,0],['uv',2,12],['k',1,20]].map(a=>[gl.getAttribLocation(pr,a[0]),a[1],a[2]]);
+function useCoin(){gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,buf);AT.forEach(a=>{gl.enableVertexAttribArray(a[0]);gl.vertexAttribPointer(a[0],a[1],gl.FLOAT,false,24,a[2])})}
+const VS2=`attribute vec2 q;varying vec2 v;void main(){v=q*.5+.5;gl_Position=vec4(q,0.,1.);}`;
+const FS2=`precision highp float;varying vec2 v;uniform sampler2D S;uniform vec2 RS,C;uniform float K,T,FL,WV[6];
+float hsh(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hsh(vec2(i,1.3)),hsh(vec2(i+1.,1.3)),f);}
+vec3 light(vec2 p){float r=length(p)+1e-4,a=atan(p.y,p.x),E=K*K;
+ float core=(.010+.05*E)/(r*r+.004+.03*E);
+ float ray=pow(n1(a*5.+T*.22)*.6+n1(a*13.-T*.37)*.4,2.6);
+ float rays=ray*exp(-r*mix(6.,1.5,E))*(.35+2.6*E);
+ float fog=exp(-r*mix(7.,.8,E));
+ float I=(core*(.3+E)+rays+fog*E*.9)*(.22+1.7*E)*(1.+.10*K*sin(T*mix(7.,24.,K)))+E*E*.95+FL*4.;
+ return I*vec3(1.,.55,.19);}
+void main(){vec2 as=vec2(RS.x/RS.y,1.),p=(v-C)*as,dir=normalize(p+1e-5),off=vec2(0.);float hi=0.,lp=length(p);
+ for(int i=0;i<6;i++){float ag=WV[i];if(ag<0.)continue;float rad=.10+ag*.92,wd=.030+ag*.055,am=exp(-ag*2.1),d=(lp-rad)/wd,w=exp(-d*d);off+=dir*(-d)*w*am*.040;hi+=w*am;}
+ vec2 pd=p+off;vec3 col=(1.-exp(-light(pd)*1.35))*vec3(1.,.93,.80);
+ vec4 c=texture2D(S,C+pd/as);c.r=texture2D(S,C+(p+off*1.18)/as).r;c.b=texture2D(S,C+(p+off*.82)/as).b;
+ col=col*(1.-c.a*(1.-.10*K))+c.rgb*(1.+K*K*.25);
+ col+=hi*vec3(1.,.84,.56)*(.09+.36*K)*(.35+dot(col,vec3(.4)));
+ col+=(hsh(gl_FragCoord.xy+fract(T)*61.)-.5)*.022;
+ float al=clamp(max(c.a,max(col.r,col.g)*1.25),0.,1.);gl_FragColor=vec4(max(col,0.)*step(.001,al),al);}`;
+const pp=gl.createProgram();gl.attachShader(pp,sh(gl.VERTEX_SHADER,VS2));gl.attachShader(pp,sh(gl.FRAGMENT_SHADER,FS2));gl.bindAttribLocation(pp,0,'q');gl.linkProgram(pp);
+const UP={};['S','RS','C','K','T','FL'].forEach(n=>UP[n]=gl.getUniformLocation(pp,n));UP.WV=gl.getUniformLocation(pp,'WV[0]');
+const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+const WVA=new Float32Array(6).fill(-1);let FB=null,FT=null,FD=null,FW=0,FH=0,wvi=0,kick=0;
+function fbo(){if(FW===W&&FH===Hh)return;FW=W;FH=Hh;if(!FB){FB=gl.createFramebuffer();FT=gl.createTexture();FD=gl.createRenderbuffer()}
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,FT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,Hh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,FD);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,Hh);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FT,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,FD);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function tex(unit,data){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,TS,TS,0,gl.RGBA,gl.UNSIGNED_BYTE,data);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,8)}
 gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);
 [['assets/omamori-no-s.jpg',0],['assets/omamori-yes-s.jpg',1]].forEach(a=>{const im=new Image();im.onload=im.onerror=()=>{tex(a[1],relief(drawPlain,im.naturalWidth?im:null));if(++rdy>=2)setTimeout(()=>{warm();if(pend){pend=0;toss()}},0)};im.src=a[0]});
@@ -239,12 +270,16 @@ function model(o){ // 有矩阵用矩阵；没有就用老办法：先绕 X 翻�
   m=[cz*cy,cz*sy*sx-sz*cx,cz*sy*cx+sz*sx,sz*cy,sz*sy*sx+cz*cx,sz*sy*cx-cz*sx,-sy,cy*sx,cy*cx]}
  const s=o.s;return new Float32Array([m[0]*s,m[3]*s,m[6]*s,0,m[1]*s,m[4]*s,m[7]*s,0,m[2]*s,m[5]*s,m[8]*s,0,o.x,o.y,o.z,1])}
 function draw(o,blurAmt){
- size();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!o.vis){gx.clearRect(0,0,glow.width,glow.height);return}
+ size();const fxOn=k>.002||ph==='fling';gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!o.vis&&!fxOn){gx.clearRect(0,0,glow.width,glow.height);return}
+ if(fxOn){fbo();gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)} // 蓄力时先画到中间画面上
  const m=MAT[coin];gl.uniformMatrix4fv(U.VP,false,viewProj());gl.uniform3fv(U.F0,m.F0);gl.uniform3fv(U.PAT,m.PAT);gl.uniform1f(U.PA,m.PA);gl.uniform3fv(U.EYE,EYE);gl.uniform1f(U.GL,o.glow||0);gl.uniform1f(U.TM,now());gl.uniform1f(U.EX,1+clamp((cam.d-15)/12,0,1)*1.250);
- const n=blurAmt>.5?8:blurAmt>.25?5:blurAmt>.1?3:1; // 转得快的时候叠几帧，做出拖影
+ const n=!o.vis?0:blurAmt>.5?8:blurAmt>.25?5:blurAmt>.1?3:1; // 转得快的时候叠几帧，做出拖影
  for(let i=0;i<n;i++){const f=n>1?(i/(n-1)-.5):0,q=Object.assign({},o,{flip:o.flip+f*o.df,yaw:o.yaw+f*o.dy,y:o.y+f*(o.dv||0)*2.600,R:o.Rb?mul3(o.Rb,rotAx([1,0,0],o.rx+f*o.drx)):o.R?(o.wa?mul3(rotAx(o.wx,f*o.wa),o.R):o.R):null});
   if(i){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(i+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.clear(gl.DEPTH_BUFFER_BIT)}else gl.disable(gl.BLEND);
   gl.uniform1f(U.AL,o.a==null?1:o.a);gl.uniformMatrix4fv(U.M,false,model(q));gl.drawArrays(gl.TRIANGLES,0,NV)}
+ if(fxOn){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pp);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.uniform1i(UP.S,2);gl.uniform2f(UP.RS,W,Hh);gl.uniform2f(UP.C,.5,.5+CY/(2*cam.d*Math.tan(13*Math.PI/180)));gl.uniform1f(UP.K,k);gl.uniform1f(UP.T,now()%600);gl.uniform1f(UP.FL,ph==='fling'?clamp((now()-t0)/.5,0,1):0);gl.uniform1fv(UP.WV,WVA);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);useCoin()}
  // 泛光：把画面缩小拷一份，压暗中间调只留高光，CSS 里再模糊、叠亮
  gx.globalCompositeOperation='source-over';gx.fillStyle='#000';gx.fillRect(0,0,glow.width,glow.height);gx.drawImage(cv,0,0,glow.width,glow.height);gx.globalCompositeOperation='multiply';gx.drawImage(glow,0,0);gx.drawImage(glow,0,0)}
 
@@ -283,7 +318,7 @@ const pull=$('#pull'),st=$('#st'),halo=$('#halo'),aura=$('#aura'),sun=$('#sun'),
 const TOSS=4.100;let cp=0,slo=0;
 const HOLD=2.100,CY=.55; // 蓄满要按多久（秒）；硬币停在画面里的高度
 function swUp(){sw.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('cur',b.dataset.c===coin))}
-function reset(){ph='idle';o.vis=0;k=0;o.glow=0;o.a=1;fin.style.transition='opacity .9s';fin.style.opacity=0;fin.classList.remove('on');st.style.background='';
+function reset(){ph='idle';o.vis=0;k=0;WVA.fill(-1);draw(o,0);o.glow=0;o.a=1;fin.style.transition='opacity .9s';fin.style.opacity=0;fin.classList.remove('on');st.style.background='';
  pull.classList.add('on');pull.style.transform='';$('#res').classList.remove('on');hold.classList.remove('on','press');halo.style.opacity=0;aura.style.opacity=0;bloom.style.opacity=0;sun.style.opacity=0;wv.innerHTML='';
  sw.classList.add('on');sw.classList.remove('lt');$('#again').style.display='none';swUp()}
 function toss(){audio();clearTimeout(zz);if(AC&&AC.state==='suspended')AC.resume();
@@ -300,7 +335,7 @@ function thump(k){if(!AC)return;const t=AC.currentTime,b=AC.createOscillator(),g
 let raf=0;function run(){if(!raf){lastT=now();raf=requestAnimationFrame(tick)}}
 function tick(){
  const t=now();if(ph==='rest'&&!held&&k<=0&&t-lastT<.030){raf=requestAnimationFrame(tick);return} // 停住等人长按的时候，半速就够
- const dt=Math.min(.05,(t-lastT)||.016);lastT=t;const air=ph==='toss'||ph==='settle';if(air)ae+=dt;const e=air?ae:t-t0;let bl=0;o.df=0;o.dy=0;o.dv=0;
+ const dt=Math.min(.05,(t-lastT)||.016);lastT=t;for(let i=0;i<6;i++)if(WVA[i]>=0){WVA[i]+=dt;if(WVA[i]>1.700)WVA[i]=-1}kick*=Math.pow(.002,dt);const air=ph==='toss'||ph==='settle';if(air)ae+=dt;const e=air?ae:t-t0;let bl=0;o.df=0;o.dy=0;o.dv=0;
  if(air){
   // 整段只绕一根轴、朝一个方向翻；身子（yaw）和歪头（roll）从斜着慢慢转正，也只朝一个方向
   const all=TOSS+2.500,pe=1-Math.pow(1-clamp((ph==='toss'?e:TOSS+e)/all,0,1),2);o.yaw=Y0*(1-pe);o.roll=T0*(1-pe);
@@ -334,16 +369,14 @@ function tick(){
    wY=held?mix(3,74,k*k):wY*Math.pow(.02,dt)+0;o.yaw+=wY*dt;o.dy=wY*dt;bl=wY/55;
    if(!held&&k<=.001){k=0}
    if(!held){const near=Math.round(o.yaw/(2*Math.PI))*2*Math.PI;o.yaw=mix(o.yaw,near,1-Math.pow(.004,dt));wY=0;o.dy=0;bl=0}
-   o.glow=k*k*.85;shake=held?k*k*5:0;
+   o.glow=k*k*.5;shake=held?k*k*5:0;
    if(held){chargeSet(k);if(Math.random()<.05+k*.5)buzz(4+k*10)}
    if(k>=1&&held)fling();
   }else{o.yaw=mix(o.yaw%(2*Math.PI)>Math.PI?o.yaw%(2*Math.PI)-2*Math.PI:o.yaw%(2*Math.PI),ty,.06);o.glow=0;shake=0}
   o.roll=tr;o.y=Math.sin(br*.9)*.03;o.z=0;cam.az=cam.el=cam.roll=0;cam.tx=0;cam.ty=-CY;cam.d=15-k*k*2.400;
   // 金光从硬币背后往外涨：越蓄越大，自己还在一下一下地鼓，蓄满时盖住整屏
-  wvp+=dt*mix(7,26,k);const beat=1+.07*k*Math.sin(wvp);
-  sun.style.opacity=clamp(k*2.200,0,1).toFixed(3);sun.style.transform='scale('+((.14+3.300*Math.pow(k,2.300))*beat).toFixed(3)+')';
-  halo.style.opacity=(k*k*.9).toFixed(3);halo.style.animationPlayState=k>0?'running':'paused';aura.style.opacity=(.55+k*.45).toFixed(3);aura.style.transform='scale('+(1+k*.35).toFixed(3)+')';
-  if(held){wvt-=dt;if(wvt<=0){wvt=mix(.62,.14,k);const r=document.createElement('u');wv.appendChild(r);r.addEventListener('animationend',()=>r.remove());thump(k)}}else wvt=0;
+  halo.style.opacity=(k*k*.28).toFixed(3);halo.style.animationPlayState=k>0?'running':'paused';aura.style.opacity=(.55*(1-k)).toFixed(3);
+  if(held){wvt-=dt;if(wvt<=0){wvt=mix(.66,.2,k);WVA[wvi++%6]=0;kick=1;thump(k);if(hold.animate)hold.animate([{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'})}}else wvt=0;
   if(spinG)spinG.gain.setTargetAtTime(clamp(wY/74,0,1)*.05*(held?1:0),AC.currentTime,.05);
  }else if(ph==='fling'){
   // 弹开：硬币翻着冲向镜头、往上飞出去，同时一团光从硬币的位置炸开
@@ -351,7 +384,7 @@ function tick(){
   if(u>=1)o.vis=0;
  }
  if(ph==='toss'||ph==='settle'){aura.style.opacity=(sm(e/2)*(ph==='toss'?.4:.55)+(ph==='settle'?.0:0)).toFixed(3);if(spinG)spinG.gain.setTargetAtTime(clamp(wF/23,0,1)*.035*(.6+.4*Math.abs(Math.sin(o.flip))),AC.currentTime,.03)}
- cv.style.transform=shake?'translate('+((Math.random()-.5)*shake).toFixed(2)+'px,'+((Math.random()-.5)*shake).toFixed(2)+'px)':'';
+ const sk=shake+kick*7;cv.style.transform=sk>.05?'translate('+((Math.random()-.5)*sk).toFixed(2)+'px,'+((Math.random()-.5)*sk).toFixed(2)+'px)':'';
  draw(o,bl);if(ph==='idle'||ph==='fin'){raf=0;return} // 开头和结尾没有硬币，不用画
  raf=requestAnimationFrame(tick)}
 function fling(){ph='fling';t0=now();held=0;hold.classList.remove('on','press');$('#res').classList.remove('on');sw.classList.remove('on');chargeOff();if(spinG)spinG.gain.setTargetAtTime(0,AC.currentTime,.05);holy();buzz([30,40,80]);shake=0;

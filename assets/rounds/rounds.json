@@ -1,30 +1,30 @@
 [
  {
   "id": "R31",
-  "note": "",
+  "note": "夜间循环第 4 轮 · 内核 v10.1「状态档案」（A 待机：远、高、在忙；B 互动：近、看着你）。达标 12 / 14；现在最好的 7 张待机 + 6 张互动全部是 R31。",
   "items": [
    {
     "name": "沙发 A",
     "src": "assets/rounds/R31/sofa_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "沙发 B",
+    "name": "沙发 B · 评审选中 8.53 ✓达标",
     "src": "assets/rounds/R31/sofa_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "书桌 A",
     "src": "assets/rounds/R31/desk_A.jpg",
-    "pick": true
-   },
-   {
-    "name": "书桌 B",
-    "src": "assets/rounds/R31/desk_B.jpg",
     "pick": false
    },
    {
-    "name": "厨房 A",
+    "name": "书桌 B · 评审选中 8.48 ✓达标",
+    "src": "assets/rounds/R31/desk_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 A · 评审选中 8.56 ✓达标",
     "src": "assets/rounds/R31/kitchen_A.jpg",
     "pick": true
    },
@@ -34,7 +34,7 @@
     "pick": false
    },
    {
-    "name": "卧室 A",
+    "name": "卧室 A · 评审选中 8.53 ✓达标",
     "src": "assets/rounds/R31/bed_A.jpg",
     "pick": true
    },
@@ -46,25 +46,25 @@
    {
     "name": "夜晚小房间 A",
     "src": "assets/rounds/R31/room_night_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "夜晚小房间 B",
+    "name": "夜晚小房间 B · 评审选中 8.48 ✓达标",
     "src": "assets/rounds/R31/room_night_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "条纹房间 A",
     "src": "assets/rounds/R31/room_stripe_A.jpg",
-    "pick": true
-   },
-   {
-    "name": "条纹房间 B",
-    "src": "assets/rounds/R31/room_stripe_B.jpg",
     "pick": false
    },
    {
-    "name": "浴室 A",
+    "name": "条纹房间 B · 评审选中 8.52 ✓达标",
+    "src": "assets/rounds/R31/room_stripe_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 A · 评审选中 8.66 ✓达标",
     "src": "assets/rounds/R31/bathroom_A.jpg",
     "pick": true
    },

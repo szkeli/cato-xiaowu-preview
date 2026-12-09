@@ -1,5 +1,81 @@
 [
  {
+  "id": "R27",
+  "note": "12-10 · 内核 v8 · 两步法 + 每个场景两种构图 · 2K · 先在界面里评 · 卧室、浴室、沙发、书桌、条纹房间达标",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R27/sofa_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "沙发 B · 评审选中 8.09 ✓达标",
+    "src": "assets/rounds/R27/sofa_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 A · 评审选中 8.03 ✓达标",
+    "src": "assets/rounds/R27/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R27/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A · 评审选中 7.89",
+    "src": "assets/rounds/R27/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R27/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R27/bed_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 B · 评审选中 8.18 ✓达标",
+    "src": "assets/rounds/R27/bed_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R27/room_night_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 B · 评审选中 7.95",
+    "src": "assets/rounds/R27/room_night_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 A · 评审选中 8.02 ✓达标",
+    "src": "assets/rounds/R27/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R27/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A",
+    "src": "assets/rounds/R27/bathroom_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 B · 评审选中 8.10 ✓达标",
+    "src": "assets/rounds/R27/bathroom_B.jpg",
+    "pick": true
+   }
+  ]
+ },
+ {
   "id": "R26",
   "note": "12-10 · 两步法 + 内核 v7.1（白平衡中性）· 2K · 卧室、夜晚小房间、书桌、条纹房间达标",
   "items": [

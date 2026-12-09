@@ -1,5 +1,81 @@
 [
  {
+  "id": "R28",
+  "note": "",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R28/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R28/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R28/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R28/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R28/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R28/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R28/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R28/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R28/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R28/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R28/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R28/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A",
+    "src": "assets/rounds/R28/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R28/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
   "id": "R27",
   "note": "12-10 · 内核 v8 · 两步法 + 每个场景两种构图 · 2K · 先在界面里评 · 卧室、浴室、沙发、书桌、条纹房间达标",
   "items": [

@@ -1,10 +1,86 @@
 [
  {
-  "id": "R29",
+  "id": "R30",
   "note": "",
   "items": [
    {
     "name": "沙发 A",
+    "src": "assets/rounds/R30/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R30/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R30/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R30/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R30/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R30/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R30/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R30/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R30/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R30/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R30/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R30/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A",
+    "src": "assets/rounds/R30/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R30/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R29",
+  "note": "夜间循环第 2 轮 · 内核 v9.1（冷主调、窗出画框）· 评审收紧（9 分要说出和哪张对标一样好）。达标 6 张；偏暖第一次压住；对视镜头适合互动、偷看镜头适合待机。",
+  "items": [
+   {
+    "name": "沙发 A · 评审选中 8.43 ✓达标",
     "src": "assets/rounds/R29/sofa_A.jpg",
     "pick": true
    },
@@ -14,7 +90,7 @@
     "pick": false
    },
    {
-    "name": "书桌 A",
+    "name": "书桌 A · 评审选中 8.46 ✓达标",
     "src": "assets/rounds/R29/desk_A.jpg",
     "pick": true
    },
@@ -24,7 +100,7 @@
     "pick": false
    },
    {
-    "name": "厨房 A",
+    "name": "厨房 A · 评审选中 8.44 ✓达标",
     "src": "assets/rounds/R29/kitchen_A.jpg",
     "pick": true
    },
@@ -34,7 +110,7 @@
     "pick": false
    },
    {
-    "name": "卧室 A",
+    "name": "卧室 A · 评审选中 8.73 ✓达标",
     "src": "assets/rounds/R29/bed_A.jpg",
     "pick": true
    },
@@ -46,15 +122,15 @@
    {
     "name": "夜晚小房间 A",
     "src": "assets/rounds/R29/room_night_A.jpg",
-    "pick": true
-   },
-   {
-    "name": "夜晚小房间 B",
-    "src": "assets/rounds/R29/room_night_B.jpg",
     "pick": false
    },
    {
-    "name": "条纹房间 A",
+    "name": "夜晚小房间 B · 评审选中 8.28 ✓达标",
+    "src": "assets/rounds/R29/room_night_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 A · 评审选中 8.56 ✓达标",
     "src": "assets/rounds/R29/room_stripe_A.jpg",
     "pick": true
    },
@@ -64,7 +140,7 @@
     "pick": false
    },
    {
-    "name": "浴室 A",
+    "name": "浴室 A · 评审选中 8.69 ✓达标",
     "src": "assets/rounds/R29/bathroom_A.jpg",
     "pick": true
    },

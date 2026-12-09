@@ -7,7 +7,9 @@
 <style>
 /* 换场景试看：小屋本身的代码一行不动，只是把它装进来，再把中间那段视频盖成你给的图（或视频）。
    加场景：把图放进 assets/scenes/，在 assets/scenes/scenes.json 里加一行 {"name":"名字","src":"assets/scenes/文件名.jpg"}，然后发布。
-   也可以不放文件，直接用链接：CabScene.html?img=图片网址（网址要先转码）。?f=画板文件名 可以换成别的小屋版本，默认 Cab2HomeV10。 */
+   也可以不放文件，直接用链接：CabScene.html?img=图片网址（网址要先转码）。?f=画板文件名 可以换成别的小屋版本，默认 Cab2HomeV10。
+   选轮次：右上角「轮次」按钮，打开就是最新一轮（小屋风格复现每轮出的图）；点屏幕右边下一张、左边三分之一上一张，电脑上用 ← →；
+   ?r=R18 直接打开某一轮。轮次的图和清单 assets/rounds/rounds.json 由 脚本/加轮次到试看.py 生成，新一轮出完跑一次再发布。 */
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation;font-family:-apple-system,"PingFang SC",sans-serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #f{flex:none;border:0;width:390px;height:848px;background:#000;transform-origin:center center}
@@ -17,11 +19,30 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
 #bar button.cur{background:#fff;color:#111;border-color:#fff}
 #bar.min button:not(#tg){display:none}
 #bar.min{background:none}
+#bar{padding-right:96px}
+#rd{position:fixed;top:calc(6px + env(safe-area-inset-top));right:10px;z-index:11;font:inherit;font-size:12px;line-height:1;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(20,20,20,.65);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+#rd.cur{background:#f3b963;color:#111;border-color:#f3b963;font-weight:600}
+#rp{position:fixed;top:calc(44px + env(safe-area-inset-top));right:10px;z-index:11;width:min(300px,calc(100vw - 20px));max-height:calc(100vh - 70px);overflow-y:auto;background:rgba(18,18,22,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px;display:none;flex-direction:column;gap:2px;color:#fff}
+#rp.open{display:flex}
+#rp .rh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;padding:4px 6px 6px}
+#rp .rh label{font-weight:400;font-size:12px;color:rgba(255,255,255,.78);display:flex;gap:4px;align-items:center;cursor:pointer}
+#rp button{font:inherit;text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;padding:8px 10px;border-radius:10px;border:0;background:transparent;color:#fff;cursor:pointer}
+#rp button b{font-size:14px;grid-row:1/3;align-self:center;min-width:34px}
+#rp button span{font-size:11.5px;color:rgba(255,255,255,.72);line-height:1.4}
+#rp button i{font-style:normal;font-size:11px;color:rgba(255,255,255,.45)}
+#rp button.cur{background:rgba(243,185,99,.24)}
+#rp button.off{border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 10px 10px;margin-top:4px}
+#rp button.off b{font-size:12.5px}
+#rp .tip{margin:4px 6px 2px;font-size:11px;color:rgba(255,255,255,.5);line-height:1.5}
+#tap{position:fixed;inset:0;z-index:8;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#cap{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:calc(100vw - 30px);font-size:12.5px;line-height:1.4;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cap.on{opacity:1}
 </style>
 </head>
 <body>
 <div id="wrap"><iframe id="f" title="猫猫小屋" allow="autoplay; fullscreen"></iframe></div>
 <div id="bar"><button id="tg">场景</button></div>
+<button id="rd" type="button">轮次 ▾</button><div id="rp" onclick="event.stopPropagation()"></div><div id="tap"></div><div id="cap"></div>
 <script>
 (function () {
   var p = new URLSearchParams(location.search);
@@ -41,8 +62,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
     var d; try { d = f.contentDocument } catch (e) { return }
     if (!d) return;
     var vids = d.querySelectorAll('.h2-vid:not(.swap)'); if (!vids.length) return;
-    var src = list[cur].src, old = d.querySelector('.swap');
-    if (!src) { if (old) old.remove(); return }
+    // 小屋的视频会轮流切片段、每次把新片段的层级调高，会把盖上去的图挡住：有图时把原视频藏起来
+    if (!d.getElementById('swapcss')) { var st = d.createElement('style'); st.id = 'swapcss'; st.textContent = '.has-swap>.h2-vid:not(.swap){visibility:hidden!important}'; (d.head || d.documentElement).appendChild(st) }
+    var box = vids[0].parentNode, src = curSrc(), old = d.querySelector('.swap');
+    if (!src) { box.classList.remove('has-swap'); if (old) old.remove(); return }
+    box.classList.add('has-swap');
     if (old && old.dataset.src === src && old.isConnected) return;
     if (old) old.remove();
     var isV = /\.(mp4|webm|mov)(\?|$)/i.test(src), el = d.createElement(isV ? 'video' : 'img');
@@ -56,11 +80,67 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size
   function draw() {
     bar.querySelectorAll('button:not(#tg)').forEach(function (b) { b.remove() });
     list.forEach(function (s, i) {
-      var b = document.createElement('button'); b.textContent = s.name; if (i === cur) b.className = 'cur';
-      b.onclick = function () { cur = i; draw(); apply() }; bar.appendChild(b);
+      var b = document.createElement('button'); b.textContent = s.name; if (mode === 'scene' && i === cur) b.className = 'cur';
+      b.onclick = function () { cur = i; setMode('scene'); draw(); apply(); drawRounds() }; bar.appendChild(b);
     });
   }
   document.getElementById('tg').onclick = function () { bar.classList.toggle('min') };
+
+  // ---- 选轮次：小屋风格复现每一轮出的图（assets/rounds/rounds.json）。打开时点屏幕右边下一张、左边三分之一上一张
+  var mode = 'scene', rounds = [], rk = 0, ri = 0, onlyPick = true, capT;
+  var rd = document.getElementById('rd'), rp = document.getElementById('rp'), tap = document.getElementById('tap'), cap = document.getElementById('cap');
+  function ritems() { var r = rounds[rk]; if (!r) return []; return onlyPick ? r.items.filter(function (x) { return x.pick }) : r.items }
+  function curSrc() { if (mode === 'round') { var a = ritems(); return a.length ? a[ri].src : '' } return list[cur].src }
+  function setMode(m) {
+    mode = m; tap.style.display = m === 'round' ? 'block' : 'none';
+    rd.textContent = (m === 'round' && rounds[rk] ? rounds[rk].id : '轮次') + ' ▾'; rd.classList.toggle('cur', m === 'round');
+  }
+  function show() {
+    var a = ritems(); if (!a.length) return;
+    ri = (ri % a.length + a.length) % a.length;
+    cap.textContent = rounds[rk].id + ' · ' + a[ri].name + ' · ' + (ri + 1) + '/' + a.length;
+    cap.classList.add('on'); clearTimeout(capT); capT = setTimeout(function () { cap.classList.remove('on') }, 2400);
+    (new Image()).src = a[(ri + 1) % a.length].src; // 预先载入下一张
+    apply();
+  }
+  function pickRound(k) { rk = k; ri = 0; setMode('round'); rp.classList.remove('open'); draw(); drawRounds(); show() }
+  function drawRounds() {
+    var h = '<div class="rh">选轮次<label><input type="checkbox" id="op"' + (onlyPick ? ' checked' : '') + '>只看评审选中</label></div>';
+    rounds.forEach(function (r, k) {
+      var n = onlyPick ? r.items.filter(function (x) { return x.pick }).length : r.items.length;
+      h += '<button type="button" data-k="' + k + '"' + (mode === 'round' && k === rk ? ' class="cur"' : '') + '><b>' + r.id + '</b><span>' + (r.note || '') + '</span><i>' + n + ' 张</i></button>';
+    });
+    h += '<button type="button" data-k="-1" class="off"><b>关掉</b><span>回到上面的场景按钮；这时可以点小屋里的界面</span></button>';
+    h += '<p class="tip">轮次打开时：点屏幕右边是下一张，点左边三分之一是上一张；电脑上用 ← →。</p>';
+    rp.innerHTML = h;
+    rp.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var k = +b.dataset.k;
+        if (k < 0) { setMode('scene'); rp.classList.remove('open'); draw(); drawRounds(); apply(); return }
+        pickRound(k);
+      };
+    });
+    document.getElementById('op').onchange = function (e) { onlyPick = e.target.checked; ri = 0; drawRounds(); if (mode === 'round') show() };
+  }
+  rd.onclick = function (e) { e.stopPropagation(); rp.classList.toggle('open') };
+  document.addEventListener('click', function () { rp.classList.remove('open') });
+  tap.onclick = function (e) {
+    e.stopPropagation();
+    if (rp.classList.contains('open')) { rp.classList.remove('open'); return }
+    ri += e.clientX < window.innerWidth / 3 ? -1 : 1; show();
+  };
+  document.addEventListener('keydown', function (e) {
+    if (mode !== 'round') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { ri++; show(); e.preventDefault() } else if (e.key === 'ArrowLeft') { ri--; show() }
+  });
+  setMode('scene');
+  fetch('assets/rounds/rounds.json?t=' + Date.now()).then(function (r) { return r.json() }).then(function (a) {
+    rounds = (a || []).filter(function (r) { return r && r.items && r.items.length });
+    var want = (p.get('r') || '').toUpperCase(), k = 0;
+    rounds.forEach(function (r, i) { if (r.id.toUpperCase() === want) k = i });
+    drawRounds();
+    if (rounds.length && (want || (!p.get('s') && !p.get('img')))) pickRound(k); // 默认打开最新一轮；带 ?s= 或 ?img= 时照旧看场景
+  }).catch(function () { rd.style.display = 'none' });
 
   var img = p.get('img');
   if (img) { list.push({ name: p.get('name') || '链接里的图', src: img }); cur = 1 }

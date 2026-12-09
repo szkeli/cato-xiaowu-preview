@@ -1,0 +1,872 @@
+[
+ {
+  "id": "R22",
+  "note": "12-09 · 带咪 · 内核 v5 第 2 轮 · 卧室、夜晚小房间达标（含 2K）",
+  "items": [
+   {
+    "name": "沙发 A · 评审选中 7.97",
+    "src": "assets/rounds/R22/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R22/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A · 评审选中 7.91",
+    "src": "assets/rounds/R22/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R22/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A · 评审选中 7.69",
+    "src": "assets/rounds/R22/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R22/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 · 2K 定稿 · 评审选中 8.13 ✓达标",
+    "src": "assets/rounds/R22/bed_2K.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 A · 评审选中 8.13 ✓达标",
+    "src": "assets/rounds/R22/bed_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R22/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 · 2K 定稿 · 评审选中 8.13 ✓达标",
+    "src": "assets/rounds/R22/room_night_2K.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 A · 评审选中 8.13 ✓达标",
+    "src": "assets/rounds/R22/room_night_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R22/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R22/room_stripe_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 B · 评审选中 7.69",
+    "src": "assets/rounds/R22/room_stripe_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 A · 评审选中 7.81",
+    "src": "assets/rounds/R22/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R22/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R21",
+  "note": "12-09 · 带咪 · 内核 v5 第 1 轮（1K）",
+  "items": [
+   {
+    "name": "沙发 A · 评审选中 7.9",
+    "src": "assets/rounds/R21/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R21/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A · 评审选中 7.8",
+    "src": "assets/rounds/R21/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R21/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A · 评审选中 7.7",
+    "src": "assets/rounds/R21/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R21/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R21/bed_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 B · 评审选中 7.9",
+    "src": "assets/rounds/R21/bed_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 A · 评审选中 8.1 ✓达标",
+    "src": "assets/rounds/R21/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R21/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R21/room_stripe_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 B · 评审选中 7.5",
+    "src": "assets/rounds/R21/room_stripe_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 A",
+    "src": "assets/rounds/R21/bathroom_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 B · 评审选中 7.8",
+    "src": "assets/rounds/R21/bathroom_B.jpg",
+    "pick": true
+   }
+  ]
+ },
+ {
+  "id": "R20",
+  "note": "12-09 · 带咪 · 内核 v4 第 2 轮",
+  "items": [
+   {
+    "name": "沙发 A · 评审选中 8.1 ✓达标",
+    "src": "assets/rounds/R20/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R20/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A · 评审选中 7.9",
+    "src": "assets/rounds/R20/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R20/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A · 评审选中 7.8",
+    "src": "assets/rounds/R20/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R20/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A · 评审选中 7.9",
+    "src": "assets/rounds/R20/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R20/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A · 评审选中 8.1 ✓达标",
+    "src": "assets/rounds/R20/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R20/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R20/room_stripe_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 B · 评审选中 8.0 ✓达标",
+    "src": "assets/rounds/R20/room_stripe_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 A · 评审选中 7.8",
+    "src": "assets/rounds/R20/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R20/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R19",
+  "note": "12-09 · 带咪 · 内核 v4 第 1 轮",
+  "items": [
+   {
+    "name": "沙发 A · 评审选中 7.6",
+    "src": "assets/rounds/R19/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R19/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A · 评审选中 7.8",
+    "src": "assets/rounds/R19/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R19/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A · 评审选中 7.4",
+    "src": "assets/rounds/R19/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R19/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A · 评审选中 7.3",
+    "src": "assets/rounds/R19/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R19/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A · 评审选中 8.0 ✓达标",
+    "src": "assets/rounds/R19/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R19/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R19/room_stripe_A.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 B · 评审选中 7.6",
+    "src": "assets/rounds/R19/room_stripe_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 A · 评审选中 7.6",
+    "src": "assets/rounds/R19/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R19/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R18",
+  "note": "12-07 · 空房间 · 纯文字复现（还没有咪）",
+  "items": [
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R18/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R18/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R18/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R18/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R18/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R18/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R18/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R18/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 A",
+    "src": "assets/rounds/R18/balcony_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "阳台 B",
+    "src": "assets/rounds/R18/balcony_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R17",
+  "note": "12-07 · 空房间 · 纯文字复现",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R17/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R17/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R17/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R17/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R17/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R17/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R17/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R17/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R17/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R17/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 A",
+    "src": "assets/rounds/R17/balcony_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "阳台 B",
+    "src": "assets/rounds/R17/balcony_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R16",
+  "note": "12-07 · 空房间 · 纯文字复现",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R16/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R16/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R16/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R16/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R16/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R16/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R16/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R16/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R16/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R16/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 A",
+    "src": "assets/rounds/R16/balcony_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "阳台 B",
+    "src": "assets/rounds/R16/balcony_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R15",
+  "note": "12-07 · 空房间 · 纯文字复现",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R15/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R15/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R15/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R15/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R15/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R15/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R15/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R15/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R15/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R15/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R15/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R15/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 A",
+    "src": "assets/rounds/R15/balcony_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "阳台 B",
+    "src": "assets/rounds/R15/balcony_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R14",
+  "note": "12-07 · 空房间 · 纯文字复现",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R14/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R14/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "沙发 C",
+    "src": "assets/rounds/R14/sofa_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "沙发 D",
+    "src": "assets/rounds/R14/sofa_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R14/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R14/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 C",
+    "src": "assets/rounds/R14/desk_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 D",
+    "src": "assets/rounds/R14/desk_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R14/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R14/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 C",
+    "src": "assets/rounds/R14/kitchen_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 D",
+    "src": "assets/rounds/R14/kitchen_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R14/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R14/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 C",
+    "src": "assets/rounds/R14/bed_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 D",
+    "src": "assets/rounds/R14/bed_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R14/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R14/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 C",
+    "src": "assets/rounds/R14/room_night_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 D",
+    "src": "assets/rounds/R14/room_night_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R14/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R14/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 C",
+    "src": "assets/rounds/R14/room_stripe_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 D",
+    "src": "assets/rounds/R14/room_stripe_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 A",
+    "src": "assets/rounds/R14/balcony_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "阳台 B",
+    "src": "assets/rounds/R14/balcony_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 C",
+    "src": "assets/rounds/R14/balcony_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 D",
+    "src": "assets/rounds/R14/balcony_D.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
+  "id": "R13",
+  "note": "12-07 · 空房间 · 纯文字复现",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R13/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R13/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "沙发 C",
+    "src": "assets/rounds/R13/sofa_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "沙发 D",
+    "src": "assets/rounds/R13/sofa_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R13/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R13/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 C",
+    "src": "assets/rounds/R13/desk_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 D",
+    "src": "assets/rounds/R13/desk_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R13/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R13/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 C",
+    "src": "assets/rounds/R13/kitchen_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 D",
+    "src": "assets/rounds/R13/kitchen_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R13/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R13/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 C",
+    "src": "assets/rounds/R13/bed_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 D",
+    "src": "assets/rounds/R13/bed_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R13/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R13/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 C",
+    "src": "assets/rounds/R13/room_night_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 D",
+    "src": "assets/rounds/R13/room_night_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R13/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R13/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 C",
+    "src": "assets/rounds/R13/room_stripe_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 D",
+    "src": "assets/rounds/R13/room_stripe_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 A",
+    "src": "assets/rounds/R13/balcony_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "阳台 B",
+    "src": "assets/rounds/R13/balcony_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 C",
+    "src": "assets/rounds/R13/balcony_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "阳台 D",
+    "src": "assets/rounds/R13/balcony_D.jpg",
+    "pick": false
+   }
+  ]
+ }
+]

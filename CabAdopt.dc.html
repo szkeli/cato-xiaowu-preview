@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>带咪回家</title>
+<style>
+/* 领养小咪（第 1 版）：白底，中间一小块草地，一只很小的黑猫背对着坐着、没电了。
+   叫它三声 → 它醒了、转过来，有点慌 → 按住「带它回家」→ 木地板出现 → 再按住，一句句话飞过去，每落一句家里多一样东西 → 家搭好 → 点一下，进小屋。
+   画面全是代码画的矢量，声音是现场合成的（风声 + 很稀的八音盒，家里每多一样东西音乐就厚一层）。 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fbfaf7;overflow:hidden;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#st{position:fixed;inset:0;overflow:hidden;background:#fbfaf7}
+#sc{position:absolute;left:50%;top:43%;width:390px;height:520px;margin:-260px 0 0 -195px;overflow:visible;transition:transform 1.9s cubic-bezier(.6,0,.25,1);will-change:transform}
+#st.zoom #sc{transform:scale(9) translateY(14px)}
+#white{position:absolute;inset:0;background:#fbfaf7;opacity:0;pointer-events:none;transition:opacity 1.1s ease .9s}
+#st.zoom #white{opacity:1}
+#cap{position:absolute;left:0;right:0;top:calc(43% + 150px);text-align:center;pointer-events:none}
+#cap p{margin:0;font-weight:300;color:#8d8a83;letter-spacing:.16em;text-indent:.16em;opacity:0;transform:translateY(16px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+#cap p.in{opacity:1;transform:none}
+#cap p.out{opacity:0;transform:translateY(-12px);transition-duration:.5s}
+#l1{font-size:14px;line-height:26px}
+#l2{font-size:12px;line-height:24px;color:#b3afa7!important;transition-delay:.5s!important}
+#skip{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top));border:0;background:none;font:inherit;font-size:12px;font-weight:300;letter-spacing:.2em;color:#c9c5bd;padding:10px}
+/* 手指下的涟漪、飞过去的话 */
+.rp{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1px solid rgba(255,62,181,.38);pointer-events:none;animation:rp 1.1s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes rp{0%{opacity:.9;transform:scale(.08)}100%{opacity:0;transform:scale(1)}}
+#fg{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:1px solid rgba(255,62,181,.3);background:radial-gradient(closest-side,rgba(255,62,181,.10),rgba(255,62,181,0));opacity:0;pointer-events:none;transition:opacity .3s}
+#fg.on{opacity:1;animation:fgp 1.1s ease-in-out infinite}
+@keyframes fgp{0%,100%{box-shadow:0 0 0 0 rgba(255,62,181,.16)}50%{box-shadow:0 0 0 14px rgba(255,62,181,0)}}
+.say{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:300;letter-spacing:.1em;color:#6f6c66;pointer-events:none;animation:fly 1.7s cubic-bezier(.4,.1,.3,1) forwards}
+.say i{font-style:normal;color:#ff3eb5;margin-left:5px;font-size:11px}
+@keyframes fly{0%{opacity:0;transform:translate(var(--x0),var(--y0)) translate(-50%,-50%) scale(.9)}18%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--x1),var(--y1)) translate(-50%,-50%) scale(.42)}}
+/* 场景里的东西：一样样冒出来 */
+.it{opacity:0;transform:translateY(-16px) scale(.7);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .5s ease,transform .7s cubic-bezier(.3,1.6,.5,1)}
+.it.on{opacity:1;transform:none}
+#floor{opacity:0;transform:scale(.25);transform-box:fill-box;transform-origin:50% 45%;transition:opacity .6s ease,transform 1.1s cubic-bezier(.3,1.3,.5,1)}
+#floor.on{opacity:1;transform:none}
+#walls{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.9,.3,1)}
+#walls.on{opacity:1;transform:none}
+#grass{transform-box:fill-box;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.3,1.2,.5,1)}
+#grass.rug{transform:translate(38px,11px) scale(.5)}
+/* 小咪 */
+#cat{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#cat .v{transform-box:fill-box;transform-origin:50% 100%;transition:transform .22s ease}
+#cat .v.hide{transform:scaleX(0)}
+#key{transform-box:fill-box;transform-origin:50% 100%}
+#cat.off #bhead{transform:rotate(-14deg) translate(-1px,2px)}
+#bhead{transform-box:fill-box;transform-origin:60% 100%;transition:transform .5s ease}
+.key path,.key circle{stroke:#c3beb6;transition:stroke .6s}
+#cat.live .key path,#cat.live .key circle{stroke:#ff3eb5}
+#cat.live .key{animation:kw 2.4s linear infinite}
+@keyframes kw{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.key{transform-box:fill-box;transform-origin:50% 100%}
+.tw{animation:tw .45s ease}
+@keyframes tw{30%{transform:rotate(-9deg)}60%{transform:rotate(5deg)}}
+#btail{transform-box:fill-box;transform-origin:0 100%}
+.fl{animation:fl .6s ease}
+@keyframes fl{40%{transform:rotate(-22deg)}70%{transform:rotate(8deg)}}
+#cat.hop{animation:hop .55s cubic-bezier(.3,0,.4,1)}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
+#cat.shy #front{animation:shy .22s linear infinite}
+@keyframes shy{0%,100%{transform:translateX(-.35px)}50%{transform:translateX(.35px)}}
+#cat.joy{animation:joy .7s cubic-bezier(.3,0,.4,1) 3}
+@keyframes joy{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+#fN,#fH{transition:opacity .3s}
+#cat:not(.happy) #fH,#cat.happy #fN{opacity:0}
+#bang{opacity:0;transition:opacity .3s}
+#bang.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="st">
+  <svg id="sc" viewBox="-195 -260 390 520" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="cap"><p id="l1"></p><p id="l2"></p></div>
+  <div id="fg"></div>
+  <button id="skip">跳过</button>
+  <div id="white"></div>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s),st=$('#st'),sc=$('#sc'),l1=$('#l1'),l2=$('#l2'),fg=$('#fg');
+const HOME='./?f=Cab2HomeV10';
+// ---------- 画场景：等距小方块 ----------
+const P=(x,y,z)=>[(x-y).toFixed(1),((x+y)/2-(z||0)).toFixed(1)];
+const pg=(pts,f,ex)=>'<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="'+f+'" '+(ex||'')+'/>';
+const box=(x,y,z,w,d,h,t,l,r)=>pg([P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)],l)+pg([P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)],r)+pg([P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)],t);
+const el=(x,y,z,rx,f,ex)=>{const p=P(x,y,z);return '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+rx+'" ry="'+(rx/2).toFixed(1)+'" fill="'+f+'" '+(ex||'')+'/>'};
+const ln=(a,b,c,w)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+(w||1)+'" stroke-linecap="round"/>';
+let tuft='';[[-20,-18],[-6,-24],[14,-14],[22,6],[-24,8],[-10,20],[10,22],[-2,-4],[24,-24]].forEach(a=>{const p=P(a[0],a[1],0);tuft+='<path d="M'+p[0]+' '+p[1]+'l-1.6 -4M'+p[0]+' '+p[1]+'l.4 -5M'+p[0]+' '+p[1]+'l2 -3.6" stroke="#6fae52" stroke-width="1" stroke-linecap="round" fill="none"/>'});
+const fw=P(-18,16,0),fw2=P(20,-6,0);
+const grass='<g id="grass">'+box(-32,-32,-8,64,64,8,'#a6dc86','#74b356','#89c768')+tuft+'<circle cx="'+fw[0]+'" cy="'+(fw[1]-4)+'" r="1.7" fill="#fff"/><circle cx="'+fw2[0]+'" cy="'+(fw2[1]-4)+'" r="1.5" fill="#ffd3ea"/></g>';
+let planks='';for(let y=-46;y<62;y+=15.5)planks+=ln(P(-62,y,0),P(62,y,0),'#dfc394',.8);
+const floor='<g id="floor">'+box(-62,-62,-7,124,124,7,'#eed6ae','#c7a573','#d8b987')+planks+'</g>';
+const win=pg([P(8,-62,30),P(40,-62,30),P(40,-62,58),P(8,-62,58)],'#d5e9f6','stroke="#fff" stroke-width="2.4" stroke-linejoin="round"')+ln(P(24,-62,30),P(24,-62,58),'#fff',1.6)+ln(P(8,-62,44),P(40,-62,44),'#fff',1.6);
+const pic=pg([P(-62,-20,36),P(-62,0,36),P(-62,0,52),P(-62,-20,52)],'#ffe1ef','stroke="#fff" stroke-width="2" stroke-linejoin="round"');
+const walls='<g id="walls">'+pg([P(-62,-62,0),P(62,-62,0),P(62,-62,74),P(-62,-62,74)],'#f6efe3')+pg([P(-62,-62,0),P(-62,62,0),P(-62,62,74),P(-62,-62,74)],'#fbf6ee')+win+pic+'</g>';
+const W='#dcb98c',Wl='#b9925f',Wr='#c9a474';
+const desk='<g class="it" id="i0">'+box(-52,-52,0,2,2,20,W,Wl,Wr)+box(-22,-52,0,2,2,20,W,Wl,Wr)+box(-52,-36,0,2,2,20,W,Wl,Wr)+box(-22,-36,0,2,2,20,W,Wl,Wr)+box(-54,-54,20,36,22,3,'#e9cba0',Wl,Wr)+box(-46,-50,23,11,8,1.2,'#ff7cc9','#e455a8','#f066b6')+box(-31,-46,23,7,2,1,'#ffd76a','#e0b54a','#eec45a')+'</g>';
+const bp=P(-40,34,0);
+const bowl='<g class="it" id="i1"><ellipse cx="'+bp[0]+'" cy="'+(+bp[1]+1)+'" rx="10" ry="5" fill="#d9d4ca"/><ellipse cx="'+bp[0]+'" cy="'+(bp[1]-3)+'" rx="10" ry="5" fill="#fff" stroke="#e6e1d8" stroke-width=".8"/><ellipse cx="'+bp[0]+'" cy="'+(bp[1]-3)+'" rx="7" ry="3.2" fill="#c98f5c"/><circle cx="'+(bp[0]-2)+'" cy="'+(bp[1]-4.2)+'" r="1.3" fill="#b57a48"/><circle cx="'+(+bp[0]+2.4)+'" cy="'+(bp[1]-3.4)+'" r="1.2" fill="#b57a48"/></g>';
+const lt=P(-6,-54,44);
+const lamp='<g class="it" id="i2"><circle cx="'+lt[0]+'" cy="'+(+lt[1]+4)+'" r="26" fill="#ffe9a8" opacity=".38"/>'+el(-6,-54,0,6,'#c9b79c')+box(-7,-55,0,2,2,40,'#cdbb9f','#a99578','#bba88b')+'<path d="M'+(lt[0]-6)+' '+(lt[1]-6)+'h12l5 14h-22z" fill="#ffdf7e"/><path d="M'+(lt[0]-11)+' '+(+lt[1]+8)+'h22" stroke="#f2c95a" stroke-width="1.4" stroke-linecap="round"/></g>';
+const S='#f9c9d8',Sl='#e7a3ba',Sr='#f0b5c8';
+const sofa='<g class="it" id="i3">'+box(14,-54,0,40,7,22,S,Sl,Sr)+box(14,-47,0,40,20,9,'#fbd5e1',Sl,Sr)+box(14,-47,9,5,20,6,S,Sl,Sr)+box(49,-47,9,5,20,6,S,Sl,Sr)+box(26,-44,9,9,8,3,'#fff2c9','#ecd9a0','#f5e5b4')+'</g>';
+const cp=P(38,36,0),pp=P(-52,54,0);
+const bed='<g class="it" id="i4"><ellipse cx="'+cp[0]+'" cy="'+(+cp[1]+2)+'" rx="18" ry="9" fill="#e9bd84"/><ellipse cx="'+cp[0]+'" cy="'+(cp[1]-2)+'" rx="18" ry="9" fill="#ffd9a8"/><ellipse cx="'+cp[0]+'" cy="'+(cp[1]-1.4)+'" rx="12" ry="5.6" fill="#fff3e0"/>'+box(-56,50,0,8,8,8,'#f0aa86','#d48864','#e39874')+'<ellipse cx="'+(pp[0]-3)+'" cy="'+(pp[1]-17)+'" rx="3" ry="7" fill="#7fc063" transform="rotate(-24 '+(pp[0]-3)+' '+(pp[1]-17)+')"/><ellipse cx="'+(+pp[0]+3)+'" cy="'+(pp[1]-18)+'" rx="3" ry="7.5" fill="#93d274" transform="rotate(20 '+(+pp[0]+3)+' '+(pp[1]-18)+')"/><ellipse cx="'+pp[0]+'" cy="'+(pp[1]-21)+'" rx="2.8" ry="8" fill="#a6dc86"/></g>';
+// ---------- 小咪：很小一只。背影（坐着、看着别处）和正面两套，头上有发条 ----------
+const key='<g class="key"><path d="M0 0v-3.2" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="-2.3" cy="-5" r="1.9" stroke-width="1.4" fill="none"/><circle cx="2.3" cy="-5" r="1.9" stroke-width="1.4" fill="none"/></g>';
+const K='#161514';
+const back='<g class="v" id="back"><path id="btail" d="M5 -2c6 1 9 -2 8 -7" stroke="'+K+'" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="0" cy="-7" rx="7.2" ry="7.4" fill="'+K+'"/><g id="bhead"><path d="M-9.500 -15.500l1.200 -6.800l5.200 3.600zM6.500 -15.500l-.6 -7l-5.400 3.400z" fill="'+K+'" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="-1.500" cy="-15" rx="8.400" ry="6.800" fill="'+K+'"/><g transform="translate(-1.500 -21.400)">'+key+'</g></g></g>';
+const eye=(x)=>'<circle cx="'+x+'" cy="-15.200" r="2.900" fill="#0c0c0c" stroke="#ff3eb5" stroke-width="1.250"/><circle cx="'+(x+.9)+'" cy="-16.200" r=".85" fill="#fff"/>';
+const front='<g class="v hide" id="front"><path d="M6 -3c6 0 8 -4 6 -8" stroke="'+K+'" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="0" cy="-5.400" rx="6" ry="5.600" fill="'+K+'"/><ellipse cx="-3.200" cy="-.9" rx="2.600" ry="1.700" fill="'+K+'"/><ellipse cx="3.200" cy="-.9" rx="2.600" ry="1.700" fill="'+K+'"/><path d="M-9.800 -15.500l.8 -7.400l5.800 3.600zM9.800 -15.500l-.8 -7.400l-5.800 3.600z" fill="'+K+'" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="0" cy="-14.600" rx="10" ry="7.800" fill="'+K+'"/><g transform="translate(0 -22)">'+key+'</g>'
+ +'<g id="fN">'+eye(-4.300)+eye(4.300)+'<path id="brow" d="M-6.600 -20.200l3 -1M6.600 -20.200l-3 -1" stroke="#ff3eb5" stroke-width=".9" stroke-linecap="round" fill="none"/><path d="M-1.300 -10.600q1.300 -1.300 2.600 0" stroke="#ff3eb5" stroke-width=".9" stroke-linecap="round" fill="none"/></g>'
+ +'<g id="fH"><path d="M-6.800 -14.400q2.500 -3.600 5 0M1.800 -14.400q2.500 -3.600 5 0" stroke="#ff3eb5" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M-1.500 -11.600q1.500 2.800 3 0z" fill="#ff3eb5"/></g></g>';
+const c0=P(4,8,0);
+const cat='<g transform="translate('+c0[0]+' '+c0[1]+')"><ellipse cx="0" cy="0" rx="9" ry="3" fill="#000" opacity=".12"/><g id="cat" class="off">'+back+front+'</g><text id="bang" x="11" y="-24" font-size="9" font-weight="700" fill="#ff3eb5">!</text></g>';
+sc.innerHTML=walls+floor+grass+desk+lamp+sofa+cat+bowl+bed;
+const C=$('#cat'),items=[0,1,2,3,4].map(i=>$('#i'+i));
+
+// ---------- 声音：风声 + 很稀的八音盒；家里每多一样东西，音乐厚一层 ----------
+let AC=null,OUT,REV,stage=0,nextT=0,beat=0;
+const SC=[523.25,587.33,659.25,783.99,880,1046.5,1174.7],BS=[130.81,110,87.31,98];
+function audio(){if(AC){if(AC.state==='suspended')AC.resume();return}
+ try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ OUT=AC.createGain();OUT.gain.value=.9;OUT.connect(AC.destination);
+ const n=AC.sampleRate*2.6,ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}
+ REV=AC.createConvolver();REV.buffer=ir;const rg=AC.createGain();rg.gain.value=.5;REV.connect(rg);rg.connect(OUT);
+ const nb=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.5;const wg=AC.createGain();wg.gain.value=.022;
+ const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.13;lg.gain.value=.014;lf.connect(lg);lg.connect(wg.gain);ns.connect(bp);bp.connect(wg);wg.connect(OUT);ns.start();lf.start();
+ nextT=AC.currentTime+.6;setInterval(sched,200)}
+function tone(f,t,v,d,type){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(OUT);g.connect(REV);o.start(t);o.stop(t+d+.05)}
+function bell(f,t,v){tone(f,t,v,1.9);tone(f*2.01,t,v*.28,.9);tone(f*3.02,t,v*.1,.4)}
+function pad(f,t,v,d){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.35);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(OUT);g.connect(REV);o.start(t);o.stop(t+d+.05)}
+function sched(){if(!AC||document.hidden)return;while(nextT<AC.currentTime+.5){const step=stage<1?2.300:stage<3?1.150:.575;
+  if(stage<1){bell(SC[[4,2,5,3,1][beat%5]],nextT,.07)} // 一开始：隔很久才响一个音
+  else{const pat=[0,2,4,2,5,4,2,1];bell(SC[pat[beat%8]],nextT,.06+.006*stage);if(stage>=4&&beat%2===1)bell(SC[(pat[beat%8]+2)%7]*.5,nextT+step/2,.03)}
+  const bar=Math.round(4.600/step);if(stage>=2&&beat%bar===0){const b=BS[(beat/bar|0)%4];pad(b,nextT,.07,4.600);if(stage>=3)pad(b*1.5,nextT,.035,4.600);if(stage>=5)pad(b*2.52,nextT,.025,4.600)}
+  nextT+=step;beat++}}
+const blip=(a,b)=>{if(!AC)return;const t=AC.currentTime;tone(a,t,.09,.35,'triangle');tone(b,t+.13,.09,.5,'triangle')};
+function mew(hi){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';const b=hi?980:760;o.frequency.setValueAtTime(b,t);o.frequency.linearRampToValueAtTime(b*1.45,t+.09);o.frequency.linearRampToValueAtTime(b*1.1,t+.28);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(OUT);g.connect(REV);o.start(t);o.stop(t+.36)}
+const pop=i=>{if(!AC)return;const t=AC.currentTime;bell(SC[i%7],t,.11);bell(SC[(i+2)%7],t+.09,.08);bell(SC[(i+4)%7],t+.18,.07)};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+// ---------- 字：从下面慢慢浮上来 ----------
+let capT=0;
+function say(a,b){clearTimeout(capT);[l1,l2].forEach(p=>{p.classList.remove('in');p.classList.add('out')});
+ capT=setTimeout(()=>{l1.textContent=a||'';l2.textContent=b||'';[l1,l2].forEach(p=>{p.classList.remove('out');void p.offsetWidth;p.classList.add('in')})},l1.textContent?520:60)}
+function ripple(x,y){const r=document.createElement('div');r.className='rp';r.style.left=x+'px';r.style.top=y+'px';st.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
+function catXY(){const r=C.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.45]}
+function fly(txt,x,y,heart){const c=catXY(),s=document.createElement('div');s.className='say';s.innerHTML=txt+(heart?'<i>♥</i>':'');s.style.setProperty('--x0',x+'px');s.style.setProperty('--y0',(y-34)+'px');s.style.setProperty('--x1',c[0]+'px');s.style.setProperty('--y1',c[1]+'px');st.appendChild(s);s.addEventListener('animationend',()=>s.remove())}
+function cls(el,c,ms){el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)}
+
+// ---------- 流程 ----------
+let ph='sleep',taps=0,held=0,hx=0,hy=0,acc=0,sent=0,lastT=0,lock=0;
+const CALL=['小咪？','小咪小咪','醒醒呀'];
+const TELL=['帮我记住要做的事','提醒我好好吃饭','陪我专注一会儿','累了就一起歇会儿','每天回来都能看到你'];
+function wake(){ph='busy';C.classList.remove('off');C.classList.add('live');pop(2);buzz(20);cls(C,'hop',600);
+ setTimeout(()=>{$('#back').classList.add('hide');setTimeout(()=>{$('#front').classList.remove('hide');$('#bang').classList.add('on');mew(1);C.classList.add('shy')},230)},700);
+ setTimeout(()=>{$('#bang').classList.remove('on');stage=1;say('它醒了，有点慌张地看着你。','你要带咪回家吗？　按住屏幕');ph='ask'},1900)}
+function home(){ph='busy';held=0;fg.classList.remove('on');$('#floor').classList.add('on');$('#grass').classList.add('rug');C.classList.remove('shy');cls(C,'hop',600);pop(0);buzz(16);stage=2;
+ setTimeout(()=>{C.classList.add('shy');mew(0);say('但是……咪能帮你做什么呢？','按住屏幕，告诉它');acc=.5;ph='tell'},1700)}
+function tell(){const i=sent++;fly(TELL[i],hx,hy,1);blip(660,880);
+ setTimeout(()=>{items[i].classList.add('on');pop(i+1);buzz(10);cls(C,'hop',600);stage=Math.min(5,2+sent)},1250);
+ if(sent>=TELL.length){ph='busy';setTimeout(done,2300)}}
+function done(){held=0;fg.classList.remove('on');$('#walls').classList.add('on');C.classList.remove('shy');C.classList.add('happy');cls(C,'joy');mew(1);setTimeout(()=>mew(1),500);stage=5;
+ [0,2,4,5].forEach((n,i)=>AC&&bell(SC[n],AC.currentTime+.1+i*.16,.1));
+ say('谢谢你，给了咪一个家。','');setTimeout(()=>{say('以后，你的日子交给咪来搭。','点一下，回家');ph='end'},3200)}
+function go(){if(ph==='gone')return;ph='gone';say('','');st.classList.add('zoom');if(AC)OUT.gain.setTargetAtTime(0,AC.currentTime+.6,.5);setTimeout(()=>{location.href=HOME},2300)}
+function tick(){const t=performance.now()/1000,dt=Math.min(.05,t-lastT);lastT=t;
+ if(held){if(ph==='ask'){acc+=dt;if(acc>=.95){acc=0;home()}}
+  else if(ph==='tell'){acc+=dt;if(acc>=1.150){acc=0;tell()}}}
+ requestAnimationFrame(tick)}
+st.addEventListener('pointerdown',e=>{if(e.target.id==='skip')return;audio();hx=e.clientX;hy=e.clientY;ripple(hx,hy);
+ if(ph==='sleep'){if(lock)return;lock=1;setTimeout(()=>lock=0,650);const i=taps++;fly(CALL[i],hx,hy,0);blip(587,440);buzz(8);
+  setTimeout(()=>{if(i===0)cls($('#bhead'),'tw',500);else if(i===1){cls($('#btail'),'fl',650);cls($('#bhead'),'tw',500)}else wake()},900);
+  if(i===0)setTimeout(()=>say('没有反应……','再叫叫它'),1500);if(i===1)setTimeout(()=>say('它好像动了一下。','再叫一声'),1500);return}
+ if(ph==='ask'||ph==='tell'){held=1;fg.style.transform='translate('+hx+'px,'+hy+'px)';fg.classList.add('on');try{st.setPointerCapture(e.pointerId)}catch(er){}return}
+ if(ph==='end')go()});
+st.addEventListener('pointermove',e=>{if(held){hx=e.clientX;hy=e.clientY;fg.style.transform='translate('+hx+'px,'+hy+'px)'}});
+const up=()=>{if(AC&&AC.state==='suspended')AC.resume();if(held){held=0;fg.classList.remove('on');if(ph==='ask')acc=0}};
+st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('contextmenu',e=>e.preventDefault());
+$('#skip').addEventListener('click',()=>{location.href=HOME});
+window.__ad={get ph(){return ph}};
+setTimeout(()=>say('这里好像有一只小咪。','它好像没电了，叫叫它'),900);lastT=performance.now()/1000;requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,81 @@
 [
  {
+  "id": "R29",
+  "note": "",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R29/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R29/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R29/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R29/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R29/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R29/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R29/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R29/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R29/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R29/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R29/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R29/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A",
+    "src": "assets/rounds/R29/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R29/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
   "id": "R28",
   "note": "夜间循环第 1 轮 · 内核 v9（镜头语言 + 尺度 + 光泽）· 评审 v8（分数校准后整体约高 0.5）。最舒服：浴室 B 看护镜头、卧室 A 床尾斜俯。",
   "items": [

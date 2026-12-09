@@ -1,5 +1,81 @@
 [
  {
+  "id": "R31",
+  "note": "",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R31/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R31/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R31/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R31/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R31/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R31/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R31/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R31/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R31/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R31/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R31/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R31/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A",
+    "src": "assets/rounds/R31/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R31/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
   "id": "R30",
   "note": "夜间循环第 3 轮 · 深度迭代 2「一个家、两种状态」（A 待机、B 互动）· 内核 v10。达标 7 张；七张像同一个家（第一次）；空场景不再出猫；但待机和互动没拉开（咪都在正中、偏大、看着你）。",
   "items": [

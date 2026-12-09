@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>猫猫小屋 · 换场景试看</title>
+<style>
+/* 换场景试看：小屋本身的代码一行不动，只是把它装进来，再把中间那段视频盖成你给的图（或视频）。
+   加场景：把图放进 assets/scenes/，在 assets/scenes/scenes.json 里加一行 {"name":"名字","src":"assets/scenes/文件名.jpg"}，然后发布。
+   也可以不放文件，直接用链接：CabScene.html?img=图片网址（网址要先转码）。?f=画板文件名 可以换成别的小屋版本，默认 Cab2HomeV10。 */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation;font-family:-apple-system,"PingFang SC",sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#f{flex:none;border:0;width:390px;height:848px;background:#000;transform-origin:center center}
+#bar{position:fixed;left:0;right:0;top:0;z-index:9;display:flex;gap:8px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0))}
+#bar::-webkit-scrollbar{display:none}
+#bar button{flex:none;font:inherit;font-size:12px;line-height:1;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(20,20,20,.55);color:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;white-space:nowrap}
+#bar button.cur{background:#fff;color:#111;border-color:#fff}
+#bar.min button:not(#tg){display:none}
+#bar.min{background:none}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="f" title="猫猫小屋" allow="autoplay; fullscreen"></iframe></div>
+<div id="bar"><button id="tg">场景</button></div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var q = (p.get('f') || 'Cab2HomeV10').replace(/[^A-Za-z0-9_\-]/g, '');
+  var f = document.getElementById('f'), bar = document.getElementById('bar'), W = 390, H = 848;
+  var list = [{ name: '原视频', src: '' }], cur = 0;
+  f.src = q + '.dc.html?t=' + Date.now();
+  function fit() {
+    var vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    f.style.transform = 'scale(' + Math.min(vw / W, vh / H) + ')';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // 把小屋里那段视频盖成当前选的图 / 视频；小屋自己重画了就再盖一次
+  function apply() {
+    var d; try { d = f.contentDocument } catch (e) { return }
+    if (!d) return;
+    var vids = d.querySelectorAll('.h2-vid:not(.swap)'); if (!vids.length) return;
+    var src = list[cur].src, old = d.querySelector('.swap');
+    if (!src) { if (old) old.remove(); return }
+    if (old && old.dataset.src === src && old.isConnected) return;
+    if (old) old.remove();
+    var isV = /\.(mp4|webm|mov)(\?|$)/i.test(src), el = d.createElement(isV ? 'video' : 'img');
+    el.className = 'h2-vid swap'; el.dataset.src = src; el.src = src;
+    el.style.cssText = 'object-fit:cover;object-position:50% 50%;opacity:1;z-index:1';
+    if (isV) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', '') }
+    var last = vids[vids.length - 1]; last.parentNode.insertBefore(el, last.nextSibling);
+  }
+  setInterval(apply, 500);
+
+  function draw() {
+    bar.querySelectorAll('button:not(#tg)').forEach(function (b) { b.remove() });
+    list.forEach(function (s, i) {
+      var b = document.createElement('button'); b.textContent = s.name; if (i === cur) b.className = 'cur';
+      b.onclick = function () { cur = i; draw(); apply() }; bar.appendChild(b);
+    });
+  }
+  document.getElementById('tg').onclick = function () { bar.classList.toggle('min') };
+
+  var img = p.get('img');
+  if (img) { list.push({ name: p.get('name') || '链接里的图', src: img }); cur = 1 }
+  draw();
+  fetch('assets/scenes/scenes.json?t=' + Date.now()).then(function (r) { return r.json() }).then(function (a) {
+    (a || []).forEach(function (s) { if (s && s.src) list.push({ name: String(s.name || s.src), src: String(s.src) }) });
+    var want = p.get('s'); // ?s=名字 直接打开某一张
+    if (want) list.forEach(function (s, i) { if (s.name === want) cur = i });
+    else if (!img && list.length > 1) cur = list.length - 1; // 默认看最新加的那张
+    draw(); apply();
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

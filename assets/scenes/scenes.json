@@ -1,0 +1,7 @@
+[
+  {"name": "卧室", "src": "assets/scenes/bedroom.jpg"},
+  {"name": "厨房", "src": "assets/scenes/kitchen.jpg"},
+  {"name": "阳台", "src": "assets/scenes/balcony.jpg"},
+  {"name": "浴室", "src": "assets/scenes/bathroom.jpg"},
+  {"name": "小花园", "src": "assets/scenes/garden.jpg"}
+]

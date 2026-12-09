@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 #hold{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));width:180px;margin-left:-90px;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 #hold.on{opacity:1;pointer-events:auto}
 #hold i{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.10),rgba(255,214,140,0));transition:transform .25s ease,background .3s,filter .3s}
-#hold i::before{content:"";width:64px;height:64px;opacity:.86;background:linear-gradient(180deg,#ffedc6,#e6bd72);-webkit-mask:url(assets/omamori-pray.png) center/contain no-repeat;mask:url(assets/omamori-pray.png) center/contain no-repeat}
+#hold i::before{content:"";width:64px;height:64px;opacity:.86;background:linear-gradient(0deg,#fffdf0 calc(var(--k,0)*100%),rgba(238,200,130,.78) calc(var(--k,0)*100% + 1px));-webkit-mask:url(assets/omamori-pray.png) center/contain no-repeat;mask:url(assets/omamori-pray.png) center/contain no-repeat}
 #hold span{margin-top:8px;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,238,206,.5);white-space:nowrap;transition:opacity .4s}
 #hold em{margin-top:10px;font-style:normal;font-size:11px;letter-spacing:.4em;text-indent:.4em;color:rgba(255,238,206,.42);white-space:nowrap;transition:opacity .4s}
 #hold.press i{transform:scale(.92);background:radial-gradient(closest-side,rgba(255,214,140,.42),rgba(255,214,140,0));filter:drop-shadow(0 0 10px rgba(255,206,120,.8))}
@@ -380,9 +380,10 @@ function tick(){
    o.glow=k*k*.5;shake=held?k*k*5:0;
    if(held){chargeSet(k);if(Math.random()<.05+k*.5)buzz(4+k*10)}
    if(k>=1&&held)fling();
-  }else{o.yaw=mix(o.yaw%(2*Math.PI)>Math.PI?o.yaw%(2*Math.PI)-2*Math.PI:o.yaw%(2*Math.PI),ty,.06);o.glow=0;shake=0}
+  }else{o.yaw=mix(o.yaw%(2*Math.PI)>Math.PI?o.yaw%(2*Math.PI)-2*Math.PI:o.yaw%(2*Math.PI),ty,.06);const pt=br>1.500?(br-1.500)%3.400:9,pu=pt<.9?Math.sin(pt/.9*Math.PI):0;o.glow=pu*pu*.34;o.s=1+pu*.035;shake=0} // 没人按的时候，硬币自己隔一会儿亮一下
   o.roll=tr;o.y=Math.sin(br*.9)*.03;o.z=0;cam.az=cam.el=cam.roll=0;cam.tx=0;cam.ty=-CY;cam.d=15-k*k*2.400;
   // 金光从硬币背后往外涨：越蓄越大，自己还在一下一下地鼓，蓄满时盖住整屏
+  if(k>0)o.s=1;hold.style.setProperty('--k',k.toFixed(3));
   halo.style.opacity=(k*k*.28).toFixed(3);halo.style.animationPlayState=k>0?'running':'paused';aura.style.opacity=(.55*(1-k)).toFixed(3);
   if(held){wvt-=dt;if(wvt<=0){wvt=mix(.66,.2,k);WVA[wvi++%6]=0;kick=1;thump(k);if(hold.animate)hold.animate([{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'})}}else wvt=0;
   if(spinG)spinG.gain.setTargetAtTime(clamp(wY/74,0,1)*.05*(held?1:0),AC.currentTime,.05);

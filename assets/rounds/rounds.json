@@ -1,5 +1,66 @@
 [
  {
+  "id": "R35",
+  "note": "换装咪专属主画面（12-10）：宝宝咪婴儿房、洗澡咪小澡堂、厨师咪小面包房、读书咪小图书馆、上班咪加班办公室、喝水咪小茶室、睡觉咪星空阁楼。首帧都不看镜头（侧脸/背影/闭眼），斜上方往下拍，留了进出过道。第二版把宝宝、读书、上班、睡觉拉近；洗澡、厨师、喝水两版是同一张。",
+  "items": [
+   {
+    "name": "宝宝咪·婴儿房 · 第二版",
+    "src": "assets/rounds/R35/c_baby_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "宝宝咪·婴儿房 · 第一版",
+    "src": "assets/rounds/R35/c_baby_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "洗澡咪·小澡堂 · 第一版 = 第二版",
+    "src": "assets/rounds/R35/c_bath_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨师咪·小面包房 · 第一版 = 第二版",
+    "src": "assets/rounds/R35/c_chef_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "读书咪·小图书馆 · 第二版",
+    "src": "assets/rounds/R35/c_study_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "读书咪·小图书馆 · 第一版",
+    "src": "assets/rounds/R35/c_study_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "上班咪·加班办公室 · 第二版",
+    "src": "assets/rounds/R35/c_work_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "上班咪·加班办公室 · 第一版",
+    "src": "assets/rounds/R35/c_work_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "喝水咪·小茶室 · 第一版 = 第二版",
+    "src": "assets/rounds/R35/c_water_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "睡觉咪·星空阁楼 · 第二版",
+    "src": "assets/rounds/R35/c_sleep_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "睡觉咪·星空阁楼 · 第一版",
+    "src": "assets/rounds/R35/c_sleep_V1.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
   "id": "R34",
   "note": "夜间循环第 7 轮 · 精修主场景第 2 轮（内核 v10.3：待机不接木桌正式版、东西一臂远、夜景月光斑）。达标 12/14；最佳集合换进 2 张（夜晚小房间待机侧头看小熊、卧室门缝月光）。平台期，循环在这里停下等拍板。",
   "items": [

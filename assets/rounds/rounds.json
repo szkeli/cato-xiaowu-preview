@@ -1,5 +1,76 @@
 [
  {
+  "id": "R36",
+  "note": "换装咪主画面按参考图重做（12-10）：上班咪雨天咖啡厅大窗、喝水咪傍晚柠檬水小摊、厨师咪复古棕面包店柜台后、读书咪图书馆自习位、睡觉咪星空阁楼、婴儿咪木婴儿床+小熊、洗澡咪清新浴室（新四视图带猫耳浴帽）。首帧用平常圆眼、四分之三侧脸不看镜头，亮度压到阁楼水平。第二版是自查后重做的定稿候选；睡觉咪两版是同一张。",
+  "items": [
+   {
+    "name": "宝宝咪·婴儿房 · 第二版",
+    "src": "assets/rounds/R36/c_baby_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "宝宝咪·婴儿房 · 第一版",
+    "src": "assets/rounds/R36/c_baby_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "洗澡咪·小澡堂 · 第二版",
+    "src": "assets/rounds/R36/c_bath_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "洗澡咪·小澡堂 · 第一版",
+    "src": "assets/rounds/R36/c_bath_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨师咪·小面包房 · 第二版",
+    "src": "assets/rounds/R36/c_chef_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨师咪·小面包房 · 第一版",
+    "src": "assets/rounds/R36/c_chef_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "读书咪·小图书馆 · 第二版",
+    "src": "assets/rounds/R36/c_study_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "读书咪·小图书馆 · 第一版",
+    "src": "assets/rounds/R36/c_study_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "上班咪·加班办公室 · 第二版",
+    "src": "assets/rounds/R36/c_work_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "上班咪·加班办公室 · 第一版",
+    "src": "assets/rounds/R36/c_work_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "喝水咪·小茶室 · 第二版",
+    "src": "assets/rounds/R36/c_water_V2.jpg",
+    "pick": true
+   },
+   {
+    "name": "喝水咪·小茶室 · 第一版",
+    "src": "assets/rounds/R36/c_water_V1.jpg",
+    "pick": false
+   },
+   {
+    "name": "睡觉咪·星空阁楼 · 第一版 = 第二版",
+    "src": "assets/rounds/R36/c_sleep_V2.jpg",
+    "pick": true
+   }
+  ]
+ },
+ {
   "id": "R35",
   "note": "换装咪专属主画面（12-10）：宝宝咪婴儿房、洗澡咪小澡堂、厨师咪小面包房、读书咪小图书馆、上班咪加班办公室、喝水咪小茶室、睡觉咪星空阁楼。首帧都不看镜头（侧脸/背影/闭眼），斜上方往下拍，留了进出过道。第二版把宝宝、读书、上班、睡觉拉近；洗澡、厨师、喝水两版是同一张。",
   "items": [

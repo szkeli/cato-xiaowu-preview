@@ -1,50 +1,50 @@
 [
  {
   "id": "R34",
-  "note": "",
+  "note": "夜间循环第 7 轮 · 精修主场景第 2 轮（内核 v10.3：待机不接木桌正式版、东西一臂远、夜景月光斑）。达标 12/14；最佳集合换进 2 张（夜晚小房间待机侧头看小熊、卧室门缝月光）。平台期，循环在这里停下等拍板。",
   "items": [
    {
     "name": "沙发 A",
     "src": "assets/rounds/R34/sofa_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "沙发 B",
+    "name": "沙发 B · 评审选中 8.50 ✓达标",
     "src": "assets/rounds/R34/sofa_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "书桌 A",
     "src": "assets/rounds/R34/desk_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "书桌 B",
+    "name": "书桌 B · 评审选中 8.49 ✓达标",
     "src": "assets/rounds/R34/desk_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "厨房 A",
     "src": "assets/rounds/R34/kitchen_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "厨房 B",
+    "name": "厨房 B · 评审选中 8.56 ✓达标",
     "src": "assets/rounds/R34/kitchen_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "卧室 A",
     "src": "assets/rounds/R34/bed_A.jpg",
-    "pick": true
-   },
-   {
-    "name": "卧室 B",
-    "src": "assets/rounds/R34/bed_B.jpg",
     "pick": false
    },
    {
-    "name": "夜晚小房间 A",
+    "name": "卧室 B · 评审选中 8.49 ✓达标",
+    "src": "assets/rounds/R34/bed_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 A · 评审选中 8.52 ✓达标",
     "src": "assets/rounds/R34/room_night_A.jpg",
     "pick": true
    },
@@ -56,22 +56,22 @@
    {
     "name": "条纹房间 A",
     "src": "assets/rounds/R34/room_stripe_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "条纹房间 B",
+    "name": "条纹房间 B · 评审选中 8.49 ✓达标",
     "src": "assets/rounds/R34/room_stripe_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "浴室 A",
     "src": "assets/rounds/R34/bathroom_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "浴室 B",
+    "name": "浴室 B · 评审选中 8.55 ✓达标",
     "src": "assets/rounds/R34/bathroom_B.jpg",
-    "pick": false
+    "pick": true
    }
   ]
  },

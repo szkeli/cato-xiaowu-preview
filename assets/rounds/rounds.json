@@ -1,5 +1,81 @@
 [
  {
+  "id": "R34",
+  "note": "",
+  "items": [
+   {
+    "name": "沙发 A",
+    "src": "assets/rounds/R34/sofa_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "沙发 B",
+    "src": "assets/rounds/R34/sofa_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "书桌 A",
+    "src": "assets/rounds/R34/desk_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "书桌 B",
+    "src": "assets/rounds/R34/desk_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨房 A",
+    "src": "assets/rounds/R34/kitchen_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 B",
+    "src": "assets/rounds/R34/kitchen_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "卧室 A",
+    "src": "assets/rounds/R34/bed_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "卧室 B",
+    "src": "assets/rounds/R34/bed_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "夜晚小房间 A",
+    "src": "assets/rounds/R34/room_night_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "夜晚小房间 B",
+    "src": "assets/rounds/R34/room_night_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "条纹房间 A",
+    "src": "assets/rounds/R34/room_stripe_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "条纹房间 B",
+    "src": "assets/rounds/R34/room_stripe_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "浴室 A",
+    "src": "assets/rounds/R34/bathroom_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "浴室 B",
+    "src": "assets/rounds/R34/bathroom_B.jpg",
+    "pick": false
+   }
+  ]
+ },
+ {
   "id": "R33",
   "note": "夜间循环第 6 轮 · 精修 7 个主场景（R31 评审 3 件事 + 夜景光泽）。达标 11/14；最佳集合换进 5 张 R33（厨房待机、沙发待机闭眼、书桌 / 条纹房间 / 浴室互动）。",
   "items": [

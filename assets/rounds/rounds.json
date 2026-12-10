@@ -1,10 +1,10 @@
 [
  {
   "id": "R33",
-  "note": "",
+  "note": "夜间循环第 6 轮 · 精修 7 个主场景（R31 评审 3 件事 + 夜景光泽）。达标 11/14；最佳集合换进 5 张 R33（厨房待机、沙发待机闭眼、书桌 / 条纹房间 / 浴室互动）。",
   "items": [
    {
-    "name": "沙发 A",
+    "name": "沙发 A · 评审选中 8.46 ✓达标",
     "src": "assets/rounds/R33/sofa_A.jpg",
     "pick": true
    },
@@ -16,15 +16,15 @@
    {
     "name": "书桌 A",
     "src": "assets/rounds/R33/desk_A.jpg",
-    "pick": true
-   },
-   {
-    "name": "书桌 B",
-    "src": "assets/rounds/R33/desk_B.jpg",
     "pick": false
    },
    {
-    "name": "厨房 A",
+    "name": "书桌 B · 评审选中 8.53 ✓达标",
+    "src": "assets/rounds/R33/desk_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨房 A · 评审选中 8.58 ✓达标",
     "src": "assets/rounds/R33/kitchen_A.jpg",
     "pick": true
    },
@@ -34,7 +34,7 @@
     "pick": false
    },
    {
-    "name": "卧室 A",
+    "name": "卧室 A · 评审选中 8.47 ✓达标",
     "src": "assets/rounds/R33/bed_A.jpg",
     "pick": true
    },
@@ -46,32 +46,32 @@
    {
     "name": "夜晚小房间 A",
     "src": "assets/rounds/R33/room_night_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "夜晚小房间 B",
+    "name": "夜晚小房间 B · 评审选中 8.50 ✓达标",
     "src": "assets/rounds/R33/room_night_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "条纹房间 A",
     "src": "assets/rounds/R33/room_stripe_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "条纹房间 B",
+    "name": "条纹房间 B · 评审选中 8.52 ✓达标",
     "src": "assets/rounds/R33/room_stripe_B.jpg",
-    "pick": false
+    "pick": true
    },
    {
     "name": "浴室 A",
     "src": "assets/rounds/R33/bathroom_A.jpg",
-    "pick": true
+    "pick": false
    },
    {
-    "name": "浴室 B",
+    "name": "浴室 B · 评审选中 8.51 ✓达标",
     "src": "assets/rounds/R33/bathroom_B.jpg",
-    "pick": false
+    "pick": true
    }
   ]
  },

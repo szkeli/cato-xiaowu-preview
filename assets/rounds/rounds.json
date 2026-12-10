@@ -1,10 +1,10 @@
 [
  {
   "id": "R32",
-  "note": "",
+  "note": "夜间循环第 5 轮 · 深度迭代 3：7 个新场景只填需求卡、构图由模板生成。达标 8 / 14（第一次出图）；待机/互动拉开、同一个家、光泽自动带过去；问题都能归到模板本身。",
   "items": [
    {
-    "name": "阳台 A",
+    "name": "阳台 A · 评审选中 8.48 ✓达标",
     "src": "assets/rounds/R32/balcony_A.jpg",
     "pick": true
    },
@@ -14,7 +14,7 @@
     "pick": false
    },
    {
-    "name": "玄关 A",
+    "name": "玄关 A · 评审选中 8.37 ✓达标",
     "src": "assets/rounds/R32/entry_A.jpg",
     "pick": true
    },
@@ -24,7 +24,7 @@
     "pick": false
    },
    {
-    "name": "餐桌 A",
+    "name": "餐桌 A · 评审选中 8.56 ✓达标",
     "src": "assets/rounds/R32/dining_A.jpg",
     "pick": true
    },
@@ -36,15 +36,15 @@
    {
     "name": "窗台 A",
     "src": "assets/rounds/R32/window_seat_A.jpg",
-    "pick": true
-   },
-   {
-    "name": "窗台 B",
-    "src": "assets/rounds/R32/window_seat_B.jpg",
     "pick": false
    },
    {
-    "name": "画画角 A",
+    "name": "窗台 B · 评审选中 8.53 ✓达标",
+    "src": "assets/rounds/R32/window_seat_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "画画角 A · 评审选中 8.49 ✓达标",
     "src": "assets/rounds/R32/craft_A.jpg",
     "pick": true
    },
@@ -56,15 +56,15 @@
    {
     "name": "衣柜 A",
     "src": "assets/rounds/R32/wardrobe_A.jpg",
-    "pick": true
-   },
-   {
-    "name": "衣柜 B",
-    "src": "assets/rounds/R32/wardrobe_B.jpg",
     "pick": false
    },
    {
-    "name": "洗漱台 A",
+    "name": "衣柜 B · 评审选中 8.45 ✓达标",
+    "src": "assets/rounds/R32/wardrobe_B.jpg",
+    "pick": true
+   },
+   {
+    "name": "洗漱台 A · 评审选中 8.50 ✓达标",
     "src": "assets/rounds/R32/washbasin_A.jpg",
     "pick": true
    },

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>咪的本子 · 任务</title>
 <style>
-/* 日程页（Craft 版，第 2 版：按天看 + 时间轴）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
+/* 日程页（Craft 版，第 3 版：按天看，时间在每行最右边）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
    单独打开能看；嵌在小屋里时和小屋用同一份数据（parent.__cab），底部三个按钮和发消息按钮是小屋的，这里不画。
    ?tone=cato 把蓝色换成小屋的雾粉，用来比较和首页贴不贴。 */
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#8e8e93;--faint:#c4c4c9;--line:#e6e6ea;--pill:#ebebef;--ac:#2f7cf6;--acbg:#e2edfd;--card:#fff}
@@ -155,6 +155,25 @@ html.cato .k1{--kc:#fbf0d2}html.cato .k2{--kc:#f6e6ee;--kd:#c98aa8}
 #menu{width:236px}#menu button{height:44px;font-size:15.500px}#menu button small{font-size:11.5px}#menu button svg{width:17px;height:17px}
 #ctx{width:210px}#ctx button{height:42px;font-size:15.500px}#ctx button svg{width:17px;height:17px}
 #toast{font-size:13.5px}#toast small{font-size:11.5px}
+.hd{margin:4px 4px 12px}
+.tl::before{display:none}
+.grp{margin:0 0 14px}
+.gh{height:36px;margin-bottom:0;padding:0 4px}
+.sc{height:auto;padding:0;background:none!important;border-radius:0;font-size:16.500px;font-weight:700;gap:8px}
+.sc svg{width:17px;height:17px;color:var(--sub)}
+.s-am .sc svg{color:#e9953a}.s-pm .sc svg{color:#3f8cf0}.s-ev .sc svg{color:#7d6bd8}
+.sc small{font-size:13px;font-weight:500;color:var(--faint)}
+.row{height:var(--rh,38px);gap:11px;padding:0 5px 0 5px;border-radius:9px}
+.row.pick{background:var(--acbg)}
+.cb{width:19px;height:19px;border-radius:6px}
+.cb svg{width:13px;height:13px}
+.tt{flex:1;min-width:0;font-weight:400}
+.row.done .tt{color:var(--faint)}
+.chips{font-size:12px;gap:6px}
+.chips u{padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.chips u svg{width:11px;height:11px}
+.chips b{padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.dot{width:16px;height:16px;margin:0}
 </style>
 </head>
 <body>
@@ -224,27 +243,29 @@ function groups(){const L=[];let i=0;each((x,d)=>{if(vis(x))L.push({x,d,i:i++})}
 const kind=x=>x.rep?'k0':!/^预约/.test(x.n)&&/站会|周会|排期会|一对一|生日|牙医|晚饭|拍摄|[和跟].+(吃|聊|视频)/.test(x.n)?'k2':'k1';
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 function nextId(){let r=null;(D.days[TODAY]||[]).forEach(x=>{if(todo(x)&&timed(x)&&!x.done&&x.t>NOW&&(!r||x.t<r.t))r=x});return r}
-function row(a,full){const x=a.x,nx=nextId(),isN=nx&&nx.id===x.id,k=kind(x);let sub='';
- if(isN)sub='<small class="nx">接下来 · '+(mins(x.t)-mins(NOW))+' 分钟后</small>';else if(x.memo)sub='<small>'+esc(x.memo)+'</small>';else if(a.d<day&&view==='task')sub='<small>'+rel(a.d)+'留下的</small>';
- return '<div class="row '+k+(x.done?' done':'')+(isN?' next':'')+(sel&&sel[x.id]?' pick':'')+'" data-id="'+x.id+'" data-d="'+a.d+'"><span class="tm">'+(timed(x)?x.t:full?'全天':'')+'</span><i class="nd"></i><div class="cd"><div><span class="tt">'+esc(x.n)+'</span>'+sub+'</div>'+(x.rep?'<span class="chips"><u>'+I.rep+'</u></span>':'')+'<i class="cb">'+I.ck+'</i><i class="dot"></i></div></div>'}
+function row(a,full){const x=a.x,nx=nextId(),isN=nx&&nx.id===x.id,o=[];
+ if(x.memo)o.push('<u>'+I.memo+'</u>');if(x.rep)o.push('<u>'+I.rep+'</u>');
+ if(a.d<day&&view==='task')o.push('<b>'+rel(a.d)+'</b>');
+ if(timed(x))o.push(isN?'<b>'+x.t+'</b>':'<u>'+x.t+'</u>');else if(full)o.push('<u>全天</u>');
+ return '<div class="row'+(x.done?' done':'')+(sel&&sel[x.id]?' pick':'')+'" data-id="'+x.id+'" data-d="'+a.d+'"><i class="cb">'+I.ck+'</i><span class="tt">'+esc(x.n)+'</span><span class="chips">'+o.join('')+'</span><i class="dot"></i></div>'}
 const SEC=[['all','全天',I.inbox],['am','早上',I.sun],['pm','下午','<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.500"/><path d="M10 3v1.500M10 15.500V17M3 10h1.500M15.500 10H17M5 5l1.100 1.100M13.900 13.900L15 15M5 15l1.100 -1.100M13.900 6.100L15 5"/></svg>'],['ev','晚上','<svg viewBox="0 0 20 20"><path d="M15.500 12.300A6.300 6.300 0 0 1 7.700 4.500a6.300 6.300 0 1 0 7.800 7.800z"/></svg>']];
 const secOf=x=>{if(!timed(x))return 'all';const h=+x.t.slice(0,2);return h<12?'am':h<18?'pm':'ev'};
 const KIND=[['k0','每天的'],['k1','要做的'],['k2','约好的']];
 function dayItems(d){const L=[];let i=0;each((x,dd)=>{if(!vis(x))return;if(dd===d||d===TODAY&&dd<TODAY&&!timed(x)&&!x.done)L.push({x,d:dd,i:i++})});return L.filter(a=>!kf||kind(a.x)===kf).sort(ord)}
 function htmlTask(){const L=dayItems(day),left=L.filter(a=>!a.x.done).length;
- let h='<div class="hd"><h1>'+(day===TODAY?'今天':day===TODAY+1?'明天':day===TODAY-1?'昨天':wk(day))+'</h1><span class="hm">'+md(day)+(Math.abs(day-TODAY)<2?' · '+wk(day):'')+(L.length?' · 还有 '+left+' 件':'')+'</span></div><div id="wk">';
+ let h='<div class="hd"><h1>'+(day===TODAY?'今天':day===TODAY+1?'明天':day===TODAY-1?'昨天':wk(day))+'</h1><span class="hm">'+(day===TODAY?'':md(day))+'</span></div><div id="wk">';
  for(let d=FIRST;d<=LAST;d++){let n=0;(D.days[d]||[]).forEach(x=>{if(todo(x)&&!x.done)n++});h+='<button data-day="'+d+'" class="'+(d===day?'on ':'')+(d===TODAY?'td':'')+'"><s>'+(d===TODAY?'今天':'周'+WD[d-FIRST])+'</s><b>'+d+'</b>'+(n&&d!==day?'<i></i>':'')+'</button>'}
- h+='</div><div id="lg">'+KIND.map(k=>'<button data-k="'+k[0]+'" class="'+k[0]+(kf===k[0]?' on':'')+'"><u style="background:var(--kc)"></u>'+k[1]+'</button>').join('')+'</div><div id="secs">';
+ h+='</div><div id="secs">';
  if(!L.length)return h+'<div class="empty">'+I.cal+(kf?'这一天没有这一类的事。':'这一天还没有安排。点右上角的 ＋ 记一件。')+'</div></div>';
  SEC.forEach(s=>{const it=L.filter(a=>secOf(a.x)===s[0]);if(!it.length)return;const k='s_'+s[0],f=fold[k];
-  h+='<div class="grp s-'+s[0]+(f?' fold':'')+'" data-k="'+k+'"><div class="gh"><span class="sc">'+s[2]+s[1]+'<small>'+it.length+'</small></span><span class="sp"></span><span class="cv">'+I.dn+'</span></div><div class="gb tl" style="max-height:'+(it.length*80+10)+'px">'+it.map(a=>row(a)).join('')+'</div></div>'});
+  h+='<div class="grp s-'+s[0]+(f?' fold':'')+'" data-k="'+k+'"><div class="gh"><span class="sc">'+s[2]+s[1]+'<small>'+it.length+'</small></span><span class="sp"></span><span class="cv">'+I.dn+'</span></div><div class="gb tl" style="max-height:'+(it.length*48+6)+'px">'+it.map(a=>row(a)).join('')+'</div></div>'});
  return h+'</div>'}
 function htmlCal(){let h='';for(let d=TODAY;d<=shown;d++){const it=[];(D.days[d]||[]).forEach((x,i)=>{if(todo(x)&&vis(x))it.push({x,d,i})});it.sort(ord);
   h+='<div class="day'+(d===TODAY?' big':'')+'"><div class="dh"><b>'+md(d)+'</b>'+(d===TODAY?'<i class="td">今天</i>':d===TODAY+1?'<i>明天</i>':'')+'<i>'+wk(d)+'</i><em>···</em></div>'+(it.length?'<div class="tl">'+it.map(a=>row(a,1)).join('')+'</div>':'<div class="none"></div>')+'</div>'}
  if(shown<30)h+='<div class="day"><div class="dh"><b>'+md(shown+1)+' – '+md(30)+'</b><em>···</em></div></div><div class="day"><div class="dh"><b>十二月</b><i>2026</i><em>···</em></div></div><button class="later" data-later="1">显示后续日子</button>';
  return h}
 const body=$('#body');
-function draw(){document.documentElement.style.setProperty('--rp',dense?'4px':'8px');body.innerHTML=view==='task'?htmlTask():htmlCal();last=sig()}
+function draw(){document.documentElement.style.setProperty('--rh',dense?'38px':'46px');body.innerHTML=view==='task'?htmlTask():htmlCal();last=sig()}
 function swap(fn){body.classList.add('out');setTimeout(()=>{fn();draw();body.scrollTop=0;$('#mini').classList.remove('on');body.classList.remove('out')},170)}
 const sig=()=>{let s='';each((x,d)=>{s+=x.id+(x.done?1:0)+x.t+x.n+d+'|'});return s};let last='';
 let tT=0;function toast(a,b){const t=$('#toast');t.innerHTML=esc(a)+(b?'<small>'+esc(b)+'</small>':'');t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2200)}

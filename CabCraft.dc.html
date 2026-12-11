@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>咪的本子 · 任务</title>
 <style>
-/* 日程页（Craft 版，第 4 版：按天看，最左边一条连着的时间轴）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
+/* 日程页（Craft 版，第 5 版：时间轴 + 全天小便签 + 盖章，办好的收到最底下）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
    单独打开能看；嵌在小屋里时和小屋用同一份数据（parent.__cab），底部三个按钮和发消息按钮是小屋的，这里不画。
    ?tone=cato 把蓝色换成小屋的雾粉，用来比较和首页贴不贴。 */
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#8e8e93;--faint:#c4c4c9;--line:#e6e6ea;--pill:#ebebef;--ac:#2f7cf6;--acbg:#e2edfd;--card:#fff}
@@ -190,6 +190,36 @@ html.cato .k1{--kc:#fbf0d2}html.cato .k2{--kc:#f6e6ee;--kd:#c98aa8}
 .sn.s-am i{background:#e9953a}.sn.s-pm i{background:#3f8cf0}.sn.s-ev i{background:#7d6bd8}
 .sn small{font-size:12.500px;color:var(--faint)}
 #menu [data-m=fold],#menu [data-m=unfold],#menu [data-m=unfold]+hr{display:none}
+.ad{display:flex;align-items:flex-start;margin:0 0 14px}
+.ad>b{flex:none;width:50px;height:34px;line-height:34px;text-align:right;font-size:13.500px;font-weight:700}
+.ns{flex:1;display:flex;flex-wrap:wrap;gap:7px;margin-left:16px}
+.row.nt{display:inline-flex;height:34px;padding:0 12px 0 8px;gap:7px;border-radius:9px;background:#fbf2d0;max-width:100%}
+.row.nt.k2{background:#e3edf9}
+html.cato .row.nt.k2{background:#f6e6ee}
+.row.nt .tt{flex:0 1 auto;font-size:15px}
+.row.nt .cb{width:17px;height:17px;order:-1;background:rgba(255,255,255,.7)}
+.row.nt .cb svg{width:17px;height:17px}
+.row.nt small{font-size:11px;color:var(--sub);flex:none}
+.cb{width:22px;height:22px;border-radius:50%;overflow:visible}
+.cb svg{width:22px;height:22px;stroke:#f0569c;stroke-width:1.500;opacity:0;transform:scale(1.7) rotate(-12deg)}
+.row.done .cb,.cb.ink{background:none;border-color:transparent}
+.row.done .cb svg,.cb.ink svg{opacity:1;transform:rotate(-12deg);transition:opacity .1s,transform .26s cubic-bezier(.3,1.7,.5,1)}
+.row.done .tt{color:var(--sub)}
+.row.gone{opacity:0;height:0;transition:opacity .3s ease,height .36s ease .12s}
+.row.nt.gone{height:34px;transform:scale(.8);transition:opacity .3s ease,transform .3s ease}
+.stp{position:absolute;z-index:8;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 42% 38%,#d9a57c 0%,#b97a50 34%,#8a5433 62%,#5e3620 100%);box-shadow:0 10px 18px rgba(60,30,10,.35),inset 0 -3px 6px rgba(40,18,6,.45);animation:stp .74s cubic-bezier(.4,0,.3,1) forwards}
+@keyframes stp{0%{opacity:0;transform:translate(-14px,-58px) scale(1.2)}18%{opacity:1}40%{opacity:1;transform:translate(0,0) scale(.9)}56%{opacity:1;transform:translate(0,0) scale(.94)}100%{opacity:0;transform:translate(12px,-50px) scale(1.1)}}
+.pile{margin:22px 0 0;border-top:1px dashed var(--line);padding-top:12px}
+.ph2{display:flex;align-items:center;gap:12px;height:48px;padding:0 6px}
+.pk{position:relative;flex:none;width:38px;height:34px}
+.pk i{position:absolute;width:26px;height:26px;border-radius:5px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);left:0;top:6px;transform:rotate(-9deg)}
+.pk i+i{left:11px;top:2px;background:#fbf2d0;transform:rotate(6deg)}
+.ph2 b{font-size:16px;font-weight:700}.ph2 small{display:block;font-size:12.500px;color:var(--sub);font-weight:400}
+.ph2 .cv{margin-left:auto;color:var(--faint)}.ph2 .cv svg{width:13px;height:13px;transition:transform .25s}
+.pile:not(.open) .cv svg{transform:rotate(-90deg)}
+.pl{overflow:hidden;max-height:0;opacity:0;transition:max-height .32s ease,opacity .25s ease}
+.pile.open .pl{opacity:1}
+#menu [data-m=done],#menu hr:last-of-type{display:none}
 </style>
 </head>
 <body>
@@ -243,6 +273,8 @@ const I={inbox:'<svg viewBox="0 0 20 20"><path d="M3 11l2.500 -6h9l2.500 6v4a1 1
 
 // ---------- 状态 ----------
 const NOW='19:20';
+const ST='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.300 9.600l.7 -3.200 2.700 1.900M16.700 9.600l-.7 -3.200 -2.700 1.900M8.200 13q1.200 -1.700 2.400 0M13.400 13q1.200 -1.700 2.400 0M10.900 15.600q1.100 1 2.200 0"/></svg>';
+let pileOpen=0,busy=0;
 let view='task',flt='all',day=TODAY,kf=null,fold={},sort='time',dense=1,showDone=1,sel=null,fading={},ed=null,draft=null,shown=LAST;
 const each=fn=>{Object.keys(D.days).map(Number).sort((a,b)=>a-b).forEach(d=>D.days[d].forEach(x=>{if(todo(x))fn(x,d)}))};
 const vis=x=>showDone||!x.done||fading[x.id];
@@ -261,20 +293,25 @@ const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 function nextId(){let r=null;(D.days[TODAY]||[]).forEach(x=>{if(todo(x)&&timed(x)&&!x.done&&x.t>NOW&&(!r||x.t<r.t))r=x});return r}
 function row(a,full){const x=a.x,nx=nextId(),isN=nx&&nx.id===x.id,o=[];
  if(x.memo)o.push('<u>'+I.memo+'</u>');if(x.rep)o.push('<u>'+I.rep+'</u>');if(a.d<day&&view==='task')o.push('<b>'+rel(a.d)+'</b>');
- return '<div class="row'+(x.done?' done':'')+(isN?' next':'')+(sel&&sel[x.id]?' pick':'')+'" data-id="'+x.id+'" data-d="'+a.d+'"><span class="tm">'+(timed(x)?x.t:full?'全天':'')+'</span><i class="nd"></i><span class="tt">'+esc(x.n)+'</span><span class="chips">'+o.join('')+'</span><i class="cb">'+I.ck+'</i><i class="dot"></i></div>'}
+ return '<div class="row'+(x.done?' done':'')+(isN?' next':'')+(sel&&sel[x.id]?' pick':'')+'" data-id="'+x.id+'" data-d="'+a.d+'"><span class="tm">'+(timed(x)?x.t:full?'全天':'')+'</span><i class="nd"></i><span class="tt">'+esc(x.n)+'</span><span class="chips">'+o.join('')+'</span><i class="cb">'+ST+'</i><i class="dot"></i></div>'}
 const SEC=[['all','全天',I.inbox],['am','早上',I.sun],['pm','下午','<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.500"/><path d="M10 3v1.500M10 15.500V17M3 10h1.500M15.500 10H17M5 5l1.100 1.100M13.900 13.900L15 15M5 15l1.100 -1.100M13.900 6.100L15 5"/></svg>'],['ev','晚上','<svg viewBox="0 0 20 20"><path d="M15.500 12.300A6.300 6.300 0 0 1 7.700 4.500a6.300 6.300 0 1 0 7.800 7.800z"/></svg>']];
 const secOf=x=>{if(!timed(x))return 'all';const h=+x.t.slice(0,2);return h<12?'am':h<18?'pm':'ev'};
 const KIND=[['k0','每天的'],['k1','要做的'],['k2','约好的']];
-function dayItems(d){const L=[];let i=0;each((x,dd)=>{if(!vis(x))return;if(dd===d||d===TODAY&&dd<TODAY&&!timed(x)&&!x.done)L.push({x,d:dd,i:i++})});return L.filter(a=>!kf||kind(a.x)===kf).sort(ord)}
-function htmlTask(){const L=dayItems(day),left=L.filter(a=>!a.x.done).length;
+function dayItems(d){const L=[];let i=0;each((x,dd)=>{if(dd===d||d===TODAY&&dd<TODAY&&!timed(x)&&!x.done)L.push({x,d:dd,i:i++})});return L.sort(ord)}
+const note=a=>'<div class="row nt '+kind(a.x)+(a.x.done?' done':'')+(sel&&sel[a.x.id]?' pick':'')+'" data-id="'+a.x.id+'" data-d="'+a.d+'"><i class="cb">'+ST+'</i><span class="tt">'+esc(a.x.n)+'</span>'+(a.d<day?'<small>'+rel(a.d)+'</small>':'')+'<i class="dot"></i></div>';
+function htmlTask(){const A=dayItems(day),L=A.filter(a=>!a.x.done||fading[a.x.id]),DN=A.filter(a=>a.x.done&&!fading[a.x.id]);
  let h='<div class="hd"><h1>'+(day===TODAY?'今天':day===TODAY+1?'明天':day===TODAY-1?'昨天':wk(day))+'</h1><span class="hm">'+(day===TODAY?'':md(day))+'</span></div><div id="wk">';
  for(let d=FIRST;d<=LAST;d++){let n=0;(D.days[d]||[]).forEach(x=>{if(todo(x)&&!x.done)n++});h+='<button data-day="'+d+'" class="'+(d===day?'on ':'')+(d===TODAY?'td':'')+'"><s>'+(d===TODAY?'今天':'周'+WD[d-FIRST])+'</s><b>'+d+'</b>'+(n&&d!==day?'<i></i>':'')+'</button>'}
  h+='</div><div id="secs">';
- if(!L.length)return h+'<div class="empty">'+I.cal+(kf?'这一天没有这一类的事。':'这一天还没有安排。点右上角的 ＋ 记一件。')+'</div></div>';
+ if(!A.length)return h+'<div class="empty">'+I.cal+'这一天还没有安排。点右上角的 ＋ 记一件。</div></div>';
+ const ad=L.filter(a=>!timed(a.x));
+ if(ad.length)h+='<div class="ad"><b>全天</b><div class="ns">'+ad.map(note).join('')+'</div></div>';
+ if(!L.length)h+='<div class="empty" style="padding:26px 20px">'+I.sun+'这一天的事都办好了。</div>';
  h+='<div class="tl">';
- SEC.forEach(s=>{const it=L.filter(a=>secOf(a.x)===s[0]);if(!it.length)return;
+ SEC.slice(1).forEach(s=>{const it=L.filter(a=>secOf(a.x)===s[0]);if(!it.length)return;
   h+='<div class="sn s-'+s[0]+'"><b>'+s[1]+'</b><i></i><small>'+it.length+' 件</small></div>'+it.map(a=>row(a)).join('')});
  h+='</div>';
+ if(DN.length)h+='<div class="pile'+(pileOpen?' open':'')+'"><div class="ph2"><span class="pk"><i></i><i></i></span><div><b>办好了 '+DN.length+' 件</b><small>'+(pileOpen?'点一下收起':'点开这一叠')+'</small></div><span class="cv">'+I.dn+'</span></div><div class="pl tl" style="'+(pileOpen?'max-height:'+(DN.length*48+8)+'px':'')+'">'+DN.map(a=>row(a,1)).join('')+'</div></div>';
  return h+'</div>'}
 function htmlCal(){let h='';for(let d=TODAY;d<=shown;d++){const it=[];(D.days[d]||[]).forEach((x,i)=>{if(todo(x)&&vis(x))it.push({x,d,i})});it.sort(ord);
   h+='<div class="day'+(d===TODAY?' big':'')+'"><div class="dh"><b>'+md(d)+'</b>'+(d===TODAY?'<i class="td">今天</i>':d===TODAY+1?'<i>明天</i>':'')+'<i>'+wk(d)+'</i><em>···</em></div>'+(it.length?'<div class="tl">'+it.map(a=>row(a,1)).join('')+'</div>':'<div class="none"></div>')+'</div>'}
@@ -287,8 +324,15 @@ const sig=()=>{let s='';each((x,d)=>{s+=x.id+(x.done?1:0)+x.t+x.n+d+'|'});return
 let tT=0;function toast(a,b){const t=$('#toast');t.innerHTML=esc(a)+(b?'<small>'+esc(b)+'</small>':'');t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2200)}
 const find=id=>{let r=null;each((x,d)=>{if(x.id===id)r={x,d}});return r};
 function move(id,to){const f=find(id);if(!f||f.d===to)return;D.days[f.d]=D.days[f.d].filter(x=>x!==f.x);(D.days[to]=D.days[to]||[]).push(f.x)}
-function toggle(id,el){const f=find(id);if(!f)return;f.x.done=f.x.done?0:1;el.classList.toggle('done',!!f.x.done);bump();
- if(f.x.done&&!showDone){fading[id]=1;setTimeout(()=>{if(find(id)&&find(id).x.done){el.classList.add('gone');setTimeout(()=>{delete fading[id];if(!ov())draw()},650)}else delete fading[id]},1400)}else delete fading[id]}
+function toggle(id,el){const f=find(id);if(!f||busy)return;
+ if(f.x.done){f.x.done=0;delete fading[id];bump();draw();return} // 撤回：点一下章
+ // 盖章：印章落到右边那个圈上，抬起来留下一个章；停一下，这一行收走，落到最底下「办好了」那一叠里
+ busy=1;f.x.done=1;fading[id]=1;const cb=el.querySelector('.cb'),r=cb.getBoundingClientRect(),a=$('#app').getBoundingClientRect();
+ const s=document.createElement('i');s.className='stp';s.style.left=(r.left+r.width/2-a.left)+'px';s.style.top=(r.top+r.height/2-a.top)+'px';$('#app').appendChild(s);s.addEventListener('animationend',()=>s.remove());
+ setTimeout(()=>{cb.classList.add('ink');el.classList.add('done');try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}},300);
+ bump();last=sig();
+ setTimeout(()=>el.classList.add('gone'),1250);
+ setTimeout(()=>{delete fading[id];busy=0;if(!ov())draw()},1750)}
 
 // ---------- 浮层 ----------
 const dim=$('#dim'),card=$('#card'),date=$('#date'),menu=$('#menu'),ctx=$('#ctx'),inp=$('#inp');
@@ -340,6 +384,7 @@ body.addEventListener('pointerup',e=>{const was=pr&&pr.drag;if(drop()||was){e.pr
 body.addEventListener('pointercancel',()=>{if(pr){clearTimeout(pr.t);pr.r.classList.remove('lift');pr.r.style.transform='';pr=null}});
 body.addEventListener('contextmenu',e=>e.preventDefault());
 body.addEventListener('click',e=>{if(Date.now()-(body._skip||0)<350)return;const t=e.target;
+ const pk=t.closest('.ph2');if(pk){pileOpen=pileOpen?0:1;draw();return}
  const wb=t.closest('#wk button'),lb=t.closest('#lg button');
  if(wb||lb){if(wb&&+wb.dataset.day===day)return;const sc=body.querySelector('#secs');if(sc){sc.style.transition='opacity .16s';sc.style.opacity=0}
   setTimeout(()=>{if(wb)day=+wb.dataset.day;else kf=kf===lb.dataset.k?null:lb.dataset.k;draw()},170);return}
@@ -372,7 +417,7 @@ $('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  if(a==='plan')return openDate(ids);if(a==='tom'){ids.forEach(id=>move(id,TODAY+1));toast('已挪到明天',ids.length+' 件')}
  if(a==='done'){ids.forEach(id=>{const f=find(id);if(f)f.x.done=1});toast('做完了',ids.length+' 件')}if(a==='del'){del(ids);toast('已删掉',ids.length+' 件')}endSel();bump();draw()});
 // 小屋那边：切到这一页时回到「任务」开头；那边记了新的事就重画
-window.addEventListener('message',e=>{const d=e&&e.data;if(!d||!d.cab)return;if(d.cab==='show'){closeAll();if(sel)endSel();day=TODAY;kf=null;body.scrollTop=0;draw()}else if(sig()!==last&&!ov()&&!pr)draw()});
+window.addEventListener('message',e=>{const d=e&&e.data;if(!d||!d.cab)return;if(d.cab==='show'){closeAll();if(sel)endSel();day=TODAY;kf=null;body.scrollTop=0;draw()}else if(sig()!==last&&!ov()&&!pr&&!busy)draw()});
 window.__craft={get s(){return{view,flt,sort}}};
 draw();
 })();

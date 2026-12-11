@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>咪的本子 · 任务</title>
 <style>
-/* 日程页（Craft 版，第 16 版：时段换成导航风格的平面小图标（会轻轻动）、打勾框改小圆放在线上、时间挪到右边灰底、小标题加粗变大；周一到周日换成手写卷曲数字；第 15 版：周一到周日用点数当符号（1–7 个点）；纯色浅灰底 + 底部一点粉光、1–7 细线数字灰底格子、选中粉底露出「今天」；冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
+/* 日程页（Craft 版，第 17 版：做减法——时段图标静止对齐、日期去灰格只留选中粉胶囊、时间改灰字、字号三级、行高统一、组间距拉开；第 16 版：时段换成导航风格的平面小图标（会轻轻动）、打勾框改小圆放在线上、时间挪到右边灰底、小标题加粗变大；周一到周日换成手写卷曲数字；第 15 版：周一到周日用点数当符号（1–7 个点）；纯色浅灰底 + 底部一点粉光、1–7 细线数字灰底格子、选中粉底露出「今天」；冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
    单独打开能看；嵌在小屋里时和小屋用同一份数据（parent.__cab），底部三个按钮和发消息按钮是小屋的，这里不画。
    ?tone=cato 把蓝色换成小屋的雾粉，用来比较和首页贴不贴。 */
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#8e8e93;--faint:#c4c4c9;--line:#e6e6ea;--pill:#ebebef;--ac:#2f7cf6;--acbg:#e2edfd;--card:#fff}
@@ -427,6 +427,28 @@ html{background:radial-gradient(70% 15% at 50% 100%,rgba(246,214,232,.6) 0%,rgba
 /* 周一到周日：手写卷曲数字 */
 #wk button svg.em,#wk button.on svg.em{width:10px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 #wk button.td:not(.on)::after{left:auto;right:6px;top:6px;bottom:auto;margin:0}
+/* 第 17 版：做减法 */
+.ti *{animation:none !important}
+.sn i,.sn.s-am i,.sn.s-pm i,.sn.s-ev i,.sn.s-ad i,.sn.s-dn i,.ad .sn i{width:26px;height:26px;margin:0 9px 0 -1px;border-radius:8px}
+.sn i svg.ti,.sn.cur i svg.ti{width:26px;height:26px;overflow:visible;--tif:#E3DFE5;--tis:#A9A3AC;--tia:#BFB9C2}
+.ti .f{stroke-width:1.700}
+.ti .cl{stroke-width:2.400}
+.sn,.ad .sn{height:36px}
+.sn{margin-top:36px}
+.sn.s-dn{margin-top:44px}
+.ad{margin:0 0 36px}
+.sn b,.ad .sn b{font-size:19px;font-weight:700;letter-spacing:.01em}
+.tl::before{top:18px;bottom:22px;opacity:.55}
+.tl .row:not(.gone),.row.nt:not(.gone){height:44px}
+.tl .row .tt,.row.nt .tt{font-size:16px;font-weight:400}
+.tl .row .tm{height:auto;line-height:1;padding:0;margin:0 2px 0 0;border-radius:0;background:none;color:#ABA6AE;font-size:13px;font-weight:400}
+.tl .row.next .tm{background:none;color:var(--ac);font-weight:600}
+.tl .row.done .tm{opacity:.7}
+.row.nt small{height:auto;line-height:1;padding:0;margin-left:-6px;border-radius:0;background:none;color:#B9B4BC;font-size:13px}
+.ns{margin-top:0}
+#wk button,#wk button.on,#wk button.on.td{background:none}
+#wk button{color:#ABA6AE}
+#wk button.on,#wk button.on.td{background:#FCE2EE;color:#E2508D;border-radius:16px}
 </style>
 </head>
 <body>
@@ -512,10 +534,10 @@ function nextId(){let r=null;(D.days[TODAY]||[]).forEach(x=>{if(todo(x)&&timed(x
 function row(a,full){const x=a.x,nx=nextId(),isN=nx&&nx.id===x.id,o=[];
  if(x.memo)o.push('<u>'+I.memo+'</u>');if(x.rep)o.push('<u>'+I.rep+'</u>');if(a.d<day&&view==='task')o.push('<b>'+rel(a.d)+'</b>');
  return '<div class="row'+(x.done?' done':'')+(isN?' next':'')+(sel&&sel[x.id]?' pick':'')+'" data-id="'+x.id+'" data-d="'+a.d+'"><i class="cb">'+ST+'</i><span class="tt">'+esc(x.n)+'</span><span class="chips">'+o.join('')+'</span><span class="tm">'+(timed(x)?x.t:full?'全天':'')+'</span><i class="dot"></i></div>'}
-const TI={all:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><circle class="a ball" cx="20" cy="8.500" r="3.800"/><path class="f" d="M9.500 15.500Q10.300 13 13 13H27Q29.700 13 30.500 15.500L33 23.500V28.500Q33 33 28.500 33H11.500Q7 33 7 28.500V23.500Z"/><path class="k" d="M7.600 23.500H14.300Q15.400 27.200 20 27.200Q24.600 27.200 25.700 23.500H32.400"/></svg>',
-am:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="tiAmC"><rect x="0" y="0" width="40" height="28.500"/></clipPath></defs><g class="rays"><circle class="a" cx="20" cy="7" r="2.500"/><circle class="a" cx="8" cy="11.800" r="2.200"/><circle class="a" cx="32" cy="11.800" r="2.200"/></g><g clip-path="url(#tiAmC)"><g class="sun"><circle class="f" cx="20" cy="28.500" r="10.500"/></g></g><rect class="f" x="4.500" y="27" width="31" height="5.500" rx="2.750"/></svg>',
-pm:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g class="sunp"><circle class="f" cx="15" cy="14" r="8.500"/></g><g class="cl"><path class="f" transform="translate(9 11) scale(.72)" d="M11.500 29.500A6.500 6.500 0 0 1 9.800 16.700A8.620 8.620 0 0 1 27 15.600A7 7 0 0 1 28 29.500Z"/></g></svg>',
-ev:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g class="moon"><path class="f" d="M29 25.600A12.600 12.600 0 0 1 13.400 10A12.600 12.600 0 1 0 29 25.600Z"/></g><circle class="a st" cx="29.500" cy="9" r="2.700"/><circle class="a st s2" cx="35" cy="17" r="1.800"/></svg>',
+const TI={all:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><path class="f" d="M10 12Q10.800 10 13 10H27Q29.200 10 30 12L33.500 21V27Q33.500 31 29.500 31H10.500Q6.500 31 6.500 27V21Z"/><path class="k" d="M7 21H14Q15 24.500 20 24.500Q25 24.500 26 21H33"/></svg>',
+am:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="tiAmC"><rect x="0" y="0" width="40" height="28"/></clipPath></defs><g transform="translate(0 1.500)"><circle class="a" cx="20" cy="8.500" r="2.300"/><circle class="a" cx="10" cy="12.500" r="2"/><circle class="a" cx="30" cy="12.500" r="2"/><g clip-path="url(#tiAmC)"><circle class="f" cx="20" cy="27" r="9"/></g><rect class="f" x="6" y="25.500" width="28" height="5" rx="2.500"/></g></svg>',
+pm:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(-1 .500)"><circle class="f" cx="16" cy="15" r="8"/><path class="f cl" transform="translate(9 11) scale(.72)" d="M11.500 29.500A6.500 6.500 0 0 1 9.800 16.700A8.620 8.620 0 0 1 27 15.600A7 7 0 0 1 28 29.500Z"/></g></svg>',
+ev:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(0 -1)"><path class="f" d="M29 25.600A12.600 12.600 0 0 1 13.400 10A12.600 12.600 0 1 0 29 25.600Z"/><circle class="a" cx="29.500" cy="9" r="2.300"/><circle class="a" cx="35" cy="17" r="1.600"/></g></svg>',
 dn:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><circle class="f" cx="20" cy="20" r="11.500"/><path class="k" d="M14.800 20.300L18.400 23.800L25.400 16.600"/></svg>'};
 const SEC=[['all','全天',I.inbox],['am','早上',I.sun],['pm','下午','<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.500"/><path d="M10 3v1.500M10 15.500V17M3 10h1.500M15.500 10H17M5 5l1.100 1.100M13.900 13.900L15 15M5 15l1.100 -1.100M13.900 6.100L15 5"/></svg>'],['ev','晚上','<svg viewBox="0 0 20 20"><path d="M15.500 12.300A6.300 6.300 0 0 1 7.700 4.500a6.300 6.300 0 1 0 7.800 7.800z"/></svg>']];
 const secOf=x=>{if(!timed(x))return 'all';const h=+x.t.slice(0,2);return h<12?'am':h<18?'pm':'ev'};

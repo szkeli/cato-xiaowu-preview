@@ -45,6 +45,13 @@ body{margin:0}
 @keyframes h2GateBr{from{box-shadow:0 0 0 0 rgba(224,96,154,0)}to{box-shadow:0 0 0 7px rgba(224,96,154,.13)}}
 .h2-load.gone{opacity:0;visibility:hidden;pointer-events:none}
 .h2-load:not(.h2-gate){display:none !important}
+/* 第 12 版：进门页 = 小屋第一帧 + 白色转圈，下完自动进 */
+.h2-gate{padding:0;background:#2B2530 center/cover no-repeat;cursor:default}
+.h2-gate::after{content:"";position:absolute;inset:0;background:rgba(18,14,22,.3)}
+.h2-spin{position:relative;z-index:1;display:block;width:30px;height:30px;animation:h2Spin 1s steps(12) infinite}
+.h2-spin s{position:absolute;left:13.500px;top:0;width:3px;height:8.500px;border-radius:1.500px;background:#fff;transform-origin:1.500px 15px}
+@keyframes h2Spin{to{transform:rotate(360deg)}}
+.h2-gate.gone{transition:opacity .6s ease,visibility 0s linear .6s}
 .h2-dusk-t{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(43,37,64,.5) 0%,rgba(43,37,64,0) 100%);pointer-events:none}
 .h2-dusk-b{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(43,37,64,0) 0%,rgba(43,37,64,.55) 45%,rgba(43,37,64,.9) 100%);pointer-events:none;transition:height 500ms ease}
 .m-type .h2-dusk-b,.m-voice .h2-dusk-b{height:500px}
@@ -814,8 +821,9 @@ class Component extends DCLogic {
     if (el && !this._gt) {
       const g = document.createElement('div')
       g.className = 'h2-load h2-gate'
-      g.setAttribute('role', 'button'); g.setAttribute('aria-label', '进入猫猫小屋'); g.setAttribute('aria-live', 'polite')
-      g.innerHTML = '<em></em><strong>猫猫小屋</strong><b><i></i></b><span>咪正在准备 0%</span>'
+      g.setAttribute('role', 'status'); g.setAttribute('aria-label', '咪正在准备'); g.setAttribute('aria-live', 'polite')
+      g.innerHTML = '<u class="h2-spin">' + Array.from({ length: 12 }, (_, k) => '<s style="transform:rotate(' + k * 30 + 'deg);opacity:' + (0.25 + 0.75 * k / 11).toFixed(2) + '"></s>').join('') + '</u>'
+      g.style.backgroundImage = 'url(' + (window.__desk === 'white' ? './assets/house2-poster.jpg' : './assets/house10-poster.jpg') + ')'
       document.body.appendChild(g)
       g.addEventListener('click', () => { if (this._vready) this.enterGate() })
       this._gt = g
@@ -835,7 +843,7 @@ class Component extends DCLogic {
     const p = Math.round((this._lp || 0) * 100)
     const i = el.querySelector('i'); if (i) i.style.width = p + '%'
     const t = el.querySelector('span'); if (t) t.textContent = this._vready ? '轻点进入' : '咪正在准备 ' + p + '%'
-    if (this._vready) el.classList.add('done')
+    if (this._vready) { el.classList.add('done'); if (el.classList.contains('h2-gate')) this.enterGate() }
   }
   // 整段下载：一边下一边算进度；下完换成手机内存里的地址
   loadClips() {

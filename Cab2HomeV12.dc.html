@@ -405,6 +405,14 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 .pg-chat{transform:none;opacity:0;box-shadow:none;transition:opacity 240ms ease,visibility 0s 240ms}
 .c-open .pg-chat{opacity:1;transition:opacity 280ms ease}
 .c2-grab{display:none}
+.h2.c-open .h2-nav{z-index:9;left:20px;opacity:1;transform:none;pointer-events:auto}
+.h2.c-open .h2-send{z-index:9;opacity:1;transform:none;pointer-events:auto}
+.h2.c-open .h2-core{border-color:transparent;background:#3A3138;box-shadow:0 8px 22px rgba(58,49,56,.2)}
+.h2 .c2-bar{margin-bottom:120px}
+.h2 .pg-chat.kb .c2-bar{margin-bottom:310px}
+.h2.c-open .pg-chat.kb~.h2-nav,.h2.c-open .pg-chat.kb~.h2-send{opacity:0;pointer-events:none}
+.c2-hd .c2-rb:first-child{display:none}
+.c2-hd{padding-left:20px}
 </style>
 </helmet>
 <div class="h2 {{cls}}">
@@ -583,11 +591,12 @@ class Component extends DCLogic {
         21: [T('全天', '洗床单', { done: 1 }), T('08:00', '吃药', { done: 1, rep: 1 }), T('20:00', '睡前阅读', { done: 1, rep: 1 })],
         22: [T('全天', '寄快递给妈妈'), T('08:00', '吃药', { done: 1, rep: 1 }), T('10:30', '大扫除', { done: 1 }), T('14:00', '和妈妈视频', { done: 1 }), T('16:30', '买菜', { done: 1 }), T('20:00', '睡前阅读', { rep: 1 })],
         23: [
-          T('全天', '给妈妈打电话'), T('全天', '买牛奶和面包'), T('全天', '预约下周牙医', { memo: '周四下午或周五上午都行' }), T('全天', '整理书桌', { done: 1 }),
-          T('07:30', '早起打卡', { done: 1, rep: 1 }),
-          T('09:00', '团队站会', { done: 1 }), T('09:30', '专注了5min 团队站会', { rec: 1 }), T('09:35', '专注了10min 团队站会', { rec: 1 }),
-          T('14:00', '完成设计评审文档'), T('14:00', '整理会议纪要', { done: 1 }), T('14:30', '专注了25min 完成设计评审文档', { rec: 1 }),
-          T('19:30', '取快递', { memo: '取件码 6-2-1408，丰巢在 3 号楼下' }), T('20:00', '睡前阅读', { rep: 1 }), T('21:30', '交周报'),
+          T('全天', '给妈妈打电话'), T('全天', '买牛奶和面包'), T('全天', '预约下周牙医', { memo: '周四下午或周五上午都行' }), T('全天', '续健身卡'), T('全天', '整理书桌', { done: 1 }),
+          T('07:30', '早起打卡', { done: 1, rep: 1 }), T('08:00', '吃药', { done: 1, rep: 1 }),
+          T('09:00', '团队站会', { done: 1 }), T('09:05', '专注了5min 团队站会', { rec: 1 }), T('09:10', '专注了10min 团队站会', { rec: 1 }),
+          T('09:30', '回客户邮件'), T('10:30', '写首页文案'), T('11:30', '对一下拍摄脚本'),
+          T('12:30', '和同事吃午饭'), T('14:00', '完成设计评审文档'), T('15:00', '整理会议纪要'), T('16:30', '一对一'), T('17:30', '去超市'),
+          T('18:30', '做晚饭'), T('19:30', '取快递', { memo: '取件码 6-2-1408，丰巢在 3 号楼下' }), T('20:00', '睡前阅读', { rep: 1 }), T('21:30', '交周报'), T('22:30', '泡脚'),
         ],
         24: [T('全天', '交电费'), T('全天', '给猫买粮', { memo: '上次那款三文鱼味' }), T('08:00', '吃药', { rep: 1 }), T('10:00', '周会'), T('11:30', '和沛杰聊首页'), T('12:30', '和小林吃午饭'), T('15:30', '看牙医'), T('18:00', '取干洗的衣服'), T('19:00', '健身'), T('20:00', '睡前阅读', { rep: 1 })],
         25: [T('全天', '小林生日'), T('08:00', '吃药', { rep: 1 }), T('10:00', '版本排期会'), T('14:00', '写视频脚本'), T('16:30', '一对一'), T('18:00', '取蛋糕'), T('19:00', '生日晚饭'), T('20:00', '睡前阅读', { rep: 1 })],
@@ -1330,10 +1339,11 @@ class Component extends DCLogic {
       // 右下的圆钮：点一下，对话页从底下升上来；按住不放是说话
       down: live(() => {
         const m = this.st().mode
-        if (m === 'home') this.timers().hold = setTimeout(() => { if (this.st().tab === 'home') this.startVoice() }, 350)
+        if (m === 'home' && !this.st().chat) this.timers().hold = setTimeout(() => { if (this.st().tab === 'home') this.startVoice() }, 350)
       }),
       up: live(() => {
         const m = this.st().mode
+        if (this.st().chat) { if (this._cin) this._cin.focus(); return }
         if (this.timers().hold) { this.stop('hold'); if (m === 'home') this.openChat(); return }
         if (m === 'voice') this.endVoice()
       }),
@@ -1399,7 +1409,7 @@ class Component extends DCLogic {
         const tag = gap <= 30 ? (gap === 30 ? '半小时后' : gap + ' 分钟后') : ''
         return { t: x.t + (tag ? ' · ' + tag : ''), n: x.n }
       })
-    const nc = (k) => (s.tab === k ? 'on' : '') + (s.kick === k ? (s.kickN % 2 ? ' ka' : ' kb') : '') + (k === 'book' && s.hitN ? (s.hitN % 2 ? ' ha' : ' hb') : '')
+    const nc = (k) => (s.tab === k && !s.chat ? 'on' : '') + (s.kick === k ? (s.kickN % 2 ? ' ka' : ' kb') : '') + (k === 'book' && s.hitN ? (s.hitN % 2 ? ' ha' : ' hb') : '')
 
     // 本子：一天的事按时间排，全天的在最前
     const day = s.day

@@ -18,10 +18,22 @@
   "thumb": "s02_treehouse_t.jpg"
  },
  {
+  "k": "s17_library",
+  "zh": "下雨的图书馆窗边",
+  "img": "s17_library.jpg",
+  "thumb": "s17_library_t.jpg"
+ },
+ {
   "k": "s03_train",
   "zh": "火车窗边·黄昏",
   "img": "s03_train.jpg",
   "thumb": "s03_train_t.jpg"
+ },
+ {
+  "k": "s16_bike",
+  "zh": "单车筐·海边小路",
+  "img": "s16_bike.jpg",
+  "thumb": "s16_bike_t.jpg"
  },
  {
   "k": "s04_ferry",
@@ -36,16 +48,34 @@
   "thumb": "s05_ryokan_t.jpg"
  },
  {
+  "k": "s19_bamboo",
+  "zh": "竹林小径长椅·午后",
+  "img": "s19_bamboo.jpg",
+  "thumb": "s19_bamboo_t.jpg"
+ },
+ {
   "k": "s06_lighthouse",
   "zh": "灯塔下长椅·蓝调",
   "img": "s06_lighthouse.jpg",
   "thumb": "s06_lighthouse_t.jpg"
  },
  {
+  "k": "s09_picnic",
+  "zh": "山坡野餐·日落",
+  "img": "s09_picnic.jpg",
+  "thumb": "s09_picnic_t.jpg"
+ },
+ {
   "k": "s08_sleeper",
   "zh": "卧铺火车·夜",
   "img": "s08_sleeper.jpg",
   "thumb": "s08_sleeper_t.jpg"
+ },
+ {
+  "k": "s14_rooftop",
+  "zh": "海边小镇屋顶·傍晚",
+  "img": "s14_rooftop.jpg",
+  "thumb": "s14_rooftop_t.jpg"
  },
  {
   "k": "s10_balcony",

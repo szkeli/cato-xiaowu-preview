@@ -31,6 +31,20 @@ body{margin:0}
 .h2-load b{display:block;width:124px;height:3px;border-radius:2px;background:rgba(107,90,102,.16);overflow:hidden}
 .h2-load i{display:block;height:100%;width:0;border-radius:2px;background:#CC7378;transition:width .2s linear}
 .h2-load.done{opacity:0}
+/* 第 11 版：进门页——整页盖住，先在这里把东西下完；下完显示「轻点进入」，点一下进门、声音同时响起 */
+.h2-load{position:fixed;left:0;top:0;right:0;bottom:0;transform:none;z-index:300;gap:0;padding:0 0 7vh;border-radius:0;justify-content:center;background:radial-gradient(70% 16% at 50% 100%,rgba(246,214,232,.75) 0%,rgba(246,214,232,0) 72%),radial-gradient(90% 30% at 20% 0%,rgba(248,217,235,.6) 0%,rgba(248,217,235,0) 70%),#F6F6F8;-webkit-backdrop-filter:none;backdrop-filter:none;color:#9A9296;font-size:13px;letter-spacing:.04em;pointer-events:auto;cursor:pointer;transition:opacity .5s ease,visibility 0s linear .5s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.h2-load em{display:block;width:132px;height:132px;background:url(./assets/f7352b9bd95324c9773d7a578e733e5c.webp) center/contain no-repeat;animation:h2GateBob 2.600s ease-in-out infinite alternate}
+@keyframes h2GateBob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.h2-load strong{display:block;margin:14px 0 24px;font-size:20px;font-weight:700;color:#26222A;letter-spacing:.08em}
+.h2-load b{width:150px;height:4px;border-radius:2px;background:rgba(38,34,42,.08)}
+.h2-load i{background:#E0609A}
+.h2-load span{display:block;margin-top:12px;height:34px;line-height:34px;padding:0 18px;border-radius:17px;transition:background .3s,color .3s}
+.h2-load.done{opacity:1}
+.h2-load.done b{visibility:hidden}
+.h2-load.done span{background:#FCE2EE;color:#E0609A;font-weight:600;font-size:14px;letter-spacing:.12em;animation:h2GateBr 1.800s ease-in-out infinite alternate}
+@keyframes h2GateBr{from{box-shadow:0 0 0 0 rgba(224,96,154,0)}to{box-shadow:0 0 0 7px rgba(224,96,154,.13)}}
+.h2-load.gone{opacity:0;visibility:hidden;pointer-events:none}
+.h2-load:not(.h2-gate){display:none !important}
 .h2-dusk-t{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(43,37,64,.5) 0%,rgba(43,37,64,0) 100%);pointer-events:none}
 .h2-dusk-b{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(43,37,64,0) 0%,rgba(43,37,64,.55) 45%,rgba(43,37,64,.9) 100%);pointer-events:none;transition:height 500ms ease}
 .m-type .h2-dusk-b,.m-voice .h2-dusk-b{height:500px}
@@ -796,13 +810,31 @@ class Component extends DCLogic {
     this.attachClip(k)
     this.loadClips()
   }
-  setLoad(el) { this._ld = el; this.showLoad() }
+  setLoad(el) {
+    if (el && !this._gt) {
+      const g = document.createElement('div')
+      g.className = 'h2-load h2-gate'
+      g.setAttribute('role', 'button'); g.setAttribute('aria-label', '进入猫猫小屋'); g.setAttribute('aria-live', 'polite')
+      g.innerHTML = '<em></em><strong>猫猫小屋</strong><b><i></i></b><span>咪正在准备 0%</span>'
+      document.body.appendChild(g)
+      g.addEventListener('click', () => { if (this._vready) this.enterGate() })
+      this._gt = g
+    }
+    this._ld = this._gt || el
+    this.showLoad()
+  }
+  // 点「轻点进入」：进门页淡出（声音在 ambArm 里，同一下就响起来）
+  enterGate() {
+    const el = this._ld
+    if (!el || el.classList.contains('gone')) return
+    el.classList.add('gone')
+  }
   showLoad() {
     const el = this._ld
     if (!el) return
     const p = Math.round((this._lp || 0) * 100)
     const i = el.querySelector('i'); if (i) i.style.width = p + '%'
-    const t = el.querySelector('span'); if (t) t.textContent = this._vready ? '好啦' : '咪正在准备 ' + p + '%'
+    const t = el.querySelector('span'); if (t) t.textContent = this._vready ? '轻点进入' : '咪正在准备 ' + p + '%'
     if (this._vready) el.classList.add('done')
   }
   // 整段下载：一边下一边算进度；下完换成手机内存里的地址
@@ -826,7 +858,8 @@ class Component extends DCLogic {
       return pump()
     }).then((bl) => { this._urls[k] = URL.createObjectURL(bl) }).catch(() => { this._urls[k] = src[k] })
       .then(() => this.attachClip(k))
-    Promise.all(keys.map(one)).then(() => this.clipsReady())
+    const ex = ['./assets/133eb04268f4d12a3a0cd9e8227b2187.webp', './assets/1d033f4db9fdf51e53879a8af3be8906.webp', './assets/2a0df10fae188806b577d42a4ede9e8f.webp', './assets/60e9538778b16a3172a81a13eade8265.webp', './assets/83d76ee5716f0bb723913c0928ea304f.webp', './assets/85b014902ea5aa460655538844b087be.webp', './assets/87a3d420ea8b5ffc507e5b75639f3b04.webp', './assets/95f19981923d73235b2a2b06155f99ed.webp', './assets/b63894afb56911d24e67b932411e225b.webp', './assets/c6611994fe815a6a3d60a70aea2d289c.webp', './assets/f7352b9bd95324c9773d7a578e733e5c.webp', './assets/focus-poster.jpg', './assets/house10-poster.jpg', './assets/house2-poster.jpg', 'CabCraft.dc.html', 'CabMe.dc.html'].map((u) => fetch(u).then((r) => r.blob()).catch(() => 0))
+    Promise.all(keys.map(one).concat(ex)).then(() => this.clipsReady())
   }
   attachClip(k) {
     const el = this.clipEl(k), u = this._urls && this._urls[k]
@@ -838,7 +871,7 @@ class Component extends DCLogic {
   clipsReady() {
     const w = this.clipEl('write')
     if (!w) { this.stop('cr'); this.timers().cr = setTimeout(() => this.clipsReady(), 200); return }
-    const go = () => { if (this._vready) return; this._vready = true; this._cur = 'write'; this._lp = 1; this.showLoad(); this.after() }
+    const go = () => { if (this._vready) return; this._vready = true; this._cur = 'write'; this._lp = 1; this.showLoad(); this.after(); (this._postReady || []).splice(0).forEach((f) => f()) }
     if (w.readyState >= 3) go()
     else { w.addEventListener('canplaythrough', go, { once: true }); w.addEventListener('loadeddata', () => setTimeout(go, 300), { once: true }); setTimeout(go, 4000) }
   }
@@ -927,8 +960,8 @@ class Component extends DCLogic {
     el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
     el.preload = 'auto'
     el.addEventListener('playing', () => { if (!this._dip) el.style.opacity = '1' })
-    el.src = './assets/focus-loop.mp4'
-    this.after()
+    const go = () => { el.src = './assets/focus-loop.mp4'; this.after() }
+    if (this._vready || this.isStill()) go(); else (this._postReady = this._postReady || []).push(go)
   }
 
   // 视频放到头会跳回开头：跳之前先暗下去，回到开头再亮起来，接缝就不显眼
@@ -1078,6 +1111,7 @@ class Component extends DCLogic {
     this._ambArmed = true
     const go = (e) => {
       if (this._ambGo) return
+      if (!this._vready && !this.isStill()) return
       this._ambGo = true
       window.removeEventListener('touchend', go, true)
       window.removeEventListener('click', go, true)
@@ -1106,7 +1140,7 @@ class Component extends DCLogic {
       const a = this._amb, g = a.master.gain, t = ac.currentTime
       g.cancelScheduledValues(t)
       g.setValueAtTime(Math.max(g.value, 0.0001), t)
-      g.linearRampToValueAtTime(on ? 1 : 0.0001, t + (on ? 4 : 1.2))
+      g.linearRampToValueAtTime(on ? 1 : 0.0001, t + (on ? 0.35 : 1.2))
       a.on = on
       if (on) { this.ambVids(ac); if (!a.timer) this.ambLoop() }
       else if (a.timer) { clearTimeout(a.timer); a.timer = 0 }

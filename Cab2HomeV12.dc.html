@@ -390,6 +390,18 @@ body{margin:0}
 html.dk-white .h2-poster,html.dk-white .fit-full .h2-poster::before,html.dk-white .fit-full .h2-poster::after{background-image:url('./assets/house2-poster.jpg')}
 html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-ratio:9/16;left:60%;transform:translateX(-60%);pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(6% 12% at 24.3% 61.5%,rgba(214,228,255,.5) 0%,rgba(200,218,255,.18) 55%,rgba(200,218,255,0) 100%),radial-gradient(40% 15% at 24.3% 61.5%,rgba(190,214,255,.78) 0%,rgba(176,204,255,.3) 42%,rgba(170,200,255,0) 100%),radial-gradient(46% 15% at 34% 62%,rgba(180,206,255,.14) 0%,rgba(180,206,255,0) 100%);-webkit-clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%);clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%)}
 .h2-vol.h2-desk{top:108px}
+.wh{position:absolute;left:40px;top:40px;width:0;height:0;pointer-events:none;z-index:3}
+.wh svg{position:absolute;left:-180px;top:-180px;width:360px;height:360px;overflow:visible;opacity:0;transform:scale(.62) rotate(-20deg);transform-origin:180px 180px;transition:opacity 200ms ease,transform 320ms cubic-bezier(.3,1.25,.4,1)}
+.wh.on svg{opacity:1;transform:none}
+.wh path{transition:opacity 180ms ease}
+.wh .sec{opacity:0}.wh .sec.cur{opacity:1}
+.wh b{position:absolute;width:76px;margin:-10px 0 0 -38px;text-align:center;font-size:12.5px;line-height:20px;font-weight:500;letter-spacing:.06em;color:#fff;white-space:nowrap;text-shadow:0 1px 10px rgba(30,24,48,.55);opacity:0;transform:scale(.9);transition:opacity 220ms ease,transform 260ms cubic-bezier(.3,1.3,.4,1)}
+.wh.on b{opacity:.62;transform:none}
+.wh.on b.cur{opacity:1;transform:scale(1.14);font-weight:600;text-shadow:0 0 14px rgba(255,255,255,.6),0 1px 10px rgba(30,24,48,.5)}
+.wh-tip{position:absolute;left:-342px;top:-184px;width:390px;text-align:center;color:#fff;opacity:0;transform:translateY(8px);transition:opacity 220ms ease,transform 260ms ease;text-shadow:0 1px 14px rgba(30,24,48,.6)}
+.wh.on .wh-tip{opacity:1;transform:none}
+.wh-tip i{display:block;font-style:normal;font-size:15px;line-height:24px;font-weight:600;letter-spacing:.08em}
+.wh-tip u{display:block;text-decoration:none;font-size:12px;line-height:20px;opacity:.82;letter-spacing:.04em}
 </style>
 </helmet>
 <div class="h2 {{cls}}">
@@ -464,7 +476,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 <button type="button" class="h2-ni {{focusCls}}" onClick="{{tabFocus}}" aria-label="小咪专注"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0c" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g0c)" stroke="#A6A0A8" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".55"></ellipse></g></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1c" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g1c)" stroke="#BFD3DA" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".95"></ellipse></g></g></g></svg></button>
 </div>
 
-<button type="button" class="h2-send" onPointerDown="{{down}}" onPointerUp="{{up}}" onPointerLeave="{{leave}}" onPointerCancel="{{leave}}" onContextMenu="{{noMenu}}" onClick="{{keyTap}}" aria-label="跟咪说话：点一下打开对话，按住不放直接说">
+<button type="button" class="h2-send" ref="{{refSend}}" onPointerDown="{{down}}" onPointerUp="{{up}}" onPointerLeave="{{leave}}" onPointerCancel="{{leave}}" onContextMenu="{{noMenu}}" onClick="{{keyTap}}" aria-label="跟咪说话：点一下打开对话，按住不放直接说">
 <span class="h2-rip"></span>
 <span class="h2-rip r2"></span>
 <span class="h2-core">
@@ -1041,17 +1053,66 @@ class Component extends DCLogic {
     } catch (e) {}
   }
 
+  // ---------- 长按说话时的轮盘 ----------
+  // 四格从正左排到正上；手指离按钮中心不到 46 像素算「没拖」，就是原来的记日程 / 完成任务。
+  wheelModes() {
+    return [
+      { n: '任务拆解', tip: '说一件大事，咪帮你拆成几步', line: '帮我把搬家这件事拆一下' },
+      { n: '计划梳理', tip: '事情太多的时候，咪帮你排个先后', line: '这周事情好多，帮我排一下先后' },
+      { n: '记想法', tip: '随口一句，咪替你收进本子', line: '想到一个点子，御守可以做成盲盒' },
+      { n: '理财记账', tip: '花了多少、花在哪，说一句就行', line: '中午吃饭花了 32 块' },
+    ]
+  }
+  setWheel(el) {
+    if (!el || el._wh) return
+    el._wh = true
+    const M = this.wheelModes(), C = 180, R1 = 70, R2 = 166, RL = 118
+    const pt = (r, a) => (C + r * Math.cos(a * Math.PI / 180)).toFixed(1) + ' ' + (C - r * Math.sin(a * Math.PI / 180)).toFixed(1)
+    const arc = (a0, a1) => 'M' + pt(R1, a0) + 'L' + pt(R2, a0) + 'A' + R2 + ' ' + R2 + ' 0 0 0 ' + pt(R2, a1) + 'L' + pt(R1, a1) + 'A' + R1 + ' ' + R1 + ' 0 0 1 ' + pt(R1, a0) + 'Z'
+    let h = '<svg viewBox="0 0 360 360" aria-hidden="true"><defs><radialGradient id="whg0" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="166"><stop offset=".42" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></radialGradient><radialGradient id="whg1" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="166"><stop offset=".42" stop-color="#fff" stop-opacity=".46"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></radialGradient></defs><path d="' + arc(75, 195) + '" fill="url(#whg0)"/>'
+    M.forEach((m, i) => { h += '<path class="sec" data-i="' + i + '" d="' + arc(165 - i * 30, 195 - i * 30) + '" fill="url(#whg1)"/>' })
+    h += '</svg>'
+    M.forEach((m, i) => { const a = (180 - i * 30) * Math.PI / 180; h += '<b data-i="' + i + '" style="left:' + (RL * Math.cos(a)).toFixed(1) + 'px;top:' + (-RL * Math.sin(a)).toFixed(1) + 'px">' + m.n + '</b>' })
+    h += '<div class="wh-tip"><i></i><u></u></div>'
+    const w = document.createElement('span'); w.className = 'wh'; w.innerHTML = h; el.appendChild(w)
+    this._whEl = w; this._wk = -1
+    let cx = 0, cy = 0
+    el.addEventListener('pointerdown', (e) => { const r = el.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; this._whK = r.width / 80; try { el.setPointerCapture(e.pointerId) } catch (er) {} })
+    el.addEventListener('pointermove', (e) => {
+      if (this.st().mode !== 'voice') return
+      const k = this._whK || 1, dx = (e.clientX - cx) / k, dy = (cy - e.clientY) / k, dist = Math.hypot(dx, dy)
+      let a = Math.atan2(dy, dx) * 180 / Math.PI, i = -1
+      if (dist > 46) { if (a >= 165 || a < -150) i = 0; else if (a >= 135) i = 1; else if (a >= 105) i = 2; else if (a >= 60) i = 3 }
+      this.wheelPick(i)
+    })
+  }
+  wheelPick(i) {
+    const w = this._whEl; if (!w) return
+    if (i !== this._wk) {
+      this._wk = i
+      w.querySelectorAll('.sec,b').forEach((n) => n.classList.toggle('cur', Number(n.dataset.i) === i))
+      const m = i >= 0 ? this.wheelModes()[i] : null
+      w.querySelector('.wh-tip i').textContent = m ? m.n : '记日程 · 完成任务'
+      w.querySelector('.wh-tip u').textContent = m ? m.tip : '直接说就行；往左、往上拖，可以换一种帮法'
+      if (this.st().mode === 'voice') { if (m) this._vline = m.line; else this._vline = this._vline0 || this._vline; this.setState({ heard: 0 }) }
+      try { navigator.vibrate && navigator.vibrate(6) } catch (e) {}
+    }
+  }
+  wheelShow(on) { const w = this._whEl; if (!w) return; if (on) { this._wk = -2; this.wheelPick(-1) } w.classList.toggle('on', Boolean(on)) }
+
   startVoice() {
     this.timers().hold = null
     const L = this.voiceLines()
     this._vk = this._vk || 0
     this._vline = L[this._vk % L.length]
     this._vk += 1
+    this._vline0 = this._vline
     this.setState({ mode: 'voice', heard: 0, tst: false })
+    this.wheelShow(true)
     const n = this.voiceLine().length
     this.timers().talk = setInterval(() => {
       const h = this.st().heard
-      if (h < n) this.setState({ heard: h + 1 })
+      if (h < this.voiceLine().length) this.setState({ heard: h + 1 })
     }, 85)
     this.timers().full = setTimeout(() => this.endVoice(), 6500)
   }
@@ -1059,6 +1120,8 @@ class Component extends DCLogic {
   endVoice() {
     this.stop('talk'); this.stop('full')
     const h = this.st().heard
+    const wk = this._wk; this.wheelShow(false)
+    if (wk >= 0) { const m = this.wheelModes()[wk]; this.send(m.line, true); this.toast('咪用「' + m.n + '」来接这句话'); return }
     if (h < 2) { this.setState({ mode: 'home', heard: 0 }); this.toast('按久一点，咪才听得清'); return }
     this.send(this.voiceLine().slice(0, h), true)
   }
@@ -1259,6 +1322,7 @@ class Component extends DCLogic {
       refNav: (el) => this.setNav(el),
       tabHome: live(() => this.goTab('home')),
       tabFocus: live(() => this.goTab('focus')),
+      refSend: (el) => this.setWheel(el),
       noMenu: (e) => e.preventDefault(),
       // 右下的圆钮：点一下，对话页从底下升上来；按住不放是说话
       down: live(() => {

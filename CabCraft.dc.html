@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>咪的本子 · 任务</title>
 <style>
-/* 日程页（Craft 版，第 13 版：冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
+/* 日程页（Craft 版，第 14 版：纯色浅灰底 + 底部一点粉光、1–7 细线数字灰底格子、选中粉底露出「今天」；冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
    单独打开能看；嵌在小屋里时和小屋用同一份数据（parent.__cab），底部三个按钮和发消息按钮是小屋的，这里不画。
    ?tone=cato 把蓝色换成小屋的雾粉，用来比较和首页贴不贴。 */
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#8e8e93;--faint:#c4c4c9;--line:#e6e6ea;--pill:#ebebef;--ac:#2f7cf6;--acbg:#e2edfd;--card:#fff}
@@ -359,6 +359,16 @@ html{background:radial-gradient(60% 30% at 0% 0%,rgba(230,226,250,.95) 0%,rgba(2
 #wk button.on span{max-width:130px;padding:0 10px}
 #wk button span b,#wk button.on span b,#wk button.on.td span b{font-weight:600;margin-right:5px;color:inherit;font-size:inherit}
 #body,#body.scr{-webkit-mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 140px,#000 calc(100% - 210px),transparent calc(100% - 100px));mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 140px,#000 calc(100% - 210px),transparent calc(100% - 100px))}
+html.cato{--bg:#F6F6F8;--ac:#E0609A;--acbg:#FCE2EE}
+html{background:radial-gradient(70% 15% at 50% 100%,rgba(246,214,232,.6) 0%,rgba(246,214,232,0) 72%),#F6F6F8}
+#wk{display:flex;gap:6px;margin:0 0 24px;height:32px}
+#wk button,#wk button.on,#wk button.on.td{flex:1 1 0;min-width:0;height:32px;border-radius:9px;padding:0;gap:4px;justify-content:center;background:#EBEBEF;color:#8E8E93;box-shadow:none;transition:flex-grow .32s cubic-bezier(.3,1,.3,1),background .25s}
+#wk button.on,#wk button.on.td{flex-grow:2.2;background:#FCE2EE;color:#E2508D}
+#wk button svg.em,#wk button.on svg.em{display:block;flex:none;width:19px;height:19px}
+#wk button span{max-width:0;opacity:0;font-size:12.500px;font-weight:600;color:#E2508D;line-height:32px;padding:0;white-space:nowrap;transition:max-width .32s cubic-bezier(.3,1,.3,1),opacity .2s}
+#wk button.on span{max-width:48px;opacity:1;padding:0 2px 0 0}
+#wk button.td:not(.on)::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#F07AAD}
+#body,#body.scr{-webkit-mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 118px,#000 calc(100% - 140px),transparent calc(100% - 104px));mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 118px,#000 calc(100% - 140px),transparent calc(100% - 104px))}
 </style>
 </head>
 <body>
@@ -419,6 +429,9 @@ const shSet=()=>{body.style.setProperty('--fa',Math.max(0,1-body.scrollTop/60).t
 const DP=['','M17 13.500L21.500 10V31','M14 15.500C14 10 26 9.500 26 15.500C26 20.500 15.500 24 14 31H26.500','M14.500 12.500C17.500 9 26 9.500 25.500 15C25 19 21 19.500 19.500 20C22 20 26.500 21.500 26.500 25.500C26.500 31.500 17.500 32 14 29','M23 31V10L13 24.500H27.500','M25.500 10.500H16L15 19.500C17.500 18 26.500 17 26.500 24.500C26.500 31 17.500 32 14 28.500','M25 11C19.500 8.500 14 12.500 14 21.500C14 28 17 31 20.500 31C24 31 26.500 28.500 26.500 25C26.500 21.500 24 19 20.500 19C17 19 14.500 21 14 23.500','M13.500 10.500H26.500C22 16 19.500 23 19 31'];
 const DGDEF='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="dgA" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="33"><stop offset="0" stop-color="#F6F3F5"/><stop offset="1" stop-color="#B2ACB3"/></linearGradient><linearGradient id="dgB" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="33"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EEDDEA"/><stop offset="1" stop-color="#D3BCDB"/></linearGradient></defs></svg>';
 const DG=(k,on)=>'<svg class="dg" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+DP[k]+'" stroke="'+(on?'#B898BF':'#A6A0A8')+'" stroke-width="8.600"/><path d="'+DP[k]+'" stroke="url(#'+(on?'dgB':'dgA')+')" stroke-width="6.800"/><path d="'+DP[k]+'" stroke="#fff" stroke-width="1.600" opacity="'+(on?'.95':'.7')+'" transform="translate(-.8 -.9)"/></svg>';
+// 1–7 画成 Craft 图标那样的细线数字：一根圆头细线，颜色跟着格子走（灰 / 选中粉）
+const DGDEF2='';
+const EM=k=>'<svg class="em" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="'+DP[k]+'"/></svg>';
 const ttl=()=>day===TODAY?'今天':day===TODAY+1?'明天':day===TODAY-1?'昨天':wk(day);
 const mon0=d=>((d-FIRST+4)%7+7)%7,WK=['一','二','三','四','五','六','日'];
 let view='task',flt='all',day=TODAY,kf=null,fold={},sort='time',dense=1,showDone=1,sel=null,fading={},ed=null,draft=null,shown=LAST;
@@ -446,8 +459,8 @@ const KIND=[['k0','每天的'],['k1','要做的'],['k2','约好的']];
 function dayItems(d){const L=[];let i=0;each((x,dd)=>{if(dd===d||d===TODAY&&dd<TODAY&&!timed(x)&&!x.done)L.push({x,d:dd,i:i++})});return L.sort(ord)}
 const note=a=>'<div class="row nt '+kind(a.x)+(a.x.done?' done':'')+(sel&&sel[a.x.id]?' pick':'')+'" data-id="'+a.x.id+'" data-d="'+a.d+'"><i class="cb">'+ST+'</i><span class="tt">'+esc(a.x.n)+'</span>'+(a.d<day?'<small>'+rel(a.d)+'</small>':'')+'<i class="dot"></i></div>';
 function htmlTask(){const A=dayItems(day),L=A.filter(a=>!a.x.done||fading[a.x.id]),DN=A.filter(a=>a.x.done&&!fading[a.x.id]),ws=day-mon0(day),ad=L.filter(a=>!timed(a.x));
- let h='<div class="hd2"></div><div class="stk">'+DGDEF+'<div id="wk">';const adH=ad.length?'<div class="ad"><div class="sn s-ad"><b>全天</b><i></i></div><div class="ns">'+ad.map(note).join('')+'</div></div>':'';
- for(let d=ws;d<ws+7;d++)h+='<button data-day="'+d+'" class="'+(d===day?'on ':'')+(d===TODAY?'td':'')+'" aria-label="周'+WK[d-ws]+' '+md(d)+'">'+DG(d-ws+1,d===TODAY)+'<span><b>'+(d===TODAY?'今天':d===TODAY+1?'明天':d===TODAY-1?'昨天':'周'+WK[d-ws])+'</b>'+md(d)+'</span></button>';
+ let h='<div class="hd2"></div><div class="stk">'+DGDEF2+'<div id="wk">';const adH=ad.length?'<div class="ad"><div class="sn s-ad"><b>全天</b><i></i></div><div class="ns">'+ad.map(note).join('')+'</div></div>':'';
+ for(let d=ws;d<ws+7;d++)h+='<button data-day="'+d+'" class="'+(d===day?'on ':'')+(d===TODAY?'td':'')+'" aria-label="周'+WK[d-ws]+' '+md(d)+'">'+EM(d-ws+1)+'<span>'+(d===TODAY?'今天':d===TODAY+1?'明天':d===TODAY-1?'昨天':'周'+WK[d-ws])+'</span></button>';
  h+='</div></div><div id="secs" style="padding-bottom:'+pad+'px">'+adH;
  if(!A.length)return h+'<div class="empty">这一天还没有安排</div></div>';
  if(!L.length)h+='<div class="empty">这一天的事都做完了</div>';
@@ -459,7 +472,7 @@ function htmlTask(){const A=dayItems(day),L=A.filter(a=>!a.x.done||fading[a.x.id
 // 进到今天：把「接下来这一件」滚到最上面（它是所在那一段的头一件时，连段名一起露出来）；下面不够长就垫高
 function anchor(){if(view!=='task')return;pad=0;const sc=body.querySelector('#secs');if(sc)sc.style.paddingBottom='0px';body.scrollTop=0;if(day!==TODAY||!sc)return;
  const n=body.querySelector('.tl .row.next');if(!n)return;const R=[...body.querySelectorAll('.tl .row')];if(!R.slice(0,R.indexOf(n)).some(r=>!r.classList.contains('done'))){shSet();return}const p=n.previousElementSibling,el=p&&p.classList.contains('sn')?p:n,st=body.querySelector('.stk');
- const top=Math.round(el.getBoundingClientRect().top-body.getBoundingClientRect().top-138-(el===n?6:0));if(top<=0)return;
+ const top=Math.round(el.getBoundingClientRect().top-body.getBoundingClientRect().top-122-(el===n?6:0));if(top<=0)return;
  pad=Math.max(0,top+body.clientHeight-body.scrollHeight);sc.style.paddingBottom=pad+'px';body.scrollTop=top;shSet()}
 function htmlCal(){let h='';for(let d=TODAY;d<=shown;d++){const it=[];(D.days[d]||[]).forEach((x,i)=>{if(todo(x)&&vis(x))it.push({x,d,i})});it.sort(ord);
   h+='<div class="day'+(d===TODAY?' big':'')+'"><div class="dh"><b>'+md(d)+'</b>'+(d===TODAY?'<i class="td">今天</i>':d===TODAY+1?'<i>明天</i>':'')+'<i>'+wk(d)+'</i><em>···</em></div>'+(it.length?'<div class="tl">'+it.map(a=>row(a,1)).join('')+'</div>':'<div class="none"></div>')+'</div>'}

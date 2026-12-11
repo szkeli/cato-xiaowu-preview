@@ -265,7 +265,7 @@ body{margin:0}
 .fc-row i.x{background:#E5484D}
 .fc-row:active{opacity:.7}
 
-.pg-chat{position:absolute;inset:0;overflow:hidden;z-index:8;transform:translateY(103%);visibility:hidden;pointer-events:none;transition:transform 340ms cubic-bezier(.5,0,.85,.55),visibility 0s 340ms;box-shadow:0 -10px 30px rgba(30,26,48,.25);display:flex;flex-direction:column;background:radial-gradient(60% 30% at 0% 0%,rgba(230,226,250,.95) 0%,rgba(230,226,250,0) 72%),radial-gradient(62% 30% at 100% 0%,rgba(247,222,239,.95) 0%,rgba(247,222,239,0) 72%),radial-gradient(64% 26% at 0% 100%,rgba(247,222,239,.85) 0%,rgba(247,222,239,0) 72%),radial-gradient(58% 24% at 100% 100%,rgba(230,226,250,.8) 0%,rgba(230,226,250,0) 72%),#FBFAFD;color:#6B5A66}
+.pg-chat{position:absolute;inset:0;overflow:hidden;z-index:8;transform:translateY(103%);visibility:hidden;pointer-events:none;transition:transform 340ms cubic-bezier(.5,0,.85,.55),visibility 0s 340ms;box-shadow:0 -10px 30px rgba(30,26,48,.25);display:flex;flex-direction:column;background:radial-gradient(70% 15% at 50% 100%,rgba(246,214,232,.6) 0%,rgba(246,214,232,0) 72%),#F6F6F8;color:#6B5A66}
 .c-open .pg-chat{transform:none;visibility:visible;pointer-events:auto;transition:transform 480ms cubic-bezier(.2,.85,.25,1)}
 .c2-grab{position:absolute;left:50%;top:40px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(107,90,102,.2);pointer-events:none}
 .c2-hd{touch-action:none;flex:none;height:104px;box-sizing:border-box;padding:50px 12px 0;display:flex;align-items:center;gap:6px}
@@ -402,21 +402,16 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 .wh.on .wh-tip{opacity:1;transform:none}
 .wh-tip i{display:block;font-style:normal;font-size:15px;line-height:24px;font-weight:600;letter-spacing:.08em}
 .wh-tip u{display:block;text-decoration:none;font-size:12px;line-height:20px;opacity:.82;letter-spacing:.04em}
-.pg-chat{transform:none;opacity:0;box-shadow:none;transition:opacity 240ms ease,visibility 0s 240ms}
-.c-open .pg-chat{opacity:1;transition:opacity 280ms ease}
-.c2-grab{display:none}
-.h2.c-open .h2-nav{z-index:9;left:20px;opacity:1;transform:none;pointer-events:auto}
-.h2.c-open .h2-send{z-index:9;opacity:1;transform:none;pointer-events:auto}
-.h2.c-open .h2-core{border-color:transparent;background:#3A3138;box-shadow:0 8px 22px rgba(58,49,56,.2)}
-.h2 .c2-bar{margin-bottom:120px}
-.h2 .pg-chat.kb .c2-bar{margin-bottom:310px}
-.h2.c-open .pg-chat.kb~.h2-nav,.h2.c-open .pg-chat.kb~.h2-send{opacity:0;pointer-events:none}
-.c2-hd .c2-rb:first-child{display:none}
-.c2-hd{padding-left:20px}
 .h2.p-book .h2-core,.h2.c-open .h2-core{background:transparent;border:1px solid rgba(176,104,138,.38);box-shadow:none}
 .h2.p-book .g-dots,.h2.c-open .g-dots{fill:#b0688a;opacity:.85}
 .h2.p-book .g-up,.h2.c-open .g-up{stroke:#b0688a}
 .h2.p-book .h2-ni:not(.on),.h2.c-open .h2-ni:not(.on){opacity:.7}
+.c2-bub{padding:12px 17px;border-radius:22px;background:rgba(255,255,255,.62);border:0;box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:16px;line-height:24px;color:#3B363A}
+.c2-bub.me{background:#fff;border:0;box-shadow:0 2px 10px rgba(60,50,70,.05);color:#3B363A}
+.c2-task{background:rgba(255,255,255,.62);border:0;box-shadow:none}
+.h2 .c2-chip{background:rgba(255,255,255,.62);color:#6A6168}
+.c2-chip svg{color:#D98AB2}
+.c2-bar{height:56px;border-radius:28px;background:#fff;box-shadow:0 2px 14px rgba(60,50,70,.05)}
 </style>
 </helmet>
 <div class="h2 {{cls}}">
@@ -478,7 +473,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 
 <div class="{{pgChat}}" ref="{{refChat}}" onPointerDown="{{cDown}}" onPointerMove="{{cMove}}" onPointerUp="{{cUp}}" onPointerCancel="{{cUp}}" onTouchStart="{{cTStart}}" onTouchMove="{{cTMove}}" onTouchEnd="{{cTEnd}}" onTouchCancel="{{cTEnd}}">
 <i class="c2-grab" aria-hidden="true"></i>
-<div class="c2-hd"><button type="button" class="c2-rb" onClick="{{closeChat}}" aria-label="回小屋"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button><div class="c2-who"><span class="c2-av"></span><div><b>咪</b><small>在家 · 正在书桌前写字</small></div></div><button type="button" class="c2-rb" onClick="{{toggleLoud}}" aria-label="{{volLabel}}"><sc-if value="{{loud}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h3l4.5-4v13L8 14.5H5z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg></sc-if><sc-if value="{{notLoud}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h3l4.5-4v13L8 14.5H5z"></path><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"></path></svg></sc-if></button><button type="button" class="c2-rb" onClick="{{chatBook}}" aria-label="看看咪的本子"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M4 5.5C4 4.4 4.9 3.5 6 3.5h11.5c.8 0 1.5.7 1.5 1.5v13.5c0 .6-.4 1-1 1H6.2c-1.2 0-2.2-.9-2.2-2.1z" fill="currentColor"></path><path d="M8 3.5v16" stroke="rgba(255,255,255,0.6)" stroke-width="1.2"></path><path d="M11 8h5M11 11h4" stroke="rgba(255,255,255,0.6)" stroke-width="1.4" stroke-linecap="round"></path></svg></button></div>
+<div class="c2-hd"><button type="button" class="c2-rb" onClick="{{closeChat}}" aria-label="收起对话，回小屋"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"></path></svg></button><div class="c2-who"><span class="c2-av"></span><div><b>咪</b><small>在家 · 正在书桌前写字</small></div></div><button type="button" class="c2-rb" onClick="{{toggleLoud}}" aria-label="{{volLabel}}"><sc-if value="{{loud}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h3l4.5-4v13L8 14.5H5z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg></sc-if><sc-if value="{{notLoud}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h3l4.5-4v13L8 14.5H5z"></path><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"></path></svg></sc-if></button><button type="button" class="c2-rb" onClick="{{chatBook}}" aria-label="看看咪的本子"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M4 5.5C4 4.4 4.9 3.5 6 3.5h11.5c.8 0 1.5.7 1.5 1.5v13.5c0 .6-.4 1-1 1H6.2c-1.2 0-2.2-.9-2.2-2.1z" fill="currentColor"></path><path d="M8 3.5v16" stroke="rgba(255,255,255,0.6)" stroke-width="1.2"></path><path d="M11 8h5M11 11h4" stroke="rgba(255,255,255,0.6)" stroke-width="1.4" stroke-linecap="round"></path></svg></button></div>
 <div class="c2-msgs" ref="{{refMsgs}}"><sc-for list="{{msgs}}" as="m" hint-placeholder-count="6"><sc-if value="{{m.isDay}}" hint-placeholder-val="{{ false }}"><div class="c2-day">{{m.t}}</div></sc-if><sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}"><div class="c2-row me"><div class="c2-bub me">{{m.x}}</div></div></sc-if><sc-if value="{{m.isMeStk}}" hint-placeholder-val="{{ false }}"><div class="c2-row me"><span class="{{m.stkCls}}"></span></div></sc-if><sc-if value="{{m.isCat}}" hint-placeholder-val="{{ true }}"><div class="c2-row"><div class="c2-bub">{{m.x}}</div></div></sc-if><sc-if value="{{m.isStk}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><span class="{{m.stkCls}}"></span></div></sc-if><sc-if value="{{m.isTask}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><div class="c2-task"><small>{{m.tday}}</small><div class="c2-task-r"><b>{{m.tt}}</b><span>{{m.tn}}</span></div><button type="button" class="c2-task-a" onClick="{{m.book}}">去看看 ›</button></div></div></sc-if><sc-if value="{{m.isList}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><div class="c2-task"><sc-for list="{{m.rows}}" as="r" hint-placeholder-count="3"><div class="c2-li"><b>{{r.t}}</b><span>{{r.n}}</span></div></sc-for><button type="button" class="c2-task-a" onClick="{{m.book}}">打开咪的本子 ›</button></div></div></sc-if><sc-if value="{{m.isAsk}}" hint-placeholder-val="{{ false }}"><div class="c2-opts"><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="3"><button type="button" class="c2-opt" onClick="{{o.tap}}">{{o.o}}</button></sc-for></div></sc-if><sc-if value="{{m.isTyping}}" hint-placeholder-val="{{ false }}"><div class="c2-row"><div class="c2-bub c2-typing"><i></i><i></i><i></i></div></div></sc-if></sc-for></div>
 <div class="c2-chips"><button type="button" class="{{stkBtnCls}}" onClick="{{toggleTray}}" aria-label="表情包"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5L6.2 4l4 3.2h3.6L17.8 4 19 9.5c.7 1.3 1 2.6 1 4 0 4-3.6 6.5-8 6.5s-8-2.5-8-6.5c0-1.4.3-2.7 1-4z"></path><path d="M9.2 13.2h.01M14.8 13.2h.01" stroke-width="2.6"></path><path d="M10.6 16q1.4 1.2 2.8 0"></path></svg>表情</button><button type="button" class="c2-chip" onClick="{{chip0}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>中午12点提醒我吃饭</button><button type="button" class="c2-chip" onClick="{{chip1}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h10M9 12h10M9 17h7"></path><path d="M4.8 7h.01M4.8 12h.01M4.8 17h.01" stroke-width="2.8"></path></svg>今天还剩什么</button><button type="button" class="c2-chip" onClick="{{chip2}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c3.4 4 5.6 6.9 5.6 9.9a5.6 5.6 0 0 1-11.2 0c0-3 2.2-5.9 5.6-9.9z"></path></svg>小咪我喝水了</button></div>
 <sc-if value="{{tray}}" hint-placeholder-val="{{ false }}"><div class="c2-tray"><sc-for list="{{stks}}" as="k" hint-placeholder-count="10"><button type="button" class="c2-trayb" onClick="{{k.tap}}" aria-label="发这个表情"><span class="{{k.cls}}"></span></button></sc-for></div></sc-if>
@@ -1045,6 +1040,119 @@ class Component extends DCLogic {
     if (g.dy > 90) this.closeChat()
   }
 
+  // ---------- 环境声：一进小屋碰一下屏幕就响起来 ----------
+  // 照参考视频：很慢的柔和钢琴和弦（D 大调里，约 7 秒换一个），每个音都有长长的余音，底下一层很低、很暖的底噪，几乎没有高频。
+  ambArm() {
+    if (this._ambArmed) return
+    this._ambArmed = true
+    const go = (e) => {
+      if (this._ambGo) return
+      this._ambGo = true
+      window.removeEventListener('touchend', go, true)
+      window.removeEventListener('click', go, true)
+      if (this._userMute) return
+      if (e && e.target && e.target.closest && e.target.closest('.h2-vol')) return
+      if (!this.st().loud) {
+        this.clipAll().forEach((v) => { v.muted = false })
+        this._unl = false
+        this.unlockVids()
+        this.setState({ loud: true })
+      }
+      this.amb(true)
+    }
+    window.addEventListener('touchend', go, true)
+    window.addEventListener('click', go, true)
+  }
+
+  amb(on) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return
+      if (!this._ac) this._ac = new AC()
+      const ac = this._ac
+      if (ac.state === 'suspended') ac.resume()
+      if (!this._amb) this._amb = this.ambBuild(ac)
+      const a = this._amb, g = a.master.gain, t = ac.currentTime
+      g.cancelScheduledValues(t)
+      g.setValueAtTime(Math.max(g.value, 0.0001), t)
+      g.linearRampToValueAtTime(on ? 1 : 0.0001, t + (on ? 4 : 1.2))
+      a.on = on
+      if (on) { this.ambVids(ac); if (!a.timer) this.ambLoop() }
+      else if (a.timer) { clearTimeout(a.timer); a.timer = 0 }
+    } catch (e) {}
+  }
+
+  ambBuild(ac) {
+    const master = ac.createGain()
+    master.gain.value = 0.0001
+    master.connect(ac.destination)
+    // 一间小屋的余音：用逐渐变弱的噪声当回声
+    const len = Math.floor(ac.sampleRate * 4.5), ir = ac.createBuffer(2, len, ac.sampleRate)
+    for (let c = 0; c < 2; c++) { const dd = ir.getChannelData(c); for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) }
+    const rev = ac.createConvolver(); rev.buffer = ir
+    const wet = ac.createGain(); wet.gain.value = 0.5
+    const dry = ac.createGain(); dry.gain.value = 0.45
+    rev.connect(wet); wet.connect(master); dry.connect(master)
+    const tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2200; tone.Q.value = 0.3
+    tone.connect(dry); tone.connect(rev)
+    // 很低、很暖的底噪（棕噪声再滤掉高频）
+    const nl = Math.floor(ac.sampleRate * 6), nb = ac.createBuffer(1, nl, ac.sampleRate), nd = nb.getChannelData(0)
+    let last = 0
+    for (let i = 0; i < nl; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; nd[i] = last * 3.2 }
+    const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true
+    const nf = ac.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 220
+    const nf2 = ac.createBiquadFilter(); nf2.type = 'lowpass'; nf2.frequency.value = 220
+    const ng = ac.createGain(); ng.gain.value = 0.03
+    ns.connect(nf); nf.connect(nf2); nf2.connect(ng); ng.connect(master); ns.start()
+    return { master, tone, step: 0, timer: 0, on: false }
+  }
+
+  // 一个像毛毡钢琴的音：基音加几个弱的泛音；先轻轻「叮」一下，再拖着长长的尾巴慢慢消失
+  ambNote(f, t, v, dur) {
+    const ac = this._ac, a = this._amb
+    const g = ac.createGain(); g.connect(a.tone)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(v, t + 0.012)
+    g.gain.exponentialRampToValueAtTime(v * 0.42, t + 0.7)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    ;[[1, 1], [2, 0.38], [3, 0.16], [4, 0.08], [5, 0.04], [6, 0.02]].forEach(([m, k]) => {
+      const o = ac.createOscillator(); o.type = 'sine'
+      o.frequency.value = f * m * (1 + (Math.random() - 0.5) * 0.002)
+      const og = ac.createGain(); og.gain.value = k
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.1)
+    })
+  }
+
+  ambLoop() {
+    const ac = this._ac, a = this._amb
+    if (!a || !a.on) return
+    // G 大九 → D 加九 → E 小九 → A 挂留（参考视频里听到的就是 D 大调这几个和弦慢慢换）
+    const C = [[43, 50, 54, 59, 69], [50, 57, 64, 66], [52, 59, 62, 66, 67], [45, 52, 62, 64, 73]]
+    const ch = C[a.step % C.length]
+    a.step += 1
+    const t = ac.currentTime + 0.1
+    ch.forEach((n, i) => this.ambNote(440 * Math.pow(2, (n - 69) / 12), t + i * 0.12 + Math.random() * 0.05, 0.09 / Math.sqrt(1 + i * 0.3), 7.8))
+    if (Math.random() < 0.6) {
+      const hi = [74, 76, 78, 81, 83][Math.floor(Math.random() * 5)]
+      this.ambNote(440 * Math.pow(2, (hi - 69) / 12), t + 3 + Math.random() * 1.5, 0.03, 5)
+    }
+    this.ambVids(ac)
+    a.timer = setTimeout(() => this.ambLoop(), 7000)
+  }
+
+  // 视频里咪的动作声调小：接到一个音量旋钮上（手机上视频自己的音量改不了，只能这样）
+  ambVids(ac) {
+    this.clipAll().forEach((v) => {
+      if (!v || v._ambR) return
+      try {
+        const src = ac.createMediaElementSource(v), g = ac.createGain()
+        g.gain.value = 0.33
+        src.connect(g); g.connect(ac.destination)
+        v._ambR = 1
+      } catch (e) { try { v.volume = 0.33 } catch (e2) {} v._ambR = 1 }
+    })
+  }
+
   // 发出去的那一声：很轻的一下「咻」
   ping() {
     try {
@@ -1332,22 +1440,24 @@ class Component extends DCLogic {
         this._unl = false
         this.unlockVids()
         this.setState({ loud })
+        this._userMute = !loud
+        this._ambGo = true
+        this.amb(loud)
       }),
       q0: quick('中午12点提醒我吃饭'), q1: quick('晚上20点提醒我买药'), q2: quick('小咪我喝水了'),
       tabBook: live(() => { if (this._lpBook) { this._lpBook = false; return } this.goTab('book') }),
       refNav: (el) => this.setNav(el),
       tabHome: live(() => this.goTab('home')),
       tabFocus: live(() => this.goTab('focus')),
-      refSend: (el) => this.setWheel(el),
+      refSend: (el) => { this.setWheel(el); this.ambArm() },
       noMenu: (e) => e.preventDefault(),
       // 右下的圆钮：点一下，对话页从底下升上来；按住不放是说话
       down: live(() => {
         const m = this.st().mode
-        if (m === 'home' && !this.st().chat) this.timers().hold = setTimeout(() => { if (this.st().tab === 'home') this.startVoice() }, 350)
+        if (m === 'home') this.timers().hold = setTimeout(() => { if (this.st().tab === 'home') this.startVoice() }, 350)
       }),
       up: live(() => {
         const m = this.st().mode
-        if (this.st().chat) { if (this._cin) this._cin.focus(); return }
         if (this.timers().hold) { this.stop('hold'); if (m === 'home') this.openChat(); return }
         if (m === 'voice') this.endVoice()
       }),
@@ -1413,7 +1523,7 @@ class Component extends DCLogic {
         const tag = gap <= 30 ? (gap === 30 ? '半小时后' : gap + ' 分钟后') : ''
         return { t: x.t + (tag ? ' · ' + tag : ''), n: x.n }
       })
-    const nc = (k) => (s.tab === k && !s.chat ? 'on' : '') + (s.kick === k ? (s.kickN % 2 ? ' ka' : ' kb') : '') + (k === 'book' && s.hitN ? (s.hitN % 2 ? ' ha' : ' hb') : '')
+    const nc = (k) => (s.tab === k ? 'on' : '') + (s.kick === k ? (s.kickN % 2 ? ' ka' : ' kb') : '') + (k === 'book' && s.hitN ? (s.hitN % 2 ? ' ha' : ' hb') : '')
 
     // 本子：一天的事按时间排，全天的在最前
     const day = s.day

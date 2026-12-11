@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>咪的本子 · 任务</title>
 <style>
-/* 日程页（Craft 版，第 14 版：纯色浅灰底 + 底部一点粉光、1–7 细线数字灰底格子、选中粉底露出「今天」；冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
+/* 日程页（Craft 版，第 15 版：周一到周日用点数当符号（1–7 个点）；纯色浅灰底 + 底部一点粉光、1–7 细线数字灰底格子、选中粉底露出「今天」；冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
    单独打开能看；嵌在小屋里时和小屋用同一份数据（parent.__cab），底部三个按钮和发消息按钮是小屋的，这里不画。
    ?tone=cato 把蓝色换成小屋的雾粉，用来比较和首页贴不贴。 */
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#8e8e93;--faint:#c4c4c9;--line:#e6e6ea;--pill:#ebebef;--ac:#2f7cf6;--acbg:#e2edfd;--card:#fff}
@@ -369,6 +369,8 @@ html{background:radial-gradient(70% 15% at 50% 100%,rgba(246,214,232,.6) 0%,rgba
 #wk button.on span{max-width:48px;opacity:1;padding:0 2px 0 0}
 #wk button.td:not(.on)::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#F07AAD}
 #body,#body.scr{-webkit-mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 118px,#000 calc(100% - 140px),transparent calc(100% - 104px));mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 118px,#000 calc(100% - 140px),transparent calc(100% - 104px))}
+#wk button svg.em,#wk button.on svg.em{width:18px;height:18px;fill:currentColor;stroke:none}
+#wk button.td:not(.on)::after{bottom:2px}
 </style>
 </head>
 <body>
@@ -431,7 +433,8 @@ const DGDEF='<svg width="0" height="0" style="position:absolute" aria-hidden="tr
 const DG=(k,on)=>'<svg class="dg" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+DP[k]+'" stroke="'+(on?'#B898BF':'#A6A0A8')+'" stroke-width="8.600"/><path d="'+DP[k]+'" stroke="url(#'+(on?'dgB':'dgA')+')" stroke-width="6.800"/><path d="'+DP[k]+'" stroke="#fff" stroke-width="1.600" opacity="'+(on?'.95':'.7')+'" transform="translate(-.8 -.9)"/></svg>';
 // 1–7 画成 Craft 图标那样的细线数字：一根圆头细线，颜色跟着格子走（灰 / 选中粉）
 const DGDEF2='';
-const EM=k=>'<svg class="em" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="'+DP[k]+'"/></svg>';
+const PIP=[[],[[10,10]],[[6,6],[14,14]],[[5,5],[10,10],[15,15]],[[6,6],[14,6],[6,14],[14,14]],[[5,5],[15,5],[10,10],[5,15],[15,15]],[[6,4.500],[14,4.500],[6,10],[14,10],[6,15.500],[14,15.500]],[[4.500,5],[10,5],[15.500,5],[10,10],[4.500,15],[10,15],[15.500,15]]];
+const EM=k=>'<svg class="em" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">'+PIP[k].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.900"/>').join('')+'</svg>';
 const ttl=()=>day===TODAY?'今天':day===TODAY+1?'明天':day===TODAY-1?'昨天':wk(day);
 const mon0=d=>((d-FIRST+4)%7+7)%7,WK=['一','二','三','四','五','六','日'];
 let view='task',flt='all',day=TODAY,kf=null,fold={},sort='time',dense=1,showDone=1,sel=null,fading={},ed=null,draft=null,shown=LAST;

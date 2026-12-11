@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>咪的设置</title>
+<style>
+/* 「我的 / 设置」页（第 1 版）：内容照线上 CATO 提醒猫的个人页，布局照 Somo 有时（圆形返回钮、居中标题、左边线条图标的一行一行、细分隔线、不用白卡片），
+   配色参考「邀请试用」页（淡粉、粉色字、黑色按钮）。三页：我的 → 个性设置、开启思考。嵌在小屋里时从右边滑进来，左上角返回就收回去。 */
+:root{--ink:#26222A;--sub:#9A9296;--faint:#C9C2C6;--line:rgba(38,34,42,.07);--pk:#E0609A;--pkbg:#FCE4EF;--bg:#F6F6F8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}
+svg{display:block}
+.pg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 34% at 30% 0%,#F8D9EB 0%,rgba(248,217,235,0) 70%),radial-gradient(90% 26% at 100% 0%,#FBE7F1 0%,rgba(251,231,241,0) 70%),radial-gradient(70% 14% at 50% 100%,rgba(246,214,232,.6) 0%,rgba(246,214,232,0) 72%),var(--bg);transition:transform .42s cubic-bezier(.2,.85,.25,1),opacity .3s}
+.bd{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:104px 0 60px;-webkit-mask-image:linear-gradient(transparent 98px,#000 124px);mask-image:linear-gradient(transparent 98px,#000 124px)}
+#p-me .bd{-webkit-mask-image:none;mask-image:none}
+#p-me .bd.sc{-webkit-mask-image:linear-gradient(transparent 98px,#000 124px);mask-image:linear-gradient(transparent 98px,#000 124px)}
+.pg.r{transform:translateX(100%)}
+.pg.l{transform:translateX(-28%);opacity:.6}
+.top{position:absolute;left:0;right:0;top:0;z-index:3;height:110px;padding:52px 20px 0;display:flex;align-items:center}
+.back{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;box-shadow:0 2px 12px rgba(150,110,135,.12);color:var(--ink)}
+.back svg{width:22px;height:22px}
+.top h1{position:absolute;left:0;right:0;top:64px;margin:0;text-align:center;font-size:18px;font-weight:600;pointer-events:none}
+/* 我的 */
+.me-name{display:flex;justify-content:center;align-items:center;gap:8px;margin:-40px 0 22px}
+.me-name b{font-size:28px;font-weight:700;letter-spacing:.02em}
+.me-name svg{width:20px;height:20px;color:var(--faint)}
+.card{position:relative;margin:0 20px;height:132px;border-radius:24px;background:#26222A;color:#fff;padding:22px 24px;overflow:hidden}
+.card small{display:block;font-size:15px;font-weight:600;opacity:.9}
+.card b{display:inline-block;font-size:52px;line-height:62px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.card em{font-style:normal;font-size:16px;margin-left:6px;opacity:.85}
+.card .glow{position:absolute;right:-10px;bottom:-30px;width:190px;height:170px;background:radial-gradient(closest-side,rgba(240,120,180,.55),rgba(240,120,180,0));}
+.card .cat{position:absolute;right:16px;bottom:-6px;width:118px;height:118px;background:url('./assets/85b014902ea5aa460655538844b087be.webp') center/contain no-repeat}
+.card i{position:absolute;color:#F7A8CE;font-style:normal}
+.tip{margin:10px 24px 0;font-size:13px;color:var(--sub)}
+.tip a{color:var(--pk);text-decoration:none}
+.sec{margin:28px 24px 2px;font-size:13.500px;font-weight:600;color:var(--sub)}
+.list{margin:0 24px}
+.row{width:100%;display:flex;align-items:center;gap:14px;min-height:62px;padding:0;text-align:left;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .ic{flex:none;width:24px;height:24px;color:var(--ink)}
+.row .tx{flex:1;min-width:0;font-size:17px;font-weight:500}
+.row .ch{flex:none;width:16px;height:16px;color:var(--faint)}
+.row .new{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:10px;background:var(--pk);color:#fff;font-size:12px;font-weight:600;vertical-align:2px}
+.row:active{opacity:.6}
+.note{margin:6px 24px 0;font-size:13px;line-height:19px;color:var(--sub)}
+/* 开关和时间 */
+.sw{flex:none;position:relative;width:52px;height:31px;border-radius:16px;background:#E3DFE2;transition:background .25s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.sw.on{background:var(--pk)}
+.sw.on::after{transform:translateX(21px)}
+.tm{flex:none;position:relative;height:34px;min-width:78px;padding:0 14px;border-radius:17px;background:rgba(38,34,42,.06);font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums;display:grid;place-items:center}
+.tm input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.row.dim{opacity:.38;pointer-events:none}
+.row.sub .tx{font-size:16px;font-weight:400;color:#5A545A}
+.vl{flex:none;font-size:15px;color:var(--sub)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);padding:9px 18px;border-radius:20px;background:rgba(38,34,42,.86);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;z-index:9;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<!-- 我的 -->
+<div class="pg" id="p-me">
+  <div class="top"><button class="back" data-back aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
+  <div class="bd">
+  <div class="me-name"><b>老大</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 5.5l3 3L9 18l-4 1 1-4z"/></svg></div>
+  <div class="card"><div class="glow"></div><div class="cat"></div><i style="right:142px;top:30px;font-size:14px">✦</i><i style="right:20px;top:22px;font-size:11px">✦</i><small>有效期</small><b>57</b><em>天</em></div>
+  <div class="tip">在有效期内续费，时长也会叠加。<a href="#" data-toast="续费说明下一步做">如何续费？</a></div>
+  <div class="sec">个性设置</div>
+  <div class="list">
+    <button class="row" data-go="p-rm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="tx">提醒设置</span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+    <button class="row" data-go="p-th"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg><span class="tx">开启思考</span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+  </div>
+  <div class="sec">认识 CATO</div>
+  <div class="list">
+    <button class="row" data-toast="功能介绍下一步做"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg><span class="tx">功能介绍</span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+    <button class="row" data-toast="更新日志下一步做"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M9.5 11h5M9.5 14.5h5M9.5 18h3"/></svg><span class="tx">更新日志<span class="new">new</span></span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+  </div>
+  <div class="sec">支持 CATO</div>
+  <div class="list">
+    <button class="row" data-toast="谢谢老大，评分页下一步做"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg><span class="tx">给咪 5 星好评</span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+    <button class="row" data-toast="邀请好友页下一步做"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9C10 5 6.5 5.5 7.5 7.5 8.3 9 12 9 12 9zM12 9c2-4 5.5-3.5 4.5-1.5C15.7 9 12 9 12 9z"/></svg><span class="tx">把咪推荐给好友</span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+  </div>
+  <div class="note">参与活动可获得时长奖励。</div>
+  </div>
+</div>
+
+<!-- 个性设置（提醒） -->
+<div class="pg r" id="p-rm">
+  <div class="top"><button class="back" data-back aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1>个性设置</h1></div>
+  <div class="bd">
+  <div class="sec" style="margin-top:8px">提醒设置</div>
+  <div class="list"><div class="row"><span class="tx">开启提醒</span><button class="sw on" data-sw="all" aria-label="开启提醒"></button></div></div>
+  <div class="note">关闭后，小猫不再主动发送任何消息提醒，只可被动回复，仍可以接收系统公告。</div>
+  <div class="list" style="margin-top:14px" id="g-am">
+    <div class="row"><span class="tx">早间通知</span><button class="sw on" data-sw="am" aria-label="早间通知"></button></div>
+    <div class="row sub" data-dep="am"><span class="tx">通知时间</span><label class="tm"><span>08:50</span><input type="time" value="08:50" aria-label="早间通知时间"></label></div>
+  </div>
+  <div class="list" style="margin-top:14px">
+    <div class="row"><span class="tx">晚间通知</span><button class="sw on" data-sw="pm" aria-label="晚间通知"></button></div>
+    <div class="row sub" data-dep="pm"><span class="tx">通知时间</span><label class="tm"><span>21:30</span><input type="time" value="21:30" aria-label="晚间通知时间"></label></div>
+  </div>
+  <div class="note">晚间通知会汇报当天的任务情况、任务进展。</div>
+  <div class="sec">勿扰设置</div>
+  <div class="list">
+    <div class="row"><span class="tx">添加勿扰时段 1</span><button class="sw" data-sw="d1" aria-label="勿扰时段 1"></button></div>
+    <div class="row sub" data-dep="d1" style="display:none"><span class="tx">时间</span><span class="vl">23:00 – 07:30</span></div>
+    <div class="row"><span class="tx">添加勿扰时段 2</span><button class="sw" data-sw="d2" aria-label="勿扰时段 2"></button></div>
+    <div class="row sub" data-dep="d2" style="display:none"><span class="tx">时间</span><span class="vl">12:30 – 13:30</span></div>
+  </div>
+  <div class="note">勿扰时段不发提醒，早晚通知不受影响。</div>
+  <div class="sec">时区设置</div>
+  <div class="list"><button class="row" data-toast="时区选择下一步做"><span class="tx">时区</span><span class="vl">北京时间（GMT+8）</span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
+  </div>
+</div>
+
+<!-- 开启思考 -->
+<div class="pg r" id="p-th">
+  <div class="top"><button class="back" data-back aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1>开启思考</h1></div>
+  <div class="bd">
+  <div class="sec" style="margin-top:8px">思考开关</div>
+  <div class="list"><div class="row"><span class="tx">开启思考</span><button class="sw on" data-sw="think" aria-label="开启思考"></button></div></div>
+  <div class="note">开启思考将影响回复的速度和质量。</div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s),stack=['p-me'];
+const inParent=(()=>{try{return parent!==window}catch(e){return false}})();
+function go(id){const cur=$('#'+stack[stack.length-1]),nx=$('#'+id);nx.querySelector('.bd').scrollTop=0;nx.classList.remove('r');cur.classList.add('l');stack.push(id)}
+function back(){if(stack.length>1){const cur=$('#'+stack.pop()),pv=$('#'+stack[stack.length-1]);cur.classList.add('r');pv.classList.remove('l')}else if(inParent){try{parent.postMessage({cab:'meClose'},'*')}catch(e){}}}
+let tT=0;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),1800)}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-back]'))return back();
+  const g=t.closest('[data-go]');if(g)return go(g.dataset.go);
+  const ts=t.closest('[data-toast]');if(ts){e.preventDefault();return toast(ts.dataset.toast)}
+  const sw=t.closest('[data-sw]');if(sw){const on=sw.classList.toggle('on');try{navigator.vibrate&&navigator.vibrate(6)}catch(er){}
+    const k=sw.dataset.sw;document.querySelectorAll('[data-dep="'+k+'"]').forEach(r=>{if(k==='d1'||k==='d2')r.style.display=on?'':'none';else r.classList.toggle('dim',!on)});
+    if(k==='all'){['am','pm'].forEach(x=>{const s2=$('[data-sw="'+x+'"]');s2.closest('.row').classList.toggle('dim',!on);document.querySelectorAll('[data-dep="'+x+'"]').forEach(r=>r.classList.toggle('dim',!on||!s2.classList.contains('on')))})}
+    if(k==='think')toast(on?'已开启：咪会想一想再回你':'已关闭：咪会回得快一点');
+  }
+});
+document.querySelectorAll('.tm input').forEach(i=>i.addEventListener('change',()=>{i.previousElementSibling.textContent=i.value||'--:--'}));
+window.addEventListener('message',e=>{const d=e&&e.data;if(d&&d.cab==='meShow'){while(stack.length>1)back()}});
+// 「我的」页往下滚以后，顶上才开始隐去（标题在最上面时不被遮）
+const mb=$('#p-me .bd');mb.addEventListener('scroll',()=>mb.classList.toggle('sc',mb.scrollTop>4));
+// 从右边缘往右拖也能返回
+let sx=null;document.addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=x<28?x:null},{passive:true});document.addEventListener('touchend',e=>{if(sx==null)return;if(e.changedTouches[0].clientX-sx>70)back();sx=null});
+}
+</script>
+</body>
+</html>

@@ -1042,7 +1042,7 @@ class Component extends DCLogic {
     window.__cab = this._cab
     if (!el || el._ready) return
     el._ready = true
-    el.src = 'CabCraftA3.dc.html'
+    el.src = 'CabPlan.dc.html'
   }
   tellBook(kind) { try { if (this._book && this._book.contentWindow) this._book.contentWindow.postMessage({ cab: kind }, '*') } catch (e) {} }
 
@@ -1692,6 +1692,45 @@ class Component extends DCLogic {
     }, this.H())
   }
 }
+</script>
+<style>
+html.nv-off .h2-nav{opacity:0 !important;transform:translateY(10px) scale(.96) !important;pointer-events:none !important}
+#fz-chip{position:fixed;left:50%;top:56px;z-index:60;transform:translate(-50%,-12px);opacity:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 6px 22px rgba(120,80,100,.16);font:600 13.5px -apple-system,"PingFang SC",sans-serif;color:#1D1B1C;white-space:nowrap;transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1);cursor:pointer;max-width:300px}
+#fz-chip.on{opacity:1;transform:translate(-50%,0)}
+#fz-chip i{width:8px;height:8px;border-radius:50%;background:#D9819F;animation:fzp 1.6s ease-in-out infinite}
+#fz-chip span{overflow:hidden;text-overflow:ellipsis;max-width:150px;font-weight:500;color:#6F6A6C}
+#fz-chip b{font-variant-numeric:tabular-nums}
+#fz-chip u{text-decoration:none;font-size:12px;color:#D9819F}
+@keyframes fzp{50%{transform:scale(.6);opacity:.5}}
+</style>
+<script>
+(function(){
+  var chip=null,t0=0,timer=0,cur=null
+  function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function stop(){
+    if(!cur)return
+    var sec=Math.round((Date.now()-t0)/1000),mins=Math.max(1,Math.round(sec/60))
+    try{var C=window.__cab,D=C&&C.D();if(D){(D.focus=D.focus||[]).push({d:23,st:9*60+30,mins:mins,n:cur.n});C.bump&&C.bump()}}catch(e){}
+    clearInterval(timer);cur=null
+    chip.innerHTML='<i style="animation:none"></i>专注了 '+mins+' 分钟 · 已记到日历'
+    setTimeout(function(){chip.classList.remove('on')},1800)
+  }
+  window.addEventListener('message',function(e){
+    var d=e&&e.data;if(!d||!d.cab)return
+    if(d.cab==='navHide')document.documentElement.classList.toggle('nv-off',!!d.on)
+    if(d.cab==='focusGo'){
+      document.documentElement.classList.remove('nv-off')
+      try{window.__cab&&window.__cab.go('home')}catch(e){}
+      if(!chip){chip=document.createElement('div');chip.id='fz-chip';chip.onclick=stop;document.body.appendChild(chip)}
+      clearInterval(timer);cur={n:d.n};t0=Date.now()
+      var draw=function(){chip.innerHTML='<i></i><span>'+String(d.n).replace(/[<>&]/g,'')+'</span><b>'+fmt(Math.round((Date.now()-t0)/1000))+'</b><u>结束</u>'}
+      draw();timer=setInterval(draw,1000)
+      requestAnimationFrame(function(){chip.classList.add('on')})
+    }
+  })
+  // 离开日程页时，导航一定要回来
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.h2-ni'))document.documentElement.classList.remove('nv-off')},true)
+})()
 </script>
 </body>
 </html>

@@ -6,6 +6,12 @@
   "thumb": "s07_dock_t.jpg"
  },
  {
+  "k": "s22_canoe",
+  "zh": "独木舟·森林河·早晨",
+  "img": "s22_canoe.jpg",
+  "thumb": "s22_canoe_t.jpg"
+ },
+ {
   "k": "s01_boat",
   "zh": "湖上小船·清晨",
   "img": "s01_boat.jpg",
@@ -24,6 +30,12 @@
   "thumb": "s17_library_t.jpg"
  },
  {
+  "k": "s11_tent",
+  "zh": "帐篷口·高山湖·早晨",
+  "img": "s11_tent.jpg",
+  "thumb": "s11_tent_t.jpg"
+ },
+ {
   "k": "s03_train",
   "zh": "火车窗边·黄昏",
   "img": "s03_train.jpg",
@@ -34,6 +46,12 @@
   "zh": "单车筐·海边小路",
   "img": "s16_bike.jpg",
   "thumb": "s16_bike_t.jpg"
+ },
+ {
+  "k": "s23_greenhouse",
+  "zh": "温室·雨天",
+  "img": "s23_greenhouse.jpg",
+  "thumb": "s23_greenhouse_t.jpg"
  },
  {
   "k": "s04_ferry",
@@ -48,6 +66,12 @@
   "thumb": "s05_ryokan_t.jpg"
  },
  {
+  "k": "s21_desert",
+  "zh": "沙漠营地·黎明",
+  "img": "s21_desert.jpg",
+  "thumb": "s21_desert_t.jpg"
+ },
+ {
   "k": "s19_bamboo",
   "zh": "竹林小径长椅·午后",
   "img": "s19_bamboo.jpg",
@@ -58,6 +82,12 @@
   "zh": "灯塔下长椅·蓝调",
   "img": "s06_lighthouse.jpg",
   "thumb": "s06_lighthouse_t.jpg"
+ },
+ {
+  "k": "s13_car",
+  "zh": "车里·海岸公路",
+  "img": "s13_car.jpg",
+  "thumb": "s13_car_t.jpg"
  },
  {
   "k": "s09_picnic",

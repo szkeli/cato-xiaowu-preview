@@ -15,7 +15,7 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 .layer{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
 .layer.on{opacity:1}
 .layer video,.layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;display:flex;align-items:center;gap:8px;z-index:3}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;display:flex;align-items:center;gap:8px;z-index:6}
 .chip{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:5px 12px;font-size:13px;white-space:nowrap}
 .chip b{font-weight:600}.chip i{font-style:normal;color:var(--mute);margin-left:6px}
 #dots{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:3}
@@ -29,12 +29,31 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 #start b{font-size:20px;font-weight:600}#start span{color:var(--mute);font-size:14px}
 #start.hide{display:none}
 @media (prefers-reduced-motion:reduce){.layer{transition:none}}
+/* 场景图：右上角入口 → 网格 → 点开看大图（左右滑） */
+.top{justify-content:space-between}
+#galBtn{cursor:pointer;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px}
+#gal{position:absolute;inset:0;z-index:8;background:#07090e;display:none;flex-direction:column}
+#gal.on{display:flex}
+#gal header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px}
+#gal header b{font-size:16px;font-weight:600}#gal header span{color:var(--mute);font-size:12px;margin-left:8px}
+#gal header button,#view button{background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px}
+#grid{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 12px calc(env(safe-area-inset-bottom) + 20px);touch-action:pan-y}
+#grid figure{position:relative;border-radius:10px;overflow:hidden;background:#111;aspect-ratio:9/16;cursor:pointer}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+#grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+#view{position:absolute;inset:0;z-index:9;background:#000;display:none}
+#view.on{display:block}
+#view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#view .vt{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;z-index:2}
+#view .cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);text-align:center;font-size:13px;color:var(--mute);z-index:2}
 </style>
 </head>
 <body>
 <div id="stage"><div id="frame">
   <div id="layers"></div>
-  <div class="top"><span class="chip"><b id="name">专注小屋</b><i id="tag"></i></span></div>
+  <div class="top"><span class="chip"><b id="name">专注小屋</b><i id="tag"></i></span><button class="chip" id="galBtn">场景图</button></div>
+  <div id="gal"><header><div><b>和咪一起去旅行</b><span id="galN"></span></div><button id="galClose">回到视频</button></header><div id="grid"></div></div>
+  <div id="view"><div class="vt"><span class="chip" id="viewN"></span><button id="viewClose">关闭</button></div><img id="viewImg" alt=""><p class="cap">左右滑动看下一张</p></div>
   <div id="dots" aria-label="切换场景"></div>
   <p class="lbl" id="hint">上下滑动切换场景</p>
   <div class="bar">
@@ -120,14 +139,36 @@ document.getElementById('play').onclick = () => {
 document.getElementById('stop').onclick = () => { if (amb) fadeTo(amb.g, 0, 1.5); if (padGain) fadeTo(padGain, 0, 1.5); playing = false; document.getElementById('playIcon').innerHTML = '<path d="M8 5.5v13l11-6.5z"/>'; L[cur].querySelector('video').pause(); };
 let userMusic = false;
 document.getElementById('music').onclick = () => { userMusic = true; setPad(!musicOn); };
-let y0 = null, lastWheel = 0;
+let y0 = null, lastWheel = 0, galOpen = false;
 addEventListener('touchstart', e => { y0 = e.touches[0].clientY }, {passive:true});
-addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 50 && document.getElementById('start').classList.contains('hide')) go(cur + (dy < 0 ? 1 : -1)); });
-addEventListener('wheel', e => { const n = Date.now(); if (Math.abs(e.deltaY) > 30 && n - lastWheel > 900){ lastWheel = n; go(cur + (e.deltaY > 0 ? 1 : -1)); } }, {passive:true});
-addEventListener('keydown', e => { if (e.key === 'ArrowDown') go(cur + 1); if (e.key === 'ArrowUp') go(cur - 1); });
+addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (!galOpen && Math.abs(dy) > 50 && document.getElementById('start').classList.contains('hide')) go(cur + (dy < 0 ? 1 : -1)); });
+addEventListener('wheel', e => { if (galOpen) return; const n = Date.now(); if (Math.abs(e.deltaY) > 30 && n - lastWheel > 900){ lastWheel = n; go(cur + (e.deltaY > 0 ? 1 : -1)); } }, {passive:true});
+addEventListener('keydown', e => { if (galOpen) return; if (e.key === 'ArrowDown') go(cur + 1); if (e.key === 'ArrowUp') go(cur - 1); });
 const h = location.hash.replace('#', ''); const start = Math.max(0, S.findIndex(s => s.k === 'f_' + h));
 go(start);
 setTimeout(() => document.getElementById('hint').style.opacity = 0, 6000);
+// ── 场景图：读 assets/focusgallery/list.json（图陆续加进去，不用改页面） ──
+const G = 'assets/focusgallery/'; let gl = [], gi = 0;
+const gal = document.getElementById('gal'), grid = document.getElementById('grid'), view = document.getElementById('view'), vimg = document.getElementById('viewImg');
+async function openGal(){
+  galOpen = true; gal.classList.add('on'); try{ history.replaceState(null, '', '#gallery') }catch(e){}
+  if (!gl.length){
+    try{ gl = await (await fetch(G + 'list.json?t=' + Date.now())).json() }catch(e){ gl = [] }
+    document.getElementById('galN').textContent = gl.length ? gl.length + ' 张 · 只出图' : '正在出图，稍后再来看';
+    grid.innerHTML = gl.map((g, i) => `<figure data-i="${i}"><img loading="lazy" src="${G}${g.thumb}" alt="${g.zh}"><figcaption>${g.zh}</figcaption></figure>`).join('');
+    grid.querySelectorAll('figure').forEach(f => f.onclick = () => openView(+f.dataset.i));
+  }
+}
+function closeGal(){ galOpen = false; gal.classList.remove('on'); view.classList.remove('on'); try{ history.replaceState(null, '', '#' + S[cur].k.replace('f_', '')) }catch(e){} }
+function openView(i){ gi = (i + gl.length) % gl.length; vimg.src = G + gl[gi].img; document.getElementById('viewN').textContent = gl[gi].zh + ' · ' + (gi + 1) + '/' + gl.length; view.classList.add('on'); }
+document.getElementById('galBtn').onclick = e => { e.stopPropagation(); openGal(); };
+document.getElementById('galClose').onclick = closeGal;
+document.getElementById('viewClose').onclick = () => view.classList.remove('on');
+let vx = null;
+view.addEventListener('touchstart', e => { vx = e.touches[0].clientX }, {passive:true});
+view.addEventListener('touchend', e => { if (vx === null) return; const dx = e.changedTouches[0].clientX - vx; vx = null; if (Math.abs(dx) > 40) openView(gi + (dx < 0 ? 1 : -1)); });
+addEventListener('keydown', e => { if (!view.classList.contains('on')) return; if (e.key === 'ArrowRight') openView(gi + 1); if (e.key === 'ArrowLeft') openView(gi - 1); if (e.key === 'Escape') view.classList.remove('on'); });
+if (h === 'gallery') openGal();
 }
 </script>
 </body>

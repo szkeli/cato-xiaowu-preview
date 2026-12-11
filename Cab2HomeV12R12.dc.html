@@ -46,7 +46,7 @@ body{margin:0}
 .h2-load.gone{opacity:0;visibility:hidden;pointer-events:none}
 .h2-load:not(.h2-gate){display:none !important}
 /* 第 12 版：进门页 = 小屋第一帧 + 白色转圈，下完自动进 */
-.h2-gate{padding:0;background:#2B2530 center/cover no-repeat;cursor:default}
+.h2-gate{padding:0;background:transparent;cursor:default}
 .h2-gate::after{content:"";position:absolute;inset:0;background:rgba(18,14,22,.3)}
 .h2-spin{position:relative;z-index:1;display:block;width:30px;height:30px;animation:h2Spin 1s steps(12) infinite}
 .h2-spin s{position:absolute;left:13.500px;top:0;width:3px;height:8.500px;border-radius:1.500px;background:#fff;transform-origin:1.500px 15px}
@@ -823,7 +823,6 @@ class Component extends DCLogic {
       g.className = 'h2-load h2-gate'
       g.setAttribute('role', 'status'); g.setAttribute('aria-label', '咪正在准备'); g.setAttribute('aria-live', 'polite')
       g.innerHTML = '<u class="h2-spin">' + Array.from({ length: 12 }, (_, k) => '<s style="transform:rotate(' + k * 30 + 'deg);opacity:' + (0.25 + 0.75 * k / 11).toFixed(2) + '"></s>').join('') + '</u>'
-      g.style.backgroundImage = 'url(' + (window.__desk === 'white' ? './assets/house2-poster.jpg' : './assets/house10-poster.jpg') + ')'
       document.body.appendChild(g)
       g.addEventListener('click', () => { if (this._vready) this.enterGate() })
       this._gt = g

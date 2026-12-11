@@ -6,6 +6,7 @@
 <script src="./_runtime/react.js"></script>
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
+<script>try{window.__desk=localStorage.getItem('h2desk')==='white'?'white':'wood'}catch(e){window.__desk='wood'}if(window.__desk==='white')document.documentElement.classList.add('dk-white')</script>
 </head>
 <body>
 <x-dc>
@@ -386,6 +387,9 @@ body{margin:0}
 .h2.p-book .h2-core{border-color:transparent;background:#3A3138;box-shadow:0 8px 22px rgba(58,49,56,.2)}
 .h2.p-book .h2-rip{display:none}
 .h2.p-book.bk-cover .h2-nav,.h2.p-book.bk-cover .h2-send{opacity:0;transform:translateY(10px);pointer-events:none}
+html.dk-white .h2-poster,html.dk-white .fit-full .h2-poster::before,html.dk-white .fit-full .h2-poster::after{background-image:url('./assets/house2-poster.jpg')}
+html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-ratio:9/16;left:60%;transform:translateX(-60%);pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(6% 12% at 24.3% 61.5%,rgba(214,228,255,.5) 0%,rgba(200,218,255,.18) 55%,rgba(200,218,255,0) 100%),radial-gradient(40% 15% at 24.3% 61.5%,rgba(190,214,255,.78) 0%,rgba(176,204,255,.3) 42%,rgba(170,200,255,0) 100%),radial-gradient(46% 15% at 34% 62%,rgba(180,206,255,.14) 0%,rgba(180,206,255,0) 100%);-webkit-clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%);clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%)}
+.h2-vol.h2-desk{top:108px}
 </style>
 </helmet>
 <div class="h2 {{cls}}">
@@ -406,6 +410,7 @@ body{margin:0}
 <svg class="voff" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"></path><path d="M14.5 8.8l4 4.4M18.5 8.8l-4 4.4"></path></svg>
 <svg class="von" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"></path><path d="M14.2 8.4a3.6 3.6 0 0 1 0 5.2M16.6 6a7 7 0 0 1 0 10"></path></svg>
 </button>
+<button type="button" class="h2-vol h2-desk" onClick="{{swapDesk}}" aria-label="换一张桌子"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h15M5.500 8v9M16.500 8v9M5.500 12.500h11"></path><path d="M14.500 4.500h3.500l-1.300 1.500M7.500 4.500h-3.500l1.300 -1.500" stroke-width="1.300"></path></svg></button>
 
 
 <div class="h2-cmp">
@@ -738,7 +743,7 @@ class Component extends DCLogic {
   //   任何两段之间：下一段提前 0.15 秒开始放，两段叠着淡入淡出 0.15 秒（网址后面加 ?fade=0.3 可换）。
   // 打开页面先把几段视频整段下载进手机内存（中间有进度），下完才开始放，之后切换、循环都不再等网络。
   xf() { const v = parseFloat(this.query('fade')); return isFinite(v) && v >= 0 && v <= 3 ? v : 0.15 }
-  clipSrc() { return { write: './assets/house10.mp4', daze: './assets/house10.mp4', type: '', back: '' } }
+  clipSrc() { return window.__desk === 'white' ? { write: './assets/house2-write-hq.mp4', daze: './assets/house2-daze-al.mp4', type: './assets/house2-type2-al.mp4', back: '' } : { write: './assets/house10.mp4', daze: './assets/house10.mp4', type: '', back: '' } }
   clips() { if (!this._cl) this._cl = {}; return this._cl }
   clipEl(k) { return this.clips()[k] || null }
   clipAll() { const c = this.clips(); return Object.keys(c).map((k) => c[k]).filter(Boolean) }
@@ -752,7 +757,7 @@ class Component extends DCLogic {
     el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
     el.preload = 'auto'
     el.style.transitionDuration = this.xf() + 's'
-    if (k === 'write') { el.poster = './assets/house10-poster.jpg'; el.style.opacity = '1'; el.style.zIndex = '1' }
+    if (k === 'write') { el.poster = window.__desk === 'white' ? './assets/house2-poster.jpg' : './assets/house10-poster.jpg'; el.style.opacity = '1'; el.style.zIndex = '1' }
     el.addEventListener('ended', () => this.clipEnd(k))
     el.addEventListener('playing', () => this.watchEnd(el, k))
     this.attachClip(k)
@@ -924,8 +929,8 @@ class Component extends DCLogic {
   fitFull() {
     const f = this.st().fit
     if (f) return f === 'full'
-    try { const v = localStorage.getItem('h2fit-v10'); if (v) return v === 'full' } catch (e) {}
-    return 'full' === 'full'
+    try { const v = localStorage.getItem(window.__desk === 'white' ? 'h2fit-house2' : 'h2fit-v10'); if (v) return v === 'full' } catch (e) {}
+    return window.__desk !== 'white'
   }
   setNav(el) {
     if (!el || el._lp) return
@@ -940,7 +945,7 @@ class Component extends DCLogic {
       t = setTimeout(() => {
         this._lpBook = true
         const full = !this.fitFull()
-        try { localStorage.setItem('h2fit-v10', full ? 'full' : 'fill') } catch (e) {}
+        try { localStorage.setItem(window.__desk === 'white' ? 'h2fit-house2' : 'h2fit-v10', full ? 'full' : 'fill') } catch (e) {}
         this.setState({ fit: full ? 'full' : 'fill' })
         this.toast(full ? '小屋：完整画面' : '小屋：铺满屏幕')
         try { navigator.vibrate && navigator.vibrate(12) } catch (e) {}
@@ -1241,6 +1246,7 @@ class Component extends DCLogic {
       refFVid: (el) => this.setFVid(el),
       refMsgs: (el) => { this._msgs = el },
       refTl: (el) => { this._tl = el },
+      swapDesk: () => { try { localStorage.setItem('h2desk', window.__desk === 'white' ? 'wood' : 'white') } catch (e) {} document.documentElement.style.transition = 'opacity .35s ease'; document.documentElement.style.opacity = '0'; setTimeout(() => location.reload(), 380) },
       toggleLoud: live(() => {
         const loud = !this.st().loud
         this.clipAll().forEach((v) => { v.muted = !loud })

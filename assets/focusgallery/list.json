@@ -18,6 +18,12 @@
   "thumb": "s02_treehouse_t.jpg"
  },
  {
+  "k": "s03_train",
+  "zh": "火车窗边·黄昏",
+  "img": "s03_train.jpg",
+  "thumb": "s03_train_t.jpg"
+ },
+ {
   "k": "s04_ferry",
   "zh": "渡轮甲板·日出",
   "img": "s04_ferry.jpg",
@@ -34,5 +40,23 @@
   "zh": "灯塔下长椅·蓝调",
   "img": "s06_lighthouse.jpg",
   "thumb": "s06_lighthouse_t.jpg"
+ },
+ {
+  "k": "s08_sleeper",
+  "zh": "卧铺火车·夜",
+  "img": "s08_sleeper.jpg",
+  "thumb": "s08_sleeper_t.jpg"
+ },
+ {
+  "k": "s10_balcony",
+  "zh": "海边阳台·日出",
+  "img": "s10_balcony.jpg",
+  "thumb": "s10_balcony_t.jpg"
+ },
+ {
+  "k": "s12_plane",
+  "zh": "飞机窗·云海日落",
+  "img": "s12_plane.jpg",
+  "thumb": "s12_plane_t.jpg"
  }
 ]

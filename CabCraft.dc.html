@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>咪的本子 · 任务</title>
 <style>
-/* 日程页（Craft 版，第 17 版：做减法——时段图标静止对齐、日期去灰格只留选中粉胶囊、时间改灰字、字号三级、行高统一、组间距拉开；第 16 版：时段换成导航风格的平面小图标（会轻轻动）、打勾框改小圆放在线上、时间挪到右边灰底、小标题加粗变大；周一到周日换成手写卷曲数字；第 15 版：周一到周日用点数当符号（1–7 个点）；纯色浅灰底 + 底部一点粉光、1–7 细线数字灰底格子、选中粉底露出「今天」；冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
+/* 日程页（Craft 版，第 18 版：上浅粉下白、日期大标题、猫猫珠链选日期（Mon…Sun 西文）、时段图标会动、时间灰底；第 17 版：做减法——时段图标静止对齐、日期去灰格只留选中粉胶囊、时间改灰字、字号三级、行高统一、组间距拉开；第 16 版：时段换成导航风格的平面小图标（会轻轻动）、打勾框改小圆放在线上、时间挪到右边灰底、小标题加粗变大；周一到周日换成手写卷曲数字；第 15 版：周一到周日用点数当符号（1–7 个点）；纯色浅灰底 + 底部一点粉光、1–7 细线数字灰底格子、选中粉底露出「今天」；冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
    单独打开能看；嵌在小屋里时和小屋用同一份数据（parent.__cab），底部三个按钮和发消息按钮是小屋的，这里不画。
    ?tone=cato 把蓝色换成小屋的雾粉，用来比较和首页贴不贴。 */
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#8e8e93;--faint:#c4c4c9;--line:#e6e6ea;--pill:#ebebef;--ac:#2f7cf6;--acbg:#e2edfd;--card:#fff}
@@ -428,7 +428,6 @@ html{background:radial-gradient(70% 15% at 50% 100%,rgba(246,214,232,.6) 0%,rgba
 #wk button svg.em,#wk button.on svg.em{width:10px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 #wk button.td:not(.on)::after{left:auto;right:6px;top:6px;bottom:auto;margin:0}
 /* 第 17 版：做减法 */
-.ti *{animation:none !important}
 .sn i,.sn.s-am i,.sn.s-pm i,.sn.s-ev i,.sn.s-ad i,.sn.s-dn i,.ad .sn i{width:26px;height:26px;margin:0 9px 0 -1px;border-radius:8px}
 .sn i svg.ti,.sn.cur i svg.ti{width:26px;height:26px;overflow:visible;--tif:#E3DFE5;--tis:#A9A3AC;--tia:#BFB9C2}
 .ti .f{stroke-width:1.700}
@@ -449,6 +448,35 @@ html{background:radial-gradient(70% 15% at 50% 100%,rgba(246,214,232,.6) 0%,rgba
 #wk button,#wk button.on,#wk button.on.td{background:none}
 #wk button{color:#ABA6AE}
 #wk button.on,#wk button.on.td{background:#FCE2EE;color:#E2508D;border-radius:16px}
+/* 第 18 版 */
+html.cato{--bg:#FFFFFF}
+html{background:radial-gradient(70% 300px at 100% -40px,#F2ECFF 0%,rgba(242,236,255,0) 100%),linear-gradient(180deg,#FFEBF4 0px,#FFF1F7 140px,rgba(255,246,250,.6) 260px,rgba(255,255,255,0) 380px),#FFFFFF}
+.sn i,.sn.s-am i,.sn.s-pm i,.sn.s-ev i,.sn.s-ad i,.sn.s-dn i,.ad .sn i{background:none;box-shadow:none}
+.tl .row .cb{background:#fff;box-shadow:none}
+#lg2 svg{display:none}
+#lg2 b.dt{font-size:27px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+#wk{display:block !important;position:relative;height:80px;margin:8px 0 14px;padding:0;gap:0;background:none;border-radius:0;overflow:visible}
+#wk svg.thr{position:absolute;left:0;top:0;width:100%;height:40px;overflow:visible}
+#wk svg.thr path{fill:none;stroke:rgba(30,26,29,.22);stroke-width:2.200;stroke-linecap:round;stroke-dasharray:0 6.500}
+#wk button.bead,#wk button.bead.on,#wk button.bead.td,#wk button.bead.on.td{position:absolute;flex:none;width:34px;height:34px;min-width:0;margin:-15px 0 0 -17px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;display:grid;place-items:center;color:rgba(30,26,29,.5);transition:none}
+#wk button.bead::after,#wk button.bead.td::after,#wk button.bead.td:not(.on)::after{content:none;display:none}
+#wk .bead svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#wk .bead .hd{fill:#FFFFFF;stroke:rgba(30,26,29,.16);stroke-width:1.300;stroke-linejoin:round}
+#wk button.bead b{position:relative;margin-top:4px;font-size:13px;font-weight:500;color:rgba(30,26,29,.5);font-variant-numeric:tabular-nums;font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif}
+#wk button.bead.on,#wk button.bead.on.td{width:46px;height:46px;margin:-21px 0 0 -23px}
+#wk .bead.on svg{filter:drop-shadow(0 5px 9px rgba(150,100,130,.18))}
+#wk .bead.on .hd{stroke:rgba(30,26,29,.05)}
+#wk button.bead.on b,#wk button.bead.on.td b{margin-top:6px;font-size:16px;font-weight:700;color:var(--ink)}
+#wk button.bead.td:not(.on) b{color:var(--ink);font-weight:600}
+#wk .bead.dn .hd{fill:#FFCFE4;stroke:#FFCFE4}
+#wk button.bead.dn b,#wk button.bead.dn.on b{color:#FFFFFF;font-weight:700}
+#wk .bead.dn.on svg{filter:drop-shadow(0 5px 10px rgba(255,140,190,.35))}
+#wk i.wl{position:absolute;top:56px;bottom:auto;height:auto;border-radius:0;background:none;width:48px;margin-left:-24px;text-align:center;font-style:normal;font-size:12px;letter-spacing:.03em;color:rgba(30,26,29,.36);font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif}
+#wk i.wl.on{color:var(--ink);font-weight:600}
+.tl .row .tm{height:22px;line-height:22px;padding:0 8px;margin:0 2px 0 0;border-radius:7px;background:#EFEFF2;color:#8E8A93;font-size:12px;font-weight:500}
+.tl .row.next .tm{background:var(--acbg);color:var(--ac);font-weight:600}
+.tl .row.done .tm{opacity:.55}
+.tl .row .tt,.tl .row.next .tt,.row.nt .tt{font-weight:400}
 </style>
 </head>
 <body>
@@ -534,10 +562,10 @@ function nextId(){let r=null;(D.days[TODAY]||[]).forEach(x=>{if(todo(x)&&timed(x
 function row(a,full){const x=a.x,nx=nextId(),isN=nx&&nx.id===x.id,o=[];
  if(x.memo)o.push('<u>'+I.memo+'</u>');if(x.rep)o.push('<u>'+I.rep+'</u>');if(a.d<day&&view==='task')o.push('<b>'+rel(a.d)+'</b>');
  return '<div class="row'+(x.done?' done':'')+(isN?' next':'')+(sel&&sel[x.id]?' pick':'')+'" data-id="'+x.id+'" data-d="'+a.d+'"><i class="cb">'+ST+'</i><span class="tt">'+esc(x.n)+'</span><span class="chips">'+o.join('')+'</span><span class="tm">'+(timed(x)?x.t:full?'全天':'')+'</span><i class="dot"></i></div>'}
-const TI={all:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><path class="f" d="M10 12Q10.800 10 13 10H27Q29.200 10 30 12L33.500 21V27Q33.500 31 29.500 31H10.500Q6.500 31 6.500 27V21Z"/><path class="k" d="M7 21H14Q15 24.500 20 24.500Q25 24.500 26 21H33"/></svg>',
-am:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="tiAmC"><rect x="0" y="0" width="40" height="28"/></clipPath></defs><g transform="translate(0 1.500)"><circle class="a" cx="20" cy="8.500" r="2.300"/><circle class="a" cx="10" cy="12.500" r="2"/><circle class="a" cx="30" cy="12.500" r="2"/><g clip-path="url(#tiAmC)"><circle class="f" cx="20" cy="27" r="9"/></g><rect class="f" x="6" y="25.500" width="28" height="5" rx="2.500"/></g></svg>',
-pm:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(-1 .500)"><circle class="f" cx="16" cy="15" r="8"/><path class="f cl" transform="translate(9 11) scale(.72)" d="M11.500 29.500A6.500 6.500 0 0 1 9.800 16.700A8.620 8.620 0 0 1 27 15.600A7 7 0 0 1 28 29.500Z"/></g></svg>',
-ev:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(0 -1)"><path class="f" d="M29 25.600A12.600 12.600 0 0 1 13.400 10A12.600 12.600 0 1 0 29 25.600Z"/><circle class="a" cx="29.500" cy="9" r="2.300"/><circle class="a" cx="35" cy="17" r="1.600"/></g></svg>',
+const TI={all:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><circle class="a ball" cx="20" cy="7.500" r="3"/><g transform="translate(0 3.500)"><path class="f" d="M10 12Q10.800 10 13 10H27Q29.200 10 30 12L33.500 21V27Q33.500 31 29.500 31H10.500Q6.500 31 6.500 27V21Z"/><path class="k" d="M7 21H14Q15 24.500 20 24.500Q25 24.500 26 21H33"/></g></svg>',
+am:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="tiAmC"><rect x="0" y="0" width="40" height="28"/></clipPath></defs><g transform="translate(0 1.500)"><g class="rays"><circle class="a" cx="20" cy="8.500" r="2.300"/><circle class="a" cx="10" cy="12.500" r="2"/><circle class="a" cx="30" cy="12.500" r="2"/></g><g clip-path="url(#tiAmC)"><g class="sun"><circle class="f" cx="20" cy="27" r="9"/></g></g><rect class="f" x="6" y="25.500" width="28" height="5" rx="2.500"/></g></svg>',
+pm:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(-1 .500)"><g class="sunp"><circle class="f" cx="16" cy="15" r="8"/></g><g class="cl"><path class="f" transform="translate(9 11) scale(.72)" d="M11.500 29.500A6.500 6.500 0 0 1 9.800 16.700A8.620 8.620 0 0 1 27 15.600A7 7 0 0 1 28 29.500Z"/></g></g></svg>',
+ev:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(0 -1)"><g class="moon"><path class="f" d="M29 25.600A12.600 12.600 0 0 1 13.400 10A12.600 12.600 0 1 0 29 25.600Z"/></g><circle class="a st" cx="29.500" cy="9" r="2.300"/><circle class="a st s2" cx="35" cy="17" r="1.600"/></g></svg>',
 dn:'<svg class="ti" viewBox="0 0 40 40" aria-hidden="true"><circle class="f" cx="20" cy="20" r="11.500"/><path class="k" d="M14.800 20.300L18.400 23.800L25.400 16.600"/></svg>'};
 const SEC=[['all','全天',I.inbox],['am','早上',I.sun],['pm','下午','<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.500"/><path d="M10 3v1.500M10 15.500V17M3 10h1.500M15.500 10H17M5 5l1.100 1.100M13.900 13.900L15 15M5 15l1.100 -1.100M13.900 6.100L15 5"/></svg>'],['ev','晚上','<svg viewBox="0 0 20 20"><path d="M15.500 12.300A6.300 6.300 0 0 1 7.700 4.500a6.300 6.300 0 1 0 7.800 7.800z"/></svg>']];
 const secOf=x=>{if(!timed(x))return 'all';const h=+x.t.slice(0,2);return h<12?'am':h<18?'pm':'ev'};
@@ -546,7 +574,10 @@ function dayItems(d){const L=[];let i=0;each((x,dd)=>{if(dd===d||d===TODAY&&dd<T
 const note=a=>'<div class="row nt '+kind(a.x)+(a.x.done?' done':'')+(sel&&sel[a.x.id]?' pick':'')+'" data-id="'+a.x.id+'" data-d="'+a.d+'"><i class="cb">'+ST+'</i><span class="tt">'+esc(a.x.n)+'</span>'+(a.d<day?'<small>'+rel(a.d)+'</small>':'')+'<i class="dot"></i></div>';
 function htmlTask(){const A=dayItems(day),L=A.filter(a=>!a.x.done||fading[a.x.id]),DN=A.filter(a=>a.x.done&&!fading[a.x.id]),ws=day-mon0(day),ad=L.filter(a=>!timed(a.x));
  let h='<div class="hd2"></div><div class="stk">'+DGDEF2+'<div id="wk">';const adH=ad.length?'<div class="ad"><div class="sn s-ad"><i>'+TI.all+'</i><b>全天</b></div><div class="ns">'+ad.map(note).join('')+'</div></div>':'';
- for(let d=ws;d<ws+7;d++)h+='<button data-day="'+d+'" class="'+(d===day?'on ':'')+(d===TODAY?'td':'')+'" aria-label="周'+WK[d-ws]+' '+md(d)+'">'+EM(d-ws+1)+'<span>'+(d===TODAY?'今天':d===TODAY+1?'明天':d===TODAY-1?'昨天':'周'+WK[d-ws])+'</span></button>';
+ {const LB=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],W0=(body.clientWidth||350)-40,allDone=dd=>{const L=(D.days[dd]||[]).filter(todo);return L.length&&L.every(x=>x.done)};
+ h+='<svg class="thr" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-8 8Q50 40 108 8" vector-effect="non-scaling-stroke"/></svg>';
+ for(let d=ws;d<ws+7;d++){const i=d-ws,f=(i+.5)/7,t=(f*100+8)/116,y=8*(1-t)*(1-t)+80*t*(1-t)+8*t*t,an=Math.atan2(64*(1-2*t),1.16*W0)*180/Math.PI;
+  h+='<button data-day="'+d+'" class="bead'+(d===day?' on':'')+(d===TODAY?' td':'')+(allDone(d)?' dn':'')+'" style="left:'+(f*100).toFixed(2)+'%;top:'+y.toFixed(1)+'px;transform:rotate('+an.toFixed(1)+'deg)" aria-label="周'+WK[i]+' '+md(d)+'"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="hd" d="M9 15L10 6.500L16.500 10.500Q20 9.600 23.500 10.500L30 6.500L31 15Q34.500 19 34.500 23.500Q34.500 34 20 34Q5.500 34 5.500 23.500Q5.500 19 9 15Z"/></svg><b>'+d+'</b></button><i class="wl'+(d===day?' on':'')+'" style="left:'+(f*100).toFixed(2)+'%">'+(d===TODAY?'Today':LB[i])+'</i>'}}
  h+='</div></div><div id="secs" style="padding-bottom:'+pad+'px">'+adH;
  if(!A.length)return h+'<div class="empty">这一天还没有安排</div></div>';
  if(!L.length)h+='<div class="empty">这一天的事都做完了</div>';
@@ -566,7 +597,7 @@ function htmlCal(){let h='';for(let d=TODAY;d<=shown;d++){const it=[];(D.days[d]
  if(shown<30)h+='<div class="day"><div class="dh"><b>'+md(shown+1)+' – '+md(30)+'</b><em>···</em></div></div><div class="day"><div class="dh"><b>十二月</b><i>2026</i><em>···</em></div></div><button class="later" data-later="1">显示后续日子</button>';
  return h}
 const body=$('#body');
-function draw(){document.documentElement.style.setProperty('--rh',dense?'46px':'54px');$('#app').classList.toggle('cal',view==='cal');$('#ttl').textContent=view==='cal'?'日历':day===TODAY?'今天':day===TODAY+1?'明天':day===TODAY-1?'昨天':wk(day);$('#sub').textContent=view==='cal'?'':md(day);body.innerHTML=view==='task'?htmlTask():htmlCal();last=sig();shSet()}
+function draw(){{const L2=$('#lg2');if(L2){let b=L2.querySelector('b.dt');if(!b){b=document.createElement('b');b.className='dt';L2.appendChild(b)}b.textContent=md(day)}}document.documentElement.style.setProperty('--rh',dense?'46px':'54px');$('#app').classList.toggle('cal',view==='cal');$('#ttl').textContent=view==='cal'?'日历':day===TODAY?'今天':day===TODAY+1?'明天':day===TODAY-1?'昨天':wk(day);$('#sub').textContent=view==='cal'?'':md(day);body.innerHTML=view==='task'?htmlTask():htmlCal();last=sig();shSet()}
 function swap(fn){body.classList.add('out');setTimeout(()=>{fn();draw();body.scrollTop=0;anchor();$('#mini').classList.remove('on');body.classList.remove('out')},170)}
 const sig=()=>{let s='';each((x,d)=>{s+=x.id+(x.done?1:0)+x.t+x.n+d+'|'});return s};let last='';
 let tT=0;function toast(a,b){const t=$('#toast');t.innerHTML=esc(a)+(b?'<small>'+esc(b)+'</small>':'');t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2200)}

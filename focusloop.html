@@ -11,7 +11,7 @@
 html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden;touch-action:none}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #frame{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden;background:#000}
-@media (max-aspect-ratio:9/16){#frame{width:100%;height:auto;aspect-ratio:9/16}}
+@media (max-aspect-ratio:9/16){#frame{width:100%;height:100%;aspect-ratio:auto}} /* 手机竖屏：铺满全屏，左右略裁 */
 .layer{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
 .layer.on{opacity:1}
 .layer video,.layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -54,6 +54,7 @@ const S = [
   {k:'f_snow', name:'雪夜', tag:'木屋里 · 风雪和炉火', audio:'snow', pad:false}
 ];
 const B = 'assets/focusloop/';
+if (/[?&]h3\b/.test(location.search)) { S[0].k = 'f_sea_h3'; S[0].tag += ' · H3 首尾帧对比版'; }  // ?h3：海边换成 H3-Highspeed 真首尾帧那一版，对比用
 const layers = document.getElementById('layers'), dots = document.getElementById('dots');
 let cur = -1, playing = true, musicOn = false, ctx = null, master = null, amb = null, padSrc = null, padGain = null, padBuf = null;
 const bufs = {};

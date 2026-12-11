@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>笔记本</title>
+<style>
+/* 笔记本（第 1 版）：照 Craft「所有文档」——进来是一个笔记列表（按今天 / 昨天 / 最近 7 天分组），点一篇放大打开；
+   打开后有两种看法可以切换：铺满整页（像 Craft 图二），或者一张白卡片浮在藕粉色底上（像 Craft 图三，原来的蓝换成藕粉）。 */
+:root{--bg:#F7F7F6;--ink:#1D1B1C;--sub:#9B9799;--faint:#C9C5C7;--line:#E6E3E2;--ac:#D9819F;--acbg:#FBE7EE}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 列表 */
+#list{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:60px 22px 160px;-webkit-mask-image:linear-gradient(#000 calc(100% - 170px),transparent calc(100% - 96px));mask-image:linear-gradient(#000 calc(100% - 170px),transparent calc(100% - 96px))}
+.top{display:flex;justify-content:flex-end;gap:10px;height:44px}
+.gb{height:44px;border-radius:22px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.06);display:grid;place-items:center;font-size:17px;font-weight:600;padding:0 18px}
+.gb.c{width:44px;padding:0}.gb svg{width:22px;height:22px}
+h1{margin:26px 2px 18px;font-size:30px;font-weight:700;letter-spacing:.02em}
+.sr{display:flex;align-items:center;gap:10px;height:44px;border-radius:22px;background:#ECEBEA;padding:0 16px;color:var(--sub);font-size:17px}
+.sr svg{width:20px;height:20px;color:#7C787A}
+.sr span{flex:1}.sr em{font-style:normal;font-size:15px;color:#B0ACAE;display:flex;align-items:center;gap:3px}.sr em svg{width:13px;height:13px;color:#B0ACAE}
+.gh{margin:30px 2px 8px;font-size:15px;color:var(--sub)}
+.nt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:12px 0}
+.nt+.nt .tx{border-top:1px solid var(--line)}
+.nt+.nt{padding-top:0}.nt+.nt .tx{padding-top:12px}
+.th{flex:none;width:34px;height:41px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.06);padding:5px 4px;overflow:hidden}
+.th b{display:block;font-size:4px;line-height:5px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden}
+.th i{display:block;height:1.6px;margin:2.2px 0;border-radius:1px;background:#D9D6D7}
+.th i:nth-child(3n){width:70%}.th i.k{background:var(--ac);opacity:.6;width:55%}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:14.500px;color:var(--sub);white-space:nowrap;overflow:hidden}
+.tx small svg{flex:none;width:15px;height:15px;color:#ABA7A9}
+.tx small span{overflow:hidden;text-overflow:ellipsis}
+/* 打开一篇 */
+#rd{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0}
+#rd.on{pointer-events:auto;opacity:1}
+#rd .bgc{position:absolute;inset:0;background:var(--bg);transition:background .35s}
+#rd.card .bgc{background:radial-gradient(120% 60% at 0% 0%,#F2C9D7 0%,rgba(242,201,215,0) 70%),radial-gradient(120% 70% at 100% 100%,#E9C3D6 0%,rgba(233,195,214,0) 70%),linear-gradient(170deg,#EFCAD8 0%,#F6E2EA 50%,#EBCBD9 100%)}
+#pg{position:absolute;left:0;right:0;top:0;bottom:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;transform-origin:50% 30%;transition:left .35s cubic-bezier(.3,1,.4,1),right .35s cubic-bezier(.3,1,.4,1),top .35s cubic-bezier(.3,1,.4,1),bottom .35s cubic-bezier(.3,1,.4,1),border-radius .35s,box-shadow .35s,background .35s}
+#rd.card #pg{left:14px;right:14px;top:0;bottom:150px;border-radius:0 0 28px 28px;background:#FDFCFB;box-shadow:0 10px 40px rgba(150,80,110,.16),0 0 0 1px rgba(255,255,255,.6)}
+#art{padding:120px 22px 200px;font-size:18px;line-height:1.75;-webkit-user-select:text;user-select:text}
+#rd.card #art{padding:120px 26px 60px}
+#art h2{margin:0 0 6px;font-size:26px;line-height:1.35;font-weight:700}
+#art .meta{font-size:14px;color:var(--sub);margin-bottom:22px}
+#art p{margin:0 0 20px}
+.rh{position:absolute;left:0;right:0;top:0;height:118px;padding:50px 16px 0;display:flex;align-items:flex-start;gap:12px;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(247,247,246,.96) 55%,rgba(247,247,246,0));transition:background .35s}
+#rd.card .rh{background:linear-gradient(180deg,rgba(240,206,219,.9) 50%,rgba(240,206,219,0))}
+.rh>*{pointer-events:auto}
+.rh .gb{flex:none}
+.rt{flex:1;min-width:0;padding-top:4px}
+.rt b{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt small{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--sub)}.rt small svg{width:13px;height:13px}
+.pill{display:flex;height:44px;border-radius:22px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.pill button{width:48px;display:grid;place-items:center}.pill svg{width:22px;height:22px}
+.pill button.on{color:var(--ac)}
+#tip{position:absolute;left:50%;bottom:140px;transform:translate(-50%,8px);padding:8px 16px;border-radius:18px;background:rgba(29,27,28,.82);color:#fff;font-size:13px;opacity:0;transition:opacity .25s,transform .3s;z-index:9;pointer-events:none;white-space:nowrap}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="list">
+  <div class="top"><button class="gb" id="pick">选择</button><button class="gb c" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="18" cy="12" r="1.300" fill="currentColor"/></svg></button></div>
+  <h1>笔记本</h1>
+  <div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg><span>搜索</span><em>关键词<svg viewBox="0 0 12 12"><path d="M3 4.500l3 3 3-3"/></svg></em></div>
+  <div id="notes"></div>
+</div>
+<div id="rd" aria-hidden="true">
+  <div class="bgc"></div>
+  <div id="pg"><div id="art"></div></div>
+  <div class="rh">
+    <button class="gb c" id="back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button>
+    <div class="rt"><b id="rtt"></b><small><svg viewBox="0 0 16 16"><path d="M2 4.500a1 1 0 0 1 1-1h3l1.500 1.500H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg><span id="rtf"></span></small></div>
+    <div class="pill"><button id="mode" aria-label="切换成卡片 / 整页"><svg viewBox="0 0 24 24"><rect x="5" y="3.500" width="14" height="17" rx="3"/><path d="M8.500 8h7M8.500 11.500h7M8.500 15h4"/></svg></button><button aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="18" cy="12" r="1.300" fill="currentColor"/></svg></button></div>
+  </div>
+</div>
+<div id="tip"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const FD='<svg viewBox="0 0 16 16"><path d="M2 4.500a1 1 0 0 1 1-1h3l1.500 1.500H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>';
+const N=[
+ {g:'今天',t:'读书笔记｜消费主义和新穷人',f:'未分类',m:'12月12日',p:[
+  '书里有一个说法让我停下来想了很久：好的商业模式，往往不是靠某一个特别厉害的人撑起来的，而是把每个环节都做成可以替换、可以复制的标准。',
+  '比如连锁咖啡店，新来的兼职第一天就能上手，因为流程已经被拆得足够细。店不需要花半年去培养一个人，人也随时可以换。这样的模式，天然适合放大。',
+  '反过来想，对一个人来说，真正值钱的是什么？是能把自己做成的事情，沉淀成别人也能照着做的方法。以前是写成流程文档，现在可能是做成一个 AI 工作流。',
+  '一个人做好一件事，影响的是自己；把它变成工具，影响的就是一群人。',
+  '记一个提醒给自己：做完一件事，多花十分钟想想，能不能把它留下来。']},
+ {g:'昨天',t:'小屋改版想法',f:'CATO · 设计',m:'12月11日',p:[
+  '画面是内容，界面是相框。界面不从画面里取颜色，不抢画面。',
+  '日程页要干净、整洁、清晰，元素越少越好。粉色只表示「现在」。',
+  '下一步：笔记本页照 Craft 的列表来做，点开放大，可以切成卡片看。']},
+ {g:'昨天',t:'12月11日 周五',f:'日记',m:'12月11日',p:['出去看电影。回来路上买了热可可，咪在窗边等我。']},
+ {g:'最近 7 天',t:'猫猫用品清单 🐾',f:'生活',m:'12月8日',p:['猫粮快吃完了，下周一前补货。','逗猫棒换一根新的，旧的羽毛掉光了。','猫砂选无尘款。']},
+ {g:'最近 7 天',t:'周末想去的地方',f:'生活',m:'12月6日',p:['湖边那家书店，下午人少。','新开的花市，周日早上去。']}
+];
+let html='',last='';
+N.forEach((n,i)=>{if(n.g!==last){html+='<div class="gh">'+n.g+'</div>';last=n.g}
+ html+='<button class="nt" data-i="'+i+'"><span class="th"><b>'+n.t+'</b><i></i><i></i><i></i><i class="k"></i><i></i><i></i></span><span class="tx"><b>'+n.t+'</b><small>'+FD+'<span>'+n.f+' · '+n.p[0]+'</span></small></span></button>'});
+$('#notes').innerHTML=html;
+const rd=$('#rd'),pg=$('#pg');let card=false,tT=0;
+const tip=t=>{const e=$('#tip');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),1500)};
+function open(i,from){const n=N[i];$('#rtt').textContent=n.t;$('#rtf').textContent=n.f;
+ $('#art').innerHTML='<h2>'+n.t+'</h2><div class="meta">'+n.m+'</div>'+n.p.map(x=>'<p>'+x+'</p>').join('');pg.scrollTop=0;
+ // 从点的那一行放大出来
+ const r=from.getBoundingClientRect(),H=innerHeight;rd.style.transition='none';rd.style.opacity='0';pg.style.transition='none';
+ pg.style.transformOrigin='50% '+Math.round(r.top+r.height/2)+'px';pg.style.transform='scale(.86)';rd.classList.add('on');rd.setAttribute('aria-hidden','false');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{rd.style.transition='opacity .25s';pg.style.transition='';pg.style.transform='';rd.style.opacity='1'}))}
+function close(){rd.style.transition='opacity .22s';rd.style.opacity='0';pg.style.transition='transform .22s';pg.style.transform='scale(.92)';setTimeout(()=>{rd.classList.remove('on');rd.setAttribute('aria-hidden','true');pg.style.transform='';pg.style.transition=''},230)}
+document.addEventListener('click',e=>{const t=e.target;
+ const nt=t.closest('.nt');if(nt)return open(+nt.dataset.i,nt);
+ if(t.closest('#back'))return close();
+ if(t.closest('#mode')){card=!card;rd.classList.toggle('card',card);$('#mode').classList.toggle('on',card);return tip(card?'卡片看':'整页看')}
+ if(t.closest('#pick'))return tip('选择下一步做')});
+// 从左边缘往右滑也能返回
+let sx=null;document.addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=rd.classList.contains('on')&&x<30?x:null},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;if(e.changedTouches[0].clientX-sx>70)close();sx=null},{passive:true});
+window.addEventListener('message',e=>{const d=e&&e.data;if(d&&d.cab==='show'&&rd.classList.contains('on'))close()});
+}
+</script>
+</body>
+</html>

@@ -45,6 +45,11 @@ body{margin:0}
 @keyframes h2GateBr{from{box-shadow:0 0 0 0 rgba(224,96,154,0)}to{box-shadow:0 0 0 7px rgba(224,96,154,.13)}}
 .h2-load.gone{opacity:0;visibility:hidden;pointer-events:none}
 .h2-load:not(.h2-gate){display:none !important}
+/* V13：第三格是笔记本 */
+.pg-focus{background:#F7F7F6 !important}
+.pg-focus>*:not(.nb-frame){display:none !important}
+.nb-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#F7F7F6}
+.p-focus .h2-nav,.p-focus.f-quiet .h2-nav,.p-focus.f-paused .h2-nav,.p-focus.f-done .h2-nav{opacity:1 !important;transform:none !important;pointer-events:auto !important}
 /* 第 12 版：进门页 = 小屋第一帧 + 白色转圈，下完自动进 */
 .h2-gate{padding:0;background:transparent;cursor:default}
 .h2-gate::after{content:"";position:absolute;inset:0;background:rgba(18,14,22,.3)}
@@ -488,6 +493,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 </div>
 
 <div class="{{pgFocus}}">
+<iframe class="nb-frame" src="CabNotes.dc.html" title="笔记本"></iframe>
 <div class="fc-vwrap"><sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><video ref="{{refFVid}}" class="fc-vid" muted="" playsinline="" loop="" aria-label="夜里的窗边，窗帘在动"></video></sc-if></div>
 <div class="fc-shade"></div>
 <button type="button" class="fc-hit" onPointerDown="{{fDown}}" onPointerUp="{{fUp}}" onPointerLeave="{{fLeave}}" onPointerCancel="{{fLeave}}" onContextMenu="{{noMenu}}" aria-label="专注中：轻点一下显示导航栏，长按暂停"></button>
@@ -514,7 +520,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 <div class="h2-nav" ref="{{refNav}}">
 <button type="button" class="h2-ni {{homeCls}}" onClick="{{tabHome}}" aria-label="猫猫小屋"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb0" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#F5F2F4"></stop><stop offset="1" stop-color="#B0AAB2"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".7"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".7"></ellipse></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb1" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".95"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".95"></ellipse></g></g></svg></button>
 <button type="button" class="h2-ni {{bookCls}}" onClick="{{tabBook}}" aria-label="{{bookAria}}"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="pk"><g class="pg-b"><g class="lp-pb"><rect x="6.5" y="8" width="17" height="22" rx="3.5" fill="#B0A9AF" stroke="#A6A0A8" stroke-width=".7"></rect></g></g><g class="pg-m"><g class="lp-pm"><rect x="15.5" y="6.5" width="17" height="22" rx="3.5" fill="#C6C0C6" stroke="#A6A0A8" stroke-width=".7"></rect></g></g><g class="lp-pf"><rect x="11.5" y="10" width="17" height="22" rx="3.5" fill="url(#h2g0)" stroke="#A6A0A8" stroke-width=".9"></rect><path d="M15.5 17h9M15.5 21.5h9M15.5 26h5" stroke="#9B959E" stroke-width="1.7" stroke-linecap="round" fill="none"></path></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1p" cx=".36" cy=".3" r=".95"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="pk"><g class="pg-b"><g class="lp-pb"><rect x="6.5" y="8" width="17" height="22" rx="3.5" fill="#CFE0E4" stroke="#BFD3DA" stroke-width=".7"></rect></g></g><g class="pg-m"><g class="lp-pm"><rect x="15.5" y="6.5" width="17" height="22" rx="3.5" fill="#EBDCE3" stroke="#BFD3DA" stroke-width=".7"></rect></g></g><g class="lp-pf"><rect x="11.5" y="10" width="17" height="22" rx="3.5" fill="url(#h2g1p)" stroke="#BFD3DA" stroke-width=".9"></rect><path d="M15.5 17h9M15.5 21.5h9M15.5 26h5" stroke="#A9C2CB" stroke-width="1.7" stroke-linecap="round" fill="none"></path></g></g></svg><sc-if value="{{hasBadge}}" hint-placeholder-val="{{ false }}"><b class="{{bdgCls}}">{{badge}}</b></sc-if></button>
-<button type="button" class="h2-ni {{focusCls}}" onClick="{{tabFocus}}" aria-label="小咪专注"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0c" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g0c)" stroke="#A6A0A8" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".55"></ellipse></g></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1c" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g1c)" stroke="#BFD3DA" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".95"></ellipse></g></g></g></svg></button>
+<button type="button" class="h2-ni {{focusCls}}" onClick="{{tabFocus}}" aria-label="笔记本"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0c" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g0c)" stroke="#A6A0A8" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".55"></ellipse></g></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1c" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g1c)" stroke="#BFD3DA" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".95"></ellipse></g></g></g></svg></button>
 </div>
 
 <button type="button" class="h2-send" ref="{{refSend}}" onPointerDown="{{down}}" onPointerUp="{{up}}" onPointerLeave="{{leave}}" onPointerCancel="{{leave}}" onContextMenu="{{noMenu}}" onClick="{{keyTap}}" aria-label="跟咪说话：点一下打开对话，按住不放直接说">
@@ -967,7 +973,7 @@ class Component extends DCLogic {
     el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
     el.preload = 'auto'
     el.addEventListener('playing', () => { if (!this._dip) el.style.opacity = '1' })
-    const go = () => { el.src = './assets/focus-loop.mp4'; this.after() }
+    const go = () => { this.after() }
     if (this._vready || this.isStill()) go(); else (this._postReady = this._postReady || []).push(go)
   }
 
@@ -1036,7 +1042,7 @@ class Component extends DCLogic {
     window.__cab = this._cab
     if (!el || el._ready) return
     el._ready = true
-    el.src = 'CabCraftA2.dc.html'
+    el.src = 'CabCraftA3.dc.html'
   }
   tellBook(kind) { try { if (this._book && this._book.contentWindow) this._book.contentWindow.postMessage({ cab: kind }, '*') } catch (e) {} }
 

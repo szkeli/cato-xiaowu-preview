@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>咪的本子 · 任务</title>
 <style>
-/* 日程页（Craft 版，第 12 版：固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
+/* 日程页（Craft 版，第 13 版：冷白底 + 四角淡紫粉光、左上角 CATOdo 字标、选中只留浅底和淡紫字；固定淡紫粉光、选中和导航统一、1–7 立体数字、整页一起滚；底部渐隐上移；颜色跟小屋走，默认雾粉暖白（?tone=blue 是原来的蓝）；全天从最左边排；黑灰为主、只有一种蓝；留白放宽；滚动渐隐；全天单独一段、时间轴从早上开始）：交互和样子照 Craft 的「任务」「日历」两页做，内容是我们自己的事。
    单独打开能看；嵌在小屋里时和小屋用同一份数据（parent.__cab），底部三个按钮和发消息按钮是小屋的，这里不画。
    ?tone=cato 把蓝色换成小屋的雾粉，用来比较和首页贴不贴。 */
 :root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#8e8e93;--faint:#c4c4c9;--line:#e6e6ea;--pill:#ebebef;--ac:#2f7cf6;--acbg:#e2edfd;--card:#fff}
@@ -346,12 +346,25 @@ html.cato body,html body{background:transparent}
 #wk button svg.dg{flex:none;width:30px;height:30px;filter:drop-shadow(0 1px .6px rgba(84,80,96,.26))}
 #wk button span{max-width:0;opacity:0;white-space:nowrap;font-size:13.500px;font-weight:600;color:var(--ink);transition:max-width .34s cubic-bezier(.3,1,.3,1),opacity .2s}
 #wk button.on span{max-width:96px;opacity:1;padding-right:6px}
+html.cato{--bg:#FBFAFD;--ac:#9877A6;--acbg:#F1EAF5}
+html{background:radial-gradient(60% 30% at 0% 0%,rgba(230,226,250,.95) 0%,rgba(230,226,250,0) 72%),radial-gradient(62% 30% at 100% 0%,rgba(247,222,239,.95) 0%,rgba(247,222,239,0) 72%),radial-gradient(64% 26% at 0% 100%,rgba(247,222,239,.85) 0%,rgba(247,222,239,0) 72%),radial-gradient(58% 24% at 100% 100%,rgba(230,226,250,.8) 0%,rgba(230,226,250,0) 72%),#FBFAFD}
+#lg2{display:flex;align-items:center;height:36px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lg2 svg{display:block;height:26px;width:auto;filter:drop-shadow(0 1px .6px rgba(84,80,96,.26))}
+#app.cal #lg2{display:none}
+#wk{gap:4px}
+#wk button{flex:0 1 34px;min-width:34px;padding:0 2px}
+#wk button.on,#wk button.on.td{flex-grow:1;background:#F1EAF5;box-shadow:none;padding:0}
+#wk button.on svg.dg{display:none}
+#wk button span{font-size:13.500px;font-weight:500;color:#8C6B9B;line-height:42px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#wk button.on span{max-width:130px;padding:0 10px}
+#wk button span b,#wk button.on span b,#wk button.on.td span b{font-weight:600;margin-right:5px;color:inherit;font-size:inherit}
+#body,#body.scr{-webkit-mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 140px,#000 calc(100% - 210px),transparent calc(100% - 100px));mask-image:linear-gradient(rgba(0,0,0,var(--fa)) 96px,#000 140px,#000 calc(100% - 210px),transparent calc(100% - 100px))}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="bar">
-    <button class="ib" id="back" aria-label="回到按天看"><svg viewBox="0 0 20 20"><path d="M12.500 4l-6 6 6 6" stroke-width="1.800"/></svg></button><div id="tw"><h1 id="ttl"></h1><span id="sub"></span></div><div id="seg"><button data-v="task" class="on" aria-label="任务"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="4"/><path d="M6.800 10.200l2.300 2.300 4.300 -4.800"/></svg></button><button data-v="cal" aria-label="日历"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="3"/><path d="M3 8h14M7 2.500v3M13 2.500v3"/></svg></button></div>
+    <button class="ib" id="back" aria-label="回到按天看"><svg viewBox="0 0 20 20"><path d="M12.500 4l-6 6 6 6" stroke-width="1.800"/></svg></button><span id="lg2" role="button" aria-label="CATOdo，回到今天"><svg viewBox="-3.5 2 146 32" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="lgP" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="32"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#F7DCEB"/><stop offset="1" stop-color="#E5A6CB"/></linearGradient><linearGradient id="lgS" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="32"><stop offset="0" stop-color="#F6F3F5"/><stop offset="1" stop-color="#ADA7AE"/></linearGradient></defs><path d="M20.2 10.6A11 11 0 1 0 20.2 25.4 M26.5 30L35.5 7L44.5 30M29.8 22.5H41.2 M48.5 7.5H66.5M57.5 7.5V30 M81.5 6.8A11.2 11.2 0 1 1 81.49 6.8" stroke="#C47BA7" stroke-width="6.400"/><path d="M20.2 10.6A11 11 0 1 0 20.2 25.4 M26.5 30L35.5 7L44.5 30M29.8 22.5H41.2 M48.5 7.5H66.5M57.5 7.5V30 M81.5 6.8A11.2 11.2 0 1 1 81.49 6.8" stroke="url(#lgP)" stroke-width="4.800"/><path d="M20.2 10.6A11 11 0 1 0 20.2 25.4 M26.5 30L35.5 7L44.5 30M29.8 22.5H41.2 M48.5 7.5H66.5M57.5 7.5V30 M81.5 6.8A11.2 11.2 0 1 1 81.49 6.8" stroke="#fff" stroke-width="1.300" opacity=".9" transform="translate(-.6 -.7)"/><path d="M118 6.5V30M118 22.5A7.4 7.4 0 1 1 118 22.49 M131.5 15.1A7.4 7.4 0 1 1 131.49 15.1" stroke="#9B959E" stroke-width="6.400"/><path d="M118 6.5V30M118 22.5A7.4 7.4 0 1 1 118 22.49 M131.5 15.1A7.4 7.4 0 1 1 131.49 15.1" stroke="url(#lgS)" stroke-width="4.800"/><path d="M118 6.5V30M118 22.5A7.4 7.4 0 1 1 118 22.49 M131.5 15.1A7.4 7.4 0 1 1 131.49 15.1" stroke="#fff" stroke-width="1.300" opacity=".7" transform="translate(-.6 -.7)"/></svg></span><div id="tw"><h1 id="ttl"></h1><span id="sub"></span></div><div id="seg"><button data-v="task" class="on" aria-label="任务"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="4"/><path d="M6.800 10.200l2.300 2.300 4.300 -4.800"/></svg></button><button data-v="cal" aria-label="日历"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="3"/><path d="M3 8h14M7 2.500v3M13 2.500v3"/></svg></button></div>
     <div id="mini">日历</div><span class="sp"></span>
     <button class="ib" id="more" aria-label="更多"><svg viewBox="0 0 20 20"><circle cx="4.500" cy="10" r="1.100" fill="currentColor"/><circle cx="10" cy="10" r="1.100" fill="currentColor"/><circle cx="15.500" cy="10" r="1.100" fill="currentColor"/></svg></button>
     <button class="ib" id="add" aria-label="新建"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke-width="1.800"/></svg></button>
@@ -433,8 +446,8 @@ const KIND=[['k0','每天的'],['k1','要做的'],['k2','约好的']];
 function dayItems(d){const L=[];let i=0;each((x,dd)=>{if(dd===d||d===TODAY&&dd<TODAY&&!timed(x)&&!x.done)L.push({x,d:dd,i:i++})});return L.sort(ord)}
 const note=a=>'<div class="row nt '+kind(a.x)+(a.x.done?' done':'')+(sel&&sel[a.x.id]?' pick':'')+'" data-id="'+a.x.id+'" data-d="'+a.d+'"><i class="cb">'+ST+'</i><span class="tt">'+esc(a.x.n)+'</span>'+(a.d<day?'<small>'+rel(a.d)+'</small>':'')+'<i class="dot"></i></div>';
 function htmlTask(){const A=dayItems(day),L=A.filter(a=>!a.x.done||fading[a.x.id]),DN=A.filter(a=>a.x.done&&!fading[a.x.id]),ws=day-mon0(day),ad=L.filter(a=>!timed(a.x));
- let h='<div class="hd2"><h1>'+ttl()+'</h1></div><div class="stk">'+DGDEF+'<div id="wk">';const adH=ad.length?'<div class="ad"><div class="sn s-ad"><b>全天</b><i></i></div><div class="ns">'+ad.map(note).join('')+'</div></div>':'';
- for(let d=ws;d<ws+7;d++)h+='<button data-day="'+d+'" class="'+(d===day?'on ':'')+(d===TODAY?'td':'')+'" aria-label="周'+WK[d-ws]+' '+md(d)+'">'+DG(d-ws+1,d===day||d===TODAY)+'<span>'+md(d)+'</span></button>';
+ let h='<div class="hd2"></div><div class="stk">'+DGDEF+'<div id="wk">';const adH=ad.length?'<div class="ad"><div class="sn s-ad"><b>全天</b><i></i></div><div class="ns">'+ad.map(note).join('')+'</div></div>':'';
+ for(let d=ws;d<ws+7;d++)h+='<button data-day="'+d+'" class="'+(d===day?'on ':'')+(d===TODAY?'td':'')+'" aria-label="周'+WK[d-ws]+' '+md(d)+'">'+DG(d-ws+1,d===TODAY)+'<span><b>'+(d===TODAY?'今天':d===TODAY+1?'明天':d===TODAY-1?'昨天':'周'+WK[d-ws])+'</b>'+md(d)+'</span></button>';
  h+='</div></div><div id="secs" style="padding-bottom:'+pad+'px">'+adH;
  if(!A.length)return h+'<div class="empty">这一天还没有安排</div></div>';
  if(!L.length)h+='<div class="empty">这一天的事都做完了</div>';
@@ -446,7 +459,7 @@ function htmlTask(){const A=dayItems(day),L=A.filter(a=>!a.x.done||fading[a.x.id
 // 进到今天：把「接下来这一件」滚到最上面（它是所在那一段的头一件时，连段名一起露出来）；下面不够长就垫高
 function anchor(){if(view!=='task')return;pad=0;const sc=body.querySelector('#secs');if(sc)sc.style.paddingBottom='0px';body.scrollTop=0;if(day!==TODAY||!sc)return;
  const n=body.querySelector('.tl .row.next');if(!n)return;const R=[...body.querySelectorAll('.tl .row')];if(!R.slice(0,R.indexOf(n)).some(r=>!r.classList.contains('done'))){shSet();return}const p=n.previousElementSibling,el=p&&p.classList.contains('sn')?p:n,st=body.querySelector('.stk');
- const top=Math.round(el.getBoundingClientRect().top-body.getBoundingClientRect().top-110-(el===n?6:0));if(top<=0)return;
+ const top=Math.round(el.getBoundingClientRect().top-body.getBoundingClientRect().top-138-(el===n?6:0));if(top<=0)return;
  pad=Math.max(0,top+body.clientHeight-body.scrollHeight);sc.style.paddingBottom=pad+'px';body.scrollTop=top;shSet()}
 function htmlCal(){let h='';for(let d=TODAY;d<=shown;d++){const it=[];(D.days[d]||[]).forEach((x,i)=>{if(todo(x)&&vis(x))it.push({x,d,i})});it.sort(ord);
   h+='<div class="day'+(d===TODAY?' big':'')+'"><div class="dh"><b>'+md(d)+'</b>'+(d===TODAY?'<i class="td">今天</i>':d===TODAY+1?'<i>明天</i>':'')+'<i>'+wk(d)+'</i><em>···</em></div>'+(it.length?'<div class="tl">'+it.map(a=>row(a,1)).join('')+'</div>':'<div class="none"></div>')+'</div>'}
@@ -533,7 +546,7 @@ body.addEventListener('click',e=>{if(Date.now()-(body._skip||0)<350)return;const
  openCard(id)});
 body.addEventListener('scroll',()=>{shSet();if(view==='cal')$('#mini').classList.toggle('on',body.scrollTop>24)});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===view)return;if(sel)endSel();$('#seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));swap(()=>{view=b.dataset.v})});
-$('#add').addEventListener('click',()=>openCard(null));$('#back').addEventListener('click',()=>swap(()=>{view='task'}));$('#tw').addEventListener('click',()=>{if(view==='task'&&day!==TODAY){day=TODAY;draw();anchor()}});
+$('#add').addEventListener('click',()=>openCard(null));$('#lg2').addEventListener('click',()=>{if(view==='task'&&day!==TODAY){day=TODAY;draw();anchor()}});$('#back').addEventListener('click',()=>swap(()=>{view='task'}));$('#tw').addEventListener('click',()=>{if(view==='task'&&day!==TODAY){day=TODAY;draw();anchor()}});
 // 日期那一行左右滑：换一周（只有上周和这一周有内容）
 let wx=null;body.addEventListener('pointerdown',e=>{wx=e.target.closest('#wk')?e.clientX:null});body.addEventListener('pointerup',e=>{if(wx==null)return;const dx=e.clientX-wx;wx=null;if(Math.abs(dx)<40)return;const nd=day+(dx>0?-7:7);if(nd<16||nd>29)return;body._skip=Date.now();day=nd;draw();anchor()});$('#more').addEventListener('click',openMenu);
 $('#ok').addEventListener('click',()=>{endSel();draw()});

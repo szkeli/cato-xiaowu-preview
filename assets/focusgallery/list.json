@@ -42,6 +42,12 @@
   "thumb": "s11_tent_t.jpg"
  },
  {
+  "k": "s27_firstsnow",
+  "zh": "公寓窗·初雪的街·夜",
+  "img": "s27_firstsnow.jpg",
+  "thumb": "s27_firstsnow_t.jpg"
+ },
+ {
   "k": "s03_train",
   "zh": "火车窗边·黄昏",
   "img": "s03_train.jpg",
@@ -72,6 +78,12 @@
   "thumb": "s04_ferry_t.jpg"
  },
  {
+  "k": "s28_hammock",
+  "zh": "吊床·草地午后",
+  "img": "s28_hammock.jpg",
+  "thumb": "s28_hammock_t.jpg"
+ },
+ {
   "k": "s24_terraces",
   "zh": "梯田·清晨的廊台",
   "img": "s24_terraces.jpg",
@@ -90,6 +102,12 @@
   "thumb": "s21_desert_t.jpg"
  },
  {
+  "k": "s25_sailboat",
+  "zh": "帆船舱·港口黄昏",
+  "img": "s25_sailboat.jpg",
+  "thumb": "s25_sailboat_t.jpg"
+ },
+ {
   "k": "s19_bamboo",
   "zh": "竹林小径长椅·午后",
   "img": "s19_bamboo.jpg",
@@ -100,6 +118,12 @@
   "zh": "灯塔下长椅·蓝调",
   "img": "s06_lighthouse.jpg",
   "thumb": "s06_lighthouse_t.jpg"
+ },
+ {
+  "k": "s29_houseboat",
+  "zh": "运河船屋·早晨",
+  "img": "s29_houseboat.jpg",
+  "thumb": "s29_houseboat_t.jpg"
  },
  {
   "k": "s13_car",
@@ -114,10 +138,22 @@
   "thumb": "s26_ferris_t.jpg"
  },
  {
+  "k": "s15_hut",
+  "zh": "山屋窗·云海日出",
+  "img": "s15_hut.jpg",
+  "thumb": "s15_hut_t.jpg"
+ },
+ {
   "k": "s09_picnic",
   "zh": "山坡野餐·日落",
   "img": "s09_picnic.jpg",
   "thumb": "s09_picnic_t.jpg"
+ },
+ {
+  "k": "s30_cafe",
+  "zh": "街角咖啡馆窗边·雨夜",
+  "img": "s30_cafe.jpg",
+  "thumb": "s30_cafe_t.jpg"
  },
  {
   "k": "s08_sleeper",

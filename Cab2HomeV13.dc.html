@@ -1038,7 +1038,7 @@ class Component extends DCLogic {
     window.__cab = this._cab
     if (!el || el._ready) return
     el._ready = true
-    el.src = 'CabPlan4.dc.html'
+    el.src = 'CabPlan5.dc.html'
   }
   tellBook(kind) { try { if (this._book && this._book.contentWindow) this._book.contentWindow.postMessage({ cab: kind }, '*') } catch (e) {} }
 
@@ -1712,16 +1712,18 @@ html.nv-off .h2-nav{opacity:0 !important;transform:translateY(10px) scale(.96) !
     setTimeout(function(){chip.classList.remove('on')},1800)
   }
   window.addEventListener('message',function(e){
-    var d=e&&e.data;if(!d||!d.cab)return
+    var d=e&&e.data;if(!d)return
+    // 专注页结束一段「从日程开始的专注」：记进日历（演示里固定从 09:30 开始）
+    if(d.focus==='rec'){try{var C=window.__cab,D=C&&C.D();if(D){(D.focus=D.focus||[]).push({d:23,st:9*60+30,mins:d.mins||1,n:String(d.n||'')});C.bump&&C.bump()}}catch(er){}return}
+    if(!d.cab)return
     if(d.cab==='navHide')document.documentElement.classList.toggle('nv-off',!!d.on)
     if(d.cab==='focusGo'){
       document.documentElement.classList.remove('nv-off')
-      try{window.__cab&&window.__cab.go('home')}catch(e){}
-      if(!chip){chip=document.createElement('div');chip.id='fz-chip';chip.onclick=stop;document.body.appendChild(chip)}
-      clearInterval(timer);cur={n:d.n};t0=Date.now()
-      var draw=function(){chip.innerHTML='<i></i><span>'+String(d.n).replace(/[<>&]/g,'')+'</span><b>'+fmt(Math.round((Date.now()-t0)/1000))+'</b><u>结束</u>'}
-      draw();timer=setInterval(draw,1000)
-      requestAnimationFrame(function(){chip.classList.add('on')})
+      // 日程里点「开始专注」：直接去专注页（随机一个场景、直接开始计时），计时上用小字写是哪件事
+      try{window.__cab&&window.__cab.go('focus')}catch(er){}
+      var n=d.n,tries=0;(function send(){var f=document.querySelector('iframe.fc-fold'),w=null,doc=null;try{w=f&&f.contentWindow;doc=f&&f.getAttribute('src')&&f.contentDocument}catch(er){}
+        if(doc&&doc.readyState!=='loading'&&doc.getElementById('clock')&&doc.querySelector('.card')){setTimeout(function(){try{w.postMessage({fold:'task',n:n},'*')}catch(er){}},300);return}
+        if(++tries<120)setTimeout(send,100)})()
     }
   })
   // 离开日程页时，导航一定要回来
@@ -1732,9 +1734,10 @@ html.nv-off .h2-nav{opacity:0 !important;transform:translateY(10px) scale(.96) !
 /* V13：导航变成四格（小屋 / 日程 / 专注 / 笔记本） */
 .h2-nav{width:212px !important}
 .away .h2-nav{left:89px}
-.pg-nb{position:absolute;inset:0;z-index:5;background:#F7F7F6;opacity:0;pointer-events:none;transition:opacity .28s ease}
+/* 笔记本这一层平时要彻底藏起来（visibility），不然手机上它里面那个空 iframe 会挡住日程页的上下滑动 */
+.pg-nb{position:absolute;inset:0;z-index:5;background:#F7F7F6;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s .28s}
 .pg-nb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-html.nb-on .pg-nb{opacity:1;pointer-events:auto}
+html.nb-on .pg-nb{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease}
 html.nb-on .h2-nav{left:20px !important;opacity:1 !important;transform:none !important;pointer-events:auto !important}
 html.nb-on .h2-send{opacity:0 !important;transform:scale(.7) !important;pointer-events:none !important}
 html.nb-on .h2-ni.on:not(.nb-ni)::before{opacity:0;transform:scale(.86)}

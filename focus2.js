@@ -756,7 +756,7 @@ paintSnd()
 })()
 
 // ---------------- 倒计时 ----------------
-const dg = $('#clock .dg'), csub = $('#clock .sub')
+const dg = $('#clock .dg'), csub = $('#clock .sub'), ctask = $('#clock .tk')
 const COL = '01234567890'
 function buildDigits() {
   dg.innerHTML = ''
@@ -813,8 +813,14 @@ setInterval(() => {
   if (st.mode !== 'imm') paintStat()
   if (!s.paused && l <= 0) finishSess()
 }, 250)
+function sendRec() {
+  if (!st.task) return
+  post({ focus: 'rec', n: st.task, mins: Math.max(1, Math.round((Date.now() - (st.taskT0 || Date.now())) / 60000)) })
+  st.task = ''; ctask.textContent = ''; app.classList.remove('has-task')
+}
 function finishSess() {
   const s = st.sess; if (!s) return
+  sendRec()
   st.sess = null
   const m = Math.round(s.total / 60), news = addMinutes(m)
   audio.chime(); audio.vol(.35, 2)
@@ -827,6 +833,7 @@ function finishSess() {
 }
 function endSess() {
   const s = st.sess; if (!s) return
+  sendRec()
   const m = Math.floor((s.total - leftNow()) / 60)
   st.sess = null
   const news = addMinutes(m)
@@ -893,12 +900,22 @@ $('#tGo').addEventListener('click', () => { const m = Math.round(rs.v); closeShe
 window.addEventListener('message', (e) => {
   const d = e.data || {}
   if (d.fold === 'sleep') { view.sleep = true; if (audio.ctx) audio.ctx.suspend(); Object.keys(vids).forEach((k) => { try { vids[k].pause() } catch (er) {} }) }
+  if (d.fold === 'task') {
+    const pool = SCENES.filter(isOpen), sc = pool[Math.floor(Math.random() * pool.length)]
+    st.task = String(d.n || '').slice(0, 24); st.taskT0 = Date.now()
+    ctask.textContent = st.task ? '专注于 · ' + st.task : ''; app.classList.toggle('has-task', Boolean(st.task))
+    if (sc.tab !== st.tab) setTab(sc.tab, false)
+    const i = list.indexOf(sc); st.flow.x = st.flow.to = i; st.flow.v = 0; lastNear = -1; layoutFlow(); pickNear(i)
+    st.sess = null; closeSheets()
+    if (st.mode === 'imm') startSess(TABS[st.tab].mins * 60, true); else enterImm()
+    return
+  }
   if (d.fold === 'wake') { view.sleep = false; if (audio.ctx && audio.on) audio.ctx.resume(); slots.forEach((x) => { if (x.el) try { x.el.play() } catch (er) {} }); post({ focus: st.mode }) }
 })
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audio.ctx && !st.sess) audio.ctx.suspend() } else if (audio.ctx && audio.on && !view.sleep) audio.ctx.resume() })
 // 第一次手指碰到屏幕：打开声音（手机要求必须有一次点按）
 window.addEventListener('pointerdown', () => {
-  if (audio.ctx) return
+  if (audio.ctx) { if (audio.ctx.state === 'suspended' && audio.on && !view.sleep) audio.ctx.resume(); return }
   audio.init(); if (!audio.ctx) return
   const sc = curScene(); audio.play(sc.snd, st.mode === 'imm' ? .9 : .5)
   setTimeout(() => audio.prewarm([...new Set(SCENES.map((s) => s.snd))]), 1500)

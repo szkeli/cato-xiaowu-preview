@@ -1038,7 +1038,7 @@ class Component extends DCLogic {
     window.__cab = this._cab
     if (!el || el._ready) return
     el._ready = true
-    el.src = 'CabPlan2.dc.html'
+    el.src = 'CabPlan3.dc.html'
   }
   tellBook(kind) { try { if (this._book && this._book.contentWindow) this._book.contentWindow.postMessage({ cab: kind }, '*') } catch (e) {} }
 

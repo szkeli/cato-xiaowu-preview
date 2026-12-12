@@ -18,6 +18,12 @@
   "thumb": "s01_boat_t.jpg"
  },
  {
+  "k": "s20_teahouse",
+  "zh": "湖边茶室·秋天下午",
+  "img": "s20_teahouse.jpg",
+  "thumb": "s20_teahouse_t.jpg"
+ },
+ {
   "k": "s02_treehouse",
   "zh": "树屋台阶·午后",
   "img": "s02_treehouse.jpg",
@@ -42,6 +48,12 @@
   "thumb": "s03_train_t.jpg"
  },
  {
+  "k": "s18_pier",
+  "zh": "渔港码头·清晨",
+  "img": "s18_pier.jpg",
+  "thumb": "s18_pier_t.jpg"
+ },
+ {
   "k": "s16_bike",
   "zh": "单车筐·海边小路",
   "img": "s16_bike.jpg",
@@ -58,6 +70,12 @@
   "zh": "渡轮甲板·日出",
   "img": "s04_ferry.jpg",
   "thumb": "s04_ferry_t.jpg"
+ },
+ {
+  "k": "s24_terraces",
+  "zh": "梯田·清晨的廊台",
+  "img": "s24_terraces.jpg",
+  "thumb": "s24_terraces_t.jpg"
  },
  {
   "k": "s05_ryokan",
@@ -88,6 +106,12 @@
   "zh": "车里·海岸公路",
   "img": "s13_car.jpg",
   "thumb": "s13_car_t.jpg"
+ },
+ {
+  "k": "s26_ferris",
+  "zh": "摩天轮车厢·蓝调时刻",
+  "img": "s26_ferris.jpg",
+  "thumb": "s26_ferris_t.jpg"
  },
  {
   "k": "s09_picnic",

@@ -54,7 +54,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:
 .gh u{width:10px;height:10px;border-radius:3px;background:var(--c)}
 .gh b{font-size:16px;font-weight:700}.gh em{font-style:normal;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .gh i{margin-left:auto;font-style:normal;font-size:13px;color:var(--faint)}
-.grp.blk{background:var(--bg2);padding:2px 12px 6px;margin-left:-8px;margin-right:-8px}
+.grp.blk{position:relative}
 .grp.blk .gh{height:36px}
 .row{position:relative;display:flex;align-items:center;gap:11px;height:44px;padding:0 10px;margin:0 -10px;border-radius:12px;transition:background .2s,transform .25s cubic-bezier(.3,1.3,.5,1),box-shadow .2s}
 .row .tt{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -94,11 +94,11 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:
 .hr span{position:absolute;left:0;text-align:right;font-size:12px;color:var(--sub);transform:translateY(-50%);font-variant-numeric:tabular-nums}
 .hr span::after{content:"";position:absolute;width:400px;top:50%;border-top:1px solid var(--line)}
 .col{position:relative}
-.bk{position:absolute;left:0;right:0;border-radius:8px;background:var(--bg2);overflow:hidden}
+.bk{position:absolute;left:0;width:27%;border-radius:7px;background:var(--bg2);overflow:hidden;opacity:.9}
 .bk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
-.bk b{position:absolute;left:9px;top:5px;font-size:12.5px;font-weight:800;color:var(--tx);letter-spacing:.02em}
-.bk i{position:absolute;left:9px;top:22px;font-style:normal;font-size:10.5px;color:var(--tx);opacity:.6;font-variant-numeric:tabular-nums}
-.cz2 .bk{border-radius:5px}.cz2 .bk::before{width:2px}.cz2 .bk b,.cz2 .bk i{display:none}
+.bk b{position:absolute;left:8px;right:3px;top:5px;font-size:12px;font-weight:800;color:var(--tx);white-space:nowrap;overflow:hidden}
+.bk i{position:absolute;left:8px;top:21px;font-style:normal;font-size:10px;line-height:13px;color:var(--tx);opacity:.6;font-variant-numeric:tabular-nums}
+.cz2 .bk{border-radius:2px;width:3px;opacity:1}.cz2 .bk::before{width:2px}.cz2 .bk b,.cz2 .bk i{display:none}
 .col .pl{position:absolute;margin:0;height:auto;z-index:2;box-shadow:0 1px 3px rgba(40,30,40,.05)}
 .cz2 .col .pl{padding:0 2px;gap:2px;font-size:9px;border-radius:4px;border-color:rgba(0,0,0,.04)}.cz2 .col .pl .ck{width:9px;height:9px;border-width:1.3px}.cz2 .col .pl .ck::after{width:3px;height:3px}
 .fzb{position:absolute;left:0;right:0;border-radius:8px;background:linear-gradient(135deg,#E9A3BD,#D9819F);color:#fff;padding:4px 8px;font-size:12px;font-weight:700;z-index:3;overflow:hidden;white-space:nowrap}
@@ -220,13 +220,13 @@ function calDays(n){const days=n===7?Array.from({length:7},(_,i)=>day-wdi(day)+i
  h+='<div class="gr" style="'+cols.replace(GL+'px ','')+';padding-left:'+(GL+6)+'px;height:'+((H1-H0)*HH+14)+'px"><div class="hr">';
  for(let k=H0;k<=H1;k++)h+='<span style="top:'+((k-H0)*HH)+'px;width:'+(GL-6)+'px">'+(n===7?k:String(k).padStart(2,'0')+':00')+'</span>';
  h+='</div>'+days.map(d=>{let c='<div class="col">';const B=BL(d);
-  B.forEach(b=>{const ht=(b.e-b.s)/60*HH-2;c+='<div class="bk" style="'+cv(b.c)+';top:'+Y(b.s)+'px;height:'+ht.toFixed(1)+'px"><b>'+b.n+'</b>'+(ht>40?'<i>'+hm(b.s)+'–'+hm(b.e)+'</i>':'')+'</div>'});
+  B.forEach(b=>{const ht=(b.e-b.s)/60*HH-2;c+='<div class="bk" style="'+cv(b.c)+';top:'+Y(b.s)+'px;height:'+ht.toFixed(1)+'px"><b>'+b.n+'</b>'+(ht>52&&n<7?'<i>'+hm(b.s)+'<br>'+hm(b.e)+'</i>':'')+'</div>'});
   // 待办：有时间的放在自己的时间；没时间但已经做完的，放在做完的那一刻
   const T=L(d).filter(x=>timed(x)||(x.done&&x.doneAt!=null)).map(x=>({x,st:timed(x)?mm(x.t):x.doneAt})).sort((a,b)=>a.st-b.st);
   // 挨得近的不并排挤，往下一条一条排开（和苹果日历里提醒事项叠在一块里一样）
   const PH=n===7?16:24;let yb=-99;
-  T.forEach(e=>{const inB=B.some(b=>e.st>=b.s&&e.st<b.e),L0=inB&&n<7?30:0,y=Math.max(+Y(e.st)+1,yb+2);yb=y+PH;
-   c+=pill(e.x,d,'top:'+y.toFixed(1)+'px;height:'+PH+'px;left:calc('+L0+'% + '+(inB&&n<7?3:0)+'px);width:calc('+(100-L0)+'% - '+(inB&&n<7?5:0)+'px)')});
+  T.forEach(e=>{const inB=B.some(b=>e.st>=b.s&&e.st<b.e),L0=inB&&n<7?28:0,y=Math.max(+Y(e.st)+1,yb+2);yb=y+PH;
+   c+=pill(e.x,d,'top:'+y.toFixed(1)+'px;height:'+PH+'px;left:calc('+L0+'% + '+(inB?(n<7?2:5):0)+'px);width:calc('+(100-L0)+'% - '+(inB?(n<7?3:5):0)+'px)')});
   D.focus.filter(f=>f.d===d).forEach(f=>{c+='<div class="fzb" style="top:'+Y(f.st)+'px;height:'+Math.max(f.mins/60*HH-2,24).toFixed(1)+'px">专注 · '+esc(f.n)+(n<7?'<i>'+f.mins+' 分钟</i>':'')+'</div>'});
   if(d===TODAY)c+='<div class="nowl" style="top:'+Y(NOWM)+'px"></div>';
   return c+'</div>'}).join('')+(days.includes(TODAY)?'<em class="nowt" style="left:2px;top:'+Y(NOWM)+'px">'+hm(NOWM)+'</em>':'')+'</div>';

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>笔记本</title>
+<style>
+:root{--ink:#26222A;--ink2:#3A352F;--sub:#8E877D;--line:rgba(38,34,42,.09);--paper:#F3F0EA;
+--serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+--st:env(safe-area-inset-top,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#F2F0EC;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{font-family:var(--sans);color:var(--ink)}
+#bg{position:fixed;inset:0;background:radial-gradient(130% 85% at 50% 38%,#F3F1ED 0%,#ECE9E4 55%,#E0DCD5 100%)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;touch-action:none;will-change:filter,opacity}
+#veil{position:fixed;inset:0;background:var(--paper);opacity:0;pointer-events:none}
+#c3{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#c3cam{position:absolute;left:0;top:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.t3{position:absolute;left:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity}
+.tt{font:400 18px/25px var(--serif);color:var(--ink)}
+.td{font:400 12px/16px var(--sans);color:var(--sub);text-align:right}
+.th{font:400 12px/16px var(--sans);color:var(--sub);letter-spacing:.16em}
+.tsh{color:rgba(84,70,54,.55)}
+/* 书架层 */
+#top{position:fixed;left:26px;top:calc(var(--st) + 26px);opacity:0;pointer-events:none}
+#top b{display:block;font:400 26px/1.2 var(--serif);color:var(--ink);letter-spacing:.02em}
+#top span{display:block;margin-top:6px;font:400 12.5px/1 var(--sans);color:var(--sub);letter-spacing:.04em}
+#cap{position:fixed;left:0;right:0;text-align:center;opacity:0;pointer-events:none}
+#cap b{display:block;font:400 21px/1.3 var(--serif);color:var(--ink);letter-spacing:.06em;transition:opacity .28s ease,transform .28s ease}
+#cap span{display:block;margin-top:7px;font:400 12.5px/1 var(--sans);color:var(--sub);letter-spacing:.04em;transition:opacity .28s ease .04s,transform .28s ease .04s}
+#cap.sw b,#cap.sw span{opacity:0;transform:translateY(4px);transition-duration:.12s;transition-delay:0s}
+/* 列表层 */
+#list{position:fixed;inset:0;display:none}
+#list.on{display:block}
+#lscroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(var(--st) + 84px) 26px 120px;box-sizing:border-box;pointer-events:none}
+#list.live #lscroll{pointer-events:auto}
+.grp{font:500 12px/1 var(--sans);color:var(--sub);letter-spacing:.1em;padding:22px 0 6px}
+.grp:first-child{padding-top:6px}
+.row{position:relative;padding:13px 0 14px;cursor:pointer}
+.row:after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;background:var(--line);transform-origin:0 50%;transform:scaleX(var(--ln,1))}
+.rt{font:400 18px/25px var(--serif);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm{font:400 12.5px/1.5 var(--sans);color:var(--sub);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row:active .rt{opacity:.55}
+#lhead{position:fixed;left:18px;right:18px;top:calc(var(--st) + 16px);height:44px;display:none;align-items:center;gap:12px;z-index:2}
+#lhead:before{content:"";position:absolute;left:-18px;right:-18px;top:calc(-1 * (var(--st) + 16px));height:calc(var(--st) + 84px);background:linear-gradient(#F3F0EA 62%,rgba(243,240,234,0));z-index:-1;pointer-events:none}
+#lhead.on{display:flex}
+.rb{width:44px;height:44px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.9);display:grid;place-items:center;cursor:pointer;
+box-shadow:0 1px 2px rgba(40,30,20,.04),0 6px 18px rgba(60,48,36,.07);flex:0 0 auto}
+.rb svg{width:22px;height:22px;fill:none;stroke:#26222A;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rb:active{transform:scale(.94)}
+#lt b{font:400 20px/1.2 var(--serif);color:var(--ink);letter-spacing:.04em}
+#lt span{margin-left:10px;font:400 12.5px/1 var(--sans);color:var(--sub)}
+/* 阅读层 */
+#reader{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 92px) 28px 100px;box-sizing:border-box;opacity:0;pointer-events:none}
+#reader.on{pointer-events:auto}
+#rt{font:400 24px/1.42 var(--serif);color:var(--ink);transform-origin:0 0}
+#rm{font:400 12.5px/1 var(--sans);color:var(--sub);margin:12px 0 26px}
+#rb p{font:400 16.5px/1.95 var(--serif);color:var(--ink2);margin:0 0 1.1em;text-align:justify}
+.rv{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+#toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,8px);padding:10px 16px;border-radius:20px;background:rgba(255,255,255,.92);font:400 13px/1 var(--sans);color:var(--ink);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 6px 18px rgba(60,48,36,.08)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#nogl{position:fixed;inset:0;display:none;place-items:center;font:400 14px var(--sans);color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="gl"></canvas>
+<div id="veil"></div>
+<div id="c3"><div id="c3cam"></div></div>
+<div id="top"><b>笔记本</b><span id="sum"></span></div>
+<div id="cap"><b id="capn"></b><span id="capm"></span></div>
+<div id="list"><div id="lscroll"></div></div>
+<div id="reader"><div id="rt"></div><div id="rm" class="rv"></div><div id="rb"></div></div>
+<div id="lhead"><button class="rb" id="back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><div id="lt"><b id="ltn"></b><span id="ltm"></span></div></div>
+<div id="toast"></div>
+<div id="nogl">这台设备打不开 3D 画面</div>
+<script type="module">
+import * as THREE from './three.module.min.js';
+const Q=new URLSearchParams(location.search);
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eo4=t=>1-Math.pow(1-t,4);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const A='assets/nbc/';
+
+// ---------- 本子和笔记（内容沿用 B 版） ----------
+const BOOKS=[
+ {id:'diary',n:'日记',en:'DIARY',notes:[
+  {g:'今天',t:'12月12日 周六',m:'12月12日',p:['早上去买了花，咪一直盯着花瓶看，看了很久。','下午太阳很好，窗台暖暖的。']},
+  {g:'昨天',t:'12月11日 周五',m:'12月11日',p:['出去看电影。回来路上买了热可可，咪在窗边等我。']},
+  {g:'最近 7 天',t:'12月9日 周三',m:'12月9日',p:['下雨，一整天都在家改图。','晚上雨停了，窗外很安静。']}]},
+ {id:'ideas',n:'灵感',en:'IDEAS',notes:[
+  {g:'今天',t:'表情包：咪生气的时候',m:'12月12日',p:['耳朵往后压，尾巴甩一下，但眼睛还是圆的——生气也不凶。']},
+  {g:'昨天',t:'小屋改版想法',m:'12月11日',p:['画面是内容，界面是相框。界面不从画面里取颜色，不抢画面。','日程页要干净、整洁、清晰，元素越少越好。粉色只表示「现在」。','下一步：笔记本页照 Craft 的列表来做，点开放大，可以切成卡片看。']},
+  {g:'最近 7 天',t:'专注页：场景是主角',m:'12月8日',p:['咪坐在角落，和你一起看窗外。','白噪音自己做，不要 AI 生成的。']}]},
+ {id:'life',n:'生活',en:'LIFE',notes:[
+  {g:'最近 7 天',t:'猫猫用品清单',m:'12月8日',p:['猫粮快吃完了，下周一前补货。','逗猫棒换一根新的，旧的羽毛掉光了。','猫砂选无尘款。']},
+  {g:'最近 7 天',t:'周末想去的地方',m:'12月6日',p:['湖边那家书店，下午人少。','新开的花市，周日早上去。']}]},
+ {id:'read',n:'读书',en:'READING',notes:[
+  {g:'今天',t:'读书笔记｜消费主义和新穷人',m:'12月12日',p:['书里有一个说法让我停下来想了很久：好的商业模式，往往不是靠某一个特别厉害的人撑起来的，而是把每个环节都做成可以替换、可以复制的标准。','比如连锁咖啡店，新来的兼职第一天就能上手，因为流程已经被拆得足够细。店不需要花半年去培养一个人，人也随时可以换。这样的模式，天然适合放大。','反过来想，对一个人来说，真正值钱的是什么？是能把自己做成的事情，沉淀成别人也能照着做的方法。以前是写成流程文档，现在可能是做成一个 AI 工作流。','一个人做好一件事，影响的是自己；把它变成工具，影响的就是一群人。','记一个提醒给自己：做完一件事，多花十分钟想想，能不能把它留下来。']}]},
+ {id:'new',ghost:1,n:'新本子',en:'NEW',notes:[]}];
+const SPINE={diary:'#55473b',ideas:'#2f221c',life:'#43342d',read:'#3c3128',new:'#dad8d4'};
+const lastW=b=>{const g=b.notes.length?b.notes[0].g:'';return g==='今天'?'今天写过':g==='昨天'?'昨天写过':g?'这周写过':'还没有写过'};
+$('#sum').textContent=(BOOKS.length-1)+' 本 · '+BOOKS.reduce((s,b)=>s+b.notes.length,0)+' 篇';
+
+// ---------- 渲染器 ----------
+const cv=$('#gl');
+let R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}
+catch(e){$('#nogl').style.display='grid';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+R.outputColorSpace=THREE.SRGBColorSpace;
+R.toneMapping={aces:THREE.ACESFilmicToneMapping,agx:THREE.AgXToneMapping,none:THREE.NoToneMapping}[Q.get('tm')||'aces'];R.toneMappingExposure=+(Q.get('ex')||1.04);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;
+const ANI=Math.min(8,R.capabilities.getMaxAnisotropy());
+const scene=new THREE.Scene();
+const FOV=24,cam=new THREE.PerspectiveCamera(FOV,1,4,9000),camT=new THREE.PerspectiveCamera(FOV,1,4,9000);
+scene.fog=new THREE.Fog(0xEFECE7,2000,4200);
+
+// 柔光棚环境：只给烫印和纸面一点点反光
+{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+ const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#ffffff');gr.addColorStop(.42,'#f3f0eb');gr.addColorStop(.56,'#d8d3cb');gr.addColorStop(1,'#a8a29a');
+ g.fillStyle=gr;g.fillRect(0,0,512,256);
+ const box=(x,y,rx,ry,a)=>{const r=g.createRadialGradient(x,y,0,x,y,rx);r.addColorStop(0,`rgba(255,255,255,${a})`);r.addColorStop(1,'rgba(255,255,255,0)');g.save();g.translate(x,y);g.scale(1,ry/rx);g.translate(-x,-y);g.fillStyle=r;g.beginPath();g.arc(x,y,rx,0,7);g.fill();g.restore()};
+ box(384,70,120,46,1);box(330,96,60,30,.9);box(130,80,90,40,.7);
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;
+ const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromEquirectangular(t).texture;t.dispose();pm.dispose()}
+const hemi=new THREE.HemisphereLight(0xffffff,0xd6d0c6,+(Q.get('h')||.8));scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff5e8,+(Q.get('k')||7));
+key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+Object.assign(key.shadow.camera,{left:-420,right:420,top:420,bottom:-420,near:10,far:3400});
+key.shadow.bias=-.0006;key.shadow.normalBias=.3;key.shadow.radius=7;key.shadow.blurSamples=12;key.shadow.camera.updateProjectionMatrix();
+scene.add(key,key.target);
+const KEYOFF=new THREE.Vector3(-1000,720,820);
+
+// ---------- 本子 ----------
+const BW=200,BH=280,TB=6,CZ=.3,SEG=44,SP=250;
+const L=new THREE.TextureLoader();
+const tx=(u,srgb)=>new Promise(r=>L.load(A+u,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANI;r(t)},undefined,()=>r(null)));
+function stripes(alongU){
+  const n=512,c=document.createElement('canvas');c.width=alongU?n:8;c.height=alongU?8:n;const g=c.getContext('2d');
+  g.fillStyle='#f2eee7';g.fillRect(0,0,c.width,c.height);
+  const N=26;for(let i=0;i<N;i++){const p=(i+.5)/N*n,a=.09+.07*((i*37)%11)/11;g.fillStyle=`rgba(112,100,86,${a})`;alongU?g.fillRect(p,0,1.3,8):g.fillRect(0,p,8,1.3)}
+  // 最外两张是封面纸，颜色深一点
+  g.fillStyle='rgba(90,80,70,.16)';alongU?(g.fillRect(0,0,10,8),g.fillRect(n-10,0,10,8)):(g.fillRect(0,0,8,10),g.fillRect(0,n-10,8,10));
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANI;return t}
+function blobTex(){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+  // alphaMap 读的是绿色通道：用不透明的黑底灰阶来画，别用透明度
+  g.fillStyle='#000';g.fillRect(0,0,256,64);
+  const r=g.createRadialGradient(128,128,0,128,128,128);for(let j=0;j<=10;j++){const o=j/10,v=Math.round(255*Math.exp(-o*o*5));r.addColorStop(o,`rgb(${v},${v},${v})`)}
+  g.save();g.scale(1,.25);g.fillStyle=r;g.fillRect(0,0,256,256);g.restore();// 压扁成 256×64 的椭圆
+  const t=new THREE.CanvasTexture(c);return t}
+
+const books=[];let pageMat,backMat,innerMat,edgeU,edgeV;
+async function build(){
+  const [pg,pgn]=await Promise.all([tx('page.jpg',1),tx('page_n.jpg')]);
+  pageMat=new THREE.MeshStandardMaterial({map:pg,normalMap:pgn,normalScale:new THREE.Vector2(.55,.55),roughness:.93,metalness:0,envMapIntensity:.45});
+  backMat=pageMat.clone();backMat.color=new THREE.Color('#ebe6de');
+  innerMat=new THREE.MeshStandardMaterial({map:pg,normalMap:pgn,normalScale:new THREE.Vector2(.55,.55),roughness:.93,metalness:0,envMapIntensity:.45,side:THREE.BackSide});
+  edgeU=new THREE.MeshStandardMaterial({map:stripes(true),roughness:.96,envMapIntensity:.4});
+  edgeV=new THREE.MeshStandardMaterial({map:stripes(false),roughness:.96,envMapIntensity:.4});
+  const bt=blobTex();
+  const maps=await Promise.all(BOOKS.map(b=>Promise.all([tx('c_'+b.id+'.jpg',1),tx('c_'+b.id+'_n.jpg'),tx('c_'+b.id+'_mr.png')])));
+  BOOKS.forEach((b,i)=>{
+    const [c,n,mr]=maps[i];
+    const root=new THREE.Group();scene.add(root);
+    const spine=new THREE.MeshStandardMaterial({color:SPINE[b.id],roughness:.82,envMapIntensity:.4});
+    const block=new THREE.Mesh(new THREE.BoxGeometry(BW,BH,TB),[edgeU,spine,edgeV,edgeV,pageMat,backMat]);
+    block.receiveShadow=true;root.add(block);
+    const cg=new THREE.PlaneGeometry(BW,BH,SEG,1);cg.translate(BW/2,0,0);
+    const front=new THREE.MeshStandardMaterial({map:c,normalMap:n,normalScale:new THREE.Vector2(.8,.8),roughnessMap:mr,metalnessMap:mr,roughness:1,metalness:1,envMapIntensity:.95});
+    front.shadowSide=THREE.DoubleSide;// 单面纸：投影时两面都算，不然灯在正面时影子会被剔掉
+    const cf=new THREE.Mesh(cg,front);cf.castShadow=true;
+    const ci=new THREE.Mesh(cg,innerMat);
+    const hinge=new THREE.Group();hinge.position.set(-BW/2,0,TB/2+CZ);hinge.add(cf,ci);root.add(hinge);
+    const blob=new THREE.Mesh(new THREE.PlaneGeometry(300,52),new THREE.MeshBasicMaterial({color:0x4a4038,alphaMap:bt,transparent:true,opacity:.1,depthWrite:false,fog:false}));
+    blob.renderOrder=-1;scene.add(blob);
+    books.push({b,root,cg,cf,blob,px:new Float32Array(SEG+1),pz:new Float32Array(SEG+1),th:-1});
+    bend(books[i],0);
+  });
+}
+// 封面翻开：靠书脊转 th 角；前半段外缘先抬（手指掀起），后半段外缘落后（纸的惯性）
+function bend(k,th){
+  if(Math.abs(k.th-th)<1e-5)return;k.th=th;
+  const lead=.46*Math.sin(2*th),du=BW/SEG,px=k.px,pz=k.pz;
+  for(let j=0;j<SEG;j++){const u=(j+.5)/SEG,ph=th+lead*Math.pow(u,1.5);px[j+1]=px[j]+Math.cos(ph)*du;pz[j+1]=pz[j]+Math.sin(ph)*du}
+  const p=k.cg.attributes.position;
+  for(let i=0;i<p.count;i++){const j=i%(SEG+1);p.setX(i,px[j]);p.setZ(i,pz[j])}
+  p.needsUpdate=true;k.cg.computeVertexNormals();k.cg.computeBoundingSphere();
+}
+
+// ---------- 尺寸 ----------
+let vw=1,vh=1,F=1,d0=1500,tgt=220;
+function resize(){
+  vw=innerWidth;vh=innerHeight;R.setSize(vw,vh,false);cam.aspect=camT.aspect=vw/vh;cam.updateProjectionMatrix();camT.updateProjectionMatrix();
+  F=(vh/2)/Math.tan(FOV*Math.PI/360);tgt=Math.min(vw*.58,vh*.305);d0=F*BW/tgt;
+  scene.fog.near=d0*1.12;scene.fog.far=d0*2.4;
+  const sc=tgt/BW; // 世界单位 → 像素（书架上）
+  $('#cap').style.top=(vh/2+(BH/2+24+66)*sc)+'px';
+  dirty=1;
+}
+addEventListener('resize',resize);
+
+// ---------- 状态 ----------
+let s=0,sv=0,sTarget=0,drag=null,tilt=0,tiltV=0;
+let mode='boot',P=0,Pdir=0,cur=0,E=0,t0=performance.now(),dirty=1,reader=null;
+const OPEN_T=2.25,CLOSE_T=1.75;
+
+// ---------- 声音（LibTV 拟音 + 自己做的空间尾音） ----------
+let AC=null,BUF={},wet=null,master=null;
+function audioInit(){
+  if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  master=AC.createGain();master.gain.value=.6;master.connect(AC.destination);
+  const conv=AC.createConvolver(),len=Math.floor(AC.sampleRate*1.5),ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const t=i/AC.sampleRate;lp+=(.55)*((Math.random()*2-1)-lp);d[i]=lp*Math.exp(-t*3.6)*(t<.012?t/.012:1)}}
+  conv.buffer=ir;wet=AC.createGain();wet.gain.value=.2;conv.connect(wet);wet.connect(master);AC._conv=conv;
+  ['open','lift','settle','close'].forEach(k=>fetch(A+'s_'+k+'.m4a').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>BUF[k]=d).catch(()=>{}));
+}
+function play(k,vol=1,rate=1){
+  if(!AC||!BUF[k])return;if(AC.state==='suspended')AC.resume();
+  const s=AC.createBufferSource();s.buffer=BUF[k];s.playbackRate.value=rate;
+  const g=AC.createGain();g.gain.value=vol;s.connect(g);g.connect(master);g.connect(AC._conv);s.start();
+}
+addEventListener('pointerdown',audioInit,{capture:true});
+const CUES=[[.12,1,'open',.9],[.555,1,'lift',.75],[.9,1,'settle',.8],[.9,-1,'lift',.55],[.47,-1,'close',.8],[.16,-1,'settle',.5]];
+
+// ---------- 书架拖动 ----------
+const pxPerIdx=()=>SP*tgt/BW;
+cv.addEventListener('pointerdown',e=>{
+  if(mode!=='shelf')return;cv.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,s0:s,t:performance.now(),lx:e.clientX,lt:performance.now(),v:0,moved:0};
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=e.clientX-drag.x;drag.moved=Math.max(drag.moved,Math.abs(dx),Math.abs(e.clientY-drag.y));
+  let ns=drag.s0-dx/pxPerIdx();
+  if(ns<0)ns=ns*.35;if(ns>BOOKS.length-1)ns=BOOKS.length-1+(ns-BOOKS.length+1)*.35;
+  const now=performance.now(),dt=Math.max(1,now-drag.lt);drag.v=lerp(drag.v,(e.clientX-drag.lx)/dt,.4);drag.lx=e.clientX;drag.lt=now;
+  sv=(ns-s)/(dt/1000);s=ns;dirty=1;
+});
+const endDrag=e=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(d.moved<8&&performance.now()-d.t<450){tap(e.clientX,e.clientY);return}
+  const v=-d.v*1000/pxPerIdx();// 索引/秒
+  sTarget=clamp(Math.round(s+clamp(v*.22,-.9,.9)),0,BOOKS.length-1);sv=v*.6;
+};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+function tap(x){
+  const near=Math.round(s),dx=x-vw/2;
+  if(Math.abs(dx)<tgt*.62){
+    if(BOOKS[near].ghost){toast('新本子 · 下一步再接上');return}
+    openBook(near);
+  }else{sTarget=clamp(near+(dx>0?1:-1),0,BOOKS.length-1)}
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)}
+let capIdx=-1;
+function caption(i){
+  if(i===capIdx)return;capIdx=i;const c=$('#cap');c.classList.add('sw');
+  setTimeout(()=>{const b=BOOKS[i];$('#capn').textContent=b.n;$('#capm').textContent=b.ghost?'轻点 · 开一本新的':(b.notes.length+' 篇 · '+lastW(b));c.classList.remove('sw')},130);
+}
+
+// ---------- 打开：页面上的字（CSS 3D，和 WebGL 用同一个镜头） ----------
+const c3=$('#c3'),c3c=$('#c3cam');
+const e10=v=>Math.abs(v)<1e-10?0:v;
+function cssCam(){
+  const e=camT.matrixWorldInverse.elements;
+  c3.style.perspective=F+'px';c3c.style.width=vw+'px';c3c.style.height=vh+'px';
+  c3c.style.transform=`translateZ(${F}px) matrix3d(${e10(e[0])},${e10(-e[1])},${e10(e[2])},${e10(e[3])},${e10(e[4])},${e10(-e[5])},${e10(e[6])},${e10(e[7])},${e10(e[8])},${e10(-e[9])},${e10(e[10])},${e10(e[11])},${e10(e[12])},${e10(-e[13])},${e10(e[14])},${e10(e[15])}) translate(${vw/2}px,${vh/2}px)`;
+}
+const objCss=m=>{const e=m.elements;return `translate(-50%,-50%) matrix3d(${e[0]},${e[1]},${e[2]},${e[3]},${-e[4]},${-e[5]},${-e[6]},${-e[7]},${e[8]},${e[9]},${e[10]},${e[11]},${e[12]},${e[13]},${e[14]},${e[15]})`};
+let T3=[];// 页面上的元素：{el,kind,x,y,s,w,h,i}
+const PS=.6;// 页面上：每像素多少世界单位
+function mk3(cls,html,w,h){const d=document.createElement('div');d.className='t3 '+cls;d.innerHTML=html;d.style.width=w+'px';d.style.height=h+'px';c3c.appendChild(d);return d}
+function buildPage(b){
+  c3c.innerHTML='';T3=[];
+  const rows=[...$('#lscroll').querySelectorAll('.rt')];
+  const L0=-BW/2+21,R0=BW/2-21;
+  const hw=200;T3.push({el:mk3('th',esc(b.n+'　'+b.en),hw,16),kind:'h',x:L0+hw*PS*.5,y:BH/2-30,s:PS});
+  const top=BH/2-62,step=27;
+  rows.slice(0,7).forEach((rt,i)=>{
+    const r=rt.getBoundingClientRect(),n=b.notes[i];
+    const sh=mk3('tt tsh',esc(n.t),r.width,r.height);
+    const el=mk3('tt',esc(n.t),r.width,r.height);
+    const y=top-i*step;
+    T3.push({el:sh,kind:'sh',x:L0+r.width*PS*.5,y,s:PS,i});
+    T3.push({el,kind:'t',x:L0+r.width*PS*.5,y,s:PS,i,rt});
+    const dw=80;T3.push({el:mk3('td',esc(n.m),dw,16),kind:'d',x:R0-dw*PS*.5,y:y+1.5,s:PS});
+  });
+}
+const _m=new THREE.Matrix4(),_a=new THREE.Matrix4(),_b=new THREE.Matrix4(),_pa=new THREE.Vector3(),_pb=new THREE.Vector3(),_qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_sa=new THREE.Vector3(),_sb=new THREE.Vector3(),_q0=new THREE.Quaternion(),_v=new THREE.Vector3();
+function pagePose(k,x,y,z,s,out){_m.compose(_v.set(x,y,TB/2+.06+z),_q0,_sb.set(s,s,s));return out.multiplyMatrices(k.root.matrixWorld,_m)}
+function layout3(k){
+  const inkA=ss(.36,.5,P),pageA=inkA*(1-ss(.55,.6,P));
+  const camD=camT.position.z-k.root.position.z,zt=camD*.42;
+  T3.forEach(o=>{
+    if(o.kind==='t'){
+      const st=.55+o.i*.024,l=ss(st,st+.34,P),rise=16*ss(0,.4,l),e=eio(ss(.12,1,l));
+      pagePose(k,o.x,o.y,rise,o.s,_a);
+      if(e>0){
+        const r=o.rt.getBoundingClientRect(),X=r.left+r.width/2-vw/2,Y=-(r.top+r.height/2-vh/2),f=zt/F;
+        _m.compose(_v.set(X*f,Y*f,-zt),_q0,_sb.set(f,f,f));_b.multiplyMatrices(camT.matrixWorld,_m);
+        _a.decompose(_pa,_qa,_sa);_b.decompose(_pb,_qb,_sb);
+        _pa.lerp(_pb,e);_qa.slerp(_qb,e);_sa.lerp(_sb,e);_a.compose(_pa,_qa,_sa);
+      }
+      o.el.style.transform=objCss(_a);o.el.style.opacity=P>=.995?0:inkA;
+    }else if(o.kind==='sh'){
+      const st=.55+o.i*.024,l=ss(st,st+.34,P),rise=ss(0,.4,l);
+      pagePose(k,o.x+rise*1.2,o.y-rise*2,0,o.s,_a);
+      o.el.style.transform=objCss(_a);o.el.style.opacity=(inkA*rise*(1-ss(.25,.7,l))*.55).toFixed(3);o.el.style.filter=`blur(${(.6+rise*3.4).toFixed(2)}px)`;
+    }else{
+      pagePose(k,o.x,o.y,0,o.s,_a);o.el.style.transform=objCss(_a);o.el.style.opacity=pageA;
+    }
+  });
+}
+
+// ---------- 列表 ----------
+function buildList(b){
+  let h='',g='';
+  b.notes.forEach((n,i)=>{if(n.g!==g){g=n.g;h+=`<div class="grp">${esc(g)}</div>`}
+    h+=`<div class="row" data-i="${i}"><div class="rt">${esc(n.t)}</div><div class="rm">${esc(n.m+' · '+n.p[0])}</div></div>`});
+  $('#lscroll').innerHTML=h;$('#lscroll').scrollTop=0;
+  $('#ltn').textContent=b.n;$('#ltm').textContent=b.notes.length+' 篇';
+}
+function listFade(){
+  const a=ss(.84,.98,P);
+  $('#lhead').style.opacity=a;$('#lhead').style.transform=`translateY(${(1-a)*-6}px)`;
+  [...$('#lscroll').children].forEach((el,j)=>{
+    const t=ss(.86+j*.012,.99+j*.012,P);
+    if(el.classList.contains('grp')){el.style.opacity=t}
+    else{el.style.setProperty('--ln',eo4(t));el.querySelector('.rm').style.opacity=t;el.querySelector('.rm').style.transform=`translateY(${(1-t)*5}px)`;
+      const rt=el.querySelector('.rt'),i=+el.dataset.i;rt.style.opacity=(i<7?(P>=.995?1:0):t)}
+  });
+}
+const post=m=>{try{parent!==window&&parent.postMessage(m,'*')}catch(e){}};
+function openBook(i){
+  if(mode!=='shelf')return;cur=i;audioInit();
+  buildList(BOOKS[i]);$('#list').classList.add('on');$('#lhead').classList.add('on');
+  buildPage(BOOKS[i]);mode='anim';Pdir=1;post({cab:'navHide',on:true});
+}
+function closeBook(){
+  if(mode!=='list')return;
+  $('#list').classList.remove('live');mode='anim';Pdir=-1;
+}
+$('#back').addEventListener('click',()=>{if(reader)closeReader();else closeBook()});
+$('#lscroll').addEventListener('click',e=>{const r=e.target.closest('.row');if(r&&mode==='list'&&!reader)openReader(+r.dataset.i,r)});
+
+// ---------- 阅读 ----------
+function openReader(i,row){
+  const b=BOOKS[cur],n=b.notes[i],rd=$('#reader'),rt=$('#rt');reader={i,row};
+  rt.textContent=n.t;$('#rm').textContent=b.n+' · '+n.m;$('#rb').innerHTML=n.p.map(p=>`<p class="rv">${esc(p)}</p>`).join('');
+  rd.scrollTop=0;rd.style.transition='none';rd.style.opacity=1;rd.classList.add('on');
+  rt.style.transition='none';rt.style.transform='none';
+  const a=row.querySelector('.rt').getBoundingClientRect(),z=rt.getBoundingClientRect(),sc=18/24;
+  rt.style.transition='none';rt.style.transform=`translate(${a.left-z.left}px,${a.top-z.top-1}px) scale(${sc})`;
+  row.querySelector('.rt').style.visibility='hidden';
+  $('#lscroll').style.transition='opacity .3s ease';$('#lscroll').style.opacity=0;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    rt.style.transition='transform .62s cubic-bezier(.2,.8,.2,1)';rt.style.transform='none';
+    [$('#rm'),...$('#rb').children].forEach((p,j)=>setTimeout(()=>p.classList.add('in'),180+j*70));
+  }));
+  $('#ltn').textContent=b.n;
+}
+function closeReader(){
+  if(!reader)return;const {row}=reader,rt=$('#rt'),rd=$('#reader');reader=null;
+  const a=row.querySelector('.rt').getBoundingClientRect(),z=rt.getBoundingClientRect(),sc=18/24;
+  [$('#rm'),...$('#rb').children].forEach(p=>p.classList.remove('in'));
+  rt.style.transition='transform .5s cubic-bezier(.4,0,.2,1)';rt.style.transform=`translate(${a.left-z.left}px,${a.top-z.top-1}px) scale(${sc})`;
+  $('#lscroll').style.transition='opacity .4s ease .12s';$('#lscroll').style.opacity=1;
+  setTimeout(()=>{row.querySelector('.rt').style.visibility='';rd.classList.remove('on');rd.style.opacity=0},500);
+}
+
+// ---------- 每一帧 ----------
+const look=new THREE.Vector3(),YAW=-.34,TH0=.008;
+function shelfPose(k,i,t,w){
+  const o=i-s,ao=Math.abs(o);
+  const r=k.root;
+  r.position.set(o*SP,4*Math.sin(t*.8+i*1.7)*w,-Math.min(ao,1.6)*90);
+  r.rotation.set((-.07+.022*Math.sin(t*.37+i))*w,(YAW-clamp(o,-1.5,1.5)*.16+.11*Math.sin(t*.42+i*2.1))*w+tilt*w,(.008*Math.sin(t*.31+i))*w);
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  const t=(now-t0)/1000,dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;
+  if(mode==='boot'||document.hidden)return;
+  // 进场：从雾里推出来，焦点拉实
+  if(E<1){E=Math.min(1,E+dt/1.35);dirty=1}
+  const eE=eo4(E);
+  cv.style.opacity=ss(0,.55,E);
+  // 书架弹簧
+  if(!drag&&mode==='shelf'){const k=120,c=2*Math.sqrt(k)*.8;sv+=(k*(sTarget-s)-c*sv)*dt;s+=sv*dt}
+  tilt+=(clamp(-(drag?drag.v:sv*pxPerIdx()/1000)*.22,-.32,.32)-tilt)*Math.min(1,dt*7);
+  caption(clamp(Math.round(s),0,BOOKS.length-1));
+  // 打开进度
+  if(mode==='anim'){
+    const pp=P;P=clamp(P+Pdir*dt/(Pdir>0?OPEN_T:CLOSE_T),0,1);
+    CUES.forEach(([at,dir,k,v])=>{if(dir===Pdir&&((dir>0&&pp<at&&P>=at)||(dir<0&&pp>at&&P<=at)))play(k,v)});
+    if(Pdir>0&&P>=1){mode='list';$('#list').classList.add('live')}
+    if(Pdir<0&&P<=0){mode='shelf';c3c.innerHTML='';T3=[];$('#list').classList.remove('on');$('#lhead').classList.remove('on');post({cab:'navHide',on:false})}
+  }
+  if(mode==='list'&&!dirty&&!frame.lastAnim)return;
+  frame.lastAnim=mode==='anim';
+  const pR=eio(ss(0,.24,P)),w=1-pR;
+  books.forEach((k,i)=>{
+    shelfPose(k,i,t,1);
+    if(i===cur&&P>0){k.root.position.y*=w;k.root.rotation.x*=w;k.root.rotation.y*=w;k.root.rotation.z*=w;k.root.position.x=k.root.position.x*w+36*eio(ss(.1,.5,P))*(1-eio(ss(.52,.8,P)));k.root.position.z*=w}
+    else if(P>0){k.root.position.x*=1+1.3*pR;k.root.position.z-=560*pR}
+    k.root.position.z-=300*(1-eE);
+    bend(k,i===cur?lerp(TH0,Math.PI,eio(ss(.12,.52,P))):TH0);
+    k.blob.position.set(k.root.position.x+18,-BH/2-50,k.root.position.z-30);
+    k.blob.material.opacity=(.1-.025*Math.sin(t*.8+i*1.7))*(i===cur?1-ss(0,.2,P):1-pR)*eE;
+  });
+  // 镜头
+  const d1=d0*.84,d2=d0*.235,a1=eio(ss(.06,.5,P)),a2=eio(ss(.58,.95,P));
+  const dist=lerp(lerp(d0,d1,a1),d2,a2);
+  cam.position.set(0,lerp(d0*.1,0,a1),dist);
+  look.set(0,lerp(-24,0,a1),0);cam.lookAt(look);cam.updateMatrixWorld();
+  camT.position.set(0,cam.position.y,lerp(d0,d1,a1));camT.lookAt(look);camT.updateMatrixWorld();
+  // 灯跟着当前那本
+  const fk=books[P>0?cur:clamp(Math.round(s),0,books.length-1)];
+  key.target.position.copy(fk.root.position);key.position.copy(fk.root.position).add(KEYOFF);
+  // 失焦：纸面糊开，变成列表的底
+  const bl=18*ss(.56,.88,P)+9*(1-eE);
+  cv.style.filter=bl>.05?`blur(${bl.toFixed(2)}px)`:'none';
+  $('#veil').style.opacity=(.88*ss(.62,.96,P)).toFixed(3);
+  const ui=(1-ss(0,.14,P))*ss(.25,.8,E);
+  $('#top').style.opacity=ui;$('#cap').style.opacity=ui;
+  R.render(scene,cam);
+  if(T3.length){cssCam();layout3(books[cur])}
+  if(P>0)listFade();
+  dirty=0;
+}
+
+// ---------- 启动 ----------
+resize();
+build().then(()=>{
+  if(Q.has('s')){s=sTarget=+Q.get('s')}
+  if(Q.has('p')){const i=+(Q.get('i')||0);cur=i;s=sTarget=i;buildList(BOOKS[i]);$('#list').classList.add('on');$('#lhead').classList.add('on');buildPage(BOOKS[i]);P=+Q.get('p');E=1;mode=P>=1?'list':'anim';Pdir=0;if(P>=1)$('#list').classList.add('live')}
+  else mode='shelf';
+  if(Q.has('e'))E=+Q.get('e');
+  if(Q.has('r')&&P>=1)setTimeout(()=>openReader(+Q.get('r'),$('#lscroll').querySelectorAll('.row')[+Q.get('r')]),300);
+  requestAnimationFrame(frame);
+  setTimeout(()=>{document.title='ready'},400);
+});
+window.__nbc={get P(){return P},set P(v){P=v;dirty=1},open:openBook,close:closeBook,books};
+</script>
+</body>
+</html>

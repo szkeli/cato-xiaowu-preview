@@ -1,5 +1,53 @@
 [
  {
+  "k": "ny_chef",
+  "zh": "新年·厨师咪·年夜饭的厨房",
+  "img": "ny_chef.jpg",
+  "thumb": "ny_chef_t.jpg"
+ },
+ {
+  "k": "ny_sleep",
+  "zh": "新年·睡觉咪·阁楼的雪夜",
+  "img": "ny_sleep.jpg",
+  "thumb": "ny_sleep_t.jpg"
+ },
+ {
+  "k": "ny_bath",
+  "zh": "新年·洗澡咪·雪山汤池",
+  "img": "ny_bath.jpg",
+  "thumb": "ny_bath_t.jpg"
+ },
+ {
+  "k": "ny_baby",
+  "zh": "新年·宝宝咪·院子里的雪",
+  "img": "ny_baby.jpg",
+  "thumb": "ny_baby_t.jpg"
+ },
+ {
+  "k": "ny_idea",
+  "zh": "新年·灵感咪·夜市饮品小铺（待确认）",
+  "img": "ny_idea.jpg",
+  "thumb": "ny_idea_t.jpg"
+ },
+ {
+  "k": "ny_study",
+  "zh": "新年·学习咪·书房飘窗（待确认）",
+  "img": "ny_study.jpg",
+  "thumb": "ny_study_t.jpg"
+ },
+ {
+  "k": "ny_work",
+  "zh": "新年·上班咪·回到家的阳台（待确认）",
+  "img": "ny_work.jpg",
+  "thumb": "ny_work_t.jpg"
+ },
+ {
+  "k": "ny_guard",
+  "zh": "新年·带刀咪卫·除夕夜守门（待确认）",
+  "img": "ny_guard.jpg",
+  "thumb": "ny_guard_t.jpg"
+ },
+ {
   "k": "s07_dock",
   "zh": "湖边木栈道·日落",
   "img": "s07_dock.jpg",

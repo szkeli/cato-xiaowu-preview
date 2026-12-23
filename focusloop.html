@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CATO 专注小屋 · 预览</title>
 <style>
-/* 专注小屋预览：上下滑（或点右边的点、键盘 ↑↓）切换 5 个循环场景；视频无声，白噪音用 Web Audio 无缝循环播放 */
+/* 专注小屋预览：上下滑（或点右边的点、键盘 ↑↓）切换 9 个循环场景（前 4 个是新年专注）；视频无声，白噪音用 Web Audio 无缝循环播放 */
 :root{--ink:#eef1f6;--mute:rgba(238,241,246,.62);--glass:rgba(20,26,40,.42);--line:rgba(255,255,255,.14);--lamp:#f3b963}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden;touch-action:none}
@@ -65,11 +65,16 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
     <button id="play" aria-label="暂停"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
     <button id="music" aria-label="轻音乐铺底"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
   </div>
-  <div id="start" class="loading"><b id="startT">正在加载 0%</b><div class="pbar"><i id="pfill"></i></div><span id="startS">视频、白噪音和 30 张场景原图都加载好再进，切换时不卡</span></div>
+  <div id="start" class="loading"><b id="startT">正在加载 0%</b><div class="pbar"><i id="pfill"></i></div><span id="startS">视频、白噪音和场景原图都加载好再进，切换时不卡</span></div>
 </div></div>
 <script>
 {
 const S = [
+  // 新年专注（2026-12-23）：4 个已确认的场景，MAGI-2 出片 + 做循环.py 接缝，声音是 合成白噪音_新年.py 合成的
+  {k:'f_ny_chef', name:'年夜饭的厨房', tag:'新年 · 厨师咪 · 砂锅咕嘟', audio:'ny_chef', pad:false},
+  {k:'f_ny_sleep', name:'阁楼的雪夜', tag:'新年 · 睡觉咪 · 风雪和远处的烟花', audio:'ny_sleep', pad:false},
+  {k:'f_ny_bath', name:'雪山汤池', tag:'新年 · 洗澡咪 · 水声', audio:'ny_bath', pad:false},
+  {k:'f_ny_baby', name:'院子里的雪', tag:'新年 · 宝宝咪 · 落雪和轻音乐', audio:'ny_baby', pad:true},
   {k:'f_sea', name:'海边', tag:'蓝调时刻 · 海浪', audio:'sea', pad:false},
   {k:'f_forest', name:'森林', tag:'下雨的木屋 · 雨声', audio:'forest', pad:false},
   {k:'f_city', name:'城市', tag:'深夜 · 远处的城市', audio:'city', pad:false},

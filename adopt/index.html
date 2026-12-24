@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>领养读书咪</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#48404f,#342c43);font-family:-apple-system,"PingFang SC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#home{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+.fx{position:fixed;inset:0;pointer-events:none;opacity:0}
+#shade{background:radial-gradient(circle at 50% 44%,rgba(14,10,22,.72),rgba(8,6,14,.97) 75%)}
+#burst{inset:auto;left:50%;top:44%;width:190vmax;height:190vmax;margin:-95vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,130,.2) 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 10%,transparent 30%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 10%,transparent 30%);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#scard{position:fixed;left:0;width:100%;pointer-events:none;opacity:0;z-index:3}
+#scard img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sframe{position:absolute;border:5px solid #fff6e2;border-radius:16px;box-shadow:0 0 38px rgba(255,206,120,.75),0 14px 40px rgba(0,0,0,.5)}
+.star{position:absolute;color:#fff3cf;text-shadow:0 0 14px #ffcf70;animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.45) rotate(40deg);opacity:.4}}
+#card2{position:fixed;inset:0;pointer-events:none;opacity:0;color:#f6e7cf;text-align:center;z-index:4}
+#card2 .k{position:absolute;left:0;right:0;top:calc(13vh + env(safe-area-inset-top));font-size:14px;letter-spacing:.6em;text-indent:.6em;opacity:.75}
+#card2 .n{position:absolute;left:0;right:0;top:66%;font-size:34px;font-weight:600;letter-spacing:.2em;text-indent:.2em;background:linear-gradient(#fff3d0,#f1bd62);-webkit-background-clip:text;background-clip:text;color:transparent}
+#card2 .s{position:absolute;left:0;right:0;top:calc(66% + 58px);font-size:14px;letter-spacing:.16em;opacity:.8}
+#card2 .t{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));font-size:13px;letter-spacing:.3em;text-indent:.3em;opacity:.6;animation:tw2 2s ease-in-out infinite}
+@keyframes tw2{50%{opacity:.25}}
+#flash{background:radial-gradient(circle at 50% 42%,#fff6d8,#ffd67a 35%,rgba(255,190,90,.5) 60%,transparent 85%)}
+#hint{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));text-align:center;color:#f3e3cf;font-size:15px;letter-spacing:.3em;text-indent:.3em;pointer-events:none;transition:opacity .4s;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+#hand{position:fixed;width:30px;height:30px;margin:-15px;border-radius:50%;background:rgba(255,240,214,.8);box-shadow:0 0 0 6px rgba(255,226,170,.25),0 0 18px rgba(255,200,120,.6);pointer-events:none;opacity:0}
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;color:#f6e7cf;text-align:center}
+#card .k{margin-top:calc(13vh + env(safe-area-inset-top));font-size:14px;letter-spacing:.6em;text-indent:.6em;opacity:.75}
+#card .n{margin-top:14px;font-size:46px;font-weight:600;letter-spacing:.18em;text-indent:.18em;background:linear-gradient(#fff3d0,#f1bd62);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,200,110,.45))}
+#card .s{margin-top:10px;font-size:13px;letter-spacing:.3em;text-indent:.3em;opacity:.7}
+#go{margin-top:auto;margin-bottom:calc(64px + env(safe-area-inset-bottom));padding:15px 46px;border-radius:999px;border:1px solid rgba(255,226,170,.6);background:rgba(255,226,170,.14);color:#fff1d6;font-size:17px;letter-spacing:.3em;text-indent:.3em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 28px rgba(255,200,110,.28)}
+#card.on #go{pointer-events:auto}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<iframe id="home" title="猫猫小屋" allow="autoplay; fullscreen"></iframe>
+<div id="shade" class="fx"></div><div id="burst" class="fx"></div>
+<div id="flash" class="fx"></div><div id="hand"></div><div id="hint"></div>
+<div id="card"><div class="k">领养成功</div><div class="n">读书咪</div><div class="s">满分咪籍 · A+ Secrets</div><button id="go">带它回家</button></div>
+<div id="scard"><img src="tex/home.webp" alt=""><div id="sframe"><span class="star" style="left:-16px;top:-22px;font-size:34px">✦</span><span class="star" style="right:-12px;top:22%;font-size:22px;animation-delay:.5s">✦</span><span class="star" style="right:-20px;bottom:-24px;font-size:38px;animation-delay:.9s">✦</span><span class="star" style="left:-14px;bottom:18%;font-size:20px;animation-delay:1.3s">✦</span></div></div>
+<div id="card2"><div class="k">解锁小屋</div><div class="n">窗边看书</div><div class="s">读书咪的家，在一扇亮着灯的窗边</div><div class="t">点击空白，回家</div></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const Q=new URLSearchParams(location.search);
+const HOME=Q.get('home')||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?v=1224b&scene=read';
+/* 线上「窗边看书」画面里:视频 1080×1920 按宽铺满、上下居中;咪和台灯在视频里的位置(量自线上截图) */
+const CROP={t:.2,b:.4,x:.07,sc:.8,rot:-4,cy:.43}; // 场景卡:露出线上画面的哪一块(上、下、左右各裁掉多少),缩多小,歪几度,卡片中心放在屏幕多高
+const GOLD=0xffc45e;
+const $=id=>document.getElementById(id);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.NeutralToneMapping;
+renderer.localClippingEnabled=true;
+$('burst').after(renderer.domElement); // 画布在暗幕之上:画面变深时咪和它身后的金光不被压暗
+const mouth=new THREE.Plane(new THREE.Vector3(0,1,0),-99); // 袋口以下的猫不画
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+scene.environmentIntensity=.32;
+const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+/* 傍晚的光:左上一盏暖灯(同线上小屋的台灯),右侧窗外的冷光 */
+const key=new THREE.DirectionalLight(0xffdcae,2.3);key.position.set(-3,3.5,4);scene.add(key);
+const fill=new THREE.DirectionalLight(0x8c9ad6,.7);fill.position.set(3.5,1.5,2);scene.add(fill);
+scene.add(new THREE.AmbientLight(0x6d6288,.7));
+const goldLight=new THREE.PointLight(GOLD,0,7,1.6);scene.add(goldLight);
+
+/* ---------- 小工具 ---------- */
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const out=t=>1-Math.pow(1-t,3);
+const back=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);
+const tweens=[];
+const tween=(dur,fn,e=ease)=>new Promise(res=>tweens.push({t:0,dur,fn,e,res}));
+const wait=s=>tween(s,()=>{});
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const glowTex=canvasTex(256,256,(g,w)=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,246,214,1)');r.addColorStop(.3,'rgba(255,208,120,.6)');r.addColorStop(1,'rgba(255,180,80,0)');g.fillStyle=r;g.fillRect(0,0,w,w)});
+const add={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
+const glow=()=>new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,opacity:0,...add}));
+
+/* ---------- 声音(代码合成) ---------- */
+let ac,noise;
+function audio(){if(ac){ac.resume();return}ac=new (window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);let e=1;for(let i=0;i<d.length;i++){if(Math.random()<.003)e=1+Math.random()*2;e*=.996;d[i]=(Math.random()*2-1)*(.25+e*.35)}}
+function burst(freq,dur,vol,q=.8){if(!ac)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);s.connect(f).connect(g).connect(ac.destination);s.start(0,Math.random()*.5,dur)}
+function ding(f,delay=0,vol=.08,len=1.4){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.1)}
+let lastRip=0,lastShim=0;const rip=(f,v)=>{const n=performance.now();if(n-lastRip>45){lastRip=n;burst(f*(.8+Math.random()*.4),.11,v)}};
+const SCALE=[523,587,659,784,880,1047,1175,1319,1568];
+const shimmer=p=>{const n=performance.now();if(n-lastShim>230-p*110){lastShim=n;ding(SCALE[Math.min(8,Math.floor(p*9))]*(Math.random()<.3?2:1),0,.018+p*.03,.7)}};
+
+/* ---------- 盲盒(刀版图贴面) 9.8×9.8×14.7 ---------- */
+const loader=new THREE.TextureLoader();
+const T=n=>{const t=loader.load(`tex/${n}.jpg`);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const tex={front:T('front'),info:T('info'),dex:T('dex'),nfc:T('nfc'),top:T('top')};
+const W=1,H=1.5,D=1,STRIP=.14,BH=H-STRIP;
+const paper=(map,extra={})=>new THREE.MeshStandardMaterial({map,roughness:.78,envMapIntensity:.5,side:THREE.FrontSide,...extra});
+const inner=new THREE.MeshStandardMaterial({color:0xc9a98f,roughness:.95,side:THREE.DoubleSide});
+function face(w,h,map,v0=0,v1=1){const g=new THREE.PlaneGeometry(w,h);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,v0+uv.getY(i)*(v1-v0));return new THREE.Mesh(g,paper(map))}
+const box=new THREE.Group();scene.add(box);
+const sides=[['front',0,0,D/2],['nfc',Math.PI/2,W/2,0],['dex',Math.PI,0,-D/2],['info',-Math.PI/2,-W/2,0]];
+for(const [n,ry,x,z] of sides){const m=face(W,BH,tex[n],0,BH/H);m.position.set(x,-STRIP/2,z);m.rotation.y=ry;box.add(m);const i=new THREE.Mesh(m.geometry,inner);i.position.copy(m.position).multiplyScalar(.995);i.rotation.y=ry+Math.PI;box.add(i)}
+const bottom=new THREE.Mesh(new THREE.PlaneGeometry(W,D),inner);bottom.rotation.x=-Math.PI/2;bottom.position.y=-H/2+.002;box.add(bottom);
+const lid=new THREE.Group();lid.position.set(0,H/2-STRIP,-D/2);box.add(lid);
+const top=new THREE.Mesh(new THREE.PlaneGeometry(W,D),paper(tex.top));top.rotation.x=-Math.PI/2;top.position.set(0,STRIP,D/2);lid.add(top);
+const under=new THREE.Mesh(top.geometry,inner);under.rotation.x=Math.PI/2;under.position.set(0,STRIP-.003,D/2);lid.add(under);
+for(const [n,ry,x,z] of sides.slice(1)){const m=face(W,STRIP,tex[n],BH/H,1);m.position.set(x,STRIP/2,z+D/2);m.rotation.y=ry;lid.add(m)}
+const N=80,stripGeo=new THREE.PlaneGeometry(W,STRIP,N,6);
+{const uv=stripGeo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,BH/H+uv.getY(i)*STRIP/H)}
+const strip=new THREE.Mesh(stripGeo,paper(tex.front,{side:THREE.DoubleSide}));strip.position.set(0,H/2-STRIP/2,D/2+.002);box.add(strip);
+const base=stripGeo.attributes.position.array.slice();
+function curl(geo,orig,p,width,r){const a=geo.attributes.position,edge=-width/2+p*width;for(let i=0;i<a.count;i++){const x=orig[i*3],y=orig[i*3+1];if(x<edge){const s=edge-x,th=Math.min(s/r,4.4);const rest=s-th*r;a.setXYZ(i,edge-r*Math.sin(th)-rest*Math.cos(th),y,r*(1-Math.cos(th))+rest*Math.max(0,-Math.sin(th))*.15)}else a.setXYZ(i,x,y,0)}a.needsUpdate=true;geo.computeVertexNormals()}
+const dash=new THREE.Mesh(new THREE.PlaneGeometry(W,.02),new THREE.MeshBasicMaterial({transparent:true,map:canvasTex(1024,20,(g,w,h)=>{g.strokeStyle='#d9688c';g.lineWidth=6;g.setLineDash([22,16]);g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()})}));
+dash.position.set(0,H/2-STRIP,D/2+.006);box.add(dash);
+/* 盒子脚下一圈灯光 */
+const pool=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({...add,map:canvasTex(256,256,(g)=>{const r=g.createRadialGradient(128,128,10,128,128,126);r.addColorStop(0,'rgba(255,206,140,.34)');r.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=r;g.fillRect(0,0,256,256)})}));
+pool.rotation.x=-Math.PI/2;pool.position.y=-H/2-.03;box.add(pool);
+
+/* ---------- 铝箔袋 ---------- */
+const BW=.82,BHt=1.16;
+const wrinkle=canvasTex(512,720,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);g.lineCap='round';for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h,a=Math.random()*Math.PI,l=60+Math.random()*160;const gr=g.createLinearGradient(x,y,x+Math.sin(a)*14,y-Math.cos(a)*14);const v=Math.random()<.5?255:0;gr.addColorStop(0,`rgba(${v},${v},${v},.09)`);gr.addColorStop(1,'rgba(128,128,128,0)');g.strokeStyle=gr;g.lineWidth=28;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}for(const y0 of [0,h-46])for(let x=0;x<w;x+=14){g.fillStyle='#fff';g.fillRect(x,y0,7,46)}});
+wrinkle.colorSpace=THREE.NoColorSpace;
+const foil=new THREE.MeshStandardMaterial({color:0xdfe2e8,metalness:1,roughness:.34,bumpMap:wrinkle,bumpScale:2.2,side:THREE.DoubleSide,envMapIntensity:2.6});
+function pouch(v0,v1,sign){const g=new THREE.PlaneGeometry(BW,BHt*(v1-v0),60,Math.ceil(90*(v1-v0))+2),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const u=uv.getX(i),v=v0+uv.getY(i)*(v1-v0);const seam=clamp((v-.06)/.14)*clamp((.94-v)/.14);const puff=Math.pow(Math.sin(Math.PI*clamp(u,.001,.999)),.55)*Math.sqrt(seam)*.11;let y=(v-.5)*BHt;if(v<.001||v>.999)y+=(Math.round(u*60)%2?.012:-.004)*(v>.5?1:-1);p.setXYZ(i,(u-.5)*BW*(1-.035*Math.sin(Math.PI*v)),y,sign*(puff+.004));uv.setY(i,v)}g.computeVertexNormals();return g}
+const CUT=.83,bag=new THREE.Group();scene.add(bag);bag.visible=false;
+const bodyF=new THREE.Mesh(pouch(0,CUT,1),foil),bodyB=new THREE.Mesh(pouch(0,CUT,-1),foil);bag.add(bodyF,bodyB);
+const headGroup=new THREE.Group();bag.add(headGroup);
+const headF=new THREE.Mesh(pouch(CUT,1,1),foil),headB=new THREE.Mesh(pouch(CUT,1,-1),foil);headGroup.add(headF,headB);
+const headF0=headF.geometry.attributes.position.array.slice(),headB0=headB.geometry.attributes.position.array.slice();
+function tearHead(p){const edge=-BW/2+p*BW;for(const [m,o] of [[headF,headF0],[headB,headB0]]){const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=o[i*3],s=Math.max(0,edge-x);const lift=Math.min(s,.5);a.setXYZ(i,x,o[i*3+1]+lift*.42+Math.sin(x*60)*.004*(s>0),o[i*3+2]+lift*lift*.55)}a.needsUpdate=true;m.geometry.computeVertexNormals()}}
+const MOUTH=(CUT-.5)*BHt;
+const slit=glow();slit.position.set(0,MOUTH,.16);bag.add(slit);
+/* 袋口往上的金色光束 */
+const rayTex=canvasTex(64,256,(g,w,h)=>{const v=g.createLinearGradient(0,h,0,0);v.addColorStop(0,'rgba(255,226,150,.9)');v.addColorStop(.5,'rgba(255,196,96,.25)');v.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=v;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';const u=g.createLinearGradient(0,0,w,0);u.addColorStop(0,'rgba(0,0,0,0)');u.addColorStop(.5,'rgba(0,0,0,1)');u.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=u;g.fillRect(0,0,w,h)});
+const rays=new THREE.Group();rays.position.set(0,MOUTH,.05);bag.add(rays);
+for(let i=0;i<9;i++){const g=new THREE.PlaneGeometry(.16+Math.random()*.2,1);g.translate(0,.5,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:rayTex,opacity:0,side:THREE.DoubleSide,...add}));m.rotation.z=(i-4)/4*.95+(Math.random()-.5)*.12;m.userData={len:1.1+Math.random()*1.5,ph:Math.random()*6};rays.add(m)}
+function setRays(k,t){for(const m of rays.children){const f=.75+.25*Math.sin(t*3+m.userData.ph);m.material.opacity=k*f*.75;m.scale.set(.6+k*.8,m.userData.len*(.25+k),1)}}
+
+/* ---------- 金色光尘 ---------- */
+const PN=140,pGeo=new THREE.BufferGeometry(),pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pp=[];
+for(let i=0;i<PN;i++){pp.push({life:0,max:1,v:new THREE.Vector3()});pPos[i*3+1]=-99}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
+const dust=new THREE.Points(pGeo,new THREE.PointsMaterial({map:glowTex,size:.085,vertexColors:true,sizeAttenuation:true,...add}));dust.frustumCulled=false;scene.add(dust);
+let pi=0;function spark(x,y,z,spread,up){const i=pi++%PN,q=pp[i];q.life=q.max=.9+Math.random()*1.3;q.v.set((Math.random()-.5)*spread,up*(.4+Math.random()*.9),(Math.random()-.5)*spread);pPos[i*3]=x;pPos[i*3+1]=y;pPos[i*3+2]=z}
+function stepDust(dt){for(let i=0;i<PN;i++){const q=pp[i];if(q.life<=0){pCol[i*3]=pCol[i*3+1]=pCol[i*3+2]=0;continue}q.life-=dt;pPos[i*3]+=q.v.x*dt;pPos[i*3+1]+=q.v.y*dt;pPos[i*3+2]+=q.v.z*dt;q.v.multiplyScalar(1-dt*.9);const k=Math.sin(Math.PI*clamp(q.life/q.max));pCol[i*3]=k;pCol[i*3+1]=k*.78;pCol[i*3+2]=k*.36}pGeo.attributes.position.needsUpdate=pGeo.attributes.color.needsUpdate=true}
+
+/* ---------- 读书咪 ---------- */
+const cat=new THREE.Group();cat.visible=false;scene.add(cat);
+const catMats=[];
+const halo=glow();halo.position.z=-.7;halo.scale.set(3.6,3.6,1);scene.add(halo);
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('cat.glb',g=>{const m=g.scene;const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const k=1.45/s.y;
+  m.traverse(o=>{if(o.isMesh){const x=o.material;x.roughness=1;x.metalness=0;x.roughnessMap=x.metalnessMap=null;x.envMapIntensity=.45;x.clippingPlanes=[mouth];x.needsUpdate=true;catMats.push(x)}});
+  m.scale.setScalar(k);m.position.copy(c).multiplyScalar(-k);const turn=new THREE.Group();turn.rotation.y=+(Q.get('yaw')??-90)*Math.PI/180;turn.add(m);cat.add(turn);window.catReady=true});
+
+/* ---------- 流程 ---------- */
+let state='box',p=0,shown=0,drag=null,holding=false,spin=0,spinV=0,t0=performance.now();
+const cam={z:7.4,y:1.5,ly:-.05};
+function hint(s){$('hint').style.opacity=0;setTimeout(()=>{$('hint').textContent=s;$('hint').style.opacity=1},200)}
+const fade=(id,a,b,dur,e)=>tween(dur,k=>{$(id).style.opacity=a+(b-a)*k},e);
+box.rotation.y=-.5;hint('轻点,打开你的盒子');
+
+async function approach(){state='busy';ding(660);hint('');const r=box.rotation.y;await tween(1.2,k=>{box.rotation.y=r*(1-k);cam.z=7.4-2.5*k;cam.y=1.5-.55*k;cam.ly=-.05+.12*k});state='tear';p=shown=0;hint('沿虚线,从左往右划开')}
+async function openBox(){state='busy';hint('');dash.visible=false;burst(1800,.3,.5);
+  tween(.7,k=>{strip.position.x=-1.6*k*k;strip.position.y=H/2-STRIP/2+.35*k;strip.rotation.z=.5*k;strip.material.opacity=1-k;strip.material.transparent=true});
+  await wait(.25);burst(500,.25,.35);await tween(.8,k=>{lid.rotation.x=-2.35*k},back);
+  bag.visible=true;bag.scale.setScalar(.86);burst(5200,.8,.16,.5);ding(880,.15);
+  await tween(1.5,k=>{bag.position.y=-.1+.98*k;cam.z=4.9+.9*k;cam.ly=.07+.38*k;cam.y=.95+.15*k});
+  state='swipe';p=0;hint('往下滑,取出银色袋子')}
+async function takeBag(){state='busy';hint('');burst(700,.35,.25);const y=box.position.y,by=bag.position.y,s=bag.scale.x,z=cam.z,ly=cam.ly,cy=cam.y;
+  $('home').src=HOME; // 这时开始在底下悄悄载入线上小屋
+  await tween(1.15,k=>{box.position.y=y+(-4.2-y)*k;bag.position.y=by*(1-k);bag.scale.setScalar(s+(1.18-s)*k);cam.z=z+(5.1-z)*k;cam.ly=ly*(1-k);cam.y=cy*(1-k)});
+  box.visible=false;state='hold';p=0;hint('长按银色袋子,撕开它')}
+async function reveal(){state='busy';holding=false;hint('');burst(2600,.45,.55);
+  const S=bag.scale.y,my=MOUTH*S;
+  tween(.55,k=>{headGroup.position.x=1.5*k*k;headGroup.position.y=.7*k;headGroup.rotation.z=-1.1*k}).then(()=>headGroup.visible=false);
+  /* 金光涌出来,越来越亮 */
+  for(let i=0;i<30;i++)spark((Math.random()-.5)*.7,my,.1,1.6,2.2);
+  ding(523,0,.06,2.4);ding(784,.25,.05,2.4);ding(1047,.5,.05,2.6);
+  await tween(1.1,k=>{setRays(1+k*.9,performance.now()/1000);slit.material.opacity=1;slit.scale.set(BW*(1.4+k*1.6),.6+k*1.4,1);goldLight.intensity=7+k*9;$('flash').style.opacity=k*.38},out);
+  /* 读书咪慢慢蹦出来:先发条和耳朵,停一拍,再整只跳出袋口 */
+  mouth.constant=-my;cat.visible=true;cat.rotation.set(0,0,0);cat.position.set(0,-.2,0);cat.scale.setScalar(.44);
+  await tween(1.7,k=>{cat.position.y=-.2+.56*k;if(Math.random()<.3)spark((Math.random()-.5)*.6,my,.1,.8,1.4)},out);
+  await wait(.45);
+  ding(1319,0,.07,2);ding(1568,.12,.06,2.2);burst(6000,.5,.12,.4);
+  for(let i=0;i<40;i++)spark((Math.random()-.5)*.6,my+.2,.1,2.4,1.6);
+  const by=bag.position.y;
+  tween(1.5,k=>{bag.position.y=by-4*k*k;bag.rotation.z=.25*k;mouth.constant=-(my+bag.position.y-by);setRays(1.9*(1-k),0);slit.material.opacity=1-k});
+  tween(1.3,k=>{$('flash').style.opacity=.38+.45*Math.sin(Math.PI*k)-.38*k});
+  /* 一跳:冲高再落回,转一圈,停在半空 */
+  await tween(1.5,k=>{const hop=Math.sin(Math.PI*Math.min(1,k*1.15))*.55;cat.position.y=.36*(1-k)+hop*(1-k*.5)+.05*k;cat.scale.setScalar(.44+.5*out(k));cat.rotation.y=Math.PI*2*out(k);halo.material.opacity=.9*k;goldLight.intensity=16-11*k;goldLight.position.set(0,-.2*k,1.2*k)},t=>t);
+  bag.visible=false;mouth.constant=99;cat.rotation.y=0;spin=0;
+  state='float';
+  /* 画面突然变深,身后放射光,宣布领养 */
+  burst(120,.5,.9,1.2);ding(196,0,.09,2.2);fade('shade',0,1,.3,out);fade('burst',0,1,.9);
+  await tween(1,k=>{cam.z=5.1+.5*k;cat.position.y=.05-.2*k},out);
+  $('card').classList.add('on');await fade('card',0,1,.7)}
+/* ---------- 回家:场景卡 → 放大成真的小屋 ---------- */
+const sc=$('scard'),sf=$('sframe'),simg=sc.querySelector('img');let geo;
+function layCard(k,pop=1){const w=innerWidth,h=innerHeight,vh=w*16/9,topPx=(h-vh)/2+2,C=CROP;geo={w,h,vh,topPx};
+  const t=C.t*(1-k),b=C.b*(1-k),x=C.x*(1-k),oy=(C.t+1-C.b)/2*100;
+  sc.style.top=topPx+'px';sc.style.height=vh+'px';sc.style.transformOrigin=`50% ${oy}%`;
+  sc.style.transform=`translateY(${(C.cy*h-(topPx+oy/100*vh))*(1-k)}px) scale(${(C.sc+(1-C.sc)*k)*pop}) rotate(${C.rot*(1-k)}deg)`;
+  simg.style.clipPath=`inset(${t*100}% ${x*100}% ${b*100}% ${x*100}% round ${16*(1-k)}px)`;
+  Object.assign(sf.style,{top:t*100+'%',bottom:b*100+'%',left:x*100+'%',right:x*100+'%',opacity:clamp(1-k*2.5)})}
+const toWorld=(px,py)=>{const v=new THREE.Vector3(px/innerWidth*2-1,1-py/innerHeight*2,.5).unproject(camera).sub(camera.position).normalize();return camera.position.clone().addScaledVector(v,-camera.position.z/v.z)};
+async function showHome(){if(state!=='float')return;state='busy';audio();$('card').classList.remove('on');fade('card',1,0,.35);
+  layCard(0,.3);const to=toWorld(innerWidth/2,CROP.cy*innerHeight+20),from=cat.position.clone(),s0=cat.scale.x,r0=cat.rotation.y;
+  ding(659,0,.06,2);ding(784,.12,.06,2);ding(1047,.24,.06,2.4);burst(5000,.5,.1,.5);
+  /* 卡片弹出来,咪一跃钻进卡片里 */
+  fade('scard',0,1,.35);tween(.7,k=>layCard(0,.3+.7*k),back);
+  for(const m of catMats)m.transparent=true;
+  await tween(.95,k=>{cat.position.lerpVectors(from,to,k);cat.position.y+=Math.sin(Math.PI*k)*.5;cat.scale.setScalar(s0*(1-k)+.12*k);cat.rotation.y=r0+Math.PI*2*k;halo.material.opacity=.85*(1-k);goldLight.intensity=5*(1-k);for(const m of catMats)m.opacity=clamp((1-k)*3)});
+  cat.visible=false;for(let i=0;i<34;i++)spark(to.x,to.y,.2,2.2,.6);
+  await fade('card2',0,1,.6);state='scene'}
+async function enterHome(){state='busy';fade('card2',1,0,.3);fade('burst',1,0,.9);
+  burst(260,1.2,.35,.7);ding(392,.1,.07,3);ding(523,.35,.06,3);ding(659,.6,.06,3.2);
+  await tween(1.35,k=>layCard(k));
+  $('home').style.opacity=1;fade('shade',1,0,.7);await wait(.25);await fade('scard',1,0,.9);
+  renderer.setAnimationLoop(null);renderer.domElement.style.display='none';sc.style.display='none';$('home').style.pointerEvents='auto';state='home'}
+$('go').addEventListener('click',showHome);
+
+const el=renderer.domElement;
+el.addEventListener('pointerdown',e=>{audio();el.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,p,lx:e.clientX};if(state==='box')approach();else if(state==='hold'){holding=true}else if(state==='scene')enterHome()});
+el.addEventListener('pointermove',e=>{if(!drag)return;if(state==='tear'){const q=clamp(drag.p+(e.clientX-drag.x)/(innerWidth*.62));if(q>p){rip(2400,.22);p=q}}else if(state==='swipe'){p=clamp((e.clientY-drag.y)/(innerHeight*.28));box.position.y=-1.1*p;if(p>=1){drag=null;takeBag()}}else if(state==='float'){spinV=(e.clientX-drag.lx)*.012;spin+=spinV;drag.lx=e.clientX}});
+const up=()=>{if(state==='swipe'&&p<1){const y=box.position.y;tween(.35,k=>box.position.y=y*(1-k))}holding=false;drag=null};
+el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+el.addEventListener('contextmenu',e=>e.preventDefault());
+
+let last=performance.now();
+renderer.setAnimationLoop(now=>{const dt=Math.min(.25,(now-last)/1000);last=now;const t=(now-t0)/1000;
+  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;const k=clamp(w.t/w.dur);w.fn(w.e(k));if(k>=1){tweens.splice(i,1);w.res()}}
+  if(state==='box'){box.rotation.y=-.5+Math.sin(t*.8)*.14;box.position.y=Math.sin(t*1.6)*.035}
+  if(state==='tear'){shown+=(p-shown)*Math.min(1,dt*18);curl(stripGeo,base,shown,W,.065);if(shown>.93)openBox()}
+  if(state==='hold'){const S=bag.scale.y;
+    if(holding){p=clamp(p+dt/2.8);rip(4200,.16+p*.2);shimmer(p);bag.position.x=Math.sin(now*.09)*.005*(1+p);if(Math.random()<.25+p*.6)spark((-BW/2+Math.random()*p*BW)*S,MOUTH*S,.12,.5,.9+p)}else bag.position.x=0;
+    tearHead(p);const b=p>0?.3+.7*p*p:0; // 金光越撕越亮
+    slit.material.opacity=b;slit.scale.set(BW*(.3+1.1*p),.2+.4*p,1);slit.position.x=-BW/2+p*BW/2;setRays(b*p,t);
+    goldLight.position.set(0,MOUTH*S+.1,.7);goldLight.intensity=b*7;$('flash').style.opacity=p*p*.14;
+    if(p>=1)reveal()}
+  if(state==='float'){if(!drag){spinV*=.94;spin+=spinV}cat.rotation.y=spin+Math.sin(t*.6)*.28;cat.rotation.z=Math.sin(t*.9)*.03;cat.position.y=-.15+Math.sin(t*1.3)*.035;halo.material.opacity=.8+.1*Math.sin(t*1.7);if(Math.random()<.12)spark((Math.random()-.5)*1.5,-.9+Math.random()*.6,(Math.random()-.5)*.6,.15,.5)}
+  halo.position.set(cat.position.x,cat.position.y,-.7);
+  stepDust(dt);
+  const h=$('hand');const c=(t%1.7)/1.7,o=drag?0:Math.sin(Math.PI*c);
+  if(state==='tear'){h.style.left=(22+56*ease(c))+'%';h.style.top=strip2screen()+'px';h.style.opacity=o}
+  else if(state==='swipe'){h.style.left='50%';h.style.top=(64+18*ease(c))+'%';h.style.opacity=o}
+  else if(state==='hold'){h.style.left='50%';h.style.top='56%';h.style.opacity=holding?0:.55+.45*Math.sin(t*3)}
+  else h.style.opacity=0;
+  camera.position.set(0,cam.y,cam.z);camera.lookAt(0,cam.ly,0);renderer.render(scene,camera);
+});
+const v=new THREE.Vector3();function strip2screen(){v.set(0,H/2-STRIP/2,D/2).applyMatrix4(box.matrixWorld).project(camera);return (1-v.y)/2*innerHeight}
+window.getState=()=>state;
+</script>
+</body>
+</html>

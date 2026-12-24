@@ -1,0 +1,44 @@
+html[data-room] .h2-poster:not(.xs),
+html[data-room] .fit-full .h2-poster:not(.xs)::before,
+html[data-room] .fit-full .h2-poster:not(.xs)::after{background-image:var(--room)}
+html[data-room] .fit-full .h2-poster:not(.xs){background-image:none}
+html[data-room=chef][data-ready] {--room:var(--done) !important}
+html[data-room]:not([data-room=white]) .h2-glow{display:none}
+/* 收到消息：键盘左下方弹出的通知条，样式和咪的气泡（.h2-bub）一致，小尖角换到左下 */
+.desk-note{position:absolute;box-sizing:border-box;width:max-content;max-width:204px;padding:9px 13px;border-radius:16px 16px 16px 4px;background:rgba(228,225,234,.86);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);box-shadow:0 6px 16px rgba(30,26,48,.14);color:#45404E;font-size:13.5px;line-height:20px;letter-spacing:.02em;pointer-events:none;opacity:0;transform:translateY(8px) scale(.88);transform-origin:0 100%;transition:opacity 360ms ease,transform 360ms ease}
+/* 收到消息时猫耳旁的两道提示线，左下角对着耳朵 */
+.desk-mark{position:absolute;width:15px;height:15px;margin-top:-15px;pointer-events:none;opacity:0;transform:scale(.5);transform-origin:0 100%;transition:opacity 160ms ease,transform 260ms cubic-bezier(.3,1.5,.4,1)}
+.desk-mark svg{display:block;width:100%;height:100%;fill:none;stroke:#F3EEF2;stroke-width:6;stroke-linecap:round}
+.desk-mark.on{opacity:1;transform:none}
+.desk-note b{display:block;font-weight:600}
+.desk-note span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.desk-note.on{opacity:1;transform:none;transition:opacity 200ms ease,transform 380ms cubic-bezier(.3,1.3,.4,1)}
+@media(prefers-reduced-motion:reduce){.desk-note,.desk-note.on{transform:none;transition:opacity .2s}}
+.h2 .sp{width:350px;max-height:calc(100% - 160px);display:grid;grid-template-columns:repeat(3,1fr);padding:15px;gap:14px 10px}
+.h2 .sp button,.h2 .sp i{width:100%}
+.h2 .sp i{height:140px}
+.h2 .sp b{font-size:14px}
+.h2 .sp .test-open,.h2 .sp .test-close{grid-column:1/-1;border-radius:15px;background:#e9dfea;color:#503655;min-height:44px;font-weight:600}
+.h2 .sp.test{grid-template-columns:1fr;gap:5px;color:#483548}
+.sp.test h2{margin:4px 0 8px;font-size:18px}
+.sp.test p{margin:0 0 10px;font-size:13px;line-height:1.6;color:#66576b}
+.sp.test label{display:flex;gap:8px;align-items:center;font-size:14px;height:48px;border-top:1px solid #ded7e3}
+.sp.test input[type=file]{width:212px;font-size:12px}
+.sp.test input::file-selector-button{font:inherit;color:#4c3651;border:0;border-radius:10px;padding:10px;background:#ebe1ee}
+.sp.test input[type=number]{border:1px solid #ccc;border-radius:8px;padding:7px;width:65px;font-size:16px}
+.h2 .sp :focus-visible,.h2 .cat-tap:focus-visible{outline:3px solid #714f86;outline-offset:1px}
+.cat-plane{position:absolute;inset:0;pointer-events:none}
+.fit-full .cat-plane{top:77.33px;height:693.33px}
+.h2 .cat-tap{position:absolute;left:var(--cx);top:var(--cy);transform:translate(-50%,-50%);width:27%;height:18%;border:0;background:transparent;pointer-events:auto;border-radius:50%;touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){.h2 .sp,.h2 .h2-poster.xs,.h2 .h2-clip{transition:none!important}}
+/* 手机铺满：画框高度跟着屏幕变，画面放正中，气泡和输入字跟着画面走 */
+html[data-fill] .h2{height:100vh}
+html[data-fill] .fit-full .h2-poster:not(.xs)::after,html[data-fill] .fit-full .h2-poster.xs::after,html[data-fill] .fit-full .h2-vid,html[data-fill] .fit-full .h2-glow,html[data-fill] .fit-full .cat-plane{top:calc(50vh - 346.67px)}
+html[data-fill] .h2-bubs{bottom:calc(50vh + 116px)}
+html[data-fill] .h2-cmp{top:calc(50vh + 60px)}
+html[data-fill] .h2-fly{top:calc(50vh + 85px)}
+/* 只有待机的场景：从书桌带过来的气泡、通知条不显示 */
+html[data-quiet] .h2-bubs,html[data-quiet] .desk-note,html[data-quiet] .desk-mark{visibility:hidden}
+
+/* 阁楼的猫小一点、低一点，气泡往下挪，离猫近些 */
+html[data-room=loft] .h2-bubs{margin-bottom:-24px}

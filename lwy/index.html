@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CATO 小屋">
+<meta name="theme-color" content="#3b3650">
+<link rel="icon" href="data:,">
+<title>CATO 小屋 · 场景联动</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#201d26;color:#f3eef2;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html,body{height:100dvh;touch-action:manipulation}
+body{display:flex;overflow:hidden}
+main{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+iframe{width:390px;height:var(--h,848px);border:0;flex:none;transform:scale(var(--scale,1));background:#2b2731}
+.menu iframe{border-radius:28px}
+aside{display:none;width:372px;flex:none;height:100%;overflow:auto;background:#2a2631;padding:20px 20px 28px}
+.menu aside{display:block}
+.top{display:flex;gap:8px;margin-bottom:14px}
+.top button{flex:1;text-align:center}
+#tip{position:absolute;left:50%;top:max(20px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:14px;background:rgba(32,29,38,.86);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
+#tip.on{opacity:1}
+.now{position:sticky;top:-20px;margin:-20px -20px 0;padding:20px 20px 14px;background:#2a2631;z-index:1}
+.now b{display:block;font-size:20px;line-height:1.35}
+.now p{margin:4px 0 0;color:#bdb4c0;min-height:21px;font-variant-numeric:tabular-nums}
+.bar{height:3px;border-radius:2px;background:#443e4d;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f0a3b5}
+h2{font-size:13px;font-weight:600;color:#bdb4c0;margin:18px 0 8px}
+.quiet #acts{display:none}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:10px;min-height:40px;padding:8px 12px;text-align:left;cursor:pointer}
+button:hover{background:#474152}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f0a3b5;outline-offset:2px}
+button.on{background:#f0a3b5;color:#2a2028}
+button.q{box-shadow:inset 0 0 0 1.5px #f0a3b5}
+button.w{grid-column:1/-1}
+button:disabled{opacity:.45;cursor:default}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+input[type=checkbox]{width:18px;height:18px;accent-color:#f0a3b5}
+select{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:8px;padding:6px 8px}
+@media(max-width:760px){body{flex-direction:column}.menu main{flex:none;height:62vh}aside{width:100%;flex:1;min-height:0}}
+</style>
+</head>
+<body>
+<main><iframe title="猫猫小屋" allow="autoplay; fullscreen"></iframe><div id="tip" role="status"></div></main>
+<aside>
+  <div class="now" aria-live="off"><div class="top"><button id="full">全屏</button><button id="hide">收起菜单</button></div><b id="cur">读取视频中</b><p id="nxt"></p><div class="bar"><i id="bar"></i></div></div>
+  <h2>场景</h2>
+  <div class="g" id="scenes"></div>
+  <div id="acts">
+  <h2>完整流程</h2>
+  <div class="g">
+    <button data-flow="msg">发一条消息</button>
+    <button data-flow="trip">离开再回来</button>
+    <button data-flow="all">全部连着放</button>
+    <button data-flow="clear">清空排队</button>
+  </div>
+  <div id="lists"></div>
+  <h2>设置</h2>
+  <label>弹回复后随机做一个回应<input type="checkbox" id="reply" checked></label>
+  <label>对齐画面大小<input type="checkbox" id="fix" checked></label>
+  <label>思考多久<select id="think"><option value="3" selected>约 3 秒</option><option value="10">约 10 秒</option><option value="24">约 24 秒</option></select></label>
+  <label>待机多久做小动作<select id="idle"><option value="8" selected>8 秒</option><option value="30">30 秒</option><option value="60">60 秒</option><option value="0">不做</option></select></label>
+  </div>
+</aside>
+<script>
+// 每个场景的片段名字和分组，编号就是《动画交互》里那张分表的行号
+const SHARED = { write: '01 默认待机', '@wait': '等回复', '@reply': '随机一个通用回应', '@tap': '点咪的回应' }
+const SET = {
+  desk: {
+    name: { n02:'02 望一旁', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 喝水', n06:'06 收到消息', n07:'07 思考中', n08:'08 敲键盘', n09:'09 拖鼠标', n10:'10 拿本子写', n11:'11 彩色卡纸', n12:'12 星星眼', n14:'14 任务催促', n15:'15 提醒到点', n16:'16 空镜', n17:'17 离开', n18:'18 回来' },
+    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11','n12'], 提醒: ['n14','n15'], 离开和回来: ['n17','n16','n18'] }
+  },
+  loft: {
+    name: { n02:'02 望天窗', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 蹭抱枕', n06:'06 收到消息', n07:'07 思考中', n08:'08 拍闹钟', n09:'09 打招呼', n10:'10 打气', n11:'11 睡大觉', n12:'12 任务催促', n13:'13 提醒到点', n14:'14 空镜', n15:'15 离开', n16:'16 回来' },
+    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
+  }
+}
+const nameOf = k => {
+  const p = cat()?.plan() || {}, t = { '@msg': p.type, '@due': p.due, '@nag': p.nag }[k] || k
+  return SHARED[t] || (SET[now] || SET.desk).name[t] || t
+}
+const $ = s => document.querySelector(s), frame = $('iframe'), main = $('main')
+const cat = () => { try { return frame.contentWindow.__cat || null } catch (e) { return null } }
+const touch = matchMedia('(pointer:coarse)').matches
+const root = document.documentElement, gap = () => root.classList.contains('menu') ? 24 : 0
+// 手机竖着打开时画面铺满屏幕：宽度撑满，高度跟着浏览器露出来的地方走；电脑、横屏、开着菜单时整块画面按比例放进去
+function fit() {
+  const w = main.clientWidth, h = main.clientHeight, fill = touch && !gap() && w < h, H = fill ? Math.max(560, h / w * 390) : 848
+  frame.style.setProperty('--h', H + 'px')
+  frame.style.setProperty('--scale', Math.min((w - gap()) / 390, (h - gap()) / H))
+  try { frame.contentDocument.documentElement.toggleAttribute('data-fill', fill); cat().planFit() } catch (e) {}
+}
+// 电脑默认开着菜单，手机默认只有画面。连点画面顶部三下，或按 M，打开 / 收起菜单；按 F 全屏，退出全屏时菜单回到原样
+let tipT = 0
+function tip(x, ms) { const t = $('#tip'); t.textContent = x; t.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => t.classList.remove('on'), ms) }
+function menu(on) { root.classList.toggle('menu', on); $('#tip').classList.remove('on'); fit() }
+const flip = () => menu(!root.classList.contains('menu'))
+async function full() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return }
+  back = root.classList.contains('menu'); menu(false)
+  const go = root.requestFullscreen || root.webkitRequestFullscreen
+  try { if (!go) throw 0; await go.call(root) } catch (e) { tip('这个浏览器不能直接全屏。iPhone 可以点分享，选「添加到主屏幕」，从桌面打开就是全屏', 7000) }
+}
+let taps = [], back = false
+;['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, () => { if (back && !document.fullscreenElement && !document.webkitFullscreenElement) { back = false; menu(true) } }))
+function tap(top) { const n = performance.now(); taps = top ? taps.filter(t => n - t < 900).concat(n) : []; if (taps.length > 2) { taps = []; flip() } }
+function key(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return
+  const k = e.key.toLowerCase()
+  if (k === 'm') flip(); else if (k === 'f') full()
+}
+$('#full').onclick = full; $('#hide').onclick = () => menu(false)
+addEventListener('keydown', key)
+main.addEventListener('pointerdown', e => tap(e.clientY < innerHeight * .15))
+// 安卓手机：第一次点画面就进全屏。iPhone 的浏览器不让网页收起上下栏，要「添加到主屏幕」
+const app = matchMedia('(display-mode:standalone)').matches || navigator.standalone, canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen)
+let first = touch && canFull && !app
+function firstTap(e) { if (!first || root.classList.contains('menu') || e.clientY < 120) return;   // 顶部留给「连点三下」
+  first = false; if (!document.fullscreenElement) (root.requestFullscreen || root.webkitRequestFullscreen).call(root)?.catch?.(() => {}) }
+main.addEventListener('click', firstTap)
+frame.addEventListener('load', () => {
+  const d = frame.contentDocument
+  fit(); d.addEventListener('click', firstTap, true)
+  d.documentElement.style.touchAction = 'manipulation'
+  d.addEventListener('keydown', key)
+  d.addEventListener('pointerdown', e => tap(e.clientY < 120 && !e.target.closest('button')), true)
+})
+const qs = new URLSearchParams(location.search)
+menu(qs.has('menu') ? qs.get('menu') === '1' : !touch); addEventListener('resize', fit)
+function lists(k) {
+  const S = SET[k], box = $('#lists')
+  if (!S || box.dataset.of === k) return
+  box.dataset.of = k; box.textContent = ''
+  Object.entries(S.list).forEach(([t, L]) => {
+    const h = document.createElement('h2'), g = document.createElement('div')
+    h.textContent = t; g.className = 'g'
+    L.forEach(c => { const b = document.createElement('button'); b.dataset.k = c; b.textContent = S.name[c]; b.disabled = true; g.appendChild(b) })
+    box.append(h, g)
+  })
+}
+// 换场景。书桌、阁楼以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
+const SCENE = { desk: '书桌', kitchen: '厨房', loft: '阁楼', bath: '浴室', chef: '面包房', crib: '婴儿床', read: '窗边看书', office: '工位' }
+function resolveScene(v) {
+  if (!v) return 'desk'
+  const raw = v.trim(), low = raw.toLowerCase()
+  if (Object.hasOwn(SCENE, low)) return low
+  const hit = Object.entries(SCENE).find(([, label]) => label === raw)
+  return hit ? hit[0] : 'desk'
+}
+function syncUrl(k) {
+  try {
+    const u = new URL(location.href)
+    if (u.searchParams.get('scene') !== k) { u.searchParams.set('scene', k); history.replaceState(null, '', u) }
+  } catch (e) {}
+}
+Object.keys(SCENE).forEach(k => { const b = document.createElement('button'); b.dataset.scene = k; b.textContent = SCENE[k]; $('#scenes').appendChild(b) })
+const initScene = resolveScene(qs.get('scene'))
+let want = initScene
+function go(k) {
+  const c = cat()
+  if (!c || k === want) return
+  want = k; quiet(); syncUrl(k)
+  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1224b&scene=' + k
+}
+function quiet() {
+  const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : !SET[want]
+  lists(want)
+  if (SCENE[want]) document.title = 'CATO 小屋 · ' + SCENE[want]
+  frame.inert = q; root.classList.toggle('quiet', q)
+  document.querySelectorAll('[data-scene]').forEach(b => { b.classList.toggle('on', b.dataset.scene === want); b.setAttribute('aria-pressed', b.dataset.scene === want) })
+}
+quiet()
+function opts() {
+  const c = cat(); if (!c) return
+  const o = c.planOpt()
+  o.reply = $('#reply').checked; o.fix = $('#fix').checked; o.idle = Number($('#idle').value)
+  frame.contentWindow.hylPreview.delay = (Number($('#think').value) + 6) * 1000   // 从发出算起：「收到消息」约 6 秒，之后才是思考
+  c.planFit(); c.stop('idle'); c.planIdle()
+}
+document.querySelectorAll('input,select').forEach(e => e.addEventListener('change', opts))
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'), c = cat()
+  if (!b || !c) return
+  const f = b.dataset.flow
+  if (b.dataset.scene) go(b.dataset.scene)
+  else if (b.dataset.k) c.planPush(b.dataset.k)
+  else if (f === 'msg') c.send(c.randLine())
+  else if (f === 'trip') { const p = c.plan(); c.planPush(p.leave, p.empty, p.back) }
+  else if (f === 'all') { c.planClear(); c.planPush(...Object.values(SET[now].list).flat()) }
+  else if (f === 'clear') c.planClear()
+})
+let seen = null, now = initScene
+setInterval(() => {
+  const c = cat(), s = c && c._vready && c.plan() ? c.planState() : null
+  document.querySelectorAll('[data-k],[data-flow]').forEach(b => { b.disabled = !s })
+  const at = c && !c._ov?.querySelector('.sp') ? frame.contentWindow.__desk : now   // 画面里自己换了场景，菜单跟着变
+  if (at !== now) { now = at; if (want !== at) { want = at; quiet(); syncUrl(at) } }
+  if (!s) { $('#cur').textContent = c && !c.plan() ? '这个场景还没有视频' : '读取视频中 ' + Math.round((c && c._lp || 0) * 100) + '%'; $('#nxt').textContent = ''; return }
+  if (seen !== c) { if (!seen && !root.classList.contains('menu') && qs.get('tip') !== '0') tip(touch ? (canFull || app ? '连点画面顶部三下，打开菜单' : '点分享，选「添加到主屏幕」，打开就是全屏。连点画面顶部三下是菜单') : '按 M 或连点画面顶部三下，打开菜单；按 F 全屏', 5000); seen = c; opts() }
+  $('#cur').textContent = (SCENE[want] || '') + ' · ' + nameOf(s.cur)
+  const v = c.clipEl(c.cur()), n = s.queue[0]
+  $('#bar').style.width = v && v.duration ? 100 * v.currentTime / v.duration + '%' : 0
+  $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => nameOf(k)).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
+  document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
+}, 150)
+frame.src = 'Cab2HomeV20.dc.html?v=1224b&scene=' + initScene
+</script>
+</body>
+</html>

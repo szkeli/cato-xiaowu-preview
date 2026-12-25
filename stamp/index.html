@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>盖章打卡</title>
 <style>
-/* 碰一下 NFC → 日程页上盖章（第 6 版，预览）
-   底下是日程第 18 版（plan.html，原样的 CabPlan18 加了一个小接口）。
+/* 碰一下 NFC → 日程页上盖章（第 7 版，预览）
+   底下是日程第 18 版（plan.html，原样的 CabPlan18 加了一个小接口；这个预览里把「习惯」换成粉色、「日程」换成蓝色，?kc=0 是原来的颜色）。
    全程只有开头「点一下」算交互（代替碰 NFC，同时让手机允许出声），之后 3 秒多自己走完，只有这一个版本：
-   冷色黑幕慢慢暗下来（半透，看得见底下的日程）→ 一本便签从屏幕顶上垂下来，「嘶啦」一声撕下一张，带着毛边被拿到中间 →
-   右下角蓝印泥，木章转着蘸、揉、摁紧 → 抬起来重重盖在纸上，咔嚓，纸上留一个凹印 → 再连盖 3 个小的（都只印在纸上）→
-   纸收回日程里那件事上，那件事已经盖好章。
-   章是花瓣形的，蓝色（和日程里习惯的蓝色小花一个色系），中间是我们的发条小猫。 */
+   冷色黑幕慢慢暗下来（半透，看得见底下的日程）→「唰」一声，一张已经撕好的便签从屏幕上方落进来 →
+   右下角红印泥，圆木章转着蘸、揉、摁紧 → 抬起来重重盖在纸上，咔嚓，纸上留一个凹印 → 再连盖 4 个小的（都只印在纸上）→
+   纸收回日程里那件事上，那件事已经盖好章。 */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
 #world{position:fixed;inset:0;will-change:transform}
@@ -21,28 +20,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-a
  -webkit-backdrop-filter:blur(2px) saturate(.9);backdrop-filter:blur(2px) saturate(.9)}
 #stage{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #stage>*{position:absolute;left:0;top:0}
-/* 便签：一张刚撕下来的厚纸。纸面、毛边、不整齐的边都在 cat/paper.webp 里（src/mk_paper.py 画的）；
-   .sheet 是纸和它的投影，.lift 是左下角翘起来多出的那块影子，#clip 是同一张纸再铺一层，章只印在这一层里（出了纸边就没有）。
-   #stub 是便签本留在屏幕顶上的那一条，下边是同一道撕口 */
-#stub{opacity:0;background:url(cat/stub.webp) center/100% 100% no-repeat;filter:drop-shadow(0 8px 10px rgba(6,3,12,.5));will-change:transform}
-#stub i{position:absolute;left:.5%;right:.5%;top:0;height:34%;background:linear-gradient(180deg,#5880C6,#82A8E8 72%,#6A93D8);box-shadow:0 1px 0 rgba(30,50,100,.22)}
-#paper{opacity:0;will-change:transform;isolation:isolate}
+/* 便签：第 5 版那张折过两道的暖白厚纸（三段、折痕处有明暗，细颗粒和横向的纸纹）。
+   上边是沿着一排小孔撕下来的：一排很小的半圆缺口，像虚线，不毛。纸有厚度：.edge 是底下和右边露出来的一条侧边，
+   #paper 上两层投影（贴着纸的一道深的、远处一片软的）。章只印在 .face 里，出了纸边就没有 */
+#paper{opacity:0;will-change:transform;filter:drop-shadow(0 24px 20px rgba(6,3,12,.5)) drop-shadow(0 4px 4px rgba(6,3,12,.36))}
 #paper>*{position:absolute}
-#paper .lift{left:-1%;bottom:-2.200%;width:46%;height:8%;border-radius:50%;background:rgba(6,3,12,.66);filter:blur(9px);transform:rotate(5deg)}
-#paper .sheet{inset:0;background:url(cat/paper.webp) center/100% 100% no-repeat;filter:drop-shadow(0 20px 20px rgba(6,3,12,.5)) drop-shadow(0 2px 3px rgba(6,3,12,.3))}
-#clip{inset:0;background:url(cat/paper.webp) center/100% 100% no-repeat;-webkit-mask:url(cat/paper.webp) center/100% 100% no-repeat;mask:url(cat/paper.webp) center/100% 100% no-repeat}
+#paper .edge,#paper .face{inset:0;border-radius:5px;-webkit-mask:radial-gradient(circle at 50% 0,transparent 1.5px,#000 2.1px) 50% 0/var(--pf,6px) 100% repeat-x;mask:radial-gradient(circle at 50% 0,transparent 1.5px,#000 2.1px) 50% 0/var(--pf,6px) 100% repeat-x}
+#paper .edge{transform:translate(1.5px,3.5px);background:linear-gradient(180deg,#D9CEC7,#C4B6AE)}
+#paper .face{overflow:hidden;isolation:isolate;color:#3B2B3A;
+ background:linear-gradient(180deg,#FFFDF8 0,#FFFDF8 35.500%,#EDE4DF 35.800%,#FBF7F2 37.800%,#FAF5F0 69.500%,#E8DDD8 69.800%,#F7F1EC 71.800%,#F2EAE5 100%);
+ box-shadow:1px 1px 0 rgba(255,255,255,.95) inset,-1px -1px 0 rgba(120,90,80,.2) inset,-12px -16px 24px -16px rgba(120,90,80,.16) inset}
+#paper .face>*{position:absolute}
+#paper .tex{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.36;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .3 0 0 0 .6 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .3 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");background-size:220px 220px,260px 260px}
+#paper .crease{left:0;right:0;height:1px;background:rgba(255,255,255,.95);pointer-events:none}
+#paper .torn{left:0;right:0;top:0;height:6px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
+#clip{inset:0}
 #paper .txt{inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .dent{position:absolute;display:block;overflow:visible;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);opacity:0}
-.dent path{fill:#000}
+.dent circle{fill:#000}
 .print{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);opacity:0;mix-blend-mode:multiply}
 .print svg,#tool svg,#pad svg{display:block;width:100%;height:100%;overflow:visible}
-/* 蓝印泥、木章 */
+/* 红印泥、木章 */
 #pad{width:var(--pad);height:var(--pad);margin:calc(var(--pad)/-2) 0 0 calc(var(--pad)/-2);opacity:0;will-change:transform}
 #shadow{width:var(--td);height:var(--td);margin:calc(var(--td)/-2) 0 0 calc(var(--td)/-2);border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(0,0,0,.7) 0,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 72%);will-change:transform}
 #tool{width:var(--td);height:var(--td);margin:calc(var(--td)/-2) 0 0 calc(var(--td)/-2);opacity:0;will-change:transform}
 #fx{right:0;bottom:0}
 #fx i{position:absolute;border-radius:50%;pointer-events:none}
-#fx i.bit{border-radius:1px;background:#FFFDF8}
 #tap{position:fixed;inset:0;z-index:5}
 #hint{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;padding:11px 20px;border-radius:99px;background:rgba(29,27,28,.86);color:#fff;font-size:14px;letter-spacing:.06em;white-space:nowrap;pointer-events:none;transition:opacity .25s;animation:hb 1.8s ease-in-out infinite}
 #hint.off{opacity:0;animation:none}
@@ -57,14 +60,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-a
  <iframe id="pg" src="plan.html" title="日程"></iframe>
  <div id="mask"></div>
  <div id="stage">
-  <div id="stub"><i></i></div>
   <div id="paper">
-   <i class="lift"></i><i class="sheet"></i>
-   <!-- 章只印在这一层里。每个章两样东西：一个凹印（纸被砸下去的那一圈，左上暗、右下亮），一个蓝色的印子。
-        印子外面是花瓣形的两圈，中间是我们的发条小猫（婉钰 12-24 评论里那张原图切出来的，没有重画），底下一小圈字 -->
-   <div id="clip">
-    <svg class="dent" id="dent0" viewBox="0 0 300 300" aria-hidden="true"><path transform="translate(150 150) scale(1.075) translate(-150 -150)" d="M83.4 58.4 A70 70 0 0 1 216.6 58.4 A70 70 0 0 1 257.7 185.0 A70 70 0 0 1 150.0 263.3 A70 70 0 0 1 42.3 185.0 A70 70 0 0 1 83.4 58.4Z" filter="url(#dentf)"/></svg>
-    <div class="print" id="print"><svg viewBox="0 0 300 300" aria-hidden="true">
+   <i class="edge"></i>
+   <div class="face">
+    <i class="tex"></i><i class="crease" style="top:35.500%"></i><i class="crease" style="top:69.500%"></i><i class="torn"></i>
+    <!-- 章只印在这张纸上。每个章两样东西：一个凹印（纸被砸下去的那一圈，左上暗、右下亮），一个印子。
+         印子是暗一点的朱红：外面两圈和一圈字，中间是我们的发条小猫（婉钰 12-24 评论里那张原图切出来的，没有重画） -->
+    <div id="clip">
+     <svg class="dent" id="dent0" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="153" filter="url(#dentf)"/></svg>
+     <div class="print" id="print"><svg viewBox="0 0 300 300" aria-hidden="true">
     <defs>
      <filter id="ink" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="w"/>
@@ -79,78 +83,85 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-a
      <filter id="dentf" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
       <feOffset in="SourceAlpha" dx="4.5" dy="6.5" result="o"/>
       <feComposite in="SourceAlpha" in2="o" operator="out" result="sh"/><feGaussianBlur in="sh" stdDeviation="3" result="shb"/><feComposite in="shb" in2="SourceAlpha" operator="in" result="shc"/>
-      <feFlood flood-color="#2B2545" flood-opacity=".38"/><feComposite in2="shc" operator="in" result="dark"/>
+      <feFlood flood-color="#3A2620" flood-opacity=".4"/><feComposite in2="shc" operator="in" result="dark"/>
       <feComposite in="o" in2="SourceAlpha" operator="out" result="hl"/><feGaussianBlur in="hl" stdDeviation="1.3" result="hlb"/>
       <feFlood flood-color="#fff" flood-opacity="1"/><feComposite in2="hlb" operator="in" result="light"/>
-      <feFlood flood-color="#342C52" flood-opacity=".04"/><feComposite in2="SourceAlpha" operator="in" result="tint"/>
+      <feFlood flood-color="#4A3028" flood-opacity=".04"/><feComposite in2="SourceAlpha" operator="in" result="tint"/>
       <feMerge><feMergeNode in="tint"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
      </filter>
-     <mask id="cat" maskUnits="userSpaceOnUse" x="62" y="60" width="176" height="176" style="mask-type:luminance"><image href="cat/seal2.png" x="62" y="60" width="176" height="176"/></mask>
-     <path id="arcB" d="M55 150 A95 95 0 0 0 245 150"/>
+     <mask id="cat" maskUnits="userSpaceOnUse" x="40" y="43" width="220" height="220" style="mask-type:luminance"><image href="cat/seal2.png" x="40" y="43" width="220" height="220"/></mask>
+     <path id="arcT" d="M39 150 A111 111 0 0 1 261 150"/>
+     <path id="arcB" d="M27 150 A123 123 0 0 0 273 150"/>
     </defs>
-    <g filter="url(#ink)" fill="#4479D6">
-     <path d="M83.4 58.4 A70 70 0 0 1 216.6 58.4 A70 70 0 0 1 257.7 185.0 A70 70 0 0 1 150.0 263.3 A70 70 0 0 1 42.3 185.0 A70 70 0 0 1 83.4 58.4Z" fill="none" stroke="#4479D6" stroke-width="7" stroke-linejoin="round"/>
-     <path d="M90.6 68.2 A62.5 62.5 0 0 1 209.4 68.2 A62.5 62.5 0 0 1 246.2 181.2 A62.5 62.5 0 0 1 150.0 251.1 A62.5 62.5 0 0 1 53.8 181.2 A62.5 62.5 0 0 1 90.6 68.2Z" fill="none" stroke="#4479D6" stroke-width="1.8" stroke-linejoin="round"/>
-     <rect x="62" y="60" width="176" height="176" mask="url(#cat)"/>
-     <text font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif' font-weight="700" text-anchor="middle" font-size="12.5" letter-spacing="4.5"><textPath href="#arcB" startOffset="50%" id="tB">CATO · 11.23</textPath></text>
+    <g filter="url(#ink)" fill="#AE3A2A">
+     <circle cx="150" cy="150" r="141" fill="none" stroke="#AE3A2A" stroke-width="7"/>
+     <circle cx="150" cy="150" r="130" fill="none" stroke="#AE3A2A" stroke-width="1.8"/>
+     <rect x="40" y="43" width="220" height="220" mask="url(#cat)"/>
+     <g font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif' font-weight="700" text-anchor="middle">
+      <text font-size="16.5" letter-spacing="6"><textPath href="#arcT" startOffset="50%">CATO · 咪已盖章</textPath></text>
+      <text font-size="14" letter-spacing="5.5"><textPath href="#arcB" startOffset="50%" id="tB">DONE · 11.23</textPath></text>
+     </g>
+     <path transform="translate(30 166)" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z"/>
+     <path transform="translate(270 166)" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z"/>
     </g>
-   </svg></div></div>
+   </svg></div>
+    </div>
    <!-- 纸上的字：按纸的大小一起缩放。墨色略有深浅、笔画边上重一点、底下一道很浅的亮边，像印上去压进纸里的 -->
-   <svg class="txt" viewBox="0 0 360 400" aria-hidden="true">
-    <defs><filter id="press" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="400" color-interpolation-filters="sRGB">
+   <svg class="txt" viewBox="0 0 360 407" aria-hidden="true">
+    <defs><filter id="press" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="407" color-interpolation-filters="sRGB">
      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.1 0 0 0 1.68" result="skip"/>
      <feComposite in="SourceGraphic" in2="skip" operator="in" result="g"/>
      <feMorphology in="SourceAlpha" operator="erode" radius=".9" result="in"/><feComposite in="SourceGraphic" in2="in" operator="out" result="rim"/>
      <feOffset in="SourceAlpha" dy="1.1" result="o"/><feFlood flood-color="#fff"/><feComposite in2="o" operator="in" result="lip"/>
-     <feOffset in="SourceAlpha" dy="-.7" result="o2"/><feFlood flood-color="#2B2545" flood-opacity=".16"/><feComposite in2="o2" operator="in" result="top"/>
+     <feOffset in="SourceAlpha" dy="-.7" result="o2"/><feFlood flood-color="#3A2620" flood-opacity=".16"/><feComposite in2="o2" operator="in" result="top"/>
      <feMerge><feMergeNode in="lip"/><feMergeNode in="top"/><feMergeNode in="g"/><feMergeNode in="rim"/></feMerge>
     </filter></defs>
     <g filter="url(#press)">
-     <text id="pt" x="30" y="58" font-size="12.5" letter-spacing="1.5" fill="#9A8E9C"></text>
-     <text x="331" y="58" text-anchor="end" font-size="12.5" font-weight="600" letter-spacing="1.5" fill="#4576CC">习惯打卡</text>
-     <text id="pn" x="29" y="120" font-size="46" font-weight="700" letter-spacing="2.5" fill="#3B2B3A"></text>
-     <rect x="30" y="137" width="28" height="4.5" rx="2.25" fill="#6FA2E6"/>
-     <text id="pl" x="30" y="176" font-size="16.5" letter-spacing="1" fill="#5A4E5E"></text>
-     <text id="ps" x="30" y="202" font-size="13" letter-spacing="1" fill="#9A8E9C"></text>
+     <text id="pt" x="30" y="50" font-size="12.5" letter-spacing="1.5" fill="#A8959F"></text>
+     <text x="331" y="50" text-anchor="end" font-size="12.5" font-weight="600" letter-spacing="1.5" fill="#D2527F">习惯打卡</text>
+     <text id="pn" x="29" y="112" font-size="46" font-weight="700" letter-spacing="2.5" fill="#3B2B3A"></text>
+     <rect x="30" y="129" width="28" height="4.5" rx="2.25" fill="#EC7FAB"/>
+     <text id="pl" x="30" y="170" font-size="16.5" letter-spacing="1" fill="#6B5A66"></text>
+     <text id="ps" x="30" y="196" font-size="13" letter-spacing="1" fill="#A8959F"></text>
     </g>
    </svg>
+   </div>
   </div>
-  <!-- 蓝印泥：一只圆的黑漆盒，里面是蓝色的印泥；章摁过以后留一个花瓣形的印 -->
+  <!-- 红印泥：一只圆的黑漆盒，里面是朱红的印泥 -->
   <div id="pad"><svg viewBox="0 0 200 200" aria-hidden="true">
    <defs>
-    <radialGradient id="pr" cx="42%" cy="36%" r="75%"><stop offset="0" stop-color="#3E3A44"/><stop offset=".6" stop-color="#1D1A22"/><stop offset="1" stop-color="#0E0C12"/></radialGradient>
-    <radialGradient id="pi" cx="44%" cy="38%" r="72%"><stop offset="0" stop-color="#6E9CEA"/><stop offset=".55" stop-color="#4479D6"/><stop offset="1" stop-color="#2A54A6"/></radialGradient>
-    <filter id="pg2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 .03  0 0 0 0 .07  0 0 0 0 .22  0 0 0 .5 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <radialGradient id="pr" cx="42%" cy="36%" r="75%"><stop offset="0" stop-color="#4A3A36"/><stop offset=".6" stop-color="#241A18"/><stop offset="1" stop-color="#120C0B"/></radialGradient>
+    <radialGradient id="pi" cx="44%" cy="38%" r="72%"><stop offset="0" stop-color="#C9533C"/><stop offset=".55" stop-color="#AE3A2A"/><stop offset="1" stop-color="#7E2419"/></radialGradient>
+    <filter id="pg2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 .2  0 0 0 0 .05  0 0 0 0 .03  0 0 0 .5 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
    </defs>
    <circle cx="100" cy="104" r="96" fill="#090605" opacity=".55"/>
    <circle cx="100" cy="100" r="96" fill="url(#pr)"/>
-   <circle cx="100" cy="100" r="93" fill="none" stroke="#8A8494" stroke-width="1.4" opacity=".5"/>
+   <circle cx="100" cy="100" r="93" fill="none" stroke="#8A7468" stroke-width="1.4" opacity=".5"/>
    <circle cx="100" cy="100" r="80" fill="#0E0908"/>
    <circle cx="100" cy="101" r="77" fill="url(#pi)"/>
    <circle cx="100" cy="101" r="77" fill="#000" filter="url(#pg2)"/>
-   <path id="pdent" transform="translate(100 101) scale(.42) translate(-150 -150)" d="M83.4 58.4 A70 70 0 0 1 216.6 58.4 A70 70 0 0 1 257.7 185.0 A70 70 0 0 1 150.0 263.3 A70 70 0 0 1 42.3 185.0 A70 70 0 0 1 83.4 58.4Z" fill="#234A96" opacity="0"/>
+   <circle id="pdent" cx="100" cy="101" r="58" fill="#6E1E15" opacity="0"/>
    <path d="M38 78 A66 66 0 0 1 92 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".1"/>
   </svg></div>
   <div id="shadow"></div>
-  <!-- 木章：从上往下看的一枚木章，棕色。底座是花瓣形的（和印子一个轮廓，略大一圈），中间是握的圆头 -->
+  <!-- 木章：从上往下看的一枚普通圆木章，棕色。底座比印子略大，中间是握的圆头 -->
   <div id="tool"><svg viewBox="0 0 200 200" aria-hidden="true">
    <defs>
     <radialGradient id="wd" cx="40%" cy="34%" r="74%"><stop offset="0" stop-color="#DDAA80"/><stop offset=".36" stop-color="#BA7C52"/><stop offset=".7" stop-color="#8A5433"/><stop offset="1" stop-color="#57311E"/></radialGradient>
     <radialGradient id="kb" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#F2CDA8"/><stop offset=".42" stop-color="#C98C60"/><stop offset="1" stop-color="#74432A"/></radialGradient>
     <radialGradient id="ks" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="rgba(40,18,6,.5)"/><stop offset="1" stop-color="rgba(40,18,6,0)"/></radialGradient>
-    <path id="fl" d="M83.4 58.4 A70 70 0 0 1 216.6 58.4 A70 70 0 0 1 257.7 185.0 A70 70 0 0 1 150.0 263.3 A70 70 0 0 1 42.3 185.0 A70 70 0 0 1 83.4 58.4Z"/><clipPath id="flc"><use href="#fl" transform="translate(100 100) scale(.68) translate(-150 -150)"/></clipPath>
    </defs>
-   <use href="#fl" transform="translate(100 103) scale(.687) translate(-150 -150)" fill="#3F2214"/>
-   <use href="#fl" transform="translate(100 100) scale(.68) translate(-150 -150)" fill="url(#wd)"/>
-   <g clip-path="url(#flc)" fill="none" stroke="#4A2917" opacity=".17"><circle cx="96" cy="103" r="84" stroke-width="1.3"/><circle cx="97" cy="102" r="70" stroke-width="1"/><circle cx="98" cy="101" r="57" stroke-width="1"/><path d="M30 92 A70 62 0 0 1 150 52" stroke-width="1.4"/><path d="M44 150 A66 60 0 0 0 166 128" stroke-width="1.2"/></g>
-   <circle cx="100" cy="22" r="3.8" fill="#F3D6B8" opacity=".85"/><circle cx="100" cy="22" r="3.8" fill="none" stroke="#5A3320" stroke-width="1" opacity=".5"/>
-   <use href="#fl" transform="translate(100 100) scale(.65) translate(-150 -150)" fill="none" stroke="#F6D5B4" stroke-width="2.4" opacity=".35"/>
-   <circle cx="104" cy="107" r="54" fill="url(#ks)"/>
-   <circle cx="100" cy="102" r="41.500" fill="#57311E"/>
-   <circle cx="100" cy="99" r="40" fill="url(#kb)"/>
-   <circle cx="100" cy="99" r="35" fill="none" stroke="#FBE3C8" stroke-width="1.4" opacity=".4"/>
-   <ellipse cx="87" cy="86" rx="15" ry="8" fill="#fff" opacity=".16" transform="rotate(-30 87 86)"/>
+   <circle cx="100" cy="103" r="97" fill="#3F2214"/>
+   <circle cx="100" cy="100" r="96" fill="url(#wd)"/>
+   <g fill="none" stroke="#4A2917" opacity=".17"><circle cx="96" cy="103" r="84" stroke-width="1.3"/><circle cx="97" cy="102" r="72" stroke-width="1"/><path d="M30 92 A70 62 0 0 1 150 52" stroke-width="1.4"/><path d="M44 150 A66 60 0 0 0 166 128" stroke-width="1.2"/></g>
+   <circle cx="100" cy="24" r="4.2" fill="#F3D6B8" opacity=".85"/><circle cx="100" cy="24" r="4.2" fill="none" stroke="#5A3320" stroke-width="1" opacity=".5"/>
+   <circle cx="100" cy="100" r="92" fill="none" stroke="#F6D5B4" stroke-width="1.6" opacity=".35"/>
+   <circle cx="105" cy="109" r="62" fill="url(#ks)"/>
+   <circle cx="100" cy="102" r="48" fill="#57311E"/>
+   <circle cx="100" cy="99" r="46.500" fill="url(#kb)"/>
+   <circle cx="100" cy="99" r="41" fill="none" stroke="#FBE3C8" stroke-width="1.4" opacity=".4"/>
+   <ellipse cx="86" cy="84" rx="17" ry="9" fill="#fff" opacity=".16" transform="rotate(-30 86 84)"/>
   </svg></div>
   <div id="fx"></div>
  </div>
@@ -159,21 +170,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-a
 <div id="hint">点一下屏幕 · 模拟碰一下 NFC</div>
 <div id="again"><button>再看一次</button></div>
 <script>
-// v6
+// v7
 const Q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
 const TASK=Q.get('task')||'喝水',LINE=Q.get('text')||'碰到啦，咪帮你记上了',SUB=Q.get('sub')||'今天第 3 次 · 连续 5 天';   // 第二行的数字是演示用的
-const pg=$('#pg'),world=$('#world'),mask=$('#mask'),stub=$('#stub'),paper=$('#paper'),clip=$('#clip'),print=$('#print'),dent0=$('#dent0'),pad=$('#pad'),tool=$('#tool'),shadow=$('#shadow'),fx=$('#fx');
+const pg=$('#pg'),world=$('#world'),mask=$('#mask'),paper=$('#paper'),clip=$('#clip'),print=$('#print'),dent0=$('#dent0'),pad=$('#pad'),tool=$('#tool'),shadow=$('#shadow'),fx=$('#fx');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const an=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
-const INK='#4479D6',PA=-2.2;                              // 印泥的颜色；纸歪的角度
-let W,H,w,D,PW,PH,PX,PY,SX,SY,KX,KY,HY,TY,id=null,api=null,busy=false;
+const INK='#AE3A2A',PA=-2.2;                              // 印泥的颜色；纸歪的角度
+let W,H,w,D,PW,PH,PX,PY,SX,SY,KX,KY,id=null,api=null,busy=false;
 const rot=(x,y,a)=>{a*=Math.PI/180;return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]};
-function size(){W=innerWidth;H=innerHeight;w=Math.min(W,H*.6,460);D=Math.round(w*.48);PW=Math.round(w*.8);PH=Math.round(PW*10/9);PX=W/2;PY=Math.round(H*.4);
- const s=document.documentElement.style,u=PW/360;s.setProperty('--d',D+'px');s.setProperty('--td',Math.round(D*1.06)+'px');s.setProperty('--pad',Math.round(w*.6)+'px');
+function size(){W=innerWidth;H=innerHeight;w=Math.min(W,H*.6,460);D=Math.round(w*.48);PW=Math.round(w*.8);PH=Math.round(PW*1.13);PX=W/2;PY=Math.round(H*.39);
+ const s=document.documentElement.style;s.setProperty('--pf',PW/Math.round(PW/6.5)+'px');s.setProperty('--d',D+'px');s.setProperty('--td',Math.round(D*1.04)+'px');s.setProperty('--pad',Math.round(w*.6)+'px');
  Object.assign(paper.style,{width:PW+'px',height:PH+'px',left:PX-PW/2+'px',top:PY-PH/2+'px'});
- // 便签本留下的那一条贴在屏幕顶上（上面一截在屏幕外）；便签挂在它下面时比最后的位置高 -HY，撕口在屏幕上的 TY
- const st=-8*u;Object.assign(stub.style,{width:PW+'px',height:PW*96/720+'px',left:PX-PW/2+'px',top:st+'px'});HY=st+25*u-(PY-PH/2);TY=st+35*u;
- const lx=PW*.67,ly=PH*.7;for(const e of [print,dent0]){e.style.left=lx+'px';e.style.top=ly+'px'}       // 章盖在纸的右下
+ const lx=PW*.67,ly=PH*.695;for(const e of [print,dent0]){e.style.left=lx+'px';e.style.top=ly+'px'}       // 章盖在纸的右下
  const o=rot(lx-PW/2,ly-PH/2,PA);SX=PX+o[0];SY=PY+o[1];                                       // 印子在屏幕上的位置
  KX=Math.min(W-w*.17,W/2+w*.34);KY=Math.min(H-w*.2,PY+PH/2+w*.27);                             // 印泥在右下角
  for(const e of [pad,tool,shadow]){e.style.left=KX+'px';e.style.top=KY+'px'}}
@@ -192,21 +201,18 @@ function kacha(v){try{if(!AC)return;v=v||1;const t=AC.currentTime+.005;
  noise(t,.028,'bandpass',2300,1.1,.9*v);tone(t,210,72,.13,.85*v);tone(t,920,420,.03,.22*v,'triangle');
  noise(t+.082,.02,'bandpass',3400,1.6,.5*v);noise(t+.09,.15,'highpass',3000,.7,.3*v,.006);tone(t+.085,150,90,.07,.25*v)}catch(e){}}
 function sfx(k){try{if(!AC)return;const t=AC.currentTime+.005;
- if(k==='paper'){noise(t,.3,'bandpass',1500,.6,.09,.16)}                                   // 纸被拿下来
+ if(k==='paper'){noise(t,.34,'bandpass',1100,.5,.07,.2)}                                    // 纸落进来带的一点风声
  if(k==='rub'){noise(t,.09,'lowpass',620,.8,.26,.03);noise(t+.12,.09,'lowpass',560,.8,.26,.03);noise(t+.25,.12,'lowpass',420,.9,.34,.02);tone(t+.25,120,70,.1,.3)}  // 在印泥上揉两下、摁紧
  if(k==='up'){noise(t,.2,'bandpass',900,.8,.09,.12)}}catch(e){}}
 
-// 撕便签：一粒一粒的纤维断开，越撕越密越亮，到头轻轻「嗒」一下
-function rip(dur){try{if(!AC)return;const t=AC.currentTime+.005,sr=AC.sampleRate,n=Math.ceil(sr*dur),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);let g=0,k=0;
- for(let i=0;i<n;i++){const p=i/n;if(--k<=0){g=Math.pow(Math.random(),2.2);k=sr/(700+1600*p)*(.4+Math.random()*1.2)}
-  d[i]=(Math.random()*2-1)*(.22+.78*g)*Math.pow(p,.55)*(p>.92?(1-p)/.08:1)}
- const s=AC.createBufferSource(),hp=AC.createBiquadFilter(),pk=AC.createBiquadFilter(),ga=AC.createGain();s.buffer=b;hp.type='highpass';hp.frequency.value=1100;pk.type='peaking';pk.Q.value=.9;pk.gain.value=9;
- pk.frequency.setValueAtTime(2000,t);pk.frequency.exponentialRampToValueAtTime(4600,t+dur);ga.gain.value=.3;s.connect(hp);hp.connect(pk);pk.connect(ga);ga.connect(AC.destination);s.start(t);
- tone(t+dur-.012,260,120,.06,.16);noise(t+dur-.01,.05,'bandpass',900,.7,.2)}catch(e){}}
+// 撕下来的一声：很短的「唰」，顺、越来越亮，收得干脆。沿着一排小孔撕，所以带一点很密的颤（越来越快），不做成一粒一粒的沙沙声
+function rip(){try{if(!AC)return;const dur=.16,t=AC.currentTime+.005,sr=AC.sampleRate,n=Math.ceil(sr*dur),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);let ph=0;
+ for(let i=0;i<n;i++){const p=i/n;ph+=2*Math.PI*(150+330*p)/sr;d[i]=(Math.random()*2-1)*(.8+.2*Math.sin(ph))*Math.min(1,p/.08)*(.5+.5*p)*(p>.95?(1-p)/.05:1)}
+ const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),ga=AC.createGain();s.buffer=b;bp.type='bandpass';bp.Q.value=.75;bp.frequency.setValueAtTime(1700,t);bp.frequency.exponentialRampToValueAtTime(4200,t+dur);
+ lp.type='lowpass';lp.frequency.value=6500;ga.gain.value=.5;s.connect(bp);bp.connect(lp);lp.connect(ga);ga.connect(AC.destination);s.start(t);
+ tone(t+dur-.006,340,170,.045,.12)}catch(e){}}
 
-/* ---------- 溅出来的墨点和一圈波纹；撕的时候掉下来的纸屑 ---------- */
-function bits(n,dur){for(let k=0;k<n;k++){const x=PX-PW/2+PW*(k+Math.random())/n,s=1.5+Math.random()*2.5,i=dot(`left:${x}px;top:${TY}px;width:${s*1.6}px;height:${s}px;opacity:0`);i.className='bit';
-  i.animate([{transform:'translate(0,0) rotate(0deg)',opacity:.95},{transform:`translate(${(Math.random()-.5)*26}px,${26+Math.random()*60}px) rotate(${(Math.random()-.5)*500}deg)`,opacity:0}],{duration:380+Math.random()*260,delay:dur*k/n,easing:'cubic-bezier(.3,0,.8,.6)'}).onfinish=()=>i.remove()}}
+/* ---------- 溅出来的墨点和一圈波纹 ---------- */
 function dot(css){const i=document.createElement('i');i.style.cssText=css;fx.appendChild(i);return i}
 function splash(cx,cy,R,n){const r=dot(`left:${cx}px;top:${cy}px;width:${R*2}px;height:${R*2}px;margin:${-R}px 0 0 ${-R}px;border:2.5px solid ${INK};opacity:0`);
  r.animate([{transform:'scale(1)',opacity:.7},{transform:'scale(1.3)',opacity:0}],{duration:460,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>r.remove();
@@ -222,68 +228,66 @@ function fly(frames,o){an(shadow,frames.map(f=>kf(f,sf(f.x,f.y,f.h))),o);return 
 
 /* ---------- 一整段（3 秒多） ---------- */
 const P=(x,y,a)=>`translate(${x}px,${y}px) rotate(${a}deg)`;
-function piv(a){const cx=PW/2-PW/50,cy=-PH/2+PW/36,o=rot(cx,cy,a);return [cx-o[0],cy-o[1]]}      // 纸绕着右上角转 a 度时，纸心要挪多少
 function put(lx,ly,a,k,o){const d=dent0.cloneNode(true),c=print.cloneNode(true);d.removeAttribute('id');c.removeAttribute('id');c.querySelectorAll('defs').forEach(e=>e.remove());c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
- for(const e of [d,c]){e.classList.add('x');Object.assign(e.style,{left:lx+'px',top:ly+'px',transform:`rotate(${a}deg) scale(${k})`})}d.style.opacity=1;c.style.opacity=o;clip.appendChild(d);clip.appendChild(c)}
+ for(const e of [d,c]){e.classList.add('x');Object.assign(e.style,{left:lx+'px',top:ly+'px',transform:`rotate(${a}deg) scale(${k})`,visibility:'hidden'})}d.style.opacity=1;c.style.opacity=o;clip.appendChild(d);clip.appendChild(c);return ()=>{d.style.visibility=c.style.visibility='visible'}}
 let ex=0,ey=0;
 async function play(){if(busy||!api)return;busy=true;$('#hint').classList.add('off');$('#again').classList.remove('on');$('#tap').style.display='block';
  wake();try{api.wake()}catch(e){}
- const now=api.now();$('#pt').textContent='今天 '+now.t;$('#pn').textContent=TASK;$('#pn').setAttribute('font-size',Math.min(46,Math.floor(280/Math.max(1,[...TASK].length))));$('#pl').textContent=LINE;$('#ps').textContent=SUB;$('#tB').textContent='CATO · '+now.m+'.'+now.d;
+ const now=api.now();$('#pt').textContent='今天 '+now.t;$('#pn').textContent=TASK;$('#pn').setAttribute('font-size',Math.min(46,Math.floor(280/Math.max(1,[...TASK].length))));$('#pl').textContent=LINE;$('#ps').textContent=SUB;$('#tB').textContent='DONE · '+now.m+'.'+now.d;
  clip.querySelectorAll('.x').forEach(e=>e.remove());print.style.opacity=0;dent0.style.opacity=0;$('#pdent').setAttribute('opacity',0);
- api.undo(id);api.show(id);const T0=performance.now(),at=ms=>wait(Math.max(0,ms-(performance.now()-T0)));
- const dx=SX-KX,dy=SY-KY,PR=P(0,0,PA),up=-(HY+PY+PH/2+40),sh=PW*96/720+30;
- // ① 黑幕慢慢暗下来；一本便签从屏幕顶上垂下来
+ api.undo(id);api.show(id);const T0=performance.now(),at=ms=>wait(Math.max(0,ms-(performance.now()-T0))),till=(ms,min)=>Math.max(min,ms-(performance.now()-T0));   // till：到第 ms 毫秒还剩多久（每一步按总时间表对齐，卡一下也不会越拖越长）
+ const dx=SX-KX,dy=SY-KY,PR=P(0,0,PA),up=-(PY+PH/2+70);
+ const pts=[[.1,-.47,.5,16],[-.38,.4,.6,-14],[.5,-.04,.46,24],[-.02,.5,.48,-26]];   // 连盖的 4 个小章：[离纸中心的位置 x、y（按纸的宽高），大小（按大章），歪多少度]
+ const pre=pts.map(p=>put(PW*(.5+p[0]),PH*(.5+p[1]),p[3],p[2],.92));                       // 先放好藏着，盖到了再显出来
+ // ① 黑幕慢慢暗下来；屏幕外「唰」一声撕好
  an(mask,[{opacity:0},{opacity:1}],{duration:640,easing:'ease-in-out'});
- await at(60);
- an(stub,[{opacity:1,transform:`translateY(${up}px)`},{opacity:1,transform:'translateY(5px)',offset:.78},{opacity:1,transform:'none'}],{duration:330,easing:'cubic-bezier(.2,.7,.3,1)'});
- await an(paper,[{opacity:1,transform:P(0,HY+up,0)},{opacity:1,transform:P(0,HY+5,0),offset:.78},{opacity:1,transform:P(0,HY,0)}],{duration:330,easing:'cubic-bezier(.2,.7,.3,1)'});
- // ② 嘶啦：从左往右撕开（纸绕着右上角往下摆），撕口掉一点纸屑；撕完拿下来，落到中间
- const a1=piv(-3.2),a2=piv(-8.5);rip(.25);bits(9,200);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
- an(stub,[{transform:'none'},{transform:'translateY(4px) rotate(-.7deg)',offset:.7},{transform:'translateY(-5px)',offset:.86},{transform:'none'}],{duration:330,easing:'ease-out'});
- await an(paper,[{transform:P(0,HY,0)},{transform:P(a1[0],HY+a1[1],-3.2),offset:.5},{transform:P(a2[0],HY+a2[1]+6,-8.5)}],{duration:250,easing:'cubic-bezier(.45,0,.85,.6)'});
- sfx('paper');
- an(paper,[{transform:P(a2[0],HY+a2[1]+6,-8.5)},{transform:P(0,9,PA-1.6),offset:.7,easing:'ease-out'},{transform:P(0,-3,PA+.5),offset:.88},{transform:PR}],{duration:400,easing:'cubic-bezier(.4,0,.5,1)'});
- an(stub,[{opacity:1,transform:'none'},{opacity:1,transform:`translateY(${-sh}px)`}],{duration:260,delay:210,easing:'ease-in'});
+ await at(40);rip();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+ // ② 撕好的便签从屏幕上方落进来，带一点摆，落到中间
+ await at(170);sfx('paper');
+ an(paper,[{opacity:1,transform:P(26,up,10)},{opacity:1,transform:P(0,11,PA-2.2),offset:.66,easing:'ease-out'},{opacity:1,transform:P(0,-4,PA+.7),offset:.85},{opacity:1,transform:PR}],{duration:560,easing:'cubic-bezier(.3,.1,.4,1)'});
+ await at(400);
  // ③ 右下角出现印泥，木章落到印泥上，转着揉两下，摁紧
  an(pad,[{opacity:0,transform:'translate(60px,70px) scale(.7) rotate(40deg)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.2)'});
- await at(830);tool.style.opacity=1;
- await fly([{x:40,y:-150,h:1.5,r:-50},{x:0,y:0,h:0,r:-28}],{duration:230,easing:'cubic-bezier(.5,0,.9,.5)'});
- sfx('rub');
- an(pad,[{transform:'none'},{transform:'translate(-2px,1px) scale(.985)',offset:.2},{transform:'translate(2px,0) scale(.985)',offset:.5},{transform:'scale(.955)',offset:.8},{transform:'none'}],{duration:340,easing:'ease-in-out'});
- await fly([{x:0,y:0,h:0,r:-28},{x:-5,y:2,h:0,r:26,offset:.3},{x:4,y:-1,h:0,r:-14,offset:.58},{x:0,y:0,h:0,r:6,k:.93,offset:.82},{x:0,y:0,h:0,r:6,k:.95}],{duration:340,easing:'ease-in-out'});
- $('#pdent').setAttribute('opacity',.5);$('#pdent').setAttribute('transform','translate(100 101) rotate(6) scale(.42) translate(-150 -150)');
+ await at(640);tool.style.opacity=1;
+ await fly([{x:40,y:-150,h:1.5,r:-50},{x:0,y:0,h:0,r:-28}],{duration:till(860,120),easing:'cubic-bezier(.5,0,.9,.5)'});
+ sfx('rub');const rb=till(1190,200);
+ an(pad,[{transform:'none'},{transform:'translate(-2px,1px) scale(.985)',offset:.2},{transform:'translate(2px,0) scale(.985)',offset:.5},{transform:'scale(.955)',offset:.8},{transform:'none'}],{duration:rb,easing:'ease-in-out'});
+ await fly([{x:0,y:0,h:0,r:-28},{x:-5,y:2,h:0,r:26,offset:.3},{x:4,y:-1,h:0,r:-14,offset:.58},{x:0,y:0,h:0,r:6,k:.93,offset:.82},{x:0,y:0,h:0,r:6,k:.95}],{duration:rb,easing:'ease-in-out'});
+ $('#pdent').setAttribute('opacity',.55);
  // ④ 抬起来，重重盖到纸上：咔嚓，纸上留一个凹印
  sfx('up');
- await fly([{x:0,y:0,h:0,r:6,k:.95},{x:dx*.5,y:dy*.62-34,h:1.25,r:-2,offset:.58,easing:'cubic-bezier(.6,0,.95,.5)'},{x:dx,y:dy,h:0,r:-8,k:.96}],{duration:300,easing:'cubic-bezier(.2,.6,.4,1)'});
- kacha();try{navigator.vibrate&&navigator.vibrate([22,40,12])}catch(e){}
+ await fly([{x:0,y:0,h:0,r:6,k:.95},{x:dx*.5,y:dy*.62-34,h:1.25,r:-2,offset:.58,easing:'cubic-bezier(.6,0,.95,.5)'},{x:dx,y:dy,h:0,r:-8,k:.96}],{duration:till(1490,180),easing:'cubic-bezier(.2,.6,.4,1)'});
+ kacha();window.__hit=Math.round(performance.now()-T0);try{navigator.vibrate&&navigator.vibrate([22,40,12])}catch(e){}
  for(const e of [print,dent0]){e.style.opacity=1;e.style.transform='rotate(-8deg)'}splash(SX,SY,D/2,16);
  an(world,[{transform:'translate(0,0)'},{transform:'translate(-3px,9px)'},{transform:'translate(4px,-6px)'},{transform:'translate(-3px,4px)'},{transform:'translate(2px,-2px)'},{transform:'none'}],{duration:320,easing:'ease-out'});
  an(paper,[{transform:PR},{transform:`translateY(7px) rotate(${PA-.9}deg) scale(.972)`,offset:.22},{transform:`translateY(-2px) rotate(${PA+.3}deg) scale(1.006)`,offset:.62},{transform:PR}],{duration:420,easing:'ease-out'});
- await fly([{x:dx,y:dy,h:0,r:-8,k:.96},{x:dx,y:dy,h:0,r:-8,k:.975}],{duration:150});
+ await fly([{x:dx,y:dy,h:0,r:-8,k:.96},{x:dx,y:dy,h:0,r:-8,k:.975}],{duration:till(1640,60)});
  ex=dx;ey=dy;
- // ⑤ 再快速连盖 3 个小一号的，落在纸边上，出了纸边的部分不印
- const pts=[[.1,-.44,.5,16],[-.38,.4,.6,-14],[.5,-.04,.46,24]];   // [离纸中心的位置 x、y（按纸的宽高），大小（按大章），歪多少度]
- for(let i=0;i<pts.length;i++){const p=pts[i],lx=PW*(.5+p[0]),ly=PH*(.5+p[1]),o=rot(lx-PW/2,ly-PH/2,PA),tx=PX+o[0]-KX,ty=PY+o[1]-KY,k=Math.max(p[2],.7);
-  await fly([{x:ex,y:ey,h:0,r:-8,k:.975},{x:(ex+tx)/2,y:(ey+ty)/2-16,h:.55,r:p[3]/2,offset:.5},{x:tx,y:ty,h:0,r:p[3],k}],{duration:Math.max(84,120-i*9),easing:'ease-in'});
-  put(lx,ly,p[3],p[2],.92);
+ // ⑤ 再快速连盖 4 个小一号的，落在纸边上，出了纸边的部分不印
+  for(let i=0;i<pts.length;i++){const p=pts[i],lx=PW*(.5+p[0]),ly=PH*(.5+p[1]),o=rot(lx-PW/2,ly-PH/2,PA),tx=PX+o[0]-KX,ty=PY+o[1]-KY,k=Math.max(p[2],.7);
+  await fly([{x:ex,y:ey,h:0,r:-8,k:.975},{x:ex,y:ey,h:0,r:-8,k:.975,offset:.18},{x:(ex+tx)/2,y:(ey+ty)/2-16,h:.55,r:p[3]/2,offset:.6},{x:tx,y:ty,h:0,r:p[3],k}],{duration:till(1765+i*120,60),easing:'ease-in'});
+  pre[i]();
   kacha(.55);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}splash(KX+tx,KY+ty,D/2*p[2],7);
-  an(paper,[{transform:PR},{transform:`translateY(3px) rotate(${PA-.4}deg) scale(.988)`,offset:.3},{transform:PR}],{duration:110});ex=tx;ey=ty;await wait(26)}
+  an(paper,[{transform:PR},{transform:`translateY(3px) rotate(${PA-.4}deg) scale(.988)`,offset:.3},{transform:PR}],{duration:110});ex=tx;ey=ty}
  // ⑥ 木章抬走，印泥收回右下角
  an(pad,[{opacity:1,transform:'none'},{opacity:0,transform:'translate(70px,80px) scale(.8)'}],{duration:300,delay:120,easing:'ease-in'});
  fly([{x:ex,y:ey,h:0,r:-8,k:.975},{x:ex+30,y:ey-20,h:.9,r:-14,offset:.4},{x:ex+W*.7,y:ey+60,h:1.6,r:-30}],{duration:360,easing:'cubic-bezier(.5,0,.8,.4)'}).then(()=>{tool.style.opacity=0;tool.getAnimations().forEach(a=>a.cancel());shadow.getAnimations().forEach(a=>a.cancel())});
  an(print,[{transform:'rotate(-8deg) scale(1.03)'},{transform:'rotate(-8deg) scale(1)'}],{duration:500,easing:'ease-out'});
  // ⑦ 停一下让人看清，然后自己结束：纸收回日程里那件事上，那件事盖好章
- await at(2820);
+ const tl=performance.now()-T0;window.__last=Math.round(tl);await at(Math.max(2700,tl+500));
  const row=api.row(id),cb=row&&row.querySelector('.cb'),r=cb?cb.getBoundingClientRect():{left:W/2,top:PY,width:20,height:20};
  const fx2=r.left+r.width/2-PX,fy2=r.top+r.height/2-PY;
  an(mask,[{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out'});
  setTimeout(()=>{try{api.stamp(id)}catch(e){}},340);
  await an(paper,[{transform:PR,opacity:1},{transform:`translate(${fx2*.5}px,${fy2*.35-20}px) rotate(-6deg) scale(.5)`,opacity:1,offset:.5},{transform:`translate(${fx2}px,${fy2}px) rotate(-10deg) scale(.06)`,opacity:0}],{duration:480,easing:'cubic-bezier(.5,0,.3,1)'});
- for(const e of [paper,stub,mask,pad,print])e.getAnimations().forEach(a=>a.cancel());paper.style.opacity=0;
+ for(const e of [paper,mask,pad,print])e.getAnimations().forEach(a=>a.cancel());paper.style.opacity=0;
  $('#tap').style.display='none';busy=false;window.__ms=Math.round(performance.now()-T0);window.__done=(window.__done||0)+1;$('#again').classList.add('on')}
 const img=u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u});
-const pics=Promise.all(['cat/seal2.png','cat/paper.webp','cat/stub.webp'].map(img));
-function boot(){api=pg.contentWindow.__nfc;if(!api||id)return;api.fill([['07:00','晨跑',{rep:1,done:1}],['08:00','吃药',{rep:1,done:1}],['10:00','回客户邮件'],['10:30','评审会',{du:60}],['11:00','背 20 个单词',{rep:1}],['11:30','交水电费'],['12:00','和同事吃午饭',{du:60}],['13:00','午休 20 分钟',{rep:1}],['13:30','写首页文案'],['15:00','一对一',{du:45}],['15:30','拉伸 5 分钟',{rep:1}],['16:30','买水果'],['17:30','去超市'],['19:00','健身',{du:60}]]);
+const pics=img('cat/seal2.png');
+function boot(){api=pg.contentWindow.__nfc;if(!api||id)return;
+ // 日程里的颜色：这个预览把「习惯」换成粉色、「日程」换成蓝色；?kc=0 是原来的（习惯蓝、日程紫），?kc=3 是待办再接手空出来的紫色
+ const kc=Q.get('kc');if(kc!=='0')api.theme(kc==='3'?{habit:'pink',event:'blue',todo:'purple'}:{habit:'pink',event:'blue'});
+ api.fill([['07:00','晨跑',{rep:1,done:1}],['08:00','吃药',{rep:1,done:1}],['10:00','回客户邮件'],['10:30','评审会',{du:60}],['11:00','背 20 个单词',{rep:1}],['11:30','交水电费'],['12:00','和同事吃午饭',{du:60}],['13:00','午休 20 分钟',{rep:1}],['13:30','写首页文案'],['15:00','一对一',{du:45}],['15:30','拉伸 5 分钟',{rep:1}],['16:30','买水果'],['17:30','去超市'],['19:00','健身',{du:60}]]);
  id=api.add(TASK,null,{rep:1});api.show(id);pics.then(()=>{window.__ready=true;if(Q.get('auto'))setTimeout(play,700)})}
 pg.addEventListener('load',boot);try{if(pg.contentWindow.__nfc)boot()}catch(e){}
 $('#tap').addEventListener('click',play);

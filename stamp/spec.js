@@ -1,9 +1,11 @@
 /* 每个习惯一张小猫图，这里写它叫什么、怎么动、配什么声音。
-   排在前面的是用户用得多的（公司案例库里设过习惯的 702 位用户 + 市面上打卡应用的常见项）。
+   排在前面的是用户用得多的（公司案例库里写了具体习惯名的 702 位用户，按设过这一类的人数占比排）。
    name 习惯名（也是日程里那一行的名字）   sub 做完以后底下那行小字   words 每一下蹦出来的字
    snd 每一下的声音，hit 在一下的几分之几处响（不写是 0.64，也就是「到位」那一瞬）；pre 每一下开头先响的声音；end 全部做完时多响一声
    beat 一下多少秒、n 做几下、tracks 各层怎么动（写法见 sticker.js 里「通用的动法」）；cut 半身的图，把画布外面裁掉；喝水和举哑铃是专门写的，没有 tracks */
-Sticker.order = ['drink', 'lift', 'word', 'write', 'read', 'sleep', 'tidy', 'punch', 'run', 'wake', 'paint', 'bath', 'save', 'skin', 'water', 'stretch', 'pill'];
+// 2026-12-26 她看过第 9 版后去掉了收拾房间（tidy）、上班打卡（punch）、洗澡（bath）：数据里真正收拾屋子的只有 1.9%，洗澡 2.1%，上班打卡多是公司规定的打卡提醒、不是想坚持的习惯。
+// 三张图和动法还留在下面和 cat/ 里，只是不出现在页面上。顺序按设过这个习惯的用户占比从高到低。
+Sticker.order = ['word', 'write', 'paint', 'sleep', 'drink', 'read', 'lift', 'run', 'wake', 'save', 'water', 'stretch', 'skin', 'pill'];
 
 Sticker.spec.drink = { name: '喝水', sub: '今天第 3 次 · 连续 5 天', words: ['吨', '吨', '吨'], snd: 'gulp', hit: .2, end: 'haa' };
 Sticker.spec.lift = { pivot: [300, 345], foot: [230, 468], dir: 1, name: '健身', sub: '本周第 2 次 · 连续 3 周', words: ['1', '2', '3'], snd: 'clink', hit: .64, pre: 'whoosh' };

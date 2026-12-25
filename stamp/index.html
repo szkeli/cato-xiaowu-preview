@@ -106,24 +106,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-a
     </g>
    </svg></div>
     </div>
-   <!-- 纸上的字：按纸的大小一起缩放。墨色略有深浅、笔画边上重一点、底下一道很浅的亮边，像印上去压进纸里的 -->
+   <!-- 纸上的字：按纸的大小一起缩放。就是干净的字，不加阴影和任何效果 -->
    <svg class="txt" viewBox="0 0 360 407" aria-hidden="true">
-    <defs><filter id="press" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="407" color-interpolation-filters="sRGB">
-     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
-     <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.1 0 0 0 1.68" result="skip"/>
-     <feComposite in="SourceGraphic" in2="skip" operator="in" result="g"/>
-     <feMorphology in="SourceAlpha" operator="erode" radius=".9" result="in"/><feComposite in="SourceGraphic" in2="in" operator="out" result="rim"/>
-     <feOffset in="SourceAlpha" dy="1.1" result="o"/><feFlood flood-color="#fff"/><feComposite in2="o" operator="in" result="lip"/>
-     <feOffset in="SourceAlpha" dy="-.7" result="o2"/><feFlood flood-color="#3A2620" flood-opacity=".16"/><feComposite in2="o2" operator="in" result="top"/>
-     <feMerge><feMergeNode in="lip"/><feMergeNode in="top"/><feMergeNode in="g"/><feMergeNode in="rim"/></feMerge>
-    </filter></defs>
-    <g filter="url(#press)">
+    <g>
      <text id="pt" x="30" y="50" font-size="12.5" letter-spacing="1.5" fill="#A8959F"></text>
      <text x="331" y="50" text-anchor="end" font-size="12.5" font-weight="600" letter-spacing="1.5" fill="#D2527F">习惯打卡</text>
      <text id="pn" x="29" y="112" font-size="46" font-weight="700" letter-spacing="2.5" fill="#3B2B3A"></text>
      <rect x="30" y="129" width="28" height="4.5" rx="2.25" fill="#EC7FAB"/>
-     <text id="pl" x="30" y="170" font-size="16.5" letter-spacing="1" fill="#6B5A66"></text>
-     <text id="ps" x="30" y="196" font-size="13" letter-spacing="1" fill="#A8959F"></text>
+     <text id="pl" x="30" y="179" font-size="16.5" letter-spacing="1" fill="#6B5A66"></text>
+     <text id="ps" x="30" y="205" font-size="13" letter-spacing=".6" fill="#A8959F"></text>
     </g>
    </svg>
    </div>
@@ -170,7 +161,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-a
 <div id="hint">点一下屏幕 · 模拟碰一下 NFC</div>
 <div id="again"><button>再看一次</button></div>
 <script>
-// v7
+// v7b
 const Q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
 const TASK=Q.get('task')||'喝水',LINE=Q.get('text')||'碰到啦，咪帮你记上了',SUB=Q.get('sub')||'今天第 3 次 · 连续 5 天';   // 第二行的数字是演示用的
 const pg=$('#pg'),world=$('#world'),mask=$('#mask'),paper=$('#paper'),clip=$('#clip'),print=$('#print'),dent0=$('#dent0'),pad=$('#pad'),tool=$('#tool'),shadow=$('#shadow'),fx=$('#fx');
@@ -182,7 +173,7 @@ const rot=(x,y,a)=>{a*=Math.PI/180;return [x*Math.cos(a)-y*Math.sin(a),x*Math.si
 function size(){W=innerWidth;H=innerHeight;w=Math.min(W,H*.6,460);D=Math.round(w*.48);PW=Math.round(w*.8);PH=Math.round(PW*1.13);PX=W/2;PY=Math.round(H*.39);
  const s=document.documentElement.style;s.setProperty('--pf',PW/Math.round(PW/6.5)+'px');s.setProperty('--d',D+'px');s.setProperty('--td',Math.round(D*1.04)+'px');s.setProperty('--pad',Math.round(w*.6)+'px');
  Object.assign(paper.style,{width:PW+'px',height:PH+'px',left:PX-PW/2+'px',top:PY-PH/2+'px'});
- const lx=PW*.67,ly=PH*.695;for(const e of [print,dent0]){e.style.left=lx+'px';e.style.top=ly+'px'}       // 章盖在纸的右下
+ const lx=PW*.685,ly=PH*.71;for(const e of [print,dent0]){e.style.left=lx+'px';e.style.top=ly+'px'}       // 章盖在纸的右下
  const o=rot(lx-PW/2,ly-PH/2,PA);SX=PX+o[0];SY=PY+o[1];                                       // 印子在屏幕上的位置
  KX=Math.min(W-w*.17,W/2+w*.34);KY=Math.min(H-w*.2,PY+PH/2+w*.27);                             // 印泥在右下角
  for(const e of [pad,tool,shadow]){e.style.left=KX+'px';e.style.top=KY+'px'}}

@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>日程</title>
+<style>
+/* 日程（第 18 版：今天 / 两天里同一时刻的事先填旁边的空位、再往右并排，最多 3 列 / 2 列。第 17 版：一月改回写名字、同一时刻的事一上一下排、提前做完的挪到做完的时间。第 16 版只换了声音。第 15 版：加暖灰和奶黄两种颜色、一种事一种章、盖章有被摁下去的过程和声音。上一版说明：第 14 版：做完的事也是浅色；换日期跟手、切范围连续变形、长按拖动改时间、操作按钮贴着选中的事。新样式在文件最后两段，前面是历代留下来的）：只有一条时间轴，版式照 Craft 的「任务」页。
+   ① 顶上大字「日程」，下面一排四个胶囊切范围：今天 / 两天 / 一周 / 一月。左右滑 = 换日期。没有缩放。点「今天」随时回到今天。
+   ② 三种事：待办（粉，没有时长，只占一小行；没定时间的在顶上「随时」）/ 日程（紫，有时长，画成块）/ 习惯（蓝，重复的，一小行）。
+   ③ 右边的小圆点一下 = 盖猫猫章（做完），再点一下取消。没定时间的事盖章后落到当下的时间。
+   ④ 点一件事选中它，左下角导航变成两个按钮：开始专注 / 改时间；有便签的，便签浮在按钮上面。
+   ⑤ 小屋里刚记下的事，进这一页时一条一条冒出来，带浅粉描边；不在眼前这一天的，底下有个小条可以跳过去。 */
+:root{--bg:#F7F7F6;--ink:#1D1B1C;--sub:#9B9799;--faint:#CFCBCD;--line:#E7E4E3;--pill:#ECEBEA;--ac:#D9819F;--acbg:#FBE7EE;--acd:#B85F80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+/* 顶部 */
+#top{flex:none;display:flex;align-items:flex-end;gap:10px;padding:54px 20px 0;height:104px}
+#ttl{flex:1;min-width:0;cursor:pointer}
+#ttl b{display:block;font-size:27px;font-weight:700;letter-spacing:.01em;line-height:34px}
+#ttl small{display:block;font-size:13px;color:var(--sub);margin-top:1px}
+#ttl small.td{color:var(--ac)}
+.gb{width:42px;height:42px;border-radius:21px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.06);display:grid;place-items:center}
+.gb svg{width:20px;height:20px}
+#seg{flex:none;display:flex;align-items:center;gap:8px;padding:14px 20px 0}
+#seg button{height:38px;padding:0 18px;border-radius:19px;background:var(--pill);color:var(--sub);font-size:16px;font-weight:600;transition:background .25s,color .25s}
+#seg button.on{background:var(--acbg);color:var(--ac)}
+#lv{margin-left:auto;height:30px;padding:0 10px 0 12px;border-radius:15px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.05);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+#lv i{display:flex;gap:3px}#lv i u{width:5px;height:5px;border-radius:50%;background:var(--faint)}#lv i u.on{background:var(--ac)}
+/* 共用的一周日期 */
+#wk{flex:none;display:flex;padding:12px 10px 8px;border-bottom:1px solid var(--line);touch-action:pan-y}
+#wk.hide{display:none}
+.wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wd s{text-decoration:none;font-size:11.500px;color:var(--sub)}
+.wd b{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+.wd.rg b{background:var(--acbg)}
+.wd.td b{color:var(--ac)}
+.wd.on b{background:#2B2530;color:#fff}
+.wd i{width:4px;height:4px;border-radius:50%;background:transparent}.wd.has i{background:var(--faint)}
+/* 内容区：可以滚动，双指缩放 */
+#main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 170px;transform-origin:50% 0;}
+#main.zi{animation:zi .32s cubic-bezier(.2,.9,.3,1)}#main.zo{animation:zo .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes zi{from{opacity:.2;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes zo{from{opacity:.2;transform:scale(1.06)}to{opacity:1;transform:none}}
+#main.sw{animation:sw .28s ease}@keyframes sw{from{opacity:.3}to{opacity:1}}
+/* 待办 · 一天 */
+.sec{margin-top:20px}
+.sh{display:flex;align-items:center;gap:9px;height:36px}
+.sh svg{width:20px;height:20px;color:#8E8A8C}
+.sh b{font-size:17px;font-weight:700}.sh em{font-style:normal;font-size:14px;color:var(--faint)}
+.row{position:relative;display:flex;align-items:center;gap:12px;height:46px;padding:0 10px;margin:0 -10px;border-radius:14px;transition:background .2s,transform .25s cubic-bezier(.3,1.3,.5,1),box-shadow .2s}
+.row .cb{flex:none;width:20px;height:20px;border-radius:6px;border:1.600px solid var(--faint);background:#fff;display:grid;place-items:center;transition:background .15s,border-color .15s,transform .2s}
+.row .cb svg{width:13px;height:13px;stroke:#fff;stroke-width:2.400;opacity:0;transform:scale(.4);transition:opacity .15s,transform .25s cubic-bezier(.3,1.8,.5,1)}
+.row.done .cb{background:var(--ac);border-color:var(--ac)}.row.done .cb svg{opacity:1;transform:none}
+.row .tt{flex:1;min-width:0;font-size:16.500px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.done .tt{color:#B9B5B7}
+.row .ic{flex:none;color:#B7B3B5}.row .ic svg{width:15px;height:15px}
+.row .tm{flex:none;height:24px;line-height:24px;padding:0 9px;border-radius:8px;background:var(--pill);font-size:13px;color:#8E8A8C;font-variant-numeric:tabular-nums}
+.row .tm.late{background:var(--acbg);color:var(--ac)}
+.row.done .tm{opacity:.6}
+.row.sel{background:#fff;box-shadow:0 6px 22px rgba(150,90,115,.14),0 0 0 1.500px var(--acbg);transform:translateX(-6px)}
+.row.next .tt{font-weight:600}.row.next .tm{background:var(--acbg);color:var(--ac);font-weight:600}
+.none{margin:40px 0;text-align:center;font-size:14px;color:var(--faint)}
+/* 待办 · 三天 / 一周 */
+.dg{display:flex;align-items:baseline;gap:8px;margin:22px 0 4px}
+.dg b{font-size:17px;font-weight:700}.dg i{font-style:normal;font-size:13px;color:var(--sub)}.dg em{margin-left:auto;font-style:normal;font-size:13px;color:var(--faint)}
+.dg.td b{color:var(--ac)}
+.z1 .row{height:42px}.z2 .row{height:36px}.z2 .row .tt{font-size:15px}.z2 .row .cb{width:17px;height:17px;border-radius:5px}.z2 .dg{margin:16px 0 2px}.z2 .dg b{font-size:15px}
+/* 日历 */
+.ch{position:sticky;top:0;z-index:4;background:var(--bg);display:grid;margin:0 -20px;padding:10px 12px 8px 0;border-bottom:1px solid var(--line)}
+.ch b{text-align:center;font-size:15px;font-weight:700;white-space:nowrap}
+.ch b.td{color:var(--ac)}
+.ch b small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.ad{display:grid;margin:0 -20px;padding:6px 12px 8px 0;border-bottom:1px solid var(--line);gap:0 5px}
+.ad>i{font-style:normal;font-size:12px;color:var(--sub);text-align:right;padding:6px 8px 0 0}
+.ad p{display:flex;align-items:center;gap:6px;margin:0 0 4px;height:26px;padding:0 8px;border-radius:13px;background:#F1ECF4;font-size:13px;font-weight:600;color:#4A3A55;white-space:nowrap;overflow:hidden;cursor:pointer}
+.ad p u{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid #C79BC4;background:#fff}
+
+.ad p.sel{box-shadow:0 0 0 2px var(--ac)}
+.cz2 .ad p{height:20px;padding:0 4px;font-size:10px;border-radius:6px;gap:3px}.cz2 .ad p u{width:7px;height:7px;border-width:1.500px}
+.gr{position:relative;display:grid;margin:12px -20px 0;padding-right:10px;gap:0 4px}
+.hr{position:absolute;left:0;top:0;width:0;height:100%}
+.hr span{position:absolute;left:0;text-align:right;font-size:12px;color:var(--sub);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.hr span::after{content:"";position:absolute;width:400px;top:50%;border-top:1px solid var(--line)}
+.col{position:relative}
+.ev{position:absolute;border-radius:7px;padding:4px 7px 0 10px;overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s}
+.ev::before{content:"";position:absolute;left:3px;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--bar)}
+.ev b{display:block;font-size:13px;font-weight:700;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev i{display:block;font-style:normal;font-size:11.500px;opacity:.75;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev.dn{opacity:.5}
+.ev.sel{box-shadow:0 0 0 2px var(--ac),0 6px 18px rgba(150,90,115,.18);transform:scale(1.02);z-index:3}
+.ev.fz{background:linear-gradient(135deg,#E9A3BD,#D9819F)!important;color:#fff!important;--bar:rgba(255,255,255,.7)!important}
+.cz2 .ev{padding:3px 3px 0 7px;border-radius:5px}.cz2 .ev::before{left:2px;width:2px}.cz2 .ev b{font-size:10px;line-height:13px;white-space:normal;word-break:break-all}.cz2 .ev i{display:none}
+.nowl{position:absolute;left:-3px;right:0;border-top:2px solid var(--ac);z-index:2}
+.nowt{position:absolute;transform:translateY(-50%);z-index:3;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--ac);border-radius:6px;padding:2px 4px}
+/* 日历 · 一个月 */
+.mh{display:grid;grid-template-columns:repeat(7,1fr);margin:12px -8px 4px;text-align:center;font-size:12px;color:var(--sub)}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);margin:0 -8px;border-top:1px solid var(--line)}
+.mc{min-height:92px;border-bottom:1px solid var(--line);padding:4px 2px 2px;cursor:pointer;overflow:hidden}
+.mc>b{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 3px;border-radius:9px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.mc.out>b{color:var(--faint)}
+.mc.td>b{color:var(--ac)}.mc.on>b{background:#2B2530;color:#fff}
+.mc p{margin:0 0 2px;padding:1px 3px;border-radius:4px;font-size:9.500px;line-height:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.mc em{display:block;font-style:normal;font-size:9.500px;color:var(--sub);padding-left:3px}
+/* 选中一件事后：左下角三个按钮（在小屋里，原来的导航会让出位置） */
+#act{position:fixed;left:20px;bottom:46px;height:52px;display:flex;align-items:center;padding:0 6px;border-radius:26px;background:rgba(255,255,255,.96);box-shadow:0 8px 26px rgba(120,80,100,.16),0 0 0 1px rgba(0,0,0,.03);z-index:20;opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:opacity .22s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#act.on{opacity:1;transform:none;pointer-events:auto}
+#act button{width:58px;height:46px;border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.500px;font-weight:600;color:var(--ink)}
+#act button svg{width:21px;height:21px}
+#act button:active{background:var(--acbg)}
+#act button.go{color:var(--ac)}
+/* 改时间 */
+#dim{position:fixed;inset:0;background:rgba(40,30,36,.22);opacity:0;pointer-events:none;transition:opacity .22s;z-index:30}
+#dim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:10px;right:10px;bottom:10px;border-radius:28px;background:#fff;padding:20px 18px 18px;z-index:31;transform:translateY(110%);transition:transform .34s cubic-bezier(.3,1,.4,1)}
+#sheet.on{transform:none}
+#sheet h3{margin:0 0 4px;font-size:18px}#sheet .sn{font-size:13px;color:var(--sub);margin-bottom:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:36px;padding:0 14px;border-radius:18px;background:var(--pill);font-size:14.500px;font-weight:600;color:#5C585A;font-variant-numeric:tabular-nums}
+.chips button.on{background:var(--acbg);color:var(--ac)}
+#ok{width:100%;height:48px;border-radius:24px;background:#2B2530;color:#fff;font-size:16px;font-weight:600;margin-top:4px}
+#tip{position:fixed;left:50%;bottom:118px;transform:translate(-50%,6px);padding:8px 16px;border-radius:18px;background:rgba(29,27,28,.84);color:#fff;font-size:13px;opacity:0;transition:opacity .25s,transform .3s;z-index:40;pointer-events:none;white-space:nowrap}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+/* 第 3 版：顶部一行 */
+#top{height:auto;padding:52px 16px 0 20px;align-items:center;gap:8px}
+#top #seg{display:flex;gap:0;padding:3px;border-radius:19px;background:var(--pill);margin-right:auto}
+#top #seg button{height:32px;padding:0 16px;border-radius:16px;background:none;color:var(--sub);font-size:15px;font-weight:600;transition:background .25s,color .25s,box-shadow .25s}
+#top #seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#top .gb{width:36px;height:36px;border-radius:18px}#top .gb svg{width:18px;height:18px}
+#tdy{height:30px;padding:0 12px;border-radius:15px;background:var(--acbg);color:var(--ac);font-size:13px;font-weight:600;display:none}
+#tdy.on{display:block}
+#wk{padding-top:10px}
+.mt{margin:14px 0 0;font-size:20px;font-weight:700}
+/* 做完的时间 */
+.row .tm.got{background:none;padding:0;color:var(--ac);font-weight:500}
+/* 图标统一 */
+#top{padding-top:56px}
+.rb{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);color:#26222A;display:grid;place-items:center;box-shadow:0 2px 12px rgba(60,40,60,.08)}
+.rb svg,#act svg{stroke-width:1.600}
+.rb:active,#act button:active{transform:scale(.96)}
+#tdy{height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.9);color:#26222A;font-size:14px;font-weight:600;box-shadow:0 2px 12px rgba(60,40,60,.08)}
+#act{left:20px;bottom:46px;width:162px;height:52px;padding:5px;gap:2px;border-radius:26px;background:rgba(250,247,252,.9);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);box-shadow:0 8px 20px rgba(30,26,48,.16)}
+#act button{flex:1;width:auto;height:42px;border-radius:21px;color:#26222A;display:grid;place-items:center;transition:background .2s,transform .15s}
+#act button:active{background:rgba(0,0,0,.05)}
+/* 第 4 版 */
+#top #seg button{width:52px;padding:0;display:grid;place-items:center}
+#top #seg button svg{stroke-width:1.600}
+#act{width:auto;padding:5px 6px;gap:2px}
+#act button{flex:none;display:flex;flex-direction:row;align-items:center;gap:5px;padding:0 12px 0 10px;font-size:13.500px;font-weight:600;white-space:nowrap}
+#act button span{display:block}
+#menu{position:fixed;right:16px;top:106px;width:220px;padding:6px;border-radius:22px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(60,40,60,.16),0 0 0 1px rgba(0,0,0,.03);z-index:25;transform-origin:92% 0;transform:scale(.86);opacity:0;pointer-events:none;transition:opacity .18s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#menu.on{opacity:1;transform:none;pointer-events:auto}
+#menu>button{width:100%;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:16px;font-size:15px;color:#26222A;text-align:left}
+#menu>button:active{background:rgba(0,0,0,.05)}
+#menu svg{flex:none;stroke-width:1.600}
+.tg{margin-left:auto;width:36px;height:22px;border-radius:11px;background:#E4E1E2;position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.tg.on{background:var(--ac)}.tg.on::after{transform:translateX(14px)}
+.mlv{padding:6px 12px 8px;border-top:1px solid #F0EDEE;border-bottom:1px solid #F0EDEE;margin:4px 0}
+.mlv small{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+#mlv{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--pill)}
+#mlv button{flex:1;height:28px;border-radius:9px;font-size:13px;font-weight:600;color:var(--sub)}
+#mlv button.on{background:#fff;color:#26222A;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#main{overscroll-behavior:contain}
+/* 第 6 版：内容区只能上下滑，不能被左右拖走 */
+#main{overflow-x:hidden;touch-action:pan-y}
+.gr{overflow-x:clip}
+/* 第 7 版：层级——说明是灰色小字，事情是黑字 */
+.sec{margin-top:22px}.sec:first-child{margin-top:12px}
+.sh{height:28px}.sh svg,.sh em{display:none}
+.sh b{font-size:15px;font-weight:400;color:var(--sub)}
+.dg{margin:24px 0 2px}.dg b{font-size:15px;font-weight:400;color:var(--sub)}.dg.td b{color:var(--ac)}.dg i{font-size:15px}
+.row .tt{font-size:17px}
+/* 第 7 版：勾选 = 盖一个粉色猫猫章 */
+.row .cb{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--faint);background:#fff;overflow:visible;box-sizing:border-box;position:relative}
+.row .cb svg{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;stroke:#D9819F;stroke-width:1.5;opacity:0;transform:scale(1.7) rotate(-12deg);transition:none}
+.row.done .cb,.row .cb.ink{background:none;border-color:transparent}
+.row.done .cb svg,.row .cb.ink svg{opacity:1;transform:rotate(-12deg);transition:opacity .08s,transform .32s cubic-bezier(.3,1.8,.5,1)}
+.z2 .row .cb{width:19px;height:19px;border-radius:50%}.z2 .row .cb svg{width:20px;height:20px;margin:-10px 0 0 -10px}
+.row.gone{opacity:0;height:0 !important;transition:opacity .28s ease,height .34s ease .1s !important}
+.row .tm.got{color:var(--sub)}
+#main>div{min-height:calc(100% + 1px)}
+/* 第 5 版 */
+#app::after{content:"";position:absolute;left:0;right:0;bottom:0;height:170px;background:linear-gradient(rgba(247,247,246,0),var(--bg) 44%);pointer-events:none;z-index:3}
+.row .pg{flex:none;font-style:normal;font-size:12px;font-weight:600;color:#8E8A8C;font-variant-numeric:tabular-nums}
+.subs{position:relative;margin:-4px 0 6px 9px;padding-left:19px}
+.subs::before{content:"";position:absolute;left:0;top:2px;bottom:14px;width:1.5px;border-radius:1px;background:#E6E2E3}
+.sr{position:relative;display:flex;align-items:center;gap:10px;min-height:34px;font-size:14.5px;color:#4A4547;cursor:pointer}
+.sr::before{content:"";position:absolute;left:-19px;top:50%;width:12px;border-top:1.5px solid #E6E2E3}
+.sr .sc{flex:none;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--faint);background:#fff;transition:background .15s,border-color .15s}
+.sr.done .sc{background:var(--ac);border-color:var(--ac);box-shadow:inset 0 0 0 2.5px #fff}
+.sr.done span{color:#B9B5B7;text-decoration:line-through;text-decoration-color:#D8D4D6}
+.sr.th span{color:var(--sub)}
+.sr.th .sc{border-style:dashed;animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.subs.nw .sr{animation:srIn .42s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes srIn{from{opacity:0;transform:translate(-8px,-4px)}to{opacity:1;transform:none}}
+.z2 .subs{display:none}
+
+/* ===== 第 8 版 ===== */
+#top{padding:56px 16px 0 20px;gap:8px}
+#pills{flex:1;min-width:0;display:flex;gap:6px}
+#pills button{flex:1 1 0;min-width:0;height:36px;border-radius:18px;background:var(--pill);color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;overflow:hidden;transition:flex-grow .34s cubic-bezier(.3,1,.3,1),background .25s,color .25s,box-shadow .25s,transform .15s}
+#pills button svg{flex:none;width:20px;height:20px;stroke-width:1.6}
+#pills button span{max-width:0;opacity:0;white-space:nowrap;transition:max-width .34s cubic-bezier(.3,1,.3,1),opacity .2s}
+#pills button.on{flex-grow:2.3;background:rgba(255,255,255,.95);color:#26222A;box-shadow:0 2px 12px rgba(60,40,60,.08)}
+#pills button.on span{max-width:84px;opacity:1}
+#pills button:active{transform:scale(.97)}
+/* 一周日期条：矮一点，选中是白色小圆，今天是粉色数字 */
+#wk{padding:10px 12px 4px;border-bottom:0}
+.wd{gap:2px}
+.wd s{font-size:11px;color:var(--sub)}
+.wd b{width:30px;height:30px;border-radius:50%;font-size:15.5px;font-weight:600;background:none}
+.wd.rg b{background:var(--pill)}
+.wd.td b{color:var(--ac)}
+.wd.on b{background:rgba(255,255,255,.95);color:#26222A;box-shadow:0 2px 10px rgba(60,40,60,.1)}
+.wd.on.td b{color:var(--ac)}
+/* 两天 / 一周上面那行小字 */
+.ch{padding:6px 10px 2px 0;border-bottom:0}
+.ch b{font-size:14.5px;font-weight:600;cursor:pointer}
+.ch b small{font-size:11px;font-weight:400;color:var(--sub);margin-bottom:1px}
+.ch.d2 b{text-align:left;padding-left:3px;font-size:12.5px;font-weight:400;color:var(--sub)}
+.ch.d2 b.td{color:var(--ac)}
+/* 「随时」：没定时间的事，横着排的小白条 */
+.ad{padding:8px 10px 6px 0;border-bottom:0;gap:0 4px;align-items:start}
+.ad>i{font-size:11px;color:var(--sub);padding:7px 7px 0 0}
+.ad>div{display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-content:flex-start}
+.ad p{margin:0;max-width:100%;height:28px;padding:0 11px 0 5px;gap:6px;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgba(60,40,60,.07);font-size:13px;font-weight:500;color:var(--ink)}
+.ad p span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ad p>svg{flex:none;width:12px;height:12px;stroke-width:1.4;color:var(--sub);margin-left:-2px}
+.ad p em{flex:none;font-style:normal;font-size:11px;color:var(--sub)}
+.ad p.sel{box-shadow:0 0 0 2px var(--ac)}
+.ad p.mr{background:none;box-shadow:none;color:var(--sub);padding:0 4px}
+.cz2 .ad>div{display:block}
+.cz2 .ad p{margin:0 0 3px;box-shadow:none;height:18px;padding:0 4px;font-size:10px;border-radius:6px}
+.cz2 .ad p .cb,.cz2 .ad p>svg,.cz2 .ad p em{display:none}
+/* 猫猫章：没做的是一个小圆，点一下章斜着落下来 */
+.cb{flex:none;position:relative;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);background:#fff;transition:transform .15s}
+.cb::after{content:"";position:absolute;inset:-9px}
+.cb:active{transform:scale(.9)}
+.cb svg{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;stroke:#D9819F;stroke-width:1.5;opacity:0;transform:scale(1.7) rotate(-12deg);pointer-events:none}
+.dn>.cb,.cb.ink{border-color:transparent!important;background:none!important;opacity:1!important}
+.dn>.cb svg,.cb.ink svg{opacity:1;transform:rotate(-12deg);transition:opacity .08s,transform .32s cubic-bezier(.3,1.8,.5,1)}
+.gr{margin-top:6px}
+.hr span{font-size:11px}
+.ev{padding:4px 30px 0 10px}
+.ev .cb{position:absolute;right:6px;top:50%;margin-top:-9px;border-color:var(--bar);background:rgba(255,255,255,.6);opacity:.8}
+.ev.dn{opacity:1}
+.ev.dn>.cb svg{stroke:var(--bar);stroke-width:1.8}
+.ev b svg{display:inline-block;width:12px;height:12px;stroke-width:1.4;vertical-align:-1.5px;margin-left:4px;opacity:.55}
+.ev.fz{padding-right:7px}
+.cz2 .ev{padding:3px 3px 0 7px}
+.cz2 .ev .cb{display:none}
+.cz2 .ev.dn .cb{display:block;right:1px;top:auto;bottom:1px;margin:0;width:14px;height:14px;pointer-events:none}
+.cz2 .ev.dn .cb svg{width:16px;height:16px;margin:-8px 0 0 -8px}
+.ev.pop{animation:evIn .5s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes evIn{from{opacity:0;transform:scale(.9) translateY(-10px)}to{opacity:1;transform:none}}
+#main.sl{animation:sl .26s cubic-bezier(.2,.9,.3,1)}#main.sr{animation:sr .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes sl{from{opacity:.2;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:.2;transform:translateX(-22px)}to{opacity:1;transform:none}}
+/* 一个月：选中也是白色小圆 */
+.mc>b{border-radius:50%}
+.mc.on>b{background:rgba(255,255,255,.95);color:#26222A;box-shadow:0 2px 10px rgba(60,40,60,.1)}
+.mc.td.on>b{color:var(--ac)}
+/* 便签：选中的事有便签时，浮在操作条上面 */
+#memo{position:fixed;left:20px;bottom:108px;max-width:calc(100% - 40px);z-index:19;display:flex;align-items:flex-start;gap:8px;padding:11px 15px 11px 12px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 8px 26px rgba(60,40,60,.12),0 0 0 1px rgba(0,0,0,.03);font-size:14px;line-height:20px;color:#4A4547;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#memo.on{opacity:1;transform:none}
+#memo svg{flex:none;width:16px;height:16px;margin-top:2px;stroke-width:1.4;color:var(--sub)}
+
+/* ===== 第 9 版：大字标题 + 一整排胶囊 ===== */
+#top{display:block;height:auto;padding:60px 20px 6px}
+#ttl{display:flex;align-items:baseline;gap:10px;cursor:default}
+#ttl b{font-size:30px;font-weight:700;line-height:38px;letter-spacing:.01em}
+#ttl small{margin:0;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+#pills{margin-top:14px;gap:8px}
+#pills button{height:40px;border-radius:20px;font-size:15px}
+#pills button.on{flex-grow:1.6}
+.ch{padding-top:8px}
+.ad{padding-top:10px}
+/* 两天：随时的小白条小一号，每天先只露 2 件 */
+.cz1 .ad>div{gap:5px}
+.cz1 .ad p{height:26px;padding:0 9px 0 4px;font-size:12.5px;gap:5px}
+.cz1 .ad p .cb{width:17px;height:17px}
+.ad p.mr{font-size:12px;font-weight:400}
+.ad p.mr[data-more]{cursor:pointer;padding:0 6px}
+
+/* ===== 第 10 版：胶囊图标 = 日历页 + 数字；选中是浅粉底、图标实心 ===== */
+#pills button{color:#7B767A}
+#pills button svg{width:24px;height:24px;stroke-width:1.5}
+#pills button svg text{fill:currentColor;stroke:none;font:700 8.2px/1 -apple-system,"SF Pro Rounded","SF Pro Text","Helvetica Neue",sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;transition:fill .25s}
+#pills button svg .lf{transition:fill .25s}
+#pills button svg .hd{transition:stroke .25s}
+#pills button.on{flex-grow:1.9;background:var(--acbg);color:var(--acd);box-shadow:none}
+#pills button.on svg .lf{fill:currentColor}
+#pills button.on svg .hd{stroke:var(--acbg)}
+#pills button.on svg text{fill:var(--acbg)}
+/* 两天：每天的「随时」收成一行（1 件 + 「+N」），点 +N 展开 */
+.cz1 .ad{padding:8px 10px 4px 0}
+.cz1 .ad.cl>div{flex-wrap:nowrap}
+.cz1 .ad.cl p[data-id]{flex:0 1 auto;min-width:0}
+.cz1 .ad.cl p[data-id] em{display:none}
+.cz1 .ad p.mr[data-more]{flex:none;height:26px;padding:0 9px;border-radius:13px;background:var(--pill);color:#7B767A;font-size:12px;font-weight:600}
+/* 两天里并排的事：窄，不写时间，名字折两行 */
+.cz1 .ev.nw{padding-right:26px}
+.cz1 .ev.nw b{white-space:normal;font-size:12.5px;line-height:15.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cz1 .ev.nw .cb{right:4px}
+
+/* ===== 第 11 版 ===== */
+/* 待办 / 习惯：时间轴上只占一小行 */
+.ev.pt{display:flex;align-items:center;padding:0 28px 0 10px;border-radius:8px}
+.ev.pt::before{top:5px;bottom:5px}
+.ev.pt b{flex:1;min-width:0;font-size:12.5px;font-weight:600;line-height:16px}
+.ev.pt .cb{width:16px;height:16px;margin-top:-8px;right:6px}
+.ev.pt .cb svg{width:19px;height:19px;margin:-9.5px 0 0 -9.5px}
+.cz1 .ev.pt.nw{padding-right:24px}
+.cz1 .ev.pt.nw b{display:block;white-space:nowrap;font-size:12px;line-height:16px}
+.cz2 .ev.pt{padding:0 2px 0 6px;border-radius:4px}
+.cz2 .ev.pt::before{top:3px;bottom:3px}
+.cz2 .ev.pt b{font-size:9.5px;line-height:13px;white-space:nowrap;word-break:normal}
+.cz2 .ev.pt.dn .cb{display:none}
+.ad p[data-id]:not(.dn) .cb{border-color:#EFB3CB}
+/* 新增的动向 */
+.ev.fr:not(.sel){box-shadow:0 0 0 1.5px #E9A3BD}
+.ad p.fr:not(.sel){box-shadow:0 0 0 1.5px #E9A3BD,0 1px 4px rgba(60,40,60,.07)}
+.cz2 .ev.fr:not(.sel),.cz2 .ad p.fr:not(.sel){box-shadow:0 0 0 1px #E9A3BD}
+.arr{animation:arr .5s cubic-bezier(.2,.9,.3,1.25) both}
+.a1{animation-delay:.14s}.a2{animation-delay:.28s}.a3{animation-delay:.42s}.a4{animation-delay:.56s}.a5{animation-delay:.7s}.a6{animation-delay:.84s}
+@keyframes arr{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}
+#news{position:fixed;left:50%;bottom:122px;z-index:18;transform:translate(-50%,8px);height:34px;padding:0 10px 0 12px;border-radius:17px;background:rgba(255,255,255,.97);box-shadow:0 6px 20px rgba(150,90,115,.18),0 0 0 1px rgba(217,129,159,.28);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acd);white-space:nowrap;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#news.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#news i{width:6px;height:6px;border-radius:50%;background:var(--ac)}
+#news svg{width:12px;height:12px;stroke-width:1.6}
+
+/* ===== 第 13 版：统一字号（32 / 15 / 13，一周小格 11）、形状（8 的圆角矩形 + 左色条 + 右边的章）、块感（白 → 浅色 → 实色） ===== */
+:root{--r:8px}
+/* 顶上：日期当标题 + 一条分段开关 */
+#top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;height:auto;padding:56px 20px 10px}
+#ttl{display:block;flex:0 1 auto;min-width:0;cursor:default}
+#ttl small{display:block;margin:0;font-size:13px;line-height:17px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+#ttl b{display:block;font-size:32px;line-height:38px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pills{flex:none;position:relative;width:204px;margin:0 0 3px;gap:0;padding:3px;border-radius:19px;background:var(--pill)}
+#pills::before{content:"";position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px) / 4);border-radius:16px;background:#fff;box-shadow:0 1px 4px rgba(40,30,50,.13);transform:translateX(calc(var(--z,0) * 100%));transition:transform .32s cubic-bezier(.3,1.15,.4,1)}
+#pills button,#pills button.on{position:relative;flex:1 1 0;height:32px;border-radius:16px;background:none;box-shadow:none;color:var(--sub);font-size:13px;font-weight:600;gap:0;transition:color .25s,transform .15s}
+#pills button.on{color:var(--ink)}
+#pills button svg{display:none}
+#pills button span,#pills button.on span{max-width:none;opacity:1}
+/* 时间 */
+.hr span{font-size:13px;color:var(--sub)}
+.nowt{font-size:13px;padding:2px 3px;border-radius:6px}
+.ch b{font-size:15px}.ch b small{font-size:13px}
+.ch.d2 b{font-size:13px}
+/* 一件事：圆角矩形 + 左色条 + 右边的章。块和一小行是同一个样子，只是高矮不同 */
+.ev{border-radius:var(--r);padding:6px 36px 0 13px;transition:background-color .4s ease,color .3s ease,box-shadow .2s,transform .2s}
+.ev::before{left:4px;top:5px;bottom:5px;width:3px;border-radius:2px}
+.ev b{font-size:15px;line-height:20px;font-weight:600}
+.ev i{font-size:13px;line-height:17px;margin-top:0;opacity:.72}
+.ev b svg{width:13px;height:13px;vertical-align:-1.5px}
+.ev.pt{padding:0 36px 0 13px;border-radius:var(--r)}
+.ev.pt::before{top:5px;bottom:5px}
+.ev.pt b{font-size:15px;line-height:20px;font-weight:600}
+.ev.fz{padding-right:10px}
+/* 章：都在右边，一样大 */
+.cb{width:20px;height:20px}
+.cb::after{inset:-12px}
+.cb svg,.ev.pt .cb svg{width:24px;height:24px;margin:-12px 0 0 -12px}
+.ev .cb,.ev.pt .cb{right:8px;top:50%;width:20px;height:20px;margin-top:-10px;border-color:var(--bar);background:rgba(255,255,255,.7);opacity:1}
+/* 做完（第 14 版）：和没做的一样是浅色，只多一个章，章的颜色跟这件事的颜色 */
+.ev.dn>.cb svg{stroke:var(--bar);stroke-width:1.8}
+@keyframes lit{0%{transform:none}32%{transform:scale(1.03)}100%{transform:none}}
+.ev.lit,.ad p.lit{animation:lit .5s ease-out}
+/* 两天里并排的事 */
+.cz1 .ev.nw{padding:3px 30px 0 12px}
+.cz1 .ev.nw b{font-size:13px;line-height:16px}
+.cz1 .ev.pt.nw{padding:0 30px 0 12px}
+.cz1 .ev.pt.nw b{font-size:13px;line-height:17px}
+.cz1 .ev.nw .cb{right:5px}
+/* 一周：小格子，不放章，做完没做完看实不实 */
+.cz2 .ev,.cz2 .ev.pt{border-radius:5px;padding:2px 2px 0 7px}
+.cz2 .ev.pt{padding-top:0}
+.cz2 .ev::before,.cz2 .ev.pt::before{left:2px;top:3px;bottom:3px;width:2px}
+.cz2 .ev b,.cz2 .ev.pt b{font-size:11px;line-height:14px;font-weight:600}
+.cz2 .ev .cb,.cz2 .ev.dn .cb{display:none}
+/* 「随时」：和时间轴上一样的小行，白底（还没落到时间上），两列排齐 */
+.ad{padding:10px 10px 6px 0}
+.ad>i{font-size:13px;padding:6px 7px 0 0}
+.cz0 .ad>div{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ad p,.cz1 .ad p{position:relative;height:30px;margin:0;padding:0 8px 0 13px;gap:6px;border-radius:var(--r);background:#fff;box-shadow:0 1px 3px rgba(60,40,60,.07);font-size:15px;font-weight:600;color:var(--ink);transition:background-color .4s ease,color .3s ease}
+.ad p[data-id]::before{content:"";position:absolute;left:4px;top:5px;bottom:5px;width:3px;border-radius:2px;background:#EC7FAB}
+.ad p span{flex:1 1 auto}
+.ad p .cb,.cz1 .ad p .cb{order:9;flex:none;width:20px;height:20px;margin-left:auto;background:#fff}
+.ad p>svg{width:13px;height:13px}
+.ad p em{font-size:13px}
+.ad p[data-id]:not(.dn) .cb{border-color:#EC7FAB}
+.ad p.dn{background:#FBDDE8;color:#6E2A4B;box-shadow:none}
+.ad p.dn>.cb svg{stroke:#EC7FAB;stroke-width:1.8}
+.ad p.dn em,.ad p.dn>svg{color:rgba(110,42,75,.6)}
+.ad p.mr{font-size:13px;font-weight:600;height:30px}
+.cz1 .ad>div{gap:4px}
+.cz1 .ad.cl p[data-id]{flex:1 1 auto}
+.cz1 .ad:not(.cl)>div{display:grid;grid-template-columns:1fr}
+.cz1 .ad p.mr[data-more]{flex:none;height:30px;padding:0 9px;border-radius:var(--r);font-size:13px}
+.cz2 .ad p{height:16px;margin:0 0 3px;padding:0 2px 0 7px;border-radius:5px;font-size:11px;box-shadow:none}
+.cz2 .ad p[data-id]::before{left:2px;top:3px;bottom:3px;width:2px}
+.cz2 .ad p.mr{height:14px;font-size:11px;padding:0 0 0 7px}
+/* 一个月：每件事一条小色条，做完的是实色 */
+.mc{min-height:94px;padding:4px 0 2px}
+.mb{display:block;height:6px;margin:0 4px 3px;border-radius:3px}
+.mb.k-todo{background:#F8CADB}.mb.k-event{background:#D8CDF8}.mb.k-habit{background:#C8DEF7}
+.mb.k-todo.on{background:#EC7FAB}.mb.k-event.on{background:#9C7FEA}.mb.k-habit.on{background:#6FA2E6}
+.mc em{display:block;font-style:normal;padding:0;font-size:11px;line-height:12px;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
+/* 底下的面板：字号对到 15 / 13 */
+#act button{font-size:13px}
+#memo{font-size:15px;line-height:21px}
+.chips button{font-size:15px}
+#ok{font-size:15px}
+
+/* ===== 第 14 版：交互 ===== */
+html,body{-webkit-touch-callout:none}
+/* 一周：小格子放不下章，做完的右边多一个小圆点 */
+.cz2 .ev.dn::after{content:"";position:absolute;right:3px;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--bar)}
+.cz2 .ev.pt.dn{padding-right:10px}
+.cz2 .ev.pt.dn::after{bottom:auto;top:50%;margin-top:-2.5px}
+/* 换日期：旁边那一页 */
+#main>div{position:relative}
+.pn{position:absolute;top:0;width:100%}
+.pn.r{left:calc(100% + 40px)}
+.pn.l{right:calc(100% + 40px)}
+.pnh{visibility:hidden}
+/* 切范围：色块自己变形，别的东西（时间线、表头）淡进来 */
+#fl{position:fixed;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:2}
+#fl .ad,#dgg .ad{display:block;position:static;margin:0;padding:0;border:0}
+#main.zf .hr,#main.zf .ch,#main.zf .ad>i,#main.zf .nowl,#main.zf .nowt,#main.zf .mr,#main.zf .fz{animation:zf .34s ease-out both}
+@keyframes zf{from{opacity:0}to{opacity:1}}
+/* 长按拖动 */
+#dgg{position:fixed;left:0;top:0;z-index:26;pointer-events:none;display:none;filter:drop-shadow(0 10px 16px rgba(80,50,70,.3))}
+#dgg.on{display:block}
+.dgs{opacity:.28!important}
+.dgl{position:absolute;left:0;right:0;border-radius:var(--r);border:1.5px dashed var(--bar);opacity:.85;z-index:1;pointer-events:none}
+.cz2 .dgl{border-radius:5px;border-width:1px}
+#dgt{position:fixed;z-index:27;height:22px;line-height:22px;padding:0 5px;border-radius:7px;background:#2B2530;color:#fff;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;transform:translateY(-50%);pointer-events:none;display:none}
+#dgt.on{display:block}
+.ad>div.dgo{outline:1.5px dashed #EC7FAB;outline-offset:3px;border-radius:var(--r);min-height:30px}
+.ch b.dgc{color:var(--acd)}
+body.dgon{cursor:grabbing}
+/* 操作按钮和便签：贴着选中的那件事 */
+#act{left:0;top:0;bottom:auto;transform-origin:24px 0}
+#memo{left:0;top:0;bottom:auto;max-width:calc(100% - 24px)}
+
+/* ===== 第 15 版：配色 A（加暖灰、奶黄）、一种事一种章、盖章的过程 ===== */
+/* 章的颜色 */
+.k-todo,.k-un,.ad p{--sc:#EC7FAB}.k-event{--sc:#9C7FEA}.k-habit,.k-goal{--sc:#6FA2E6}
+/* 暖灰：没定时间的事 */
+.ad p[data-id],.cz1 .ad p[data-id]{background:#EBE8E6;color:#3D383A;box-shadow:none}
+.ad p[data-id]::before{background:#ABA4A6}
+.ad p[data-id].sel{box-shadow:0 0 0 2px var(--ac)}
+.ad p.fr:not(.sel){box-shadow:0 0 0 1.5px #E9A3BD}
+.ad p.dn em,.ad p.dn>svg{color:var(--sub)}
+/* 奶黄：专注 */
+.ev.fz{background:#FBEFCB!important;color:#6A4D0E!important;--bar:#E0AC33!important;padding-right:36px}
+.ev.fz.pt i{flex:none;margin:0 0 0 6px}
+.fs{position:absolute;right:8px;top:50%;width:20px;height:20px;margin-top:-10px;text-decoration:none}
+.fs svg{position:absolute;left:-2px;top:-2px;width:24px;height:24px;stroke:none;transform:rotate(-10deg)}
+.fs .d{fill:#E0AC33}.fs .g{fill:#fff}
+.cz2 .ev.fz{padding-right:2px}
+/* 前缀：习惯 · / 目标 · / 专注 · */
+.ev b s{text-decoration:none;font-weight:500;opacity:.6}
+/* 章：实心圆 + 白色图案；印子直接出现在原地，不从大到小落下来 */
+.cb svg{stroke:none!important;fill:none;opacity:0;transform:rotate(var(--ra,-12deg)) scale(.8);transition:none!important}
+.dn>.cb svg,.cb.ink svg{opacity:1;transform:rotate(var(--ra,-12deg));transition:none!important}
+.cb .d{fill:var(--sc,#EC7FAB)}.cb .g{fill:#fff}.cb .gl{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round}.cb .gc{fill:var(--sc,#EC7FAB)}
+.ev .cb,.ev.pt .cb{border-color:var(--sc)}
+.cz2 .ev.dn::after{background:var(--sc,var(--bar))}
+/* 一月的小色条 */
+.mb.k-goal{background:#C8DEF7}.mb.k-goal.on{background:#6FA2E6}.mb.k-un{background:#E2DEDC}.mb.k-un.on{background:#ABA4A6}
+/* 盖章时溅出来的波纹和墨点 */
+#fx{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6}
+
+/* ===== 第 17 版 ===== */
+/* 一小行的事叠在日程块上：一圈白边；被叠的块，章挪到名字那一行 */
+.ev.on:not(.sel):not(.fr){box-shadow:0 0 0 1.5px rgba(255,255,255,.92)}
+.cz2 .ev.on:not(.sel):not(.fr){box-shadow:0 0 0 1px rgba(255,255,255,.92)}
+.ev.ov>.cb{top:4px;margin-top:0}
+/* 提前做完：原定几点 */
+.ev.pt i.og{flex:none;margin:0 0 0 6px;font-size:13px;opacity:.6}
+/* 一月：月历格子，每件事一条带名字的小条，格子跟着变高，往下滑 */
+.mh{position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -17px;padding:10px 0 5px;font-size:13px}
+.mg{margin:0 -17px}
+.mc{min-height:96px;padding:4px 1px 8px}
+.mc p.mi{position:relative;margin:0 0 2px;height:16px;line-height:16px;padding:0 2px 0 6px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden}
+.mc p.mi::before{content:"";position:absolute;left:2px;top:3px;bottom:3px;width:2px;border-radius:1px;background:var(--bar)}
+.mc p.mi.dn{padding-right:9px}
+.mc p.mi.dn::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--sc,var(--bar))}
+
+/* ===== 第 18 版 ===== */
+/* 并排变窄的时候：字用 13 号，放不下直接截，不加省略号（省略号要占一个字的位置） */
+.cz1 .ev.pt.nw{padding:0 27px 0 10px}
+.cz1 .ev.pt.nw b{text-overflow:clip}
+.cz0 .ev.slim{padding-right:30px}
+.cz0 .ev.pt.slim{padding:0 30px 0 11px}
+.cz0 .ev.slim b{font-size:13px;text-overflow:clip}
+.cz0 .ev.slim .cb{right:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><div id="ttl"><small id="sub"></small><b id="tn"></b></div><div id="pills"><button data-z="0" class="on" aria-label="今天"><svg viewBox="0 0 22 22"><path d="M7.4 2.6v2.6M14.6 2.6v2.6"/><rect class="lf" x="3.4" y="4.2" width="15.2" height="14.4" rx="3.9"/><path class="hd" d="M3.4 8.4h15.2"/><text x="11" y="16.5">1</text></svg><span id="p0">今天</span></button><button data-z="1" aria-label="两天"><svg viewBox="0 0 22 22"><path d="M7.4 2.6v2.6M14.6 2.6v2.6"/><rect class="lf" x="3.4" y="4.2" width="15.2" height="14.4" rx="3.9"/><path class="hd" d="M3.4 8.4h15.2"/><text x="11" y="16.5">2</text></svg><span>两天</span></button><button data-z="2" aria-label="一周"><svg viewBox="0 0 22 22"><path d="M7.4 2.6v2.6M14.6 2.6v2.6"/><rect class="lf" x="3.4" y="4.2" width="15.2" height="14.4" rx="3.9"/><path class="hd" d="M3.4 8.4h15.2"/><text x="11" y="16.5">7</text></svg><span>一周</span></button><button data-z="3" aria-label="一月"><svg viewBox="0 0 22 22"><path d="M7.4 2.6v2.6M14.6 2.6v2.6"/><rect class="lf" x="3.4" y="4.2" width="15.2" height="14.4" rx="3.9"/><path class="hd" d="M3.4 8.4h15.2"/><text x="11" y="16.5">31</text></svg><span>一月</span></button></div></div>
+  <div id="main"></div>
+</div>
+<div id="memo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.500 3h9v6.500L9.500 13h-6zM9.500 13V9.500H13"/></svg><span id="mt"></span></div>
+<div id="act" aria-hidden="true">
+  <button data-a="focus"><svg width="20" height="20" viewBox="0 0 22 22"><path d="M11 3.5c2.800 2.700 4.600 5 4.600 8.200a4.600 4.600 0 0 1-9.200 0C6.400 8.500 8.200 6.200 11 3.500z"/><path d="M11 12.500v3.300"/></svg><span>开始专注</span></button>
+  <button data-a="time"><svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="12" r="7"/><path d="M11 8.6V12l2.4 1.6M8.6 3.4h4.8"/></svg><span>改时间</span></button>
+</div>
+<div id="dim"></div>
+<div id="sheet"><h3>改到什么时候</h3><div class="sn" id="sn"></div><div class="chips" id="sd"></div><div class="chips" id="st"></div><button id="ok">好</button></div>
+<div id="fl"></div><div id="fx"></div><div id="dgg"></div><div id="dgt"></div>
+<div id="news"></div>
+<div id="tip"></div>
+<script>
+{
+let P=null;try{if(parent!==window&&parent.__cab)P=parent.__cab}catch(e){}
+function demo(){let q=0;const T=(t,n,o)=>Object.assign({id:'d'+(q+=1),t,n},o||{});return{days:{
+20:[T('08:00','吃药',{done:1,rep:1}),T('19:00','健身',{done:1}),T('20:00','睡前阅读',{done:1,rep:1})],
+21:[T('全天','洗床单',{done:1}),T('08:00','吃药',{done:1,rep:1}),T('20:00','睡前阅读',{done:1,rep:1})],
+22:[T('全天','寄快递给妈妈'),T('08:00','吃药',{done:1,rep:1}),T('10:30','大扫除',{done:1}),T('14:00','和妈妈视频',{done:1}),T('16:30','买菜',{done:1}),T('20:00','睡前阅读',{rep:1})],
+23:[T('全天','给妈妈打电话'),T('全天','买牛奶和面包'),T('全天','预约下周牙医',{memo:'周四下午或周五上午都行'}),T('全天','整理书桌',{done:1}),T('07:30','早起打卡',{done:1,rep:1}),T('09:00','团队站会',{done:1}),T('14:00','完成设计评审文档'),T('14:00','整理会议纪要',{done:1}),T('19:30','取快递',{memo:'取件码 6-2-1408，丰巢在 3 号楼下'}),T('20:00','睡前阅读',{rep:1}),T('21:30','交周报')],
+24:[T('全天','交电费'),T('全天','给猫买粮',{memo:'上次那款三文鱼味'}),T('08:00','吃药',{rep:1}),T('10:00','周会'),T('11:30','和沛杰聊首页'),T('12:30','和小林吃午饭'),T('15:30','看牙医'),T('18:00','取干洗的衣服'),T('19:00','健身'),T('20:00','睡前阅读',{rep:1})],
+25:[T('全天','小林生日'),T('08:00','吃药',{rep:1}),T('10:00','版本排期会'),T('14:00','写视频脚本'),T('16:30','一对一'),T('18:00','取蛋糕'),T('19:00','生日晚饭'),T('20:00','睡前阅读',{rep:1})],
+26:[T('全天','订回家的车票'),T('08:00','吃药',{rep:1}),T('09:30','拍摄'),T('14:00','剪视频'),T('17:00','发布'),T('20:00','睡前阅读',{rep:1})]},seq:()=>(q+=1)}}
+
+const D=P?P.D():demo();if(!D.focus)D.focus=[];
+const TODAY=23,FIRST=20,MON=11,NOWM=9*60+30,CW=['一','二','三','四','五','六','日'];
+const $=s=>document.querySelector(s),main=$('#main');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todo=x=>!x.rec&&!x.note,timed=x=>/^\d\d:\d\d$/.test(x.t);
+const mm=t=>{const a=t.split(':');return +a[0]*60+ +a[1]},hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const wdi=d=>((d-FIRST)%7+7+4)%7; // FIRST=20 是周五 → 一=0
+const L=d=>(D.days[d]||[]).filter(todo);
+// 第 13 版：为了能看出一个月的样子，没有数据的日子补上编出来的事（只是演示）。过去的十件里大约九件做完；都带时间，不会被带到今天的「随时」里
+if(!D._h13){D._h13=1;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const TD=['回客户邮件','写周报','取快递','交水电费','整理相册','给猫剪指甲','洗衣服','倒垃圾','买水果','订车票','改简历','备份照片','写日记','浇花','还书'],
+  WE=[['10:00','周会',60],['09:00','团队站会',30],['14:00','一对一',45],['12:30','和同事吃午饭',60],['15:30','评审会',60],['19:00','健身',60]],
+  HE=[['10:30','大扫除',90],['14:00','和妈妈视频',40],['16:30','买菜',45],['19:00','看电影',120],['11:30','和朋友吃饭',90]];
+ for(let d=1;d<=30;d++){if(D.days[d]&&D.days[d].length)continue;const we=wdi(d)>=5,past=d<TODAY,a=[];let k=0;
+  const add=(t,n,o)=>a.push(Object.assign({id:'h'+d+'_'+(k++),t,n,done:past&&R()<.9?1:0},o||{}));
+  if(!we)add('07:30','早起打卡',{rep:1});add('08:00','吃药',{rep:1});
+  const pool=(we?HE:WE).slice(),ne=past?2+Math.floor(R()*3):1+Math.floor(R()*2);for(let i=0;i<ne&&pool.length;i++){const e=pool.splice(Math.floor(R()*pool.length),1)[0];add(e[0],e[1],{du:e[2],kind:'event'})}
+  const nt=past?2+Math.floor(R()*4):1+Math.floor(R()*2),used={};for(let i=0;i<nt;i++){const n=TD[Math.floor(R()*TD.length)];if(used[n])continue;used[n]=1;add(hm((9+Math.floor(R()*11))*60+(R()<.5?0:30)),n,{kind:'todo'})}
+  add('20:00','睡前阅读',{rep:1});D.days[d]=a}}
+// 第 15 版：演示用的「目标」（14–27 日每天 21:00）；演示用的两段专注只在这一页里画，不写进小屋共用的数据
+if(!D._g15){D._g15=1;for(let d=14;d<=27;d++)(D.days[d]=D.days[d]||[]).push({id:'g'+d,t:'21:00',n:'读 20 页',kind:'goal',done:d<TODAY&&d%5!==2?1:0})}
+const DF=[{d:TODAY,st:8*60+30,mins:30,n:'写周报'},{d:TODAY-1,st:15*60,mins:45,n:'整理相册'}];
+const tk=x=>timed(x)?mm(x.t):x.doneAt!=null?x.doneAt:2000;
+const rel=d=>d===TODAY?'今天':d===TODAY+1?'明天':d===TODAY-1?'昨天':'周'+CW[wdi(d)];
+const md=d=>MON+'月'+d+'日';
+const find=id=>{for(const d in D.days){const x=D.days[d].find(y=>y.id===id);if(x)return{x,d:+d}}return null};
+const bump=()=>{try{P&&P.bump&&P.bump()}catch(e){}};
+const I={ad:'<svg viewBox="0 0 20 20"><path d="M3 11l2.500 -6h9l2.500 6v4a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1zM3 11h4l1 2h4l1 -2h4"/></svg>',
+ am:'<svg viewBox="0 0 20 20"><path d="M2.500 14.500h15M5.500 14.500a4.500 4.500 0 0 1 9 0M10 5v1.500M4.200 8.200l1.100 1.100M15.800 8.200l-1.100 1.100"/></svg>',
+ pm:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.500"/><path d="M10 3v1.500M10 15.500V17M3 10h1.500M15.500 10H17M5 5l1.100 1.100M13.900 13.900L15 15M5 15l1.100 -1.100M13.900 6.100L15 5"/></svg>',
+ ev:'<svg viewBox="0 0 20 20"><path d="M15.500 12.300A6.300 6.300 0 0 1 7.700 4.500a6.300 6.300 0 1 0 7.800 7.800z"/></svg>',
+ memo:'<svg viewBox="0 0 16 16"><path d="M3.500 3h9v6.500L9.500 13h-6zM9.500 13V9.500H13"/></svg>',
+ rep:'<svg viewBox="0 0 16 16"><path d="M3 7a5 5 0 0 1 8.500-3.500L13 5M13 2v3h-3M13 9a5 5 0 0 1-8.500 3.500L3 11M3 14v-3h3"/></svg>',
+ ok:'<svg viewBox="0 0 14 14"><path d="M3 7.300l2.600 2.600 5.400-5.800"/></svg>'};
+const ST='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.300 9.600l.7 -3.200 2.700 1.900M16.700 9.600l-.7 -3.200 -2.700 1.900M8.200 13q1.200 -1.700 2.400 0M13.400 13q1.200 -1.700 2.400 0M10.900 15.600q1.100 1 2.200 0"/></svg>';
+// 三种事，三种颜色 [底色, 左边那条, 字]：待办 = 粉（没有时长）；日程 = 紫（有开始和结束）；习惯 = 蓝（重复的）
+const KD={todo:['#FBDDE8','#EC7FAB','#6E2A4B'],event:['#E7E0FB','#9C7FEA','#3F2F78'],habit:['#DCEAFA','#6FA2E6','#264A7A'],goal:['#DCEAFA','#6FA2E6','#264A7A'],un:['#EBE8E6','#ABA4A6','#3D383A']};
+// 第 15 版：un = 没定时间的事（暖灰）；goal = 目标（和习惯一样蓝，靠前缀和章区分）
+const PF={habit:'习惯',goal:'目标'};
+// 一种事一种章：实心圆 + 白色图案。待办 / 没定时间 = 猫爪，日程 = 猫头，习惯 = 小花，目标 = 小旗子，专注 = 星星
+const SV=g=>'<svg viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="11"/>'+g+'</svg>',
+ PAW='<path class="g" d="M12 12.2c-2.6 0-4.6 2-4.6 3.9 0 1.5 1.3 2.2 2.6 2 .8-.1 1.3-.4 2-.4s1.2.3 2 .4c1.3.2 2.6-.5 2.6-2 0-1.9-2-3.9-4.6-3.9z"/><circle class="g" cx="7.2" cy="10.7" r="1.5"/><circle class="g" cx="10.2" cy="7.8" r="1.6"/><circle class="g" cx="13.8" cy="7.8" r="1.6"/><circle class="g" cx="16.8" cy="10.7" r="1.5"/>',
+ SG={todo:SV(PAW),un:SV(PAW),
+  event:SV('<path class="g" d="M7 6.2l4 2.5h2l4-2.5.6 5.400c.3.600.4 1.200.4 1.800 0 2.700-2.700 4.700-6 4.700s-6-2-6-4.700c0-.600.1-1.200.4-1.800z"/><circle class="gc" cx="9.6" cy="13" r="1.1"/><circle class="gc" cx="14.4" cy="13" r="1.1"/>'),
+  habit:SV('<circle class="g" cx="12" cy="8" r="2.7"/><circle class="g" cx="15.8" cy="10.76" r="2.7"/><circle class="g" cx="14.35" cy="15.24" r="2.7"/><circle class="g" cx="9.65" cy="15.24" r="2.7"/><circle class="g" cx="8.2" cy="10.76" r="2.7"/><circle class="gc" cx="12" cy="12" r="1.8"/>'),
+  goal:SV('<path class="gl" d="M8.4 6.2v11.800"/><path class="g" d="M9.2 6.400h7.800l-2.200 2.900 2.200 2.900H9.2z"/>'),
+  focus:SV('<path class="g" d="M12 5.900l1.750 4.100 4.350.400-3.300 2.900 1 4.300L12 15.300l-3.800 2.300 1-4.300-3.300-2.900 4.350-.400z"/>')};
+const ang=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%997;return -17+h%12}; // 每件事的章歪多少，固定下来
+const EVRE=/会$|站会|一对一|吃.*饭|午饭|晚饭|和.*视频|牙医|健身|^拍摄$|上课|聊|电影|面试|看展|聚/;
+const kd=x=>x.kind&&KD[x.kind]?x.kind:x.rep?'habit':(x.du||EVRE.test(x.n))?'event':'todo';
+let cz=0,day=TODAY,sel=null,hideDone=false,adOpen=false,popId=null;
+let PN=0,PG=null,DG=null,GM=null; // PN 正在画旁边那一页；PG 鼠标正在左右拖；DG 正在长按拖动；GM 眼前这一页时间轴的尺寸
+// 新增的动向：小屋里刚记下的事带 fresh=1。这一页正被看着的时候，第一次画到它就让它冒出来，之后只留描边
+const seen=new Set();let live=!P,ai=0;
+const isLive=()=>{try{return !P||!P.tab||P.tab()==='book'}catch(e){return true}};
+const fr=x=>{if(!x.fresh)return '';if(PN)return live&&!seen.has(x.id)?' fr pnh':' fr';if(!live||seen.has(x.id))return ' fr';seen.add(x.id);return ' fr arr a'+Math.min(ai++,6)};
+const CZ=['今天','两天','一周','一月'];
+const vis=x=>!(hideDone&&x.done),dd=d=>d>30?d-30:d<1?d+31:d;
+// ---------- 顶部：四个胶囊 + 一周日期条 ----------
+function head(){
+ document.querySelectorAll('#pills button').forEach(b=>b.classList.toggle('on',+b.dataset.z===cz));
+ $('#p0').textContent=cz===0&&day!==TODAY?rel(day):'今天';
+ $('#pills').style.setProperty('--z',cz);
+ const ws=day-wdi(day),a=cz===2?ws:day,b=cz===0?day:cz===1?day+1:ws+6,mo=d=>d>30?MON+1:MON,ms=mo(a)===mo(b)?mo(a)+'月':mo(a)+'–'+mo(b)+'月';
+ $('#tn').textContent=cz===3?MON+'月':cz===0?dd(day):dd(a)+'–'+dd(b);
+ $('#sub').textContent=cz===3?'2026':ms+' · '+(cz===0?'周'+CW[wdi(day)]:cz===1?'周'+CW[wdi(a)]+'–周'+CW[wdi(b)]:'第 '+(48+Math.round((ws-23)/7))+' 周')}
+// ---------- 时间轴 ----------
+function lay(ev,pm){const E=ev.map((x,i)=>{const st=mm(x.t),k=x._k||kd(x),pt=k!=='event';let nx=1e9;for(let j=i+1;j<ev.length;j++){const t2=mm(ev[j].t);if(t2>st&&(ev[j]._k||kd(ev[j]))==='event'){nx=t2;break}}
+  const du=pt?pm:x.du||Math.max(30,Math.min(60,nx-st));return{x,st,k,pt,cat:KD[k],du,en:st+du}});
+ let cl=[],cen=-1;const fl=()=>{const n=cl.reduce((m,e)=>Math.max(m,e.ln+1),1);cl.forEach(e=>e.n=n);cl=[]};
+ E.forEach(e=>{if(e.st>=cen){fl();cen=-1}const u=cl.filter(o=>o.en>e.st).map(o=>o.ln);let ln=0;while(u.includes(ln))ln++;e.ln=ln;cl.push(e);cen=Math.max(cen,e.en)});fl();return E}
+// 前几天没定时间、也没做完的事，接着排在今天的「随时」里
+const carry=()=>{const o=[];Object.keys(D.days).map(Number).filter(k=>k<TODAY).sort((a,b)=>a-b).forEach(k=>L(k).forEach(x=>{if(!timed(x)&&!x.done)o.push([x,k])}));return o};
+const stamp=(x,k)=>'<button class="cb" style="--ra:'+ang(x.id)+'deg" aria-label="'+(x.done?'取消盖章':'盖章，做完了')+'">'+SG[k||'un']+'</button>';
+const chip=(x,d0,d)=>'<p class="'+(x.done?'dn':'')+(x.id===sel?' sel':'')+fr(x)+'" data-id="'+x.id+'">'+stamp(x)+'<span>'+esc(x.n)+'</span>'+(x.memo?I.memo:'')+(d0<d?'<em>'+rel(d0)+'</em>':'')+'</p>';
+function calDays(n){const days=n===7?Array.from({length:7},(_,i)=>day-wdi(day)+i):Array.from({length:n},(_,i)=>day+i);
+ const HH=n===1?68:n===2?66:46,H0=7,H1=23,RH=n===7?16:30,PM=Math.ceil((RH+3)/HH*60),GL=n===7?34:46,cols='grid-template-columns:'+GL+'px repeat('+n+',1fr)';if(!PN)GM={HH,H0,H1,RH,days,n};
+ let h=n===1?'':'<div class="ch'+(n===2?' d2':'')+'" style="'+cols+'"><i></i>'+days.map(d=>'<b class="'+(d===TODAY?'td':'')+'" data-d="'+d+'">'+(n===7?'<small>'+CW[wdi(d)]+'</small>'+dd(d):rel(d)+' · '+dd(d)+'日')+'</b>').join('')+'</div>';
+ const AD=days.map(d=>(d===TODAY?carry():[]).concat(L(d).filter(x=>!timed(x)&&x.doneAt==null&&vis(x)).map(x=>[x,d])).sort((a,b)=>(a[0].done?1:0)-(b[0].done?1:0)));
+ const cap=n===7?3:n===2&&!adOpen?1:99;
+ if(AD.some(a=>a.length))h+='<div class="ad'+(n===2&&!adOpen?' cl':'')+'" style="'+cols+'"><i>随时</i>'+AD.map((a,k)=>'<div>'+a.slice(0,cap).map(q=>chip(q[0],q[1],days[k])).join('')+(a.length>cap?'<p class="mr'+(a.slice(cap).some(q=>q[0].fresh)?' fr':'')+'"'+(n===2?' data-more="1"':'')+'>'+'+'+(a.length-cap)+'</p>':n===2&&adOpen&&a.length>1?'<p class="mr" data-more="1">收起</p>':'')+'</div>').join('')+'</div>';
+ h+='<div class="gr" style="'+cols.replace(GL+'px ','')+';padding-left:'+(GL+6)+'px;height:'+((H1-H0)*HH+14)+'px"><div class="hr">';
+ for(let k=H0;k<=H1;k++)h+='<span style="top:'+((k-H0)*HH)+'px;width:'+(GL-6)+'px">'+(n===7?k:String(k).padStart(2,'0')+':00')+'</span>';
+ h+='</div>'+days.map(d=>{const tm=L(d).filter(timed).sort((a,b)=>mm(a.t)-mm(b.t)),du={};lay(tm,PM).forEach(e=>{if(!e.pt)du[e.x.id]=e.du}); // 时间块多长，只看定了时间的事，不被后来盖章落下来的小块挤短
+  const ev=L(d).filter(x=>(timed(x)||x.doneAt!=null)&&vis(x)).map(x=>{if(!timed(x))return Object.assign({},x,{_k:'un',t:hm(x.doneAt)});const o=Object.assign({},x,{_k:kd(x),du:du[x.id]});if(x.done&&x.doneAt!=null&&x.doneAt<mm(x.t)){o._o=x.t;o.t=hm(x.doneAt)}return o}).sort((a,b)=>mm(a.t)-mm(b.t));let c='<div class="col">';
+  if(n===7){
+  // 第 17 版：日程块之间并排；一小行的事不往右挤，一上一下往下排；撞到日程块的叠在块上（排在块的名字下面），块里放不下就排到块下面
+  const TL=n===7?16:26,IN=n===7?5:14,B=lay(ev.filter(x=>x._k==='event'),PM).map(e=>{const bt=(e.st-H0*60)/60*HH,bh=Math.max(e.du/60*HH-3,RH+6);return{e,bt,bh,bb:bt+bh,ov:0}});
+  let lb=-1e9;const R=ev.filter(x=>x._k!=='event').map(x=>{let y=(mm(x.t)-H0*60)/60*HH,ch=1,g=0;
+   while(ch&&g++<12){ch=0;if(y<lb+3){y=lb+3;ch=1}
+    for(const b of B)if(y<b.bb&&y+RH>b.bt){let ny=Math.max(y,b.bt+TL);if(ny+RH>b.bb+1)ny=b.bb+3;if(ny!==y){y=ny;ch=1}}}
+   lb=y+RH;const on=B.filter(b=>y<b.bb&&y+RH>b.bt);on.forEach(b=>{b.ov=1});return{x,y,on:on.length>0}});
+  B.forEach(b=>{const e=b.e,x=e.x,w=100/e.n,cat=e.cat,nw=n===2&&e.n>1,ht=b.bh;
+   c+='<div class="ev k-event'+(b.ov?' ov':'')+(x.done?' dn':'')+(nw?' nw':'')+(x.id===sel?' sel':'')+fr(x)+'" data-id="'+x.id+'" style="top:'+b.bt.toFixed(1)+'px;height:'+ht.toFixed(1)+'px;left:calc('+(e.ln*w).toFixed(2)+'% + '+(e.ln?2:0)+'px);width:calc('+w.toFixed(2)+'% - '+(e.n>1?2:0)+'px);background:'+cat[0]+';--bar:'+cat[1]+';color:'+cat[2]+'"><b>'+esc(x.n)+(x.memo&&n<7?I.memo:'')+'</b>'+(ht>=46&&n<7&&!nw&&!b.ov?'<i>'+(x._o?'原定 '+x._o:x.done&&x.doneAt!=null?hm(x.doneAt)+' 做完':hm(e.st)+'–'+hm(Math.min(1440,Math.ceil(e.en/5)*5)))+'</i>':'')+stamp(x,'event')+'</div>'});
+  R.forEach(r=>{const x=r.x,k=x._k,cat=KD[k],L0=r.on?IN:0;
+   c+='<div class="ev k-'+k+' pt'+(r.on?' on':'')+(x.done?' dn':'')+(x.id===sel?' sel':'')+fr(x)+'" data-id="'+x.id+'" style="top:'+r.y.toFixed(1)+'px;height:'+RH+'px;left:'+L0+'px;width:calc(100% - '+L0+'px);background:'+cat[0]+';--bar:'+cat[1]+';color:'+cat[2]+'"><b>'+(PF[k]&&n<7?'<s>'+PF[k]+' · </s>':'')+esc(x.n)+(x.memo&&n<7?I.memo:'')+'</b>'+(x._o&&n===1?'<i class="og">原定 '+x._o+'</i>':'')+stamp(x,k)+'</div>'});
+  D.focus.concat(DF).filter(f=>f.d===d).forEach(f=>{const tp=(f.st-H0*60)/60*HH,ht=Math.max(f.mins/60*HH-3,RH);c+='<div class="ev fz'+(ht<46?' pt':'')+'" style="top:'+tp.toFixed(1)+'px;height:'+ht.toFixed(1)+'px;left:0;width:100%"><b>'+(n<7?'<s>专注 · </s>':'')+esc(f.n)+'</b>'+(n<7?(n===2&&ht<46?'':'<i>'+f.mins+' 分钟</i>')+'<u class="fs">'+SG.focus+'</u>':'')+'</div>'});
+  }else{
+  // 第 18 版（今天 / 两天）：钉住的（日程块、专注）先放；一小行的事按代价挑位置：自己的时间 → 上下挪一格填空位 → 往右加一列（今天最多 3 列，两天 2 列）→ 更远的空位
+   const CAP=n===1?3:2,LC=[0,1,42],GP=3,ST=HH/2,Y=m=>(m-H0*60)/60*HH,Q=[];
+   const hit=(ln,t,b)=>Q.some(p=>p.ln===ln&&t<p.b+GP-.01&&b+GP-.01>p.t);
+   lay(ev.filter(x=>x._k==='event'),PM).map(e=>{const t=Y(e.st);return{t,b:t+Math.max(e.du/60*HH-3,RH+6),e}})
+    .concat(D.focus.concat(DF).filter(f=>f.d===d).map(f=>{const t=Y(f.st);return{t,b:t+Math.max(f.mins/60*HH-3,RH),f}}))
+    .sort((a,b)=>a.t-b.t).forEach(o=>{let ln=0;while(hit(ln,o.t,o.b))ln++;o.ln=ln;o.fx=1;Q.push(o)});
+   const rows=ev.filter(x=>x._k!=='event'),flo=x=>x._k==='un'||x._o!=null;
+   rows.filter(x=>!flo(x)).concat(rows.filter(flo).sort((a,b)=>mm(a.t)-mm(b.t)||(a.dq||0)-(b.dq||0))).forEach(x=>{const y0=Y(mm(x.t)),up=x.done?1:1.15,dn=x.done?1.15:1,cd=[y0];let best=null;
+    Q.forEach(p=>{cd.push(p.t-ST,p.fx?p.b+GP:p.t+ST,p.t)});
+    for(let ln=0;ln<CAP;ln++)cd.forEach(y=>{if(y<0||hit(ln,y,y+RH))return;const dy=y-y0,far=Math.abs(dy)>ST*1.5?1.6:1,cost=(dy<0?-dy*up:dy*dn)*far+LC[ln];if(!best||cost<best.cost-.001)best={ln,y,cost}});
+    Q.push({t:best.y,b:best.y+RH,ln:best.ln,x,r:1})});
+   // 一组互相挨着的事平分宽度；右边的列在这一段是空的就占过去
+   Q.sort((a,b)=>a.t-b.t||a.ln-b.ln);let cl=[],ce=-1e9;
+   const fl=()=>{const N=cl.reduce((m,p)=>Math.max(m,p.ln+1),1);cl.forEach(p=>{let sp=1;while(p.ln+sp<N&&!cl.some(q=>q.ln===p.ln+sp&&q.t<p.b&&p.t<q.b))sp++;p.N=N;p.sp=sp});cl=[]};
+   Q.forEach(p=>{if(p.t>=ce){fl();ce=-1e9}cl.push(p);ce=Math.max(ce,p.b)});fl();
+   Q.forEach(p=>{const w=100/p.N,frc=p.sp/p.N,ht=p.b-p.t,nw=n===2&&frc<.9,tight=n===1&&frc<.4,gl=p.ln?1.5:0,gr=p.ln+p.sp<p.N?1.5:0;
+    const pos='top:'+p.t.toFixed(1)+'px;height:'+ht.toFixed(1)+'px;left:calc('+(p.ln*w).toFixed(2)+'% + '+gl+'px);width:calc('+(p.sp*w).toFixed(2)+'% - '+(gl+gr)+'px)';
+    if(p.e){const e=p.e,x=e.x,cat=e.cat;
+     c+='<div class="ev k-event'+(x.done?' dn':'')+(nw?' nw':'')+(tight?' slim':'')+(x.id===sel?' sel':'')+fr(x)+'" data-id="'+x.id+'" style="'+pos+';background:'+cat[0]+';--bar:'+cat[1]+';color:'+cat[2]+'"><b>'+esc(x.n)+(x.memo?I.memo:'')+'</b>'+(ht>=46&&!nw&&!tight?'<i>'+(x._o?'原定 '+x._o:x.done&&x.doneAt!=null?hm(x.doneAt)+' 做完':hm(e.st)+'–'+hm(Math.min(1440,Math.ceil(e.en/5)*5)))+'</i>':'')+stamp(x,'event')+'</div>'}
+    else if(p.r){const x=p.x,k=x._k,cat=KD[k];
+     c+='<div class="ev k-'+k+' pt'+(x.done?' dn':'')+(nw?' nw':'')+(tight?' slim':'')+(x.id===sel?' sel':'')+fr(x)+'" data-id="'+x.id+'" style="'+pos+';background:'+cat[0]+';--bar:'+cat[1]+';color:'+cat[2]+'"><b>'+(PF[k]&&!nw&&!tight?'<s>'+PF[k]+' · </s>':'')+esc(x.n)+(x.memo?I.memo:'')+'</b>'+(x._o&&n===1&&frc===1?'<i class="og">原定 '+x._o+'</i>':'')+stamp(x,k)+'</div>'}
+    else{const f=p.f;
+     c+='<div class="ev fz'+(ht<46?' pt':'')+(nw?' nw':'')+(tight?' slim':'')+'" style="'+pos+'"><b>'+(nw||tight?'':'<s>专注 · </s>')+esc(f.n)+'</b>'+((n===2&&ht<46)||frc<1?'':'<i>'+f.mins+' 分钟</i>')+'<u class="fs">'+SG.focus+'</u></div>'}});
+  }
+  if(d===TODAY)c+='<div class="nowl" style="top:'+((NOWM-H0*60)/60*HH).toFixed(1)+'px"></div>';
+  return c+'</div>'}).join('')+(days.includes(TODAY)?'<em class="nowt" style="left:2px;top:'+((NOWM-H0*60)/60*HH).toFixed(1)+'px">'+hm(NOWM)+'</em>':'')+'</div>';
+ return '<div class="cz'+(n===7?2:n===2?1:0)+'">'+h+'</div>'}
+function calMonth(){const off=wdi(1);let h='<div class="mh">'+CW.map(c=>'<span>'+c+'</span>').join('')+'</div><div class="mg">';
+ for(let i=0;i<42;i++){const d=i-off+1,ok=d>=1&&d<=30;if(i>=35&&d>30)break;const it=ok?L(d).filter(vis).slice().sort((a,b)=>tk(a)-tk(b)):[];
+  h+='<div class="mc'+(ok?'':' out')+(d===TODAY?' td':'')+(d===day?' on':'')+'" data-md="'+(ok?d:'')+'"><b>'+(ok?d:(d<1?31+d:d-30))+'</b>'+it.map(x=>{const k=timed(x)?kd(x):'un',K=KD[k];return '<p class="mi k-'+k+(x.done?' dn':'')+'" style="background:'+K[0]+';--bar:'+K[1]+';color:'+K[2]+'">'+esc(x.n)+'</p>'}).join('')+'</div>'}
+ return h+'</div>'}
+// ---------- 画 ----------
+function draw(anim,force){main.classList.remove('zf');live=!!force||isLive();ai=0;head();main.innerHTML='<div>'+(cz===3?calMonth():calDays(cz===0?1:cz===1?2:7))+'</div>';
+ if(anim){main.classList.remove('zi','zo','sw','sl','sr');void main.offsetWidth;main.classList.add(anim)}
+ news();place();if(ai){hold=Date.now()+600+ai*140;requestAnimationFrame(()=>{const p=main.querySelector('.ad .arr')?null:main.querySelector('.ev.arr');if(!p){main.scrollTo({top:0,behavior:'smooth'});return}
+  const r=p.getBoundingClientRect(),m=main.getBoundingClientRect();if(r.top<m.top+30||r.bottom>m.bottom-190)main.scrollTo({top:Math.max(0,main.scrollTop+r.top-m.top-150),behavior:'smooth'})})}}
+// 不在眼前这几天的新事：底下一个小条，点了跳到那一天
+const shownDays=()=>cz===3?[]:cz===2?Array.from({length:7},(_,i)=>day-wdi(day)+i):cz===1?[day,day+1]:[day];
+const fresh=()=>{const o=[];for(const d in D.days)L(+d).forEach(x=>{if(x.fresh&&!seen.has(x.id))o.push(+d)});return o};
+function news(){const e=$('#news'),sd=shownDays(),o=live?fresh().filter(d=>!sd.includes(d)):[];if(!o.length){e.classList.remove('on');return}
+ const ds=[...new Set(o)].sort((a,b)=>Math.abs(a-day)-Math.abs(b-day));e.dataset.d=ds[0];
+ e.innerHTML='<i></i>'+(ds.length>1?'别的天':rel(ds[0]))+'还有 '+o.length+' 件新的<svg viewBox="0 0 12 12"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';e.classList.add('on')}
+let tT=0;const tip=t=>{const e=$('#tip');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),1500)};
+// ---------- 第 14 版：位置变了的东西自己飞过去（切范围、盖章、拖完以后都用它） ----------
+const vr=()=>main.getBoundingClientRect();
+const items=()=>[...main.querySelectorAll('.ev[data-id],.ad p[data-id]')].filter(e=>!e.closest('.pn'));
+// 重画之前先记下每件事在哪
+function snap(){const M={},m=vr();items().forEach(e=>{const r=e.getBoundingClientRect();M[e.dataset.id]={e,l:r.left,t:r.top,w:r.width,h:r.height,vin:r.bottom>m.top&&r.top<m.bottom}});return{M,cz}}
+let flT=0;
+// 重画之后：大小没变的直接滑过去；大小变了的，旧样子（#fl 里的替身）和新样子一起变形，旧的淡出
+function flip(S,opt){opt=opt||{};const o=S.M,m=vr(),fl=$('#fl'),T=320,E='cubic-bezier(.3,.85,.3,1)',used={};clearTimeout(flT);fl.innerHTML='<div class="ad"></div>';fl.className='cz'+S.cz;fl.style.top=m.top+'px';
+ const ghost=a=>{const c=a.e.cloneNode(true);c.classList.remove('sel','arr','lit','pop','fr','dgs');c.removeAttribute('data-id');
+  c.style.cssText+=';position:absolute;margin:0;left:'+a.l.toFixed(1)+'px;top:'+(a.t-m.top).toFixed(1)+'px;width:'+a.w.toFixed(1)+'px;height:'+a.h.toFixed(1)+'px;transform-origin:0 0;animation:none;transition:none;z-index:auto';(a.e.tagName==='P'?fl.firstChild:fl).appendChild(c);return c};
+ items().forEach(e=>{const id=e.dataset.id,a=o[id],r=e.getBoundingClientRect(),vin=r.bottom>m.top&&r.top<m.bottom;
+  if(!a){if(vin&&opt.fade)e.animate([{opacity:0},{opacity:1}],{duration:260,delay:70,easing:'ease-out',fill:'backwards'});return}
+  used[id]=1;if((!a.vin&&!vin)||!r.width||!r.height)return;const dx=a.l-r.left,dy=a.t-r.top,sx=a.w/r.width,sy=a.h/r.height,same=Math.abs(sx-1)<.02&&Math.abs(sy-1)<.02;
+  if(same&&Math.abs(dx)<.6&&Math.abs(dy)<.6)return;
+  e.animate([{transformOrigin:'0 0',transform:'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+sx.toFixed(4)+','+sy.toFixed(4)+')'},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:E});
+  if(!same){const c=ghost(a);c.animate([{transform:'none'},{transform:'translate('+(-dx).toFixed(1)+'px,'+(-dy).toFixed(1)+'px) scale('+(1/sx).toFixed(4)+','+(1/sy).toFixed(4)+')'}],{duration:T,easing:E,fill:'forwards'});
+   c.animate([{opacity:1},{opacity:0}],{duration:T*.7,easing:'linear',fill:'forwards'})}});
+ if(opt.fade)for(const id in o){const a=o[id];if(used[id]||!a.vin)continue;ghost(a).animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'})}
+ flT=setTimeout(()=>{fl.innerHTML=''},T+90)}
+let zfT=0;
+function setZ(n,quiet){n=Math.max(0,Math.min(3,n));if(n===cz)return;pgFlush();const o=cz,mo=n===3||o===3,AY=()=>vr().height*.32;let S=null,hr=null;
+ if(!mo){S=snap();const gr=main.querySelector('.gr');if(gr&&GM&&main.scrollTop>4)hr=(AY()-(gr.getBoundingClientRect().top-vr().top))/GM.HH} // 屏幕上三分之一处现在是几点
+ cz=n;adOpen=false;setSel(null);
+ if(mo){draw(n>o?'zo':'zi');main.scrollTop=0}
+ else{draw();const gr=main.querySelector('.gr');main.scrollTop=hr==null||!gr?0:main.scrollTop+(gr.getBoundingClientRect().top-vr().top)+hr*GM.HH-AY(); // 让那个钟点留在同一个高度
+  void main.offsetWidth;main.classList.add('zf');clearTimeout(zfT);zfT=setTimeout(()=>main.classList.remove('zf'),400);flip(S,{fade:1})}
+ if(!quiet)tip(CZ[cz])}
+// ---------- 选中一件事：左下角变成两个按钮；有便签的，便签浮在上面 ----------
+function setSel(id){sel=id;document.querySelectorAll('[data-id]').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));
+ $('#act').classList.toggle('on',!!id);$('#act').setAttribute('aria-hidden',id?'false':'true');
+ const f=id?find(id):null,m=$('#memo');$('#act [data-a="focus"]').style.display=f&&f.x.done?'none':'';if(f&&f.x.memo){$('#mt').textContent=f.x.memo;m.classList.add('on')}else m.classList.remove('on');
+ place()}
+// 按钮放在这件事下面，下面放不下（会压到导航）就放上面；便签排在按钮外侧。滚动时跟着走，滚出屏幕就取消选中
+function place(){if(!sel)return;const e=main.querySelector('[data-id="'+sel+'"]');if(!e||e.closest('.pn'))return;
+ const a=$('#act'),m=$('#memo'),r=e.getBoundingClientRect(),W=innerWidth,top0=vr().top+4,bot0=innerHeight-112;
+ if(r.bottom<top0+8||r.top>bot0-8)return setSel(null);
+ const ah=a.offsetHeight,mo=m.classList.contains('on'),mh=mo?m.offsetHeight:0,need=8+ah+(mo?6+mh:0),below=r.bottom+need<=bot0||r.top-need<top0;
+ const ay=below?r.bottom+8:r.top-8-ah;a.style.left=Math.max(12,Math.min(W-12-a.offsetWidth,r.left)).toFixed(1)+'px';a.style.top=ay.toFixed(1)+'px';
+ if(mo){m.style.left=Math.max(12,Math.min(W-12-m.offsetWidth,r.left)).toFixed(1)+'px';m.style.top=(below?ay+ah+6:ay-6-mh).toFixed(1)+'px'}}
+main.addEventListener('scroll',()=>{if(sel)place()},{passive:true});
+// 改时间
+let mv=null;function openTime(){const f=find(sel);if(!f)return;mv={d:f.d,t:timed(f.x)?f.x.t:'全天'};$('#sn').textContent=f.x.n;
+ const ds=[TODAY,TODAY+1,TODAY+2,TODAY+3,TODAY+4,TODAY+5,TODAY+6];$('#sd').innerHTML=ds.map(d=>'<button data-sd="'+d+'" class="'+(d===mv.d?'on':'')+'">'+rel(d)+'</button>').join('');
+ const ts=['全天'];for(let m=7*60;m<=22*60;m+=30)ts.push(hm(m));$('#st').innerHTML=ts.map(t=>'<button data-st="'+t+'" class="'+(t===mv.t?'on':'')+'">'+(t==='全天'?'随时':t)+'</button>').join('');
+ $('#dim').classList.add('on');$('#sheet').classList.add('on');const on=$('#st .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
+function closeTime(){$('#dim').classList.remove('on');$('#sheet').classList.remove('on')}
+function applyTime(){const f=find(sel);if(!f||!mv)return closeTime();const a=D.days[f.d];a.splice(a.indexOf(f.x),1);f.x.t=mv.t;(D.days[mv.d]=D.days[mv.d]||[]).push(f.x);
+ closeTime();bump();tip('改到 '+rel(mv.d)+' '+(mv.t==='全天'?'随时':mv.t));setSel(null);draw()}
+function doFocus(){const f=find(sel);if(!f)return;const n=f.x.n;setSel(null);
+ try{if(parent!==window&&P){parent.postMessage({cab:'focusGo',n,id:f.x.id},'*');return}}catch(e){}
+ tip('开始专注：'+n+'（在小屋里会回到首页计时）')}
+let hold=0,stamping=0;
+// 盖章 / 取消盖章
+function doStamp(cb){const el=cb.closest('[data-id]'),f=find(el.dataset.id);if(!f||stamping)return;const x=f.x;
+ if(x.done){x.done=0;delete x.doneAt;delete x.dq;bump();setSel(null);stamping=1;wake();snd(0);const sv=cb.querySelector('svg'),R='rotate('+(cb.style.getPropertyValue('--ra')||'-12deg')+')';
+  if(sv)sv.animate([{transform:R,opacity:1},{transform:R+' scale(1.25)',opacity:0}],{duration:150,easing:'ease-in',fill:'forwards'});return setTimeout(()=>{stamping=0;const o=snap();draw();flip(o)},160)}
+ stamping=1;hold=Date.now()+1300;x.done=1;setSel(null);
+ if(!timed(x)&&f.d<TODAY){const a=D.days[f.d];a.splice(a.indexOf(x),1);(D.days[TODAY]=D.days[TODAY]||[]).push(x);f.d=TODAY} // 前几天留下来的，今天做完：算今天的
+ if(f.d===TODAY){x.doneAt=NOWM;x.dq=Date.now()}
+ const moved=f.d===TODAY&&(!timed(x)||NOWM<mm(x.t)); // 没定时间的：盖完章落到时间轴上「现在」的位置
+ wake();press(el,cb);bump();
+ tip(moved?'做完了 · 记在 '+hm(NOWM):'做完了');
+ setTimeout(()=>{stamping=0;hold=0;const o=snap();draw();
+  const p=moved?main.querySelector('.ev[data-id="'+x.id+'"]'):null;if(p){const r=p.getBoundingClientRect(),m=main.getBoundingClientRect();if(r.top<m.top+30||r.bottom>m.bottom-190)main.scrollTo({top:Math.max(0,main.scrollTop+r.top-m.top-120),behavior:'smooth'})}flip(o)},600)}
+// 被盖的过程（不画章这个东西）：① 这一行像纸一样被摁下去，右边陷得多；② 摁到底的那一下，印子直接出现在原地，一声「咚」；③ 弹回来略过头再回正，印子周围一圈波纹、几个小墨点
+function press(el,cb){const r=cb.getBoundingClientRect(),R='rotate('+(cb.style.getPropertyValue('--ra')||'-12deg')+')',sv=cb.querySelector('svg'),S0='inset 0 0 0 rgba(60,30,50,0)',O='0 50%';
+ el.animate([{transformOrigin:O,transform:'none',boxShadow:S0,easing:'cubic-bezier(.3,0,.4,1)'},{transformOrigin:O,transform:'perspective(520px) rotateY(2.6deg) scale(.98)',boxShadow:'inset 0 2px 6px rgba(60,30,50,.22)',offset:.17,easing:'cubic-bezier(.3,.7,.4,1)'},
+  {transformOrigin:O,transform:'perspective(520px) rotateY(-.6deg) scale(1.01)',boxShadow:S0,offset:.6,easing:'ease-out'},{transformOrigin:O,transform:'none',boxShadow:S0}],{duration:540});
+ setTimeout(()=>{cb.classList.add('ink');el.classList.add('dn');snd(1);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  if(sv)sv.animate([{transform:R+' scale(.8)',opacity:0},{transform:R+' scale(1.06)',opacity:1,offset:.5},{transform:R,opacity:1}],{duration:230,easing:'ease-out'});
+  const fx=$('#fx'),c=getComputedStyle(cb).getPropertyValue('--sc').trim()||'#EC7FAB',mk=q=>{const i=document.createElement('i');i.style.cssText='position:absolute;left:'+(r.left+r.width/2).toFixed(1)+'px;top:'+(r.top+r.height/2).toFixed(1)+'px;border-radius:50%;'+q;fx.appendChild(i);return i};
+  mk('width:22px;height:22px;margin:-11px 0 0 -11px;box-sizing:border-box;border:1.5px solid '+c).animate([{transform:'scale(.9)',opacity:.5},{transform:'scale(2.5)',opacity:0}],{duration:430,easing:'ease-out',fill:'forwards'});
+  for(let k=0;k<5;k++){const a=Math.random()*6.28,d=13+Math.random()*7;mk('width:3.5px;height:3.5px;margin:-1.75px 0 0 -1.75px;background:'+c).animate([{transform:'none',opacity:0},{opacity:1,offset:.15},{transform:'translate('+(Math.cos(a)*d).toFixed(1)+'px,'+(Math.sin(a)*d).toFixed(1)+'px) scale(.4)',opacity:0}],{duration:400,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'})}
+  setTimeout(()=>{fx.innerHTML=''},470)},92)}
+// 声音（第 16 版换过，原来的「咚」加沙声被说硌得慌）：盖章 = 一声软的「啵」，没有噪声；取消 = 更轻的一声往下的「啵」。wake() 要在手指点的那一下里调用，不然 iPhone 不让出声
+let AC=null;
+function wake(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function snd(on){try{if(!AC)return;const t=AC.currentTime+.005,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;o.type='sine';o.connect(f);f.connect(g);g.connect(AC.destination);
+ if(on){o.frequency.setValueAtTime(340,t);o.frequency.exponentialRampToValueAtTime(620,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+.17)}
+ else{o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(330,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.13)}
+ o.start(t);o.stop(t+.22)}catch(e){}}
+// ---------- 点 ----------
+document.addEventListener('click',e=>{const t=e.target;if(Date.now()-(window._sw||0)<350)return;
+ const pb=t.closest('#pills button');if(pb){const z=+pb.dataset.z;
+  if(z===0&&cz===0){if(day!==TODAY){const a=day>TODAY?'sr':'sl';day=TODAY;setSel(null);draw(a)}return}
+  if(z===0)day=TODAY;return setZ(z,1)}
+ if(t.closest('[data-more]')){adOpen=!adOpen;return draw()}
+ const nw=t.closest('#news');if(nw){const d=+nw.dataset.d,a=d>day?'sl':'sr';day=d;if(cz>1)cz=0;setSel(null);return draw(a)}
+ const a=t.closest('#act button');if(a){const k=a.dataset.a;if(k==='time')return openTime();if(k==='focus')return doFocus()}
+ if(t.closest('#dim'))return closeTime();
+ const sd=t.closest('[data-sd]');if(sd){mv.d=+sd.dataset.sd;document.querySelectorAll('#sd button').forEach(b=>b.classList.toggle('on',b===sd));return}
+ const st=t.closest('[data-st]');if(st){mv.t=st.dataset.st;document.querySelectorAll('#st button').forEach(b=>b.classList.toggle('on',b===st));return}
+ if(t.closest('#ok'))return applyTime();
+ if(t.closest('#sheet'))return;
+ const cb=t.closest('[data-id] .cb');if(cb)return doStamp(cb);
+ const it=t.closest('.ev[data-id],.ad p[data-id]');if(it)return setSel(sel===it.dataset.id?null:it.dataset.id);
+ const hb=t.closest('.ch b[data-d]');if(hb){day=+hb.dataset.d;return setZ(0,1)}
+ const mc=t.closest('.mc');if(mc&&mc.dataset.md){day=+mc.dataset.md;return setZ(0,1)}
+ if(sel)setSel(null)});
+// ---------- 手势（第 14 版）：左右拖 = 换日期，整页跟着手指走（今天一次一天，两天一次两天，一周一次一周；一月不翻）。没有缩放。内容本身只能上下滚 ----------
+const stepN=()=>cz===2?7:cz===1?2:1;
+const canGo=dir=>{if(cz===3)return false;const nd=day+dir*stepN();return nd>=1&&nd<=37};
+const wrap=()=>main.firstElementChild;
+// 旁边那一页：用到的时候才画，贴在眼前这一页的左边 / 右边
+function pane(dir){const w=wrap(),c=dir>0?'r':'l';let p=w.querySelector(':scope>.pn.'+c);if(p)return p;main.classList.remove('zf');
+ const d0=day;day=d0+dir*stepN();PN=1;let h='';try{h=calDays(cz===0?1:cz===1?2:7)}finally{PN=0;day=d0}
+ p=document.createElement('div');p.className='pn '+c;p.innerHTML=h;w.appendChild(p);return p}
+let PGX=0,pgT=0,pgF=null;
+const pgSet=dx=>{const w=wrap();if(w)w.style.transform=dx?'translate3d('+dx.toFixed(1)+'px,0,0)':''};
+const pgFlush=()=>{if(pgF)pgF()};
+// 跟手：那边有一页就原样跟着；没有（到头了 / 一月）就越拉越紧
+function pgMove(dx){if(dx){const dir=dx<0?1:-1;if(canGo(dir))pane(dir);else dx=(dx<0?-1:1)*Math.pow(Math.abs(dx),.8)*.5}PGX=dx;pgSet(dx)}
+// 松手以后滑到位：dir=±1 翻过去，0 弹回来。日期一决定就先改标题，页面滑到位再重画
+function pgSettle(dir,v){const w=wrap(),W=main.clientWidth,to=dir?-dir*W:0,ms=Math.round(Math.max(180,Math.min(340,Math.abs(to-PGX)/Math.max(v||0,1.2))));
+ w.style.transition='transform '+ms+'ms cubic-bezier(.2,.85,.25,1)';void w.offsetWidth;pgSet(to);PGX=0;clearTimeout(pgT);if(dir){day+=dir*stepN();head()}
+ pgF=()=>{clearTimeout(pgT);pgF=null;if(dir)draw();else{w.style.transition='';w.style.transform='';w.querySelectorAll(':scope>.pn').forEach(p=>p.remove())}};
+ pgT=setTimeout(pgF,ms+30)}
+// 过了三成、或者甩得够快，就翻过去
+function pgRelease(v,cancel){const W=main.clientWidth,dx=PGX,dir=dx<0?1:-1;
+ pgSettle(!cancel&&dx&&canGo(dir)&&(Math.abs(dx)>W*.3||(Math.abs(v)>.35&&(v<0)===(dx<0)&&Math.abs(dx)>16))?dir:0,Math.abs(v))}
+// 触控板两指左右滑等：直接翻一页；到头了就顶一下弹回来
+const shift=dir=>{pgFlush();if(!canGo(dir)){if(cz<3){PGX=-dir*24;pgSet(PGX);void wrap().offsetWidth;pgSettle(0)}return}setSel(null);pane(dir);PGX=0;void wrap().offsetWidth;pgSettle(dir,1.4)};
+let g=null,lpT=0,lp=null;
+// 长按：按住一件没做完的事 0.38 秒不动 = 拎起来
+const lpCancel=()=>{clearTimeout(lpT);lp=null};
+const lpStart=(el,x,y)=>{lpCancel();lp={el,x,y};lpT=setTimeout(()=>{const q=lp;lp=null;if(q&&q.el.isConnected&&!stamping)dgBegin(q.el,q.x,q.y)},380)};
+const lpOk=t=>{if(cz>2||stamping||t.closest('.cb'))return null;const it=t.closest('.ev[data-id],.ad p[data-id]');return it&&!it.classList.contains('dn')&&!it.closest('.pn')?it:null};
+document.addEventListener('touchstart',e=>{if(DG)return;pgFlush();if(e.touches.length!==1){g=null;lpCancel();return}const t=e.touches[0],ok=!!e.target.closest('#main');
+ g={x:t.clientX,y:t.clientY,ok,lock:0,x0:0,p:[[performance.now(),t.clientX]]};const it=ok?lpOk(e.target):null;if(it)lpStart(it,t.clientX,t.clientY)},{passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(!t)return;
+ if(DG){if(e.cancelable)e.preventDefault();return dgMove(t.clientX,t.clientY)}
+ if(!g||!g.ok)return;const dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(!g.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;lpCancel();g.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:2;if(g.lock===1){setSel(null);g.x0=dx}} // 先动的方向说了算：横 = 换日期，竖 = 滚动
+ if(g.lock!==1)return;if(e.cancelable)e.preventDefault();g.p.push([performance.now(),t.clientX]);if(g.p.length>5)g.p.shift();pgMove(dx-g.x0)},{passive:false});
+const tEnd=cancel=>{if(DG)return dgEnd(cancel);lpCancel();const G=g;g=null;if(!G||G.lock!==1)return;window._sw=Date.now();
+ const a=G.p[0],b=G.p[G.p.length-1];pgRelease(b[0]-a[0]>0&&performance.now()-b[0]<90?(b[1]-a[1])/(b[0]-a[0]):0,cancel)}; // 停住再松手不算甩
+document.addEventListener('touchend',()=>tEnd(0),{passive:true});
+document.addEventListener('touchcancel',()=>tEnd(1),{passive:true});
+document.addEventListener('contextmenu',e=>{if(DG||lp)e.preventDefault()});
+window.addEventListener('blur',()=>{if(DG)dgEnd(1)});
+// ---------- 长按拖动：改时间 / 改到别的天 / 放回「随时」 ----------
+let dgC=0;
+function dgBegin(el,x,y){const f=find(el.dataset.id);if(!f||f.x.done||!GM)return;g=null;pgFlush();setSel(null);clearTimeout(dgC);
+ const r=el.getBoundingClientRect(),isP=el.tagName==='P',K=KD[isP?'un':kd(f.x)],gh=$('#dgg'),c=el.cloneNode(true),L=cz===2?1.5:1.03;
+ c.classList.remove('sel','fr','arr','lit');c.removeAttribute('data-id');c.style.cssText+=';position:absolute;margin:0;left:0;top:0;width:'+r.width.toFixed(1)+'px;height:'+r.height.toFixed(1)+'px;animation:none;transition:none';
+ gh.style.cssText='left:'+r.left.toFixed(1)+'px;top:'+r.top.toFixed(1)+'px;width:'+r.width.toFixed(1)+'px;height:'+r.height.toFixed(1)+'px;transform-origin:'+(x-r.left).toFixed(1)+'px '+(y-r.top).toFixed(1)+'px';
+ gh.className='cz'+cz+' on';gh.innerHTML=isP?'<div class="ad"></div>':'';(isP?gh.firstChild:gh).appendChild(c);
+ const ht=!isP&&!el.classList.contains('pt')?r.height:GM.RH,sl=document.createElement('div');sl.className='dgl';sl.style.cssText='height:'+ht.toFixed(1)+'px;background:'+K[0]+';--bar:'+K[1];
+ const cols=[...main.querySelectorAll('.gr>.col')],ci=isP?[...el.parentNode.parentNode.children].indexOf(el.parentNode)-1:cols.indexOf(el.parentNode);
+ DG={id:f.x.id,el,r,ox:x-r.left,oy:y-r.top,x,y,L,sl,tg:null,raf:0,sd:GM.days[Math.max(0,ci)],st:isP?'全天':f.x.t};
+ el.classList.add('dgs');hold=Date.now()+6e4;main.style.overflowY='hidden';document.body.classList.add('dgon');try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+ c.animate([{transform:'scale(.96)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.3,1.7,.5,1)'});dgMove(x,y)}
+function dgMove(x,y){const G=DG;if(!G)return;G.x=x;G.y=y;$('#dgg').style.transform='translate('+(x-G.ox-G.r.left).toFixed(1)+'px,'+(y-G.oy-G.r.top).toFixed(1)+'px) scale('+G.L+')';dgTarget();dgAuto()}
+// 落点：手指在哪一列 = 哪一天；影子的上边在哪 = 几点（15 分钟一格）；手指在「随时」那一格里 = 不定时间
+function dgTarget(){const G=DG;if(!G)return;const cols=[...main.querySelectorAll('.gr>.col')].filter(c=>!c.closest('.pn')),ad=main.querySelector('.ad'),m=vr();if(!cols.length)return;
+ let ci=0,best=1e9;cols.forEach((c,i)=>{const r=c.getBoundingClientRect(),d=G.x<r.left?r.left-G.x:G.x>r.right?G.x-r.right:0;if(d<best){best=d;ci=i}});
+ const ar=ad?ad.getBoundingClientRect():null,inAd=!!ar&&G.y>=ar.top-6&&G.y<=ar.bottom&&ar.bottom>m.top+10,ct=cols[ci].getBoundingClientRect().top;
+ let mins=Math.round((GM.H0*60+(G.y-G.oy-ct)/GM.HH*60)/15)*15;mins=Math.max(GM.H0*60,Math.min(GM.H1*60-15,mins));
+ const tg=inAd?{d:GM.days[ci],t:'全天'}:{d:GM.days[ci],t:hm(mins)},ch=!G.tg||G.tg.d!==tg.d||G.tg.t!==tg.t,first=!G.tg;G.tg=tg;
+ const dt=$('#dgt');main.querySelectorAll('.dgo,.dgc').forEach(e=>e.classList.remove('dgo','dgc'));
+ const hb=main.querySelector('.ch b[data-d="'+tg.d+'"]');if(hb)hb.classList.add('dgc');
+ if(inAd){G.sl.remove();dt.classList.remove('on');const cell=ad.children[ci+1];if(cell)cell.classList.add('dgo')}
+ else{const top=(mins-GM.H0*60)/60*GM.HH,yy=ct+top;G.sl.style.top=top.toFixed(1)+'px';if(G.sl.parentNode!==cols[ci])cols[ci].appendChild(G.sl);
+  dt.textContent=tg.t;dt.style.left=(m.left+2)+'px';dt.style.top=yy.toFixed(1)+'px';dt.classList.toggle('on',yy>m.top+8&&yy<innerHeight-100)}
+ if(ch&&!first)try{navigator.vibrate&&navigator.vibrate(3)}catch(e){}}
+// 拖到上下边缘：自己滚
+function dgAuto(){const G=DG;if(!G||G.raf)return;const sp=()=>{const hd=main.querySelector('.ch'),top=vr().top+(hd?hd.offsetHeight:0)+44,bot=innerHeight-140,y=G.y;return y<top?-Math.min(16,(top-y)/4+2):y>bot?Math.min(16,(y-bot)/4+2):0};
+ if(!sp())return;const loop=()=>{G.raf=0;if(DG!==G)return;const v=sp();if(!v)return;const b=main.scrollTop;main.scrollTop=b+v;if(main.scrollTop!==b)dgTarget();G.raf=requestAnimationFrame(loop)};G.raf=requestAnimationFrame(loop)}
+// 松手：落点变了就改，影子飞进新位置；没变（或者被打断）就飞回原处
+function dgEnd(cancel){const G=DG;if(!G)return;DG=null;cancelAnimationFrame(G.raf);hold=0;main.style.overflowY='';document.body.classList.remove('dgon');window._sw=Date.now();
+ const gh=$('#dgg'),tg=G.tg,f=find(G.id),same=!!cancel||!tg||!f||(tg.d===G.sd&&tg.t===G.st);let to=null;
+ G.sl.remove();$('#dgt').classList.remove('on');main.querySelectorAll('.dgo,.dgc').forEach(e=>e.classList.remove('dgo','dgc'));
+ if(same)to=G.el.isConnected?G.el.getBoundingClientRect():G.r;
+ else{const a=D.days[f.d];a.splice(a.indexOf(f.x),1);f.x.t=tg.t;const b=D.days[tg.d]=D.days[tg.d]||[];if(tg.t==='全天')b.unshift(f.x);else b.push(f.x);
+  bump();tip('改到 '+rel(tg.d)+' '+(tg.t==='全天'?'随时':tg.t));const o=snap();delete o.M[G.id];draw();flip(o);const ne=main.querySelector('[data-id="'+G.id+'"]');if(ne)to=ne.getBoundingClientRect()}
+ gh.style.transition='transform .24s cubic-bezier(.2,.9,.3,1),opacity .24s ease-in';
+ if(to&&to.width){const sx=to.width/G.r.width,sy=to.height/G.r.height;gh.style.transform='translate('+(to.left-G.r.left-G.ox*(1-sx)).toFixed(1)+'px,'+(to.top-G.r.top-G.oy*(1-sy)).toFixed(1)+'px) scale('+sx.toFixed(4)+','+sy.toFixed(4)+')'}
+ if(!same||!to)gh.style.opacity='0';
+ dgC=setTimeout(()=>{gh.className='';gh.innerHTML='';gh.style.cssText='';if(G.el.isConnected)G.el.classList.remove('dgs')},260)}
+document.addEventListener('gesturestart',e=>e.preventDefault());
+// 电脑上：按住鼠标左右拖、触控板两指左右滑，也是换日期
+let mx0=null;main.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||DG)return;pgFlush();mx0={x:e.clientX,y:e.clientY,lock:0,x0:0,p:[[performance.now(),e.clientX]]};
+ const it=lpOk(e.target);if(it)lpStart(it,e.clientX,e.clientY)});
+window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(DG)return dgMove(e.clientX,e.clientY);const a=mx0;if(!a)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;
+ if(!a.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;lpCancel();a.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:2;if(a.lock===1){PG=1;setSel(null);a.x0=dx}}
+ if(a.lock!==1)return;a.p.push([performance.now(),e.clientX]);if(a.p.length>5)a.p.shift();pgMove(dx-a.x0)});
+window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;const a=mx0;mx0=null;PG=null;if(DG)return dgEnd();lpCancel();if(!a||a.lock!==1)return;window._sw=Date.now();
+ const p=a.p,q=p[p.length-1];pgRelease(q[0]-p[0][0]>0&&performance.now()-q[0]<90?(q[1]-p[0][1])/(q[0]-p[0][0]):0)});
+let wx=0,wxt=0,wxl=0;main.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;wx+=e.deltaX;clearTimeout(wxt);wxt=setTimeout(()=>{wx=0},200);
+ if(Math.abs(wx)>90&&Date.now()-wxl>600){wxl=Date.now();const d=wx>0?1:-1;wx=0;shift(d)}},{passive:true});
+// 小屋那边：切到这一页时取消选中；那边记了新的事就重画
+window.addEventListener('message',e=>{const d=e&&e.data;if(!d||!d.cab)return;if(d.cab==='show'){setSel(null);closeTime();if(cz===3&&fresh().length){cz=0;day=TODAY}draw(null,true)}else if(d.cab==='bump'||d.cab==='focusEnd'){if(Date.now()<hold)return;draw()}});
+// 上下拖：电脑上用鼠标按住拖也能滚，松手有惯性，拉过头会回弹
+(function(){let s=null,raf=0;const mx=()=>Math.max(0,main.scrollHeight-main.clientHeight),body=()=>main.firstElementChild;
+ const ov=v=>{const c=body();if(c)c.style.transform=v?'translateY('+v.toFixed(1)+'px)':''};
+ main.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;cancelAnimationFrame(raf);s={y:e.clientY,st:main.scrollTop,p:[[performance.now(),e.clientY]],mv:false,o:0}});
+ window.addEventListener('pointermove',e=>{if(!s)return;if(PG||DG){s=null;return}const dy=e.clientY-s.y;if(!s.mv&&Math.abs(dy)<5)return;s.mv=true;const w=s.st-dy,M=mx();
+  if(w<0){main.scrollTop=0;s.o=Math.pow(-w,.82)*.55}else if(w>M){main.scrollTop=M;s.o=-Math.pow(w-M,.82)*.55}else{main.scrollTop=w;s.o=0}ov(s.o);
+  s.p.push([performance.now(),e.clientY]);if(s.p.length>6)s.p.shift()});
+ window.addEventListener('pointerup',()=>{if(!s)return;const S=s;s=null;if(!S.mv)return;window._sw=Date.now();
+  if(S.o){const c=body();if(c){c.style.transition='transform .5s cubic-bezier(.2,.9,.3,1)';ov(0);setTimeout(()=>{c.style.transition=''},520)}return}
+  const a=S.p[0],b=S.p[S.p.length-1];let v=b[0]-a[0]>0?-(b[1]-a[1])/(b[0]-a[0]):0,last=performance.now();
+  const step=t=>{const dt=Math.min(32,t-last);last=t;v*=Math.pow(.996,dt);main.scrollTop+=v*dt;if(Math.abs(v)>.03&&main.scrollTop>0&&main.scrollTop<mx())raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)});
+ main.addEventListener('wheel',()=>cancelAnimationFrame(raf),{passive:true})})();
+// ---- 盖章打卡预览用的小接口（只在这份副本里有；原版 CabPlan18 没有改）----
+window.__nfc={
+ add(n,t,o){let x=null;for(const y of D.days[TODAY])if(y.n===n)x=y;if(!x){x=Object.assign({id:'nfc'+Date.now()%100000,t:t||hm(NOWM),n},o||{});D.days[TODAY].push(x)}x.done=0;delete x.doneAt;delete x.dq;draw();return x.id},
+ row(id){return main.querySelector('.ev[data-id="'+id+'"]')||main.querySelector('[data-id="'+id+'"]')},
+ show(id){const p=this.row(id);if(!p)return;const r=p.getBoundingClientRect(),m=main.getBoundingClientRect();main.scrollTo({top:Math.max(0,main.scrollTop+r.top-m.top-m.height*.42)})},
+ stamp(id){const p=this.row(id),cb=p&&p.querySelector('.cb');if(cb)doStamp(cb)},
+ undo(id){for(const y of D.days[TODAY])if(y.id===id){y.done=0;delete y.doneAt;delete y.dq}draw()},
+ wake(){wake()},now(){return {d:TODAY,m:MON,t:hm(NOWM)}}};
+draw();
+}
+</script>
+</body>
+</html>

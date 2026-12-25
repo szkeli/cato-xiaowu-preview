@@ -878,7 +878,8 @@ window.addEventListener('message',e=>{const d=e&&e.data;if(!d||!d.cab)return;if(
  main.addEventListener('wheel',()=>cancelAnimationFrame(raf),{passive:true})})();
 // ---- 盖章打卡预览用的小接口（只在这份副本里有；原版 CabPlan18 没有改）----
 window.__nfc={
- add(n,t,o){let x=null;for(const y of D.days[TODAY])if(y.n===n)x=y;if(!x){x=Object.assign({id:'nfc'+Date.now()%100000,t:t||hm(NOWM),n},o||{});D.days[TODAY].push(x)}x.done=0;delete x.doneAt;delete x.dq;draw();return x.id},
+ add(n,t,o){let x=null;for(const y of D.days[TODAY])if(y.n===n)x=y;if(!x){x=Object.assign({id:'nfc'+(D.seq?D.seq():Date.now()%100000),t:t||hm(NOWM),n},o||{});D.days[TODAY].push(x)}else{x.done=0;delete x.doneAt;delete x.dq}draw();return x.id},
+ fill(a){for(const e of a){let has=0;for(const y of D.days[TODAY])if(y.n===e[1])has=1;if(!has)D.days[TODAY].push(Object.assign({id:'nfc'+(D.seq?D.seq():Math.random()),t:e[0],n:e[1]},e[2]||{}))}draw()},  // 预览里把今天排满一点
  row(id){return main.querySelector('.ev[data-id="'+id+'"]')||main.querySelector('[data-id="'+id+'"]')},
  show(id){const p=this.row(id);if(!p)return;const r=p.getBoundingClientRect(),m=main.getBoundingClientRect();main.scrollTo({top:Math.max(0,main.scrollTop+r.top-m.top-m.height*.42)})},
  stamp(id){const p=this.row(id),cb=p&&p.querySelector('.cb');if(cb)doStamp(cb)},

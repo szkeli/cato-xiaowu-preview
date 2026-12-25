@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>习惯打卡 · 小猫动图总览</title>
+<style>
+html,body{margin:0;background:#1b1524;color:#fff;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+h1{font-size:17px;font-weight:600;margin:0;padding:18px 16px 4px}p{margin:0;padding:0 16px 10px;font-size:12.5px;color:#b9aec8}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0 8px 28px}
+a.c{display:block;text-decoration:none;color:#fff;background:#261d33;border-radius:14px;padding:4px 4px 10px;text-align:center}
+a.c .h{width:100%;aspect-ratio:1;--ol:5px}a.c b{font-size:14px;font-weight:600}a.c i{display:block;font-style:normal;font-size:11px;color:#9f93b3;margin-top:2px}
+body.strip #g{display:block;padding:0}body.strip .row{display:flex;align-items:center}body.strip .row .h{width:150px;height:150px;flex:none;--ol:6px}body.strip .row b{width:70px;font-size:13px;text-align:center}
+body.strip h1,body.strip p{display:none}
+</style></head>
+<body>
+<!-- 所有习惯的小猫动图放在一页里循环播，点一张进到打卡画面看整套效果。
+     自己检查用：?strip=10 每张摆成 10 个定格排一行（&size=300 每格多大，&one=1 只看头两下）；?k=a,b 只看其中几张 -->
+<h1>习惯打卡 · 小猫动图</h1><p>每张都在循环播；点一张，看它在日程页上打卡的整套效果（有声音）。<br><a href="https://libtv-res.liblib.art/upload-images/2125700dcf5b4d2ea935df663943fdc3/b360921f9412b39d7ac297edd56838fc767310c4.zip" style="color:#FF9CC4">下载全部动图 GIF（深色底、白底各 17 张，23 MB）</a></p>
+<div id="g"></div>
+<script src="sticker.js"></script><script src="boxes.js"></script><script src="spec.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),KD=Sticker.spec,strip=+Q.get('strip')||0;
+const list=(Q.get('k')?Q.get('k').split(','):Sticker.order).filter(k=>KD[k]&&KD[k].name),g=document.getElementById('g');
+if(strip)document.body.classList.add('strip');if(Q.get('size'))document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'body.strip .row .h{width:'+Q.get('size')+'px;height:'+Q.get('size')+'px}'}));
+(async()=>{const live=[];
+ for(const k of list){
+  if(strip){const r=document.createElement('div');r.className='row';r.innerHTML='<b>'+KD[k].name+'</b>';g.appendChild(r);
+   for(let i=0;i<strip;i++){const s=await Sticker.make(k,{outline:true}),h=document.createElement('div');h.className='h';s.el.style.cssText='width:100%;height:100%';h.appendChild(s.el);r.appendChild(h);
+    const L=s.t0+s.n*s.beat+.9,t=Q.get('one')?s.t0+s.beat*(i/strip)*1.999:L*i/strip;s.pose(t,{n:s.n})}}
+  else{const a=document.createElement('a');a.className='c';a.href='index.html?k='+k;a.innerHTML='<div class="h"></div><b>'+KD[k].name+'</b><i>'+KD[k].words.join(' ')+'</i>';g.appendChild(a);
+   const s=await Sticker.make(k,{outline:true});s.el.style.cssText='width:100%;height:100%';a.firstChild.appendChild(s.el);s.pose(0,{n:s.n});live.push([s,s.t0+s.n*s.beat+.9])}}
+ if(!strip){const t0=performance.now();(function f(){const t=(performance.now()-t0)/1000;live.forEach(([s,L])=>s.pose(t%L,{n:s.n}));requestAnimationFrame(f)})()}
+ window.__ready=true})();
+</script></body></html>

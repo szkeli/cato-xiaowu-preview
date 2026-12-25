@@ -884,6 +884,7 @@ window.__nfc={
  show(id){const p=this.row(id);if(!p)return;const r=p.getBoundingClientRect(),m=main.getBoundingClientRect();main.scrollTo({top:Math.max(0,main.scrollTop+r.top-m.top-m.height*.42)})},
  stamp(id){const p=this.row(id),cb=p&&p.querySelector('.cb');if(cb)doStamp(cb)},
  undo(id){for(const y of D.days[TODAY])if(y.id===id){y.done=0;delete y.doneAt;delete y.dq}draw()},
+ del(id){const a=D.days[TODAY],i=a.findIndex(y=>y.id===id);if(i>=0)a.splice(i,1);draw()},   // 预览里换一个习惯看时，把上一个习惯那一行拿掉
  // 预览里试颜色：m 是 {habit:'pink',event:'blue',…}，把那一种事换成粉 / 紫 / 蓝里的一套（底色、主色、字、月视图小色条）
  theme(m){const P={pink:['#FBDDE8','#EC7FAB','#6E2A4B','#F8CADB'],purple:['#E7E0FB','#9C7FEA','#3F2F78','#D8CDF8'],blue:['#DCEAFA','#6FA2E6','#264A7A','#C8DEF7']};let c='';
   for(const k in m){const q=P[m[k]];if(!q||!KD[k])continue;KD[k].splice(0,3,q[0],q[1],q[2]);c+=`.mb.k-${k}{background:${q[3]}}.mb.k-${k}.on{background:${q[1]}}.k-${k}{--sc:${q[1]}}`;

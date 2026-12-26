@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>CATO 猫猫自习室 · 直播画面</title>
+<style>
+/* 直播画面是 540×960 的竖屏舞台（9:16），整体缩放铺满窗口；推流软件里按 1080×1920 采集就是 2 倍清晰 */
+html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0;overflow:hidden;background:#6f6576;color:#fff}
+/* 顶部：线上白桌写字 */
+#desk{position:absolute;left:0;top:0;width:540px;height:500px;object-fit:cover}
+#topShade{position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(180deg,rgba(40,34,52,.55),rgba(40,34,52,0));pointer-events:none}
+/* 下面的地板：和座位图的底色一致，所以座位图贴上去看不出边；再整体盖一层暮色，和上面的房间同一个光 */
+#floor{position:absolute;left:0;right:0;top:372px;bottom:0;background:linear-gradient(180deg,rgba(237,226,231,0) 0,rgba(237,226,231,.55) 45px,var(--floor) 90px,var(--floor) 100%)}
+#tint{position:absolute;left:0;right:0;top:372px;bottom:0;pointer-events:none;background:linear-gradient(180deg,rgba(70,58,86,0) 0,rgba(70,58,86,.22) 120px,rgba(58,48,72,.30) 100%);mix-blend-mode:multiply}
+/* 座位 */
+#grid{position:absolute;left:9px;right:9px;top:468px;display:grid;grid-template-columns:repeat(6,1fr);row-gap:2px}
+.seat{position:relative;height:94px}
+.seat .sp{position:absolute;left:50%;top:12px;width:100px;height:100px;margin-left:-50px;background-size:100% 100%;
+  -webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%)}
+.seat.on .sp{animation:bob 3.2s ease-in-out infinite}
+.seat.pop .sp{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+.seat .tag{position:absolute;left:50%;top:0;transform:translateX(-50%);max-width:84px;display:flex;align-items:center;gap:3px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.88);color:#4a3f52;font-size:10px;line-height:14px;white-space:nowrap;box-shadow:0 1px 3px rgba(40,30,50,.18);z-index:2}
+.seat .tag i{flex:none;width:14px;height:14px;border-radius:50%;background:#c9b3d6;color:#fff;font-style:normal;font-size:9px;line-height:14px;text-align:center;background-size:cover}
+.seat .tag b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.seat .left{position:absolute;left:50%;top:73px;transform:translateX(-50%);padding:0 4px;border-radius:4px;background:rgba(60,48,70,.30);color:rgba(255,255,255,.95);font-size:8px;line-height:11px;white-space:nowrap;z-index:2}
+.seat .no{position:absolute;left:50%;top:2px;transform:translateX(-50%);color:rgba(90,76,100,.42);font-size:10px;line-height:14px}
+.seat.leaving .sp,.seat.leaving .tag,.seat.leaving .left{transition:opacity .8s;opacity:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes pop{0%{transform:scale(.4) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+/* 左上：规则 + 今日自习榜（避开小红书左上角主播信息条，从 y=110 起） */
+.card{position:absolute;border-radius:12px;background:rgba(250,247,252,.82);color:#4a3f52;box-shadow:0 2px 10px rgba(30,20,40,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#rules{left:12px;top:112px;width:126px;padding:8px 10px 9px}
+#rules h1{margin:0 0 6px;font-size:14px;line-height:18px;font-weight:600;letter-spacing:.04em}
+#rules .k{display:block;margin:0 0 4px;padding:5px 6px;border-radius:7px;background:#fff;font-size:12px;line-height:15px;font-weight:600}
+#rules .k small{display:block;font-size:9px;font-weight:400;color:#8a7d92;line-height:12px}
+#rules ol{margin:6px 0 0;padding:0;list-style:none;font-size:11px;line-height:17px}
+#rules ol li{display:flex;gap:5px;white-space:nowrap;overflow:hidden}
+#rules ol li em{flex:none;width:12px;color:#a596ad;font-style:normal;font-size:10px}
+#rules ol li span{overflow:hidden;text-overflow:ellipsis;flex:1}
+#rules ol li u{text-decoration:none;color:#a596ad;font-size:9.5px}
+#rules .foot{margin-top:6px;padding:2px 0;border-radius:8px;background:#4a3f52;color:#fff;font-size:10px;text-align:center}
+/* 右上：白噪音 + 番茄钟 + 点赞彩蛋 */
+#right{position:absolute;right:12px;top:112px;width:128px;display:flex;flex-direction:column;gap:6px}
+#right .card{position:relative;padding:7px 10px}
+#noise{display:flex;align-items:center;gap:8px}
+#noise .bars{display:flex;gap:2px;align-items:flex-end;height:16px}
+#noise .bars i{width:3px;background:#4a3f52;border-radius:2px;animation:eq 1s ease-in-out infinite}
+#noise .bars i:nth-child(2){animation-delay:-.3s}#noise .bars i:nth-child(3){animation-delay:-.6s}#noise .bars i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:5px}50%{height:16px}}
+#noise small,#pomo small,#likes small{display:block;font-size:9px;color:#8a7d92;line-height:12px}
+#noise b{font-size:12px;font-weight:600}
+#pomo b{font-size:20px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:24px}
+#pomo span{font-size:10px;color:#8a7d92;margin-left:4px}
+#likes b{font-size:12px;font-weight:600}
+#likes .bar{margin-top:4px;height:4px;border-radius:2px;background:#e6dfe9;overflow:hidden}
+#likes .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e7a3c0,#b79be0);transition:width .6s}
+#queue{display:none;padding:4px 10px;text-align:center;font-size:10.5px}
+/* 入座提示 */
+#toast{position:absolute;left:50%;top:420px;transform:translate(-50%,-6px);padding:5px 14px;border-radius:14px;background:rgba(74,63,82,.82);color:#fff;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;z-index:5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#brand{position:absolute;left:0;right:0;top:418px;text-align:center;font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.55);pointer-events:none}
+/* 控制台：?panel=1 时在舞台右边，推流时只采集左边舞台那块 */
+#panel{display:none;position:absolute;top:0;bottom:0;width:300px;padding:14px;box-sizing:border-box;background:#1f1a24;color:#ddd;font-size:13px;overflow:auto}
+#panel h2{font-size:14px;margin:0 0 8px;color:#fff}
+#panel input,#panel textarea{width:100%;box-sizing:border-box;margin:4px 0;padding:6px 8px;border-radius:6px;border:1px solid #444;background:#2c2533;color:#fff;font:inherit}
+#panel button{margin:3px 4px 3px 0;padding:6px 10px;border-radius:6px;border:0;background:#8a6fb0;color:#fff;font:inherit;cursor:pointer}
+#panel button.g{background:#3a3342}
+#panel p{color:#999;font-size:12px;line-height:1.6}
+#panel #log{white-space:pre-wrap;font-size:11px;color:#9d93a6;max-height:200px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="desk" src="assets/desk.mp4" poster="assets/desk.jpg" muted loop playsinline webkit-playsinline autoplay></video>
+  <div id="topShade"></div>
+  <div id="floor"></div>
+  <div id="grid"></div>
+  <div id="tint"></div>
+  <div class="card" id="rules">
+    <h1>猫猫自习室</h1>
+    <span class="k">评论「<span id="kw">自习</span>」<small>就能坐下来一起写作业</small></span>
+    <span class="k">最多 <span id="mx">25</span>min/人<small>评论「下桌」可以先走</small></span>
+    <ol id="rank"></ol>
+    <div class="foot">今日自习榜</div>
+  </div>
+  <div id="right">
+    <div class="card" id="noise"><div class="bars"><i></i><i></i><i></i><i></i></div><div><small>正在播放</small><b>写字白噪音</b></div></div>
+    <div class="card" id="pomo"><small id="pomoLabel">番茄钟 · 专注中</small><b id="pomoT">25:00</b><span id="pomoN">第 1 轮</span></div>
+    <div class="card" id="likes"><small>点赞解锁 小猫伸懒腰</small><b>还差 <span id="likeLeft">5,000</span> 赞</b><div class="bar"><i id="likeBar"></i></div></div>
+    <div class="card" id="queue">排队中 <b id="qn">0</b> 人</div>
+  </div>
+  <div id="toast"></div>
+</div>
+<div id="panel">
+  <h2>场控台（不会出现在直播画面里）</h2>
+  <p>没接评论接口时，看到有人评论「自习」，把昵称填进来点「入座」。一行一个可以批量。</p>
+  <textarea id="names" rows="4" placeholder="昵称，一行一个"></textarea>
+  <button id="bJoin">入座</button><button id="bLeave" class="g">下桌</button><button id="bLike" class="g">+100 赞</button>
+  <button id="bDemo" class="g">演示：开/关</button><button id="bClear" class="g">清空座位</button>
+  <p>接小红书评论：电脑上开着「小红书弹幕姬」（xhs-danmaku），页面加 <b>?xhs=1</b> 就自动连上。<br>其他工具：页面加 <b>?ws=ws://127.0.0.1:端口</b>，工具推 JSON：<br>{"type":"comment","uid":"…","name":"…","avatar":"…","text":"自习"}<br>{"type":"like","count":10}　{"type":"gift","uid":"…","name":"…","gift":"…","count":1}</p>
+  <div id="log"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search)
+const $=id=>document.getElementById(id)
+// ———— 可调参数（都能用网址参数改） ————
+const KW=(Q.get('kw')||'自习,学习,打卡,写作业').split(',')   // 评论里出现这些词就入座
+const LEAVE=['下桌','溜了','走了']
+const MAXMIN=+(Q.get('mins')||25)                              // 每人最多坐多少分钟
+const LIKE_GOAL=+(Q.get('likes')||5000)                        // 点赞彩蛋目标
+const POMO=[+(Q.get('focus')||25),+(Q.get('rest')||5)]         // 番茄钟：专注 / 休息（分钟）
+const DEMO=Q.get('demo')!==null?Q.get('demo')!=='0':true       // 预览默认开演示，正式直播用 ?demo=0
+const PANEL=Q.get('panel')==='1'
+$('kw').textContent=KW[0];$('mx').textContent=MAXMIN
+// 7 种桌子颜色，同一个人每次进来都是同一张颜色的桌子
+const DESKS=['white','pink','mint','blue','yellow','lavender','wood']
+const COLS=6,ROWS=5,N=COLS*ROWS
+document.documentElement.style.setProperty('--floor',Q.get('floor')||'#ede2e7')
+
+// ———— 舞台缩放：铺满窗口；有控制台时舞台在左、控制台在右 ————
+const stage=$('stage'),panel=$('panel')
+function fit(){const pw=PANEL?300:0,w=innerWidth-pw,h=innerHeight,s=Math.min(w/540,h/960)
+  stage.style.transform=`translate(${PANEL?0:(w-540*s)/2}px,${(h-960*s)/2}px) scale(${s})`
+  if(PANEL){panel.style.display='block';panel.style.left=540*s+'px';panel.style.width=Math.max(260,innerWidth-540*s)+'px'}}
+fit();addEventListener('resize',fit)
+const desk=$('desk');desk.play().catch(()=>{})
+if(Q.get('sound')==='1'){desk.muted=false;desk.play().catch(()=>{desk.muted=true;desk.play()})}
+
+// ———— 座位 ————
+const grid=$('grid'),cells=[]
+for(let i=0;i<N;i++){const d=document.createElement('div');d.className='seat';d.innerHTML='<div class="sp"></div>';grid.appendChild(d);cells.push(d);empty(i)}
+function hash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function empty(i){const c=cells[i];c.className='seat';c.querySelector('.sp').style.backgroundImage='url(assets/seats/desk-empty.webp)';
+  c.querySelectorAll('.tag,.left').forEach(e=>e.remove())}
+const KEY='cato-studyroom-v1'
+let S={seats:Array(N).fill(null),queue:[],likes:0,minutes:{},day:new Date().toDateString()}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.seats&&o.seats.length===N)S=o;if(S.day!==new Date().toDateString()){S.minutes={};S.likes=0;S.day=new Date().toDateString()}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function paint(i,pop){const u=S.seats[i],c=cells[i];if(!u){empty(i);return}
+  c.className='seat on'+(pop?' pop':'');const col=DESKS[hash(u.uid)%DESKS.length]
+  c.querySelector('.sp').style.backgroundImage=`url(assets/seats/desk-${col}.webp)`
+  let tag=c.querySelector('.tag');if(!tag){tag=document.createElement('div');tag.className='tag';c.appendChild(tag)}
+  const hue=hash(u.uid)%360
+  tag.innerHTML=(u.avatar?`<i style="background-image:url('${esc(u.avatar)}')"></i>`:`<i style="background:hsl(${hue} 32% 70%)">${esc([...u.name][0]||'猫')}</i>`)+`<b>${esc(u.name)}</b>`
+  let l=c.querySelector('.left');if(!l){l=document.createElement('div');l.className='left';c.appendChild(l)}
+  left(i);if(pop)setTimeout(()=>c.classList.remove('pop'),600)}
+function left(i){const u=S.seats[i];if(!u)return;const m=Math.max(0,Math.ceil((u.until-Date.now())/60000));const l=cells[i].querySelector('.left');if(l)l.textContent='剩'+m+'min'}
+// 按 ID 随机进座：ID 算出一个座位号，被占了就往后找空位；同一个人不会重复占座
+function seatOf(uid){return S.seats.findIndex(u=>u&&u.uid===uid)}
+function join(u){if(!u||!u.uid)return;u.name=String(u.name||u.uid).slice(0,12)
+  let i=seatOf(u.uid);if(i>=0){toast(`${u.name} 已经在 ${i+1} 号桌啦`);return}
+  if(S.queue.some(q=>q.uid===u.uid))return
+  const start=hash(u.uid)%N;for(let k=0;k<N;k++){const j=(start+k*7)%N;if(!S.seats[j]){i=j;break}}   // 步长 7 和 30 互质，能走遍所有座位，又显得是随机落座
+  if(i<0){S.queue.push(u);queueUI();toast(`${u.name} 排上队了，前面 ${S.queue.length-1} 人`);save();return}
+  S.seats[i]={uid:u.uid,name:u.name,avatar:u.avatar||'',since:Date.now(),until:Date.now()+Math.min(MAXMIN,u.mins||MAXMIN)*60000}
+  paint(i,true);toast(`${u.name} 坐到了 ${i+1} 号桌`);save();log('入座 '+u.name+' → '+(i+1))}
+function leave(uid,why){const i=seatOf(uid);if(i<0){S.queue=S.queue.filter(q=>q.uid!==uid);queueUI();return}
+  const u=S.seats[i];S.minutes[u.name]=(S.minutes[u.name]||0)+Math.round((Date.now()-u.since)/60000);
+  S.seats[i]=null;cells[i].classList.add('leaving');save();rank();log('下桌 '+u.name+(why?'（'+why+'）':''))
+  setTimeout(()=>{empty(i);const nx=S.queue.shift();queueUI();if(nx)join(nx);save()},850)}
+function queueUI(){$('queue').style.display=S.queue.length?'block':'none';$('qn').textContent=S.queue.length}
+function rank(){const m={...S.minutes};S.seats.forEach(u=>{if(u)m[u.name]=(m[u.name]||0)+Math.round((Date.now()-u.since)/60000)})
+  const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5)
+  $('rank').innerHTML=top.length?top.map(([n,v],k)=>`<li><em>${k+1}</em><span>${esc(n)}</span><u>${v}min</u></li>`).join(''):'<li><span style="color:#a596ad">等第一位同学…</span></li>'}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function like(n){S.likes+=n;const l=Math.max(0,LIKE_GOAL-S.likes);$('likeLeft').textContent=l.toLocaleString();$('likeBar').style.width=Math.min(100,S.likes/LIKE_GOAL*100)+'%'
+  if(l===0&&!S.egg){S.egg=1;toast('点赞满啦！小猫伸了个懒腰')}save()}
+function gift(g){const i=seatOf(g.uid);if(i>=0){S.seats[i].until+=10*60000*(g.count||1);left(i);toast(`${g.name} 送了${g.gift||'礼物'}，加时 ${10*(g.count||1)} 分钟`);save()}else{join(g);}}
+// 评论入口：所有评论都从这里进来（接口、WebSocket、场控台、演示都一样）
+function comment(c){const t=String(c.text||'');if(LEAVE.some(k=>t.includes(k)))leave(c.uid,'评论下桌');else if(KW.some(k=>t.includes(k)))join(c)}
+window.cato={comment,join,leave,like,gift,state:()=>S}
+
+// 恢复刷新前的座位
+S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else paint(i,false)});queueUI();rank();like(0)
+// 每秒：到点的人下桌、刷新剩余分钟、番茄钟
+const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now()   // 番茄钟从开播（打开页面）那一刻算起
+setInterval(()=>{S.seats.forEach((u,i)=>{if(!u)return;if(u.until<=Date.now())leave(u.uid,'时间到');else left(i)})
+  const cyc=(POMO[0]+POMO[1])*60000,e=(Date.now()-t0)%cyc,n=Math.floor((Date.now()-t0)/cyc)%99+1,f=e<POMO[0]*60000
+  const r=Math.ceil(((f?POMO[0]*60000:cyc)-e)/1000);$('pomoT').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')
+  $('pomoLabel').textContent='番茄钟 · '+(f?'专注中':'休息一下');$('pomoN').textContent='第 '+n+' 轮'},1000)
+setInterval(rank,30000)
+
+// ———— 接评论工具：?ws=ws://… ————
+function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){log('WebSocket 地址不对');return}
+  ws.onopen=()=>log('已连上评论工具');ws.onclose=()=>{log('评论工具断开，3 秒后重连');setTimeout(()=>connect(url),3000)}
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    // 小红书弹幕姬（开源 xhs-danmaku）推来的格式：{type:'event',data:{kind,user:{id,name,avatar},text,count,gift}}
+    if(m&&m.type==='event'&&m.data){const d=m.data,u=d.user||{},b={uid:'xhs:'+(u.id||u.name),name:u.name||'匿名',avatar:u.avatar||''}
+      if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')like(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});return}
+    (Array.isArray(m)?m:[m]).forEach(x=>{if(x.type==='comment')comment(x);else if(x.type==='like')like(+x.count||1);else if(x.type==='gift')gift(x);else if(x.type==='join')join(x);else if(x.type==='leave')leave(x.uid)})}}
+// ?xhs=1：直接连本机的「小红书弹幕姬」（默认端口 8787，被占用时它会换 8788，用 ?xhs=8788）
+const XHS=Q.get('xhs');if(XHS)connect('ws://127.0.0.1:'+(/^\d{4,5}$/.test(XHS)?XHS:'8787')+'/ws');else if(Q.get('ws'))connect(Q.get('ws'))
+
+// ———— 场控台 ————
+function log(t){if(!PANEL)return;const l=$('log');l.textContent=new Date().toTimeString().slice(0,8)+' '+t+'\n'+l.textContent.slice(0,3000)}
+const names=()=>$('names').value.split('\n').map(s=>s.trim()).filter(Boolean)
+$('bJoin').onclick=()=>{names().forEach(n=>join({uid:'n:'+n,name:n}));$('names').value=''}
+$('bLeave').onclick=()=>{names().forEach(n=>leave('n:'+n,'场控'));$('names').value=''}
+$('bLike').onclick=()=>like(100)
+$('bClear').onclick=()=>{S.seats.forEach((u,i)=>{S.seats[i]=null;empty(i)});S.queue=[];queueUI();save()}
+let demoOn=DEMO,demoT;$('bDemo').onclick=()=>{demoOn=!demoOn;if(demoOn)demo();else clearTimeout(demoT)}
+
+// ———— 演示：模拟观众评论入座（预览用；正式直播 ?demo=0） ————
+const NICK=['十勤','失温','小猫不吃鱼','NN','寒江雪','怜','xxx.J','罐装','ゆう','逍遥','如初','啊，','雾烬','泣褶','迟眠','本想','炙熵','可汽','冰块猫','Lia狸','雾凇','肆意','褪色雨','奶糖','过年啦','月狸','澳門','日夕','云舒','林宝','哈林','山茶ula','嗯','给我一杯','CH','麦芽糖','早睡早起','考研上岸','背单词中','画图的鱼']
+function demo(){if(!demoOn)return;const filled=S.seats.filter(Boolean).length
+  if(filled<26||Math.random()<.35){const n=NICK[Math.floor(Math.random()*NICK.length)]+(Math.random()<.3?Math.floor(Math.random()*90+10):'');comment({uid:'demo:'+n,name:n,mins:Math.floor(Math.random()*22+3),text:Math.random()<.5?'自习':'打卡学习'})}
+  else{const on=S.seats.filter(Boolean);if(on.length)leave(on[Math.floor(Math.random()*on.length)].uid,'演示')}
+  if(Math.random()<.5)like(Math.floor(Math.random()*40+5))
+  demoT=setTimeout(demo,filled<18?700+Math.random()*900:2500+Math.random()*3500)}
+if(DEMO)demo()
+</script>
+</body>
+</html>

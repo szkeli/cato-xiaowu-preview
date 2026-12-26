@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小猫动图 · 逐帧</title>
+<style>html,body{margin:0;background:#fff}body.dark{background:#1b1524}#h{width:500px;height:500px}</style></head>
+<body>
+<!-- 只放一只会动的小猫，用来一帧一帧导出动图：?k=名字（见 spec.js）、?dark=1（深色底 + 白边）、?t=秒（不写就自己循环播） -->
+<div id="h"></div>
+<script src="sticker.js"></script><script src="boxes.js"></script><script src="spec.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),k=Q.get('k')||'drink',dark=Q.get('dark')==='1';if(dark)document.body.classList.add('dark');
+Sticker.make(k,{outline:dark}).then(s=>{document.getElementById('h').appendChild(s.el);s.el.style.cssText='width:500px;height:500px';
+ const L=s.dur+.8;window.LOOP=L;window.setT=t=>s.pose(t,{n:s.n});
+ if(Q.get('t')!=null)setT(+Q.get('t'));else{const t0=performance.now();(function f(){setT(((performance.now()-t0)/1000)%L);requestAnimationFrame(f)})()}
+ window.__ready=true});
+</script></body></html>

@@ -3,81 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>盖章打卡</title>
+<title>碰一碰打卡</title>
 <style>
-/* 碰一下 NFC → 日程页上打卡（第 9 版，预览）。不盖章了：每个习惯一只会动的小猫表情包（sticker.js 管怎么动，spec.js 里一个习惯一段）。
-   黑幕暗下来，小猫浮在屏幕中间（亮的，带白边、背后一团光、脚下有影子），把这件事做三下，每一下有声音和一个蹦出来的字，
-   做完「叮咚」一声，出第二行字，然后缩回日程里那件事上，那件事打好勾。上面是小字和习惯的名字，下面是一句话。
-   ?k=名字 选哪个习惯（默认 Sticker.order 里第一个，名字见 spec.js）；放完以后底下一排按钮可以直接换着看，最后一个按钮去 all.html（所有小猫动图放在一页）。
-   第 7 版的盖章还留着：?v=b（便签右上角带这只小猫）。
-   —— 以下是第 7 版盖章的说明 ——
-   底下是日程第 18 版（plan.html，原样的 CabPlan18 加了一个小接口；这个预览里把「习惯」换成粉色、「日程」换成蓝色，?kc=0 是原来的颜色）。
-   全程只有开头「点一下」算交互（代替碰 NFC，同时让手机允许出声），之后 3 秒多自己走完，只有这一个版本：
-   冷色黑幕慢慢暗下来（半透，看得见底下的日程）→「唰」一声，一张已经撕好的便签从屏幕上方落进来 →
-   右下角红印泥，圆木章转着蘸、揉、摁紧 → 抬起来重重盖在纸上，咔嚓，纸上留一个凹印 → 再连盖 4 个小的（都只印在纸上）→
-   纸收回日程里那件事上，那件事已经盖好章。 */
+/* 碰一下 NFC → 日程页上打卡（第 10 版，预览）。
+   习惯按类别来（spec.js 里 Sticker.cats：学习、背单词、创作、早睡、喝水、阅读、运动、吃药、生活），用户在设置页（settings.html，照线上「我的 / 设置」）里开几类、写自己的名字（habits.js 存着）。
+   碰一下：黑幕暗下来 → 最上面一行小字「学习打卡」，中间这一类的小猫演一小段（每张一段自己的戏，sticker.js / spec.js）→
+   猫下面大字是用户写的习惯名（比如「刷题」）→ 一枚小木章落下来，盖在下面，盖下去的印就是大字「打卡完成」→ 停一下，整组缩回日程里那一行，那一行打好勾。
+   ?c=类别（study、word…，或 ?k=小猫名）选哪一个；?name= 临时改名；?auto=1 进来就放；?set=1 进来就打开设置。
+   底下一排是开着的习惯，点哪个放哪个；最后一个是「设置习惯」。日程是第 18 版（plan.html，原样的 CabPlan18 加了一个小接口），习惯换成粉色、日程换成蓝色（?kc=0 原来的颜色）。 */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
 #world{position:fixed;inset:0;will-change:transform}
 #pg{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-#mask{position:absolute;inset:-20px;opacity:0;pointer-events:none;
- background:radial-gradient(120% 72% at 50% 44%,rgba(22,16,33,.6) 0%,rgba(11,8,19,.8) 80%);
- -webkit-backdrop-filter:blur(2px) saturate(.9);backdrop-filter:blur(2px) saturate(.9)}
-#mask.deep{background:radial-gradient(120% 72% at 50% 47%,rgba(20,14,31,.76) 0%,rgba(8,5,15,.9) 80%)}
+#mask{position:absolute;inset:-20px;opacity:0;pointer-events:none;background:radial-gradient(120% 72% at 50% 44%,rgba(22,16,33,.8) 0%,rgba(9,6,16,.92) 80%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 #stage{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#stage>*{position:absolute;left:0;top:0}
-/* 便签：第 5 版那张折过两道的暖白厚纸（三段、折痕处有明暗，细颗粒和横向的纸纹）。
-   上边是沿着一排小孔撕下来的：一排很小的半圆缺口，像虚线，不毛。纸有厚度：.edge 是底下和右边露出来的一条侧边，
-   #paper 上两层投影（贴着纸的一道深的、远处一片软的）。章只印在 .face 里，出了纸边就没有 */
-#paper{opacity:0;will-change:transform;filter:drop-shadow(0 24px 20px rgba(6,3,12,.5)) drop-shadow(0 4px 4px rgba(6,3,12,.36))}
-#paper>*{position:absolute}
-#paper .edge,#paper .face{inset:0;border-radius:5px;-webkit-mask:radial-gradient(circle at 50% 0,transparent 1.5px,#000 2.1px) 50% 0/var(--pf,6px) 100% repeat-x;mask:radial-gradient(circle at 50% 0,transparent 1.5px,#000 2.1px) 50% 0/var(--pf,6px) 100% repeat-x}
-#paper .edge{transform:translate(1.5px,3.5px);background:linear-gradient(180deg,#D9CEC7,#C4B6AE)}
-#paper .face{overflow:hidden;isolation:isolate;color:#3B2B3A;
- background:linear-gradient(180deg,#FFFDF8 0,#FFFDF8 35.500%,#EDE4DF 35.800%,#FBF7F2 37.800%,#FAF5F0 69.500%,#E8DDD8 69.800%,#F7F1EC 71.800%,#F2EAE5 100%);
- box-shadow:1px 1px 0 rgba(255,255,255,.95) inset,-1px -1px 0 rgba(120,90,80,.2) inset,-12px -16px 24px -16px rgba(120,90,80,.16) inset}
-#paper .face>*{position:absolute}
-#paper .tex{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.36;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .3 0 0 0 .6 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .3 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");background-size:220px 220px,260px 260px}
-#paper .crease{left:0;right:0;height:1px;background:rgba(255,255,255,.95);pointer-events:none}
-#paper .torn{left:0;right:0;top:0;height:6px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
-#clip{inset:0}
-#paper .txt{inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.dent{position:absolute;display:block;overflow:visible;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);opacity:0}
-.dent circle{fill:#000}
-.print{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);opacity:0;mix-blend-mode:multiply}
-.print svg,#tool svg,#pad svg{display:block;width:100%;height:100%;overflow:visible}
-/* 红印泥、木章 */
-#pad{width:var(--pad);height:var(--pad);margin:calc(var(--pad)/-2) 0 0 calc(var(--pad)/-2);opacity:0;will-change:transform}
-#shadow{width:var(--td);height:var(--td);margin:calc(var(--td)/-2) 0 0 calc(var(--td)/-2);border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(0,0,0,.7) 0,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 72%);will-change:transform}
-#tool{width:var(--td);height:var(--td);margin:calc(var(--td)/-2) 0 0 calc(var(--td)/-2);opacity:0;will-change:transform}
-#paper .face>#pstk{pointer-events:none}
-#pstk .stk,#hcat .stk{width:100%;height:100%}
-/* 悬浮版：小猫浮在黑幕上面。#hero 是屏幕中间的一个点，里面的东西都按这个点摆 */
-#hero{opacity:0;will-change:transform;width:0;height:0}
+#grp{position:absolute;inset:0;opacity:0;will-change:transform}
+#grp>*{position:absolute}
+/* 字都是干净的字：不加阴影、不加滤镜 */
+#top{left:0;right:0;text-align:center;font-size:14px;font-weight:600;letter-spacing:.24em;color:#F8A9C6;white-space:nowrap}
+#hero{width:0;height:0}
 #hero>*{position:absolute;pointer-events:none}
-#hero .glow{border-radius:50%;background:radial-gradient(circle,rgba(255,240,247,.36) 0,rgba(255,216,234,.17) 40%,rgba(255,216,234,0) 70%)}
-#hero .pool{border-radius:50%;background:radial-gradient(ellipse,rgba(255,244,249,.3) 0,rgba(255,244,249,.1) 45%,rgba(255,244,249,0) 70%)}
-#hero .sh{border-radius:50%;background:radial-gradient(ellipse,rgba(4,2,9,.85) 0,rgba(4,2,9,.55) 45%,rgba(4,2,9,0) 72%)}
-#hcat{--ol:13px}
+#hero .glow{border-radius:50%;background:radial-gradient(circle,rgba(255,240,247,.3) 0,rgba(255,216,234,.13) 40%,rgba(255,216,234,0) 70%)}
+#hero .sh{border-radius:50%;background:radial-gradient(ellipse,rgba(4,2,9,.85) 0,rgba(4,2,9,.5) 45%,rgba(4,2,9,0) 72%)}
+#hcat{--ol:12px}
+#hcat .stk{width:100%;height:100%}
 #hero .wd svg{display:block;width:100%;height:100%;overflow:visible}
-#stage>#cap,#stage>#foot{width:100%;text-align:center;opacity:0;color:#fff;padding:0 24px}
-#cap b{display:block;font-size:13px;font-weight:600;letter-spacing:.16em;color:#F8A9C6}
-#cap strong{display:block;margin-top:6px;font-size:42px;line-height:1.18;font-weight:700;letter-spacing:.06em;white-space:nowrap}
-#foot b{display:block;font-size:17px;font-weight:500;letter-spacing:.06em}
-#foot i{display:block;font-style:normal;margin-top:9px;font-size:13.5px;letter-spacing:.05em;color:#F8C4D8;opacity:0}
-#fx{right:0;bottom:0}
+#nm{left:0;right:0;text-align:center;color:#fff;font-weight:700;letter-spacing:.06em;white-space:nowrap;line-height:1}
+/* 盖出来的「打卡完成」：粉色的印，带一圈框，有一点点歪；印上有很细的没沾到墨的小点（svg 里的 mask，不是滤镜） */
+#dn{opacity:0;overflow:visible}
+#dn svg{display:block;width:100%;height:100%;overflow:visible}
+/* 小木章：圆头木柄 + 木座 + 底下一层粉色橡胶。只有它这么大，不配印泥；盖在「打卡完成」偏右（「成」字上），不挡上面的习惯名，印从这一点往外一下子铺开 */
+#stp{opacity:0;will-change:transform;transform-origin:50% 86%}
+#stp svg{display:block;width:100%;height:100%;overflow:visible}
+#fx{position:absolute;inset:0}
 #fx i{position:absolute;border-radius:50%;pointer-events:none}
 #tap{position:fixed;inset:0;z-index:5}
-#hint{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;padding:11px 20px;border-radius:99px;background:rgba(29,27,28,.86);color:#fff;font-size:14px;letter-spacing:.06em;white-space:nowrap;pointer-events:none;transition:opacity .25s;animation:hb 1.8s ease-in-out infinite}
+#hint{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;padding:11px 20px;border-radius:99px;background:rgba(29,27,28,.86);color:#fff;font-size:14px;letter-spacing:.06em;white-space:nowrap;pointer-events:none;animation:hb 1.6s ease-in-out infinite}
 #hint.off{opacity:0;animation:none}
 @keyframes hb{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.045)}}
-#again{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;padding:4px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;opacity:0;pointer-events:none;transition:opacity .3s}
-#again::-webkit-scrollbar{display:none}
-#again::before,#again::after{content:"";flex:1 0 0}
-#again.on{opacity:1;pointer-events:auto}
-#again button,#again a{flex:none;padding:9px 16px;border-radius:99px;border:0;background:rgba(29,27,28,.72);color:#fff;font:inherit;font-size:12.5px;letter-spacing:.05em;white-space:nowrap;text-decoration:none}
-#again a{background:rgba(29,27,28,.4)}
-#again button.cur{background:#EC7FAB}
+#bar{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;padding:4px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:opacity .3s}
+#bar::-webkit-scrollbar{display:none}
+#bar::before,#bar::after{content:"";flex:1 0 0}
+#bar.off{opacity:0;pointer-events:none}
+#bar button{flex:none;padding:9px 16px;border-radius:99px;border:0;background:rgba(29,27,28,.72);color:#fff;font:inherit;font-size:12.5px;letter-spacing:.05em;white-space:nowrap;cursor:pointer}
+#bar button.set{background:#fff;color:#26222A;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#bar button.cur{background:#EC7FAB}
+/* 设置页从右边滑进来（和小屋里打开「我的」一样） */
+#setw{position:fixed;inset:0;z-index:9;transform:translateX(100%);transition:transform .42s cubic-bezier(.2,.85,.25,1);background:#F6F6F8;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+#setw.on{transform:none}
+#setw iframe{width:100%;height:100%;border:0;display:block}
 </style>
 </head>
 <body>
@@ -85,137 +59,68 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F7F7F6;font-family:-a
  <iframe id="pg" src="plan.html" title="日程"></iframe>
  <div id="mask"></div>
  <div id="stage">
-  <div id="paper">
-   <i class="edge"></i>
-   <div class="face">
-    <i class="tex"></i><i class="crease" style="top:35.500%"></i><i class="crease" style="top:69.500%"></i><i class="torn"></i><div id="pstk"></div>
-    <!-- 章只印在这张纸上。每个章两样东西：一个凹印（纸被砸下去的那一圈，左上暗、右下亮），一个印子。
-         印子是暗一点的朱红：外面两圈和一圈字，中间是我们的发条小猫（婉钰 12-24 评论里那张原图切出来的，没有重画） -->
-    <div id="clip">
-     <svg class="dent" id="dent0" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="153" filter="url(#dentf)"/></svg>
-     <div class="print" id="print"><svg viewBox="0 0 300 300" aria-hidden="true">
+  <div id="grp">
+   <div id="top"></div>
+   <div id="hero"><i class="glow"></i><i class="sh"></i><div id="hcat"></div></div>
+   <div id="nm"></div>
+   <div id="dn"></div>
+   <div id="stp"><svg viewBox="0 0 100 132" aria-hidden="true">
     <defs>
-     <filter id="ink" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="w"/>
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="3" result="s"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.4 0 0 0 2.86" result="hole"/>
-      <feComposite in="s" in2="hole" operator="in" result="g"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="1" seed="21" result="b"/>
-      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.3 0 0 1.56" result="uneven"/>
-      <feComposite in="g" in2="uneven" operator="in"/>
-     </filter>
-     <filter id="dentf" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-      <feOffset in="SourceAlpha" dx="4.5" dy="6.5" result="o"/>
-      <feComposite in="SourceAlpha" in2="o" operator="out" result="sh"/><feGaussianBlur in="sh" stdDeviation="3" result="shb"/><feComposite in="shb" in2="SourceAlpha" operator="in" result="shc"/>
-      <feFlood flood-color="#3A2620" flood-opacity=".4"/><feComposite in2="shc" operator="in" result="dark"/>
-      <feComposite in="o" in2="SourceAlpha" operator="out" result="hl"/><feGaussianBlur in="hl" stdDeviation="1.3" result="hlb"/>
-      <feFlood flood-color="#fff" flood-opacity="1"/><feComposite in2="hlb" operator="in" result="light"/>
-      <feFlood flood-color="#4A3028" flood-opacity=".04"/><feComposite in2="SourceAlpha" operator="in" result="tint"/>
-      <feMerge><feMergeNode in="tint"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
-     </filter>
-     <mask id="cat" maskUnits="userSpaceOnUse" x="40" y="43" width="220" height="220" style="mask-type:luminance"><image href="cat/seal2.png" x="40" y="43" width="220" height="220"/></mask>
-     <path id="arcT" d="M39 150 A111 111 0 0 1 261 150"/>
-     <path id="arcB" d="M27 150 A123 123 0 0 0 273 150"/>
+     <linearGradient id="wd1" x1="0" x2="1"><stop offset="0" stop-color="#B57749"/><stop offset=".45" stop-color="#E2AE7C"/><stop offset="1" stop-color="#9C6238"/></linearGradient>
+     <linearGradient id="wd2" x1="0" x2="1"><stop offset="0" stop-color="#7A4A2A"/><stop offset=".4" stop-color="#A86C40"/><stop offset="1" stop-color="#6A3E22"/></linearGradient>
+     <radialGradient id="kn" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#F1C595"/><stop offset=".55" stop-color="#C68752"/><stop offset="1" stop-color="#8E5530"/></radialGradient>
     </defs>
-    <g filter="url(#ink)" fill="#AE3A2A">
-     <circle cx="150" cy="150" r="141" fill="none" stroke="#AE3A2A" stroke-width="7"/>
-     <circle cx="150" cy="150" r="130" fill="none" stroke="#AE3A2A" stroke-width="1.8"/>
-     <rect x="40" y="43" width="220" height="220" mask="url(#cat)"/>
-     <g font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif' font-weight="700" text-anchor="middle">
-      <text font-size="16.5" letter-spacing="6"><textPath href="#arcT" startOffset="50%">CATO · 咪已盖章</textPath></text>
-      <text font-size="14" letter-spacing="5.5"><textPath href="#arcB" startOffset="50%" id="tB">DONE · 11.23</textPath></text>
-     </g>
-     <path transform="translate(30 166)" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z"/>
-     <path transform="translate(270 166)" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z"/>
-    </g>
+    <circle cx="50" cy="22" r="19" fill="url(#kn)"/>
+    <ellipse cx="43" cy="14" rx="7" ry="4" fill="#fff" opacity=".28" transform="rotate(-25 43 14)"/>
+    <path d="M41 38 Q50 44 59 38 L61 66 H39Z" fill="url(#wd1)"/>
+    <rect x="12" y="64" width="76" height="40" rx="9" fill="url(#wd2)"/>
+    <rect x="16" y="68" width="68" height="5" rx="2.5" fill="#fff" opacity=".16"/>
+    <path d="M24 82 Q50 78 76 84" stroke="#4E2C16" stroke-width="1.4" fill="none" opacity=".35"/>
+    <rect x="16" y="103" width="68" height="11" rx="3" fill="#F48DB8"/>
+    <rect x="16" y="103" width="68" height="3" rx="1.5" fill="#C9608D" opacity=".6"/>
    </svg></div>
-    </div>
-   <!-- 纸上的字：按纸的大小一起缩放。就是干净的字，不加阴影和任何效果 -->
-   <svg class="txt" viewBox="0 0 360 407" aria-hidden="true">
-    <g>
-     <text id="pt" x="30" y="50" font-size="12.5" letter-spacing="1.5" fill="#A8959F"></text>
-     <text x="331" y="50" text-anchor="end" font-size="12.5" font-weight="600" letter-spacing="1.5" fill="#D2527F">习惯打卡</text>
-     <text id="pn" x="29" y="112" font-size="46" font-weight="700" letter-spacing="2.5" fill="#3B2B3A"></text>
-     <rect x="30" y="129" width="28" height="4.5" rx="2.25" fill="#EC7FAB"/>
-     <text id="pl" x="30" y="179" font-size="16.5" letter-spacing="1" fill="#6B5A66"></text>
-     <text id="ps" x="30" y="205" font-size="13" letter-spacing=".6" fill="#A8959F"></text>
-    </g>
-   </svg>
-   </div>
   </div>
-  <!-- 红印泥：一只圆的黑漆盒，里面是朱红的印泥 -->
-  <div id="pad"><svg viewBox="0 0 200 200" aria-hidden="true">
-   <defs>
-    <radialGradient id="pr" cx="42%" cy="36%" r="75%"><stop offset="0" stop-color="#4A3A36"/><stop offset=".6" stop-color="#241A18"/><stop offset="1" stop-color="#120C0B"/></radialGradient>
-    <radialGradient id="pi" cx="44%" cy="38%" r="72%"><stop offset="0" stop-color="#C9533C"/><stop offset=".55" stop-color="#AE3A2A"/><stop offset="1" stop-color="#7E2419"/></radialGradient>
-    <filter id="pg2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 .2  0 0 0 0 .05  0 0 0 0 .03  0 0 0 .5 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-   </defs>
-   <circle cx="100" cy="104" r="96" fill="#090605" opacity=".55"/>
-   <circle cx="100" cy="100" r="96" fill="url(#pr)"/>
-   <circle cx="100" cy="100" r="93" fill="none" stroke="#8A7468" stroke-width="1.4" opacity=".5"/>
-   <circle cx="100" cy="100" r="80" fill="#0E0908"/>
-   <circle cx="100" cy="101" r="77" fill="url(#pi)"/>
-   <circle cx="100" cy="101" r="77" fill="#000" filter="url(#pg2)"/>
-   <circle id="pdent" cx="100" cy="101" r="58" fill="#6E1E15" opacity="0"/>
-   <path d="M38 78 A66 66 0 0 1 92 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".1"/>
-  </svg></div>
-  <div id="shadow"></div>
-  <!-- 木章：从上往下看的一枚普通圆木章，棕色。底座比印子略大，中间是握的圆头 -->
-  <div id="tool"><svg viewBox="0 0 200 200" aria-hidden="true">
-   <defs>
-    <radialGradient id="wd" cx="40%" cy="34%" r="74%"><stop offset="0" stop-color="#DDAA80"/><stop offset=".36" stop-color="#BA7C52"/><stop offset=".7" stop-color="#8A5433"/><stop offset="1" stop-color="#57311E"/></radialGradient>
-    <radialGradient id="kb" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#F2CDA8"/><stop offset=".42" stop-color="#C98C60"/><stop offset="1" stop-color="#74432A"/></radialGradient>
-    <radialGradient id="ks" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="rgba(40,18,6,.5)"/><stop offset="1" stop-color="rgba(40,18,6,0)"/></radialGradient>
-   </defs>
-   <circle cx="100" cy="103" r="97" fill="#3F2214"/>
-   <circle cx="100" cy="100" r="96" fill="url(#wd)"/>
-   <g fill="none" stroke="#4A2917" opacity=".17"><circle cx="96" cy="103" r="84" stroke-width="1.3"/><circle cx="97" cy="102" r="72" stroke-width="1"/><path d="M30 92 A70 62 0 0 1 150 52" stroke-width="1.4"/><path d="M44 150 A66 60 0 0 0 166 128" stroke-width="1.2"/></g>
-   <circle cx="100" cy="24" r="4.2" fill="#F3D6B8" opacity=".85"/><circle cx="100" cy="24" r="4.2" fill="none" stroke="#5A3320" stroke-width="1" opacity=".5"/>
-   <circle cx="100" cy="100" r="92" fill="none" stroke="#F6D5B4" stroke-width="1.6" opacity=".35"/>
-   <circle cx="105" cy="109" r="62" fill="url(#ks)"/>
-   <circle cx="100" cy="102" r="48" fill="#57311E"/>
-   <circle cx="100" cy="99" r="46.500" fill="url(#kb)"/>
-   <circle cx="100" cy="99" r="41" fill="none" stroke="#FBE3C8" stroke-width="1.4" opacity=".4"/>
-   <ellipse cx="86" cy="84" rx="17" ry="9" fill="#fff" opacity=".16" transform="rotate(-30 86 84)"/>
-  </svg></div>
-  <!-- 悬浮版：上面的小字和名字、中间的小猫、下面的两行字 -->
-  <div id="cap"><b id="c1"></b><strong id="c2"></strong></div>
-  <div id="hero"><i class="glow"></i><i class="pool"></i><i class="sh"></i><div id="hcat"></div></div>
-  <div id="foot"><b id="f1"></b><i id="f2"></i></div>
   <div id="fx"></div>
  </div>
 </div>
 <div id="tap"></div>
-<div id="hint">点一下屏幕 · 模拟碰一下 NFC</div>
-<div id="again"></div>
+<div id="hint">点一下屏幕 · 模拟碰一下小咪</div>
+<div id="bar"></div>
+<div id="setw"></div>
 <script src="sticker.js"></script>
 <script src="boxes.js"></script>
 <script src="spec.js"></script>
+<script src="habits.js"></script>
 <script>
-// v9
-const Q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
-const LINE=Q.get('text')||'碰到啦，咪帮你记上了',SUBQ=Q.get('sub');
-// 每个习惯的资料在 spec.js 里（Sticker.spec）：名字、第二行字（数字是演示用的）、每一下蹦出来的字、声音
-const KD=Sticker.spec,ORDER=(Sticker.order||Object.keys(KD)).filter(k=>KD[k]&&KD[k].name);
-let MODE=Q.get('v')==='b'?'b':'a',KIND=KD[Q.get('k')]?Q.get('k'):ORDER[0];if(Q.get('task'))KD[KIND].name=Q.get('task');
-const pg=$('#pg'),world=$('#world'),mask=$('#mask'),paper=$('#paper'),clip=$('#clip'),print=$('#print'),dent0=$('#dent0'),pad=$('#pad'),tool=$('#tool'),shadow=$('#shadow'),fx=$('#fx'),hero=$('#hero'),hcat=$('#hcat'),cap=$('#cap'),foot=$('#foot'),pstk=$('#pstk');
+// v10
+const Q=new URLSearchParams(location.search),$=s=>document.querySelector(s),KD=Sticker.spec,CATS=Sticker.cats;
+let HB=Habits.get();
+{const c=Q.get('c')||(CATS.find(x=>x.kind===Q.get('k'))||{}).id;if(Habits.cat(c)){HB.cur=c;if(!HB.on.includes(c))HB.on.unshift(c);if(Q.get('name'))HB.nm[c]=Q.get('name');Habits.set(HB)}}
+const pg=$('#pg'),world=$('#world'),mask=$('#mask'),grp=$('#grp'),hero=$('#hero'),hcat=$('#hcat'),top_=$('#top'),nm=$('#nm'),dn=$('#dn'),stp=$('#stp'),fx=$('#fx');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const an=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
-const INK='#AE3A2A',PA=-2.2;                              // 印泥的颜色；纸歪的角度
-let W,H,w,D,PW,PH,PX,PY,SX,SY,KX,KY,CS,HX,HY,id=null,api=null,busy=false;const IDS={};
-const rot=(x,y,a)=>{a*=Math.PI/180;return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]};
-function size(){W=innerWidth;H=innerHeight;w=Math.min(W,H*.6,460);D=Math.round(w*.48);PW=Math.round(w*.8);PH=Math.round(PW*1.13);PX=W/2;PY=Math.round(H*.39);
- const s=document.documentElement.style;s.setProperty('--pf',PW/Math.round(PW/6.5)+'px');s.setProperty('--d',D+'px');s.setProperty('--td',Math.round(D*1.04)+'px');s.setProperty('--pad',Math.round(w*.6)+'px');
- Object.assign(paper.style,{width:PW+'px',height:PH+'px',left:PX-PW/2+'px',top:PY-PH/2+'px'});
- const lx=PW*.685,ly=PH*.71;for(const e of [print,dent0]){e.style.left=lx+'px';e.style.top=ly+'px'}       // 章盖在纸的右下
- const o=rot(lx-PW/2,ly-PH/2,PA);SX=PX+o[0];SY=PY+o[1];                                       // 印子在屏幕上的位置
- KX=Math.min(W-w*.17,W/2+w*.34);KY=Math.min(H-w*.2,PY+PH/2+w*.27);                             // 印泥在右下角
- for(const e of [pad,tool,shadow]){e.style.left=KX+'px';e.style.top=KY+'px'}
- CS=Math.round(Math.min(W*.84,H*.43,380));HX=W/2;HY=Math.round(H*.49);hero.style.left=HX+'px';hero.style.top=HY+'px'}                // 悬浮版：小猫的大小和位置
+const INK='#FF9CC4';
+let W,H,CS,HX,HY,TY,NY,NF,DY,DW,DH,SW,api=null,busy=false;const ROW={};   // ROW[类别]={id,n}：日程里那一行
+/* 摆位置：从上到下「学习打卡」、小猫、习惯名、打卡完成，整组在屏幕中间。两行大字加起来差不多和猫一样高 */
+function size(){W=innerWidth;H=innerHeight;CS=Math.round(Math.min(W*.62,H*.34,300));NF=Math.round(Math.min(CS*.24,(W-48)/4.4,64));
+ const tot=26+CS*.98+NF*1.25+NF*1.7,y0=Math.round(H*.47-tot/2);
+ TY=y0;HX=W/2;HY=Math.round(y0+26+CS*.47);NY=Math.round(HY+CS*.5+4);DY=Math.round(NY+NF*1.25+NF*.85);DW=Math.round(NF*5.6);DH=Math.round(NF*1.55);SW=Math.round(Math.max(58,CS*.3));
+ top_.style.top=TY+'px';hero.style.left=HX+'px';hero.style.top=HY+'px';nm.style.top=NY+'px';
+ Object.assign(dn.style,{left:HX-DW/2+'px',top:DY-DH/2+'px',width:DW+'px',height:DH+'px'});
+ Object.assign(stp.style,{left:HX+DW*.3-SW/2+'px',top:DY-SW*1.14+'px',width:SW+'px',height:SW*1.32+'px'});
+ grp.style.transformOrigin=HX+'px '+HY+'px'}
 size();addEventListener('resize',size);
 
-/* ---------- 声音 ---------- */
+/* 「打卡完成」的印：svg 画字和一圈框，墨色不匀——mask 里撒一些很小的点（没沾到墨），框和字边上也缺一点 */
+function inkPrint(){const w=560,h=155,R=(a,b)=>a+Math.random()*(b-a);let dots='';
+ for(let i=0;i<340;i++)dots+=`<circle cx="${R(0,w).toFixed(1)}" cy="${R(0,h).toFixed(1)}" r="${R(.5,2.2).toFixed(2)}" opacity="${R(.5,1).toFixed(2)}"/>`;
+ for(let i=0;i<10;i++)dots+=`<ellipse cx="${R(0,w).toFixed(1)}" cy="${R(0,h).toFixed(1)}" rx="${R(8,26).toFixed(1)}" ry="${R(3,7).toFixed(1)}" opacity=".22"/>`;
+ dn.innerHTML=`<svg viewBox="0 0 ${w} ${h}"><defs><mask id="im" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${w+20}" height="${h+20}"><rect x="-10" y="-10" width="${w+20}" height="${h+20}" fill="#fff"/><g fill="#000">${dots}</g></mask></defs>
+ <g mask="url(#im)" fill="${INK}" transform="rotate(-3 ${w/2} ${h/2})"><rect x="8" y="8" width="${w-16}" height="${h-16}" rx="22" fill="none" stroke="${INK}" stroke-width="7"/><rect x="20" y="20" width="${w-40}" height="${h-40}" rx="14" fill="none" stroke="${INK}" stroke-width="2.2"/>
+ <text x="${w/2}" y="${h/2+33}" text-anchor="middle" font-size="94" font-weight="800" letter-spacing="10" font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif'>打卡完成</text></g></svg>`}
+inkPrint();
+
+/* ---------- 声音（WebAudio 现合成，不用音频文件）---------- */
 let AC=null;
 function wake(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.state==='suspended')AC.resume()}catch(e){}}
 function noise(t,dur,type,f,q,vol,atk){const n=Math.ceil(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
@@ -223,181 +128,124 @@ function noise(t,dur,type,f,q,vol,atk){const n=Math.ceil(AC.sampleRate*dur),b=AC
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(atk||.002));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.start(t);s.stop(t+dur+.02)}
 function tone(t,f0,f1,dur,vol,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02)}
-// 咔（木头磕到底）+ 嚓（弹簧和纸的一下）；v 是音量，连盖的小章轻一点
-function kacha(v){try{if(!AC)return;v=v||1;const t=AC.currentTime+.005;
- noise(t,.028,'bandpass',2300,1.1,.9*v);tone(t,210,72,.13,.85*v);tone(t,920,420,.03,.22*v,'triangle');
- noise(t+.082,.02,'bandpass',3400,1.6,.5*v);noise(t+.09,.15,'highpass',3000,.7,.3*v,.006);tone(t+.085,150,90,.07,.25*v)}catch(e){}}
-function sfx(k){try{if(!AC)return;const t=AC.currentTime+.005;
- if(k==='paper'){noise(t,.34,'bandpass',1100,.5,.07,.2)}                                    // 纸落进来带的一点风声
- if(k==='rub'){noise(t,.09,'lowpass',620,.8,.26,.03);noise(t+.12,.09,'lowpass',560,.8,.26,.03);noise(t+.25,.12,'lowpass',420,.9,.34,.02);tone(t+.25,120,70,.1,.3)}  // 在印泥上揉两下、摁紧
- if(k==='up'){noise(t,.2,'bandpass',900,.8,.09,.12)}}catch(e){}}
-
-// 悬浮版的声音。dt：过多少秒再响（一次排好，和画面对齐）；k：第几下（有的声音每一下音高不一样）
-const T=dt=>AC.currentTime+.005+(dt||0);
+const T=dt=>AC.currentTime+.005+(dt||0),rnd=(a,b)=>a+Math.random()*(b-a);
+// 每张小猫自己的声音（spec.js 里 cues 用的名字）。k：同一种声音的第几种（音高、长短不一样，不会一模一样地重复）
 const SND={
- pop(dt){const t=T(dt);tone(t,300,760,.1,.3);noise(t,.03,'bandpass',1800,1,.1)},                                              // 小猫蹦出来「啵」
- gulp(dt,k){const t=T(dt),m=[1,1.09,.95][k%3];tone(t,170*m,92*m,.1,.55);tone(t+.055,250*m,590*m,.09,.36);noise(t,.07,'lowpass',500,.8,.12,.02)},   // 咕噜一口：喉咙里低低的一下 + 往上滑的水泡音
- haa(dt){noise(T(dt),.3,'bandpass',1500,.6,.22,.06)},                                                                          // 喝完「哈——」
- ding(dt){const t=T(dt);tone(t,1318.5,1318,.55,.2);tone(t+.1,1975.5,1975,.7,.17);tone(t+.1,3951,3950,.3,.04)},               // 记上了「叮咚」
- whoosh(dt){noise(T(dt)+.03,.24,'bandpass',520,.7,.24,.16)},                                                                   // 蓄力的一口气
- clink(dt){const h=T(dt);tone(h,140,74,.12,.5);tone(h,2093,2080,.16,.14,'triangle');tone(h+.004,3136,3120,.1,.06,'triangle');noise(h,.02,'bandpass',4200,1.2,.16)},   // 哑铃「叮」+ 身体「咚」
- page(dt){const t=T(dt);noise(t,.13,'highpass',2600,.7,.3,.05);noise(t+.11,.03,'bandpass',1500,1.2,.24)},                      // 翻页「哗」，纸落下轻轻一下
- pen(dt){const t=T(dt);for(let i=0;i<3;i++)noise(t+i*.07,.05,'bandpass',3200+i*300,2.2,.5,.008)},                              // 笔尖划三下
- coin(dt,k){const t=T(dt),m=[1,1.12,1.26][k%3];tone(t,2637*m,2630*m,.28,.24,'triangle');tone(t+.012,3951*m,3940*m,.22,.1);noise(t,.012,'highpass',5000,.8,.18);tone(t+.09,220,150,.06,.3)},   // 硬币「叮」+ 掉进罐里「咚」
- bubble(dt,k){const t=T(dt),m=[1,1.25,.9][k%3];tone(t,480*m,1150*m,.075,.3);tone(t+.12,640*m,1400*m,.06,.2)},                  // 泡泡「啵啵」
- step(dt){const t=T(dt);for(let i=0;i<2;i++){tone(t+i*.22,120-i*10,62,.08,.5-i*.1);noise(t+i*.22,.05,'lowpass',420,.8,.2)}},    // 两步
- brush(dt){noise(T(dt),.2,'bandpass',1000,.6,.42,.07)},                                                                         // 画笔抹一下
- ring(dt){const t=T(dt);for(let i=0;i<6;i++)tone(t+i*.035,i%2?2350:1900,i%2?2340:1890,.03,.09,'square')},                      // 闹铃一串
- slap(dt){const t=T(dt);noise(t,.03,'bandpass',1500,.9,.4);tone(t,240,110,.07,.45)},                                           // 一巴掌按下去
- sweep(dt){noise(T(dt),.22,'highpass',1700,.6,.32,.1)},                                                                        // 扫一下
- pat(dt){const t=T(dt);for(let i=0;i<2;i++){noise(t+i*.13,.03,'lowpass',1100,.8,.26);tone(t+i*.13,320,190,.045,.22)}},          // 轻轻拍两下
- beep(dt){const t=T(dt);tone(t,1318,1316,.08,.17,'square');tone(t+.1,1760,1758,.14,.17,'square')},                               // 打卡机「滴——」
- pill(dt,k){const t=T(dt);for(let i=0;i<3;i++)noise(t+i*.04,.014,'bandpass',5200,2,.5);SND.gulp(dt+.2,k)},                    // 药片晃两下，咽下去
- stretch(dt){const t=T(dt);tone(t,230,420,.3,.3,'triangle');noise(t+.24,.02,'bandpass',2200,1.5,.3)},                         // 「嗯——」加一声关节响
- water(dt,k){const t=T(dt);for(let i=0;i<5;i++){const f=900+((i*37+k*53)%9)*100;tone(t+i*.05,f,f*1.5,.04,.26)}},               // 水珠滴滴答答
- snore(dt){const t=T(dt);noise(t,.42,'lowpass',520,.9,.34,.2);tone(t,150,120,.4,.2)}};                                         // 睡着的呼吸
+ pop(dt){const t=T(dt);tone(t,300,760,.1,.3);noise(t,.03,'bandpass',1800,1,.1)},                                                            // 小猫蹦出来「啵」
+ sip(dt){const t=T(dt);noise(t,.5,'bandpass',700,1.4,.16,.12);for(let i=0;i<7;i++){const f=rnd(380,720);tone(t+.06+i*.065+rnd(0,.02),f,f*1.6,.04,.16)}},   // 吸管长长吸一口：呼噜声里冒泡
+ gulp(dt,k){const t=T(dt),m=[1,1.12,.94][k%3];tone(t,170*m,92*m,.1,.55);tone(t+.055,250*m,590*m,.09,.36);noise(t,.07,'lowpass',500,.8,.12,.02)},   // 咕嘟一口
+ haa(dt){noise(T(dt),.34,'bandpass',1500,.6,.24,.06)},                                                                                        // 「哈——」
+ scrib(dt,k){const t=T(dt),n=k?10:7,L=k?.5:.7;for(let i=0;i<n;i++){const a=t+L*i/n+rnd(0,.03);noise(a,rnd(.035,.07),'bandpass',rnd(2800,4300),2,rnd(.28,.48),.006)}},   // 笔尖唰唰（第二行写得更快更密）
+ tick(dt){const t=T(dt);noise(t,.14,'highpass',2400,.7,.34,.03);tone(t+.06,1700,2700,.07,.12,'triangle')},                                   // 打勾「唰」
+ say(dt,k){const t=T(dt),m=k?1.14:1;tone(t,560*m,880*m,.08,.17,'triangle');tone(t+.07,880*m,600*m,.15,.14,'triangle')},                    // 念出来（一声短短的「喵」）
+ flick(dt,k){const t=T(dt);noise(t,.05,'highpass',3400+k*500,.8,.32);tone(t+.01,1300+k*150,700,.035,.1)},                                 // 卡片一翻
+ yay(dt,k){const t=T(dt),m=k?1.19:1;tone(t,660*m,990*m,.09,.16,'triangle');tone(t+.08,990*m,1320*m,.12,.15,'triangle')},                   // 「耶」往上扬
+ page(dt,k){const t=T(dt);if(k){noise(t,.08,'highpass',3000,.7,.3,.02);noise(t+.07,.025,'bandpass',1700,1.2,.2)}else{noise(t,.22,'highpass',2400,.6,.28,.09);noise(t+.2,.035,'bandpass',1400,1.2,.24)}},   // 翻页：第一页慢、第二页快
+ chime(dt,k){const t=T(dt),f=k?[784,987.8,1174.7]:[1046.5,1318.5];f.forEach((x,i)=>tone(t+i*.08,x,x,.5,.13))},                             // 满意的「叮」
+ stroke(dt){noise(T(dt),.48,'bandpass',950,.6,.36,.16)},                                                                                       // 一大笔抹过去
+ dab(dt,k){const t=T(dt);noise(t,.05,'lowpass',900,.8,.3);tone(t,330-k*35,190-k*20,.06,.3)},                                                // 点一下（一下比一下低）
+ whoosh(dt){noise(T(dt)+.03,.26,'bandpass',520,.7,.24,.16)},                                                                                  // 蓄力
+ clink(dt,k){const h=T(dt),m=[1,1.06,1.13][k%3];tone(h,140,74,.12,.5);tone(h,2093*m,2080*m,.16,.14,'triangle');noise(h,.02,'bandpass',4200,1.2,.16)},   // 哑铃「叮」+「咚」
+ strain(dt){const t=T(dt);tone(t,196,182,.34,.12,'triangle');noise(t,.34,'lowpass',400,.7,.08,.08)},                                          // 撑住「嗯——」
+ rattle(dt){const t=T(dt);for(let i=0;i<5;i++)noise(t+i*.045+rnd(0,.012),.016,'bandpass',rnd(4600,5800),2,.42)},                              // 胶囊摇两下
+ plop(dt){const t=T(dt);tone(t,380,920,.07,.3);noise(t,.025,'bandpass',2000,1,.1)},                                                          // 「啊呜」放进嘴里
+ breath(dt,k){noise(T(dt),k?.75:.95,'lowpass',k?520:640,.7,.2,k?.3:.45)},                                                                    // 慢慢的一口气（第二口短一点）
+ rustle(dt){const t=T(dt);noise(t,.16,'bandpass',1500,.7,.18,.04);noise(t+.13,.12,'bandpass',1200,.7,.14,.03)},                              // 往被子里蹭
+ twinkle(dt){const t=T(dt);[2349,2960,3520].forEach((f,i)=>tone(t+i*.08,f,f,.3,.06))},                                                       // 星星一闪
+ boing(dt){const t=T(dt);tone(t,220,540,.16,.26,'triangle');tone(t+.14,540,320,.12,.14,'triangle')},                                         // 蹦一下
+ jingle(dt){const t=T(dt);[1568,2093,2637].forEach((f,i)=>tone(t+i*.06,f,f,.28,.14,'triangle'))},                                           // 对勾亮一下
+ stamp(dt){const t=T(dt);tone(t,170,58,.18,.8);noise(t,.05,'lowpass',900,.8,.55);noise(t,.012,'highpass',3500,.8,.25);tone(t+.004,780,380,.04,.1,'triangle')},   // 小木章「咚」地盖下去
+ ding(dt){const t=T(dt);tone(t,1318.5,1318,.55,.2);tone(t+.1,1975.5,1975,.7,.17);tone(t+.1,3951,3950,.3,.04)}};                               // 记上了「叮咚」
 const snd=(n,dt,k)=>{try{if(AC&&SND[n])SND[n](dt,k||0)}catch(e){}};
-
-// 撕下来的一声：很短的「唰」，顺、越来越亮，收得干脆。沿着一排小孔撕，所以带一点很密的颤（越来越快），不做成一粒一粒的沙沙声
-function rip(){try{if(!AC)return;const dur=.16,t=AC.currentTime+.005,sr=AC.sampleRate,n=Math.ceil(sr*dur),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);let ph=0;
- for(let i=0;i<n;i++){const p=i/n;ph+=2*Math.PI*(150+330*p)/sr;d[i]=(Math.random()*2-1)*(.8+.2*Math.sin(ph))*Math.min(1,p/.08)*(.5+.5*p)*(p>.95?(1-p)/.05:1)}
- const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),ga=AC.createGain();s.buffer=b;bp.type='bandpass';bp.Q.value=.75;bp.frequency.setValueAtTime(1700,t);bp.frequency.exponentialRampToValueAtTime(4200,t+dur);
- lp.type='lowpass';lp.frequency.value=6500;ga.gain.value=.5;s.connect(bp);bp.connect(lp);lp.connect(ga);ga.connect(AC.destination);s.start(t);
- tone(t+dur-.006,340,170,.045,.12)}catch(e){}}
-
-/* ---------- 溅出来的墨点和一圈波纹 ---------- */
-function dot(css){const i=document.createElement('i');i.style.cssText=css;fx.appendChild(i);return i}
-function splash(cx,cy,R,n){const r=dot(`left:${cx}px;top:${cy}px;width:${R*2}px;height:${R*2}px;margin:${-R}px 0 0 ${-R}px;border:2.5px solid ${INK};opacity:0`);
- r.animate([{transform:'scale(1)',opacity:.7},{transform:'scale(1.3)',opacity:0}],{duration:460,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>r.remove();
- for(let k=0;k<n;k++){const a=Math.PI*2*(k+Math.random()*.7)/n,s=2.5+Math.random()*5,d0=R*(.97+Math.random()*.05),d1=R*(1.14+Math.random()*.4);
-  const p=dot(`left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;margin:${-s/2}px 0 0 ${-s/2}px;background:${INK};opacity:0`);
-  p.animate([{transform:`translate(${Math.cos(a)*d0}px,${Math.sin(a)*d0}px) scale(1)`,opacity:.95},{transform:`translate(${Math.cos(a)*d1}px,${Math.sin(a)*d1}px) scale(.35)`,opacity:0}],{duration:380+Math.random()*300,easing:'cubic-bezier(.15,.8,.3,1)'}).onfinish=()=>p.remove()}}
-
-/* ---------- 小猫表情包 ---------- */
-const SC={};const getS=(k,ol)=>SC[k+ol]||(SC[k+ol]=Sticker.make(k,{outline:ol}));
-let raf=0;                                                    // fps：每秒摆几帧（不给就跟着屏幕刷新）
-function run(s,c0,o,fps){cancelAnimationFrame(raf);let last=-1;const f=()=>{const t=Math.max(0,(performance.now()-c0)/1000);if(fps){const q=Math.floor(t*fps);if(q!==last){last=q;s.pose(q/fps,o)}}else s.pose(t,o);raf=requestAnimationFrame(f)};f()}
-const box=(e,x,y,w,h)=>Object.assign(e.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px'});
-function place(B){const fy=(B.foot-.5)*CS,x=(B.bx-.5)*CS;Object.assign(hcat.style,{width:CS+'px',height:CS+'px',left:-CS/2+'px',top:-CS/2+'px'});   // B：sticker.js 量好的头顶、脚底、脚在哪（按图的边长）
- box(hero.querySelector('.glow'),0,0,CS*1.6,CS*1.6);box(hero.querySelector('.pool'),x,fy,CS*1.15,CS*.2);box(hero.querySelector('.sh'),x,fy,CS*Math.max(.34,Math.min(.7,B.bw*1.15)),CS*.075)}
-// 每一下蹦出来的一个字：粉色、白边（描边画在字底下），不加阴影
-function word(txt,k,B){const p=[[-.39,-.02,-12],[.39,-.05,10],[-.31,-.1,-6],[.33,-.11,7]][k%4],sz=CS*.22,e=document.createElement('div');e.className='wd';
- const L=[...txt].reduce((a,c)=>a+(c===' '?.3:c.charCodeAt(0)>255?1:.6),0),fs=Math.round(Math.min(66,104/Math.max(1,L)));        // 两三个字的缩小一点，不然伸到屏幕外面
- box(e,p[0]*CS,(B.top-.5+p[1])*CS,sz,sz);
- e.innerHTML=`<svg viewBox="0 0 100 100"><text x="50" y="74" text-anchor="middle" font-size="${fs}" font-weight="800" font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif' fill="#FF7FB2" stroke="#fff" stroke-width="${Math.round(fs*.2)}" stroke-linejoin="round" paint-order="stroke">${txt}</text></svg>`;
- hero.appendChild(e);const r=`rotate(${p[2]}deg)`;
- e.animate([{opacity:0,transform:`${r} scale(.3)`},{opacity:1,transform:`translateY(-6px) ${r} scale(1.16)`,offset:.3},{opacity:1,transform:`translateY(-12px) ${r} scale(1)`,offset:.72},{opacity:0,transform:`translateY(-22px) ${r} scale(.96)`}],{duration:640,easing:'ease-out'}).onfinish=()=>e.remove()}
-function burst(cx,cy,R,n){for(let k=0;k<n;k++){const a=Math.PI*2*(k+Math.random()*.6)/n,s=3+Math.random()*5,d0=R*(.86+Math.random()*.1),d1=R*(1.12+Math.random()*.3);
- const p=dot(`left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;margin:${-s/2}px 0 0 ${-s/2}px;background:${k%3?'#fff':'#FF9CC4'};opacity:0`);
- p.animate([{transform:`translate(${Math.cos(a)*d0}px,${Math.sin(a)*d0*.8}px) scale(1)`,opacity:.95},{transform:`translate(${Math.cos(a)*d1}px,${Math.sin(a)*d1*.8}px) scale(.3)`,opacity:0}],{duration:420+Math.random()*260,easing:'cubic-bezier(.15,.8,.3,1)'}).onfinish=()=>p.remove()}}
 const vib=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(e){}};
+const BUZZ={gulp:14,clink:18,flick:8,dab:8,tick:12,plop:10,boing:12,yay:6,scrib:6,page:6,rattle:8};   // 跟着哪些声音手机轻轻震一下
 
-/* ---------- 悬浮版（3 秒多）：小猫浮在黑幕上喝三口 / 举三下 ---------- */
-async function playA(K,s,now,T0,at){const N=s.n,G=s.beat,S0=s.t0,CLK=450,fin=CLK+(S0+N*G)*1000;
- hcat.replaceChildren(s.el);s.pose(0,{n:N});const B=s.box;place(B);hero.querySelectorAll('.wd').forEach(e=>e.remove());
- $('#c1').textContent='习惯打卡 · 今天 '+now.t;$('#c2').textContent=K.name;$('#c2').style.fontSize=Math.min(42,Math.floor((W-56)/Math.max(1,[...K.name].length)/1.08))+'px';$('#f1').textContent=LINE;$('#f2').textContent=SUBQ||K.sub;
- cap.style.top=Math.round(HY+(B.top-.5-.15)*CS-cap.offsetHeight)+'px';foot.style.top=Math.round(HY+(B.foot-.5)*CS+CS*.09+10)+'px';
- // ① 黑幕暗下来，小猫「啵」地蹦到中间，上下的字跟着出来
- an(mask,[{opacity:0},{opacity:1}],{duration:400,easing:'ease-out'});vib(8);       // 先黑下来，猫再出来
+/* ---------- 小猫和蹦出来的字 ---------- */
+const SC={};const getS=k=>SC[k]||(SC[k]=Sticker.make(k,{outline:true}));
+let raf=0;function run(s,c0){cancelAnimationFrame(raf);const f=()=>{s.pose(Math.max(0,(performance.now()-c0)/1000),{});raf=requestAnimationFrame(f)};f()}
+const box=(e,x,y,w,h)=>Object.assign(e.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px'});
+function place(B){const fy=(B.foot-.5)*CS,x=(B.bx-.5)*CS;Object.assign(hcat.style,{width:CS+'px',height:CS+'px',left:-CS/2+'px',top:-CS/2+'px'});
+ box(hero.querySelector('.glow'),0,0,CS*1.6,CS*1.6);box(hero.querySelector('.sh'),x,fy,CS*Math.max(.34,Math.min(.7,B.bw*1.15)),CS*.07)}
+let pk=0;function word(txt,B){const p=[[-.42,-.04,-10],[.42,-.06,9]][pk++%2],sz=CS*.24,e=document.createElement('div');e.className='wd';
+ const L=[...txt].reduce((a,c)=>a+(c===' '?.3:c.charCodeAt(0)>255?1:.6),0),fs=Math.round(Math.min(60,104/Math.max(1,L)));
+ box(e,p[0]*CS,(B.top-.5+p[1])*CS,sz,sz);
+ e.innerHTML=`<svg viewBox="0 0 100 100"><text x="50" y="72" text-anchor="middle" font-size="${fs}" font-weight="800" font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif' fill="#FF7FB2" stroke="#fff" stroke-width="${Math.round(fs*.2)}" stroke-linejoin="round" paint-order="stroke">${txt}</text></svg>`;
+ hero.appendChild(e);const r=`rotate(${p[2]}deg)`;
+ e.animate([{opacity:0,transform:`${r} scale(.3)`},{opacity:1,transform:`translateY(-6px) ${r} scale(1.14)`,offset:.28},{opacity:1,transform:`translateY(-12px) ${r} scale(1)`,offset:.75},{opacity:0,transform:`translateY(-22px) ${r} scale(.96)`}],{duration:760,easing:'ease-out'}).onfinish=()=>e.remove()}
+function dot(css){const i=document.createElement('i');i.style.cssText=css;fx.appendChild(i);return i}
+function burst(cx,cy,RX,RY,n){for(let k=0;k<n;k++){const a=Math.PI*2*(k+Math.random()*.6)/n,s=3+Math.random()*5,d0=.92+Math.random()*.08,d1=1.12+Math.random()*.3;
+ const p=dot(`left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;margin:${-s/2}px 0 0 ${-s/2}px;background:${k%3?'#fff':INK};opacity:0`);
+ p.animate([{transform:`translate(${Math.cos(a)*RX*d0}px,${Math.sin(a)*RY*d0}px) scale(1)`,opacity:.95},{transform:`translate(${Math.cos(a)*RX*d1}px,${Math.sin(a)*RY*d1}px) scale(.3)`,opacity:0}],{duration:420+Math.random()*260,easing:'cubic-bezier(.15,.8,.3,1)'}).onfinish=()=>p.remove()}}
+
+/* ---------- 碰一下以后（4 秒左右，按一张总时间表走） ---------- */
+async function playC(c,s,T0,at){const K=KD[c.kind]||{},D=Math.round(s.dur*1000),CLK=450,IMP=CLK+D+60,name=Habits.name(HB,c.id),row=ROW[c.id];
+ hcat.replaceChildren(s.el);s.pose(0,{});const B=s.box;place(B);hero.querySelectorAll('.wd').forEach(e=>e.remove());pk=0;
+ top_.textContent=c.name+'打卡';nm.textContent=name;nm.style.fontSize=Math.min(NF,Math.floor((W-48)/Math.max(1,[...name].length)/1.08))+'px';
+ for(const e of [top_,nm,dn,stp])e.getAnimations().forEach(a=>a.cancel());dn.style.opacity=0;stp.style.opacity=0;
+ // ① 黑幕暗下来，小猫「啵」地蹦到中间，上面的小字和下面的名字跟着出来
+ an(mask,[{opacity:0},{opacity:1}],{duration:400,easing:'ease-out'});vib(8);grp.style.opacity=1;
+ hero.style.opacity=0;top_.style.opacity=0;nm.style.opacity=0;
  await at(170);snd('pop');
- an(hero,[{opacity:0,transform:'translateY(50px) scale(.45)'},{opacity:1,transform:'translateY(-9px) scale(1.07)',offset:.62,easing:'ease-out'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.3,1)'});
- an(cap,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,delay:100,easing:'ease-out'});
- an(foot,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,delay:180,easing:'ease-out'});
- // ② 喝三口 / 举三下：每一下一声、一个字、手机震一下
- await at(CLK);run(s,performance.now(),{n:N});
- for(let k=0;k<N;k++){const b=S0+k*G,hit=b+G*(K.hit==null?.64:K.hit);if(K.pre)snd(K.pre,b,k);snd(K.snd,hit,k);setTimeout(()=>{word((K.words||[])[k%((K.words||[1]).length)]||'',k,B);vib(12)},hit*1000)}
- if(K.end)snd(K.end,S0+N*G+.03);snd('ding',S0+N*G+.13);
- // ③ 做完了：叮咚，溅一圈小星点，第二行字出来
- await at(fin+90);window.__hit=Math.round(performance.now()-T0);vib([16,40,16]);burst(HX,HY,CS*.5,14);
- an($('#f2'),[{opacity:0,transform:'translateY(6px) scale(.9)'},{opacity:1,transform:'translateY(-1px) scale(1.05)',offset:.6},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
- // ④ 停一下，然后自己结束：小猫缩回日程里那件事上，那件事打好勾
- window.__last=Math.round(performance.now()-T0);await at(fin+820);
- const row=api.row(id),cb=row&&row.querySelector('.cb'),r=cb?cb.getBoundingClientRect():{left:W/2,top:HY,width:20,height:20},x=r.left+r.width/2-HX,y=r.top+r.height/2-HY;
- an(mask,[{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out'});setTimeout(()=>{try{api.stamp(id)}catch(e){}},340);
- for(const e of [cap,foot])an(e,[{opacity:1},{opacity:0}],{duration:220});
- await an(hero,[{transform:'none',opacity:1},{transform:`translate(${x*.5}px,${y*.35-20}px) scale(.5)`,opacity:1,offset:.5},{transform:`translate(${x}px,${y}px) scale(.05)`,opacity:0}],{duration:480,easing:'cubic-bezier(.5,0,.3,1)'});
- for(const e of [hero,cap,foot,mask,$('#f2')])e.getAnimations().forEach(a=>a.cancel())}
+ an(hero,[{opacity:0,transform:'translateY(46px) scale(.45)'},{opacity:1,transform:'translateY(-8px) scale(1.06)',offset:.62,easing:'ease-out'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.2,.8,.3,1)'});
+ an(top_,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:90,easing:'ease-out'});
+ an(nm,[{opacity:0,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'none'}],{duration:380,delay:200,easing:'cubic-bezier(.2,.8,.3,1)'});
+ // ② 小猫演它那一段：声音、震动、蹦出来的字都按 spec.js 里的时间
+ await at(CLK);const c0=performance.now();run(s,c0);
+ (K.cues||[]).forEach(([t,n,k])=>{snd(n,t,k);if(BUZZ[n])setTimeout(()=>vib(BUZZ[n]),t*1000)});
+ (K.pops||[]).forEach(([t,w])=>setTimeout(()=>word(w,B),t*1000));
+ // ③ 快演完时，小木章从右上方落下来，先停在半空蓄一下力，再「咚」地盖下去
+ await at(IMP-460);stp.style.opacity=1;
+ an(stp,[{transform:`translate(${W*.55}px,${-H*.08}px) rotate(34deg) scale(1.3)`},{transform:'translate(14px,-34px) rotate(10deg) scale(1.1)',offset:.6,easing:'ease-out'},{transform:'translate(10px,-44px) rotate(8deg) scale(1.13)',offset:.82,easing:'ease-in'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.4,0,.6,1)'});
+ await at(IMP);snd('stamp');vib([22,30,12]);window.__hit=Math.round(performance.now()-T0);
+ dn.style.opacity=1;
+ an(dn,[{transform:'scale(1.12)',clipPath:'circle(9% at 80% 50%)'},{transform:'scale(.97)',clipPath:'circle(110% at 80% 50%)',offset:.5},{transform:'none',clipPath:'circle(110% at 80% 50%)'}],{duration:320,easing:'ease-out'});
+ an(stp,[{transform:'none'},{transform:'scale(1.06,.88)',offset:.35},{transform:'none'}],{duration:150,easing:'ease-out'});
+ an(world,[{transform:'none'},{transform:'translate(0,6px)'},{transform:'translate(0,-3px)'},{transform:'translate(0,1.5px)'},{transform:'none'}],{duration:260,easing:'ease-out'});
+ burst(HX,DY,DW*.55,DH*.75,18);
+ const ring=dot(`left:${HX}px;top:${DY}px;width:${DW}px;height:${DH*1.2}px;margin:${-DH*.6}px 0 0 ${-DW/2}px;border-radius:30px;border:2.5px solid ${INK};opacity:0`);
+ ring.animate([{transform:'scale(.9)',opacity:.7},{transform:'scale(1.18)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>ring.remove();
+ snd('ding',.17);
+ // ④ 章抬起来飞走，印留在那里
+ await at(IMP+210);an(stp,[{transform:'none',opacity:1},{transform:'translate(18px,-26px) rotate(12deg) scale(1.08)',opacity:1,offset:.35,easing:'ease-out'},{transform:`translate(${W*.55}px,${-H*.06}px) rotate(34deg) scale(1.3)`,opacity:0}],{duration:420,easing:'ease-in'});
+ // ⑤ 停一下让人看清，然后整组缩回日程里那一行，那一行打好勾
+ window.__last=Math.round(performance.now()-T0);await at(IMP+1150);
+ const rw=row&&api.row(row.id),cb=rw&&rw.querySelector('.cb'),r=cb?cb.getBoundingClientRect():{left:W/2,top:HY,width:20,height:20},x=r.left+r.width/2-HX,y=r.top+r.height/2-HY;
+ an(mask,[{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out'});setTimeout(()=>{try{api.stamp(row.id)}catch(e){}},340);
+ await an(grp,[{transform:'none',opacity:1},{transform:`translate(${x*.5}px,${y*.35-20}px) scale(.45)`,opacity:1,offset:.5},{transform:`translate(${x}px,${y}px) scale(.04)`,opacity:0}],{duration:500,easing:'cubic-bezier(.5,0,.3,1)'});
+ for(const e of [grp,hero,top_,nm,dn,stp,mask,world])e.getAnimations().forEach(a=>a.cancel());grp.style.opacity=0;dn.style.opacity=0;stp.style.opacity=0}
 
-/* 木章和它的影子一起动：h 是离纸的高度（0 贴着，1 最高），越高章越大、影子越远越淡 */
-const tf=(x,y,h,r,k)=>`translate(${x}px,${y}px) scale(${(1+h*.42)*(k||1)}) rotate(${r}deg)`;
-const sf=(x,y,h)=>({transform:`translate(${x+h*26+4}px,${y+h*40+6}px) scale(${1+h*.3})`,opacity:Math.max(0,.6-h*.38)});
-const kf=(f,o)=>Object.assign(o,f.offset!=null?{offset:f.offset}:{},f.easing?{easing:f.easing}:{});
-function fly(frames,o){an(shadow,frames.map(f=>kf(f,sf(f.x,f.y,f.h))),o);return an(tool,frames.map(f=>kf(f,{transform:tf(f.x,f.y,f.h,f.r,f.k)})),o)}
+/* 日程里的行跟着设置走：开着的每类一行（名字是用户写的），关掉的拿掉，改了名字的换一行 */
+function sync(){HB=Habits.get();if(!api)return;
+ for(const id in ROW){const n=HB.on.includes(id)?Habits.name(HB,id):null;if(n!==ROW[id].n){try{api.del(ROW[id].id)}catch(e){}delete ROW[id]}}
+ for(const id of HB.on)if(!ROW[id]){const n=Habits.name(HB,id);ROW[id]={id:api.add(n,Habits.TM[id],{rep:1}),n}}
+ bar()}
+function bar(){const b=$('#bar');b.innerHTML=HB.on.map(id=>`<button data-c="${id}" class="${id===HB.cur?'cur':''}"></button>`).join('')+'<button class="set">设置习惯 ›</button>';
+ b.querySelectorAll('[data-c]').forEach(e=>e.textContent=Habits.name(HB,e.dataset.c));
+ const cur=b.querySelector('.cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'})}
 
-/* ---------- 盖章版（3 秒多） ---------- */
-const P=(x,y,a)=>`translate(${x}px,${y}px) rotate(${a}deg)`;
-function put(lx,ly,a,k,o){const d=dent0.cloneNode(true),c=print.cloneNode(true);d.removeAttribute('id');c.removeAttribute('id');c.querySelectorAll('defs').forEach(e=>e.remove());c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
- for(const e of [d,c]){e.classList.add('x');Object.assign(e.style,{left:lx+'px',top:ly+'px',transform:`rotate(${a}deg) scale(${k})`,visibility:'hidden'})}d.style.opacity=1;c.style.opacity=o;clip.appendChild(d);clip.appendChild(c);return ()=>{d.style.visibility=c.style.visibility='visible'}}
-let ex=0,ey=0;
-async function play(){if(busy||!api)return;busy=true;$('#hint').classList.add('off');$('#again').classList.remove('on');$('#tap').style.display='block';
- wake();try{api.wake()}catch(e){}
- const K=KD[KIND],now=api.now(),s=await getS(KIND,MODE==='a');for(const k in IDS)if(k!==KIND){try{api.del(IDS[k])}catch(e){}delete IDS[k]}                     // 日程里只留正在看的这一个习惯，换一个就把上一个那行拿掉
- id=IDS[KIND]||(IDS[KIND]=api.add(K.name,null,{rep:1}));mask.classList.toggle('deep',MODE==='a');
- api.undo(id);api.show(id);const T0=performance.now(),at=ms=>wait(Math.max(0,ms-(performance.now()-T0))),till=(ms,min)=>Math.max(min,ms-(performance.now()-T0));   // till：到第 ms 毫秒还剩多久（每一步按总时间表对齐，卡一下也不会越拖越长）
- await (MODE==='a'?playA(K,s,now,T0,at):playB(K,s,now,T0,at,till));
- cancelAnimationFrame(raf);$('#tap').style.display='none';busy=false;window.__ms=Math.round(performance.now()-T0);window.__done=(window.__done||0)+1;
- document.querySelectorAll('#again button').forEach(b=>b.classList.toggle('cur',b.dataset.k===KIND));$('#again').classList.add('on');const cur=$('#again .cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'})}
-async function playB(K,s,now,T0,at,till){const TASK=K.name;
- $('#pt').textContent='今天 '+now.t;$('#pn').textContent=TASK;$('#pn').setAttribute('font-size',Math.min(46,Math.floor(280/Math.max(1,[...TASK].length))));$('#pl').textContent=LINE;$('#ps').textContent=SUBQ||K.sub;$('#tB').textContent='DONE · '+now.m+'.'+now.d;
- clip.querySelectorAll('.x').forEach(e=>e.remove());print.style.opacity=0;dent0.style.opacity=0;$('#pdent').setAttribute('opacity',0);
- const nt=K.note||[.5,.04,.5];Object.assign(pstk.style,{left:nt[0]*PW+'px',top:nt[1]*PH+'px',width:nt[2]*PW+'px',height:nt[2]*PW+'px'});pstk.replaceChildren(s.el);s.pose(0,{loop:true});                                           // 便签右上角的小猫，纸落进来就开始喝 / 举（每秒 24 帧）
- const dx=SX-KX,dy=SY-KY,PR=P(0,0,PA),up=-(PY+PH/2+70);
- const pts=[[.1,-.47,.5,16],[-.38,.4,.6,-14],[.5,-.04,.46,24],[-.02,.5,.48,-26]];   // 连盖的 4 个小章：[离纸中心的位置 x、y（按纸的宽高），大小（按大章），歪多少度]
- const pre=pts.map(p=>put(PW*(.5+p[0]),PH*(.5+p[1]),p[3],p[2],.92));                       // 先放好藏着，盖到了再显出来
- // ① 黑幕慢慢暗下来；屏幕外「唰」一声撕好
- an(mask,[{opacity:0},{opacity:1}],{duration:640,easing:'ease-in-out'});
- await at(40);rip();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
- // ② 撕好的便签从屏幕上方落进来，带一点摆，落到中间
- await at(170);sfx('paper');run(s,performance.now(),{loop:true},24);
- an(paper,[{opacity:1,transform:P(26,up,10)},{opacity:1,transform:P(0,11,PA-2.2),offset:.66,easing:'ease-out'},{opacity:1,transform:P(0,-4,PA+.7),offset:.85},{opacity:1,transform:PR}],{duration:560,easing:'cubic-bezier(.3,.1,.4,1)'});
- await at(400);
- // ③ 右下角出现印泥，木章落到印泥上，转着揉两下，摁紧
- an(pad,[{opacity:0,transform:'translate(60px,70px) scale(.7) rotate(40deg)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.2)'});
- await at(640);tool.style.opacity=1;
- await fly([{x:40,y:-150,h:1.5,r:-50},{x:0,y:0,h:0,r:-28}],{duration:till(860,120),easing:'cubic-bezier(.5,0,.9,.5)'});
- sfx('rub');const rb=till(1190,200);
- an(pad,[{transform:'none'},{transform:'translate(-2px,1px) scale(.985)',offset:.2},{transform:'translate(2px,0) scale(.985)',offset:.5},{transform:'scale(.955)',offset:.8},{transform:'none'}],{duration:rb,easing:'ease-in-out'});
- await fly([{x:0,y:0,h:0,r:-28},{x:-5,y:2,h:0,r:26,offset:.3},{x:4,y:-1,h:0,r:-14,offset:.58},{x:0,y:0,h:0,r:6,k:.93,offset:.82},{x:0,y:0,h:0,r:6,k:.95}],{duration:rb,easing:'ease-in-out'});
- $('#pdent').setAttribute('opacity',.55);
- // ④ 抬起来，重重盖到纸上：咔嚓，纸上留一个凹印
- sfx('up');
- await fly([{x:0,y:0,h:0,r:6,k:.95},{x:dx*.5,y:dy*.62-34,h:1.25,r:-2,offset:.58,easing:'cubic-bezier(.6,0,.95,.5)'},{x:dx,y:dy,h:0,r:-8,k:.96}],{duration:till(1490,180),easing:'cubic-bezier(.2,.6,.4,1)'});
- kacha();window.__hit=Math.round(performance.now()-T0);try{navigator.vibrate&&navigator.vibrate([22,40,12])}catch(e){}
- for(const e of [print,dent0]){e.style.opacity=1;e.style.transform='rotate(-8deg)'}splash(SX,SY,D/2,16);
- an(world,[{transform:'translate(0,0)'},{transform:'translate(-3px,9px)'},{transform:'translate(4px,-6px)'},{transform:'translate(-3px,4px)'},{transform:'translate(2px,-2px)'},{transform:'none'}],{duration:320,easing:'ease-out'});
- an(paper,[{transform:PR},{transform:`translateY(7px) rotate(${PA-.9}deg) scale(.972)`,offset:.22},{transform:`translateY(-2px) rotate(${PA+.3}deg) scale(1.006)`,offset:.62},{transform:PR}],{duration:420,easing:'ease-out'});
- await fly([{x:dx,y:dy,h:0,r:-8,k:.96},{x:dx,y:dy,h:0,r:-8,k:.975}],{duration:till(1640,60)});
- ex=dx;ey=dy;
- // ⑤ 再快速连盖 4 个小一号的，落在纸边上，出了纸边的部分不印
-  for(let i=0;i<pts.length;i++){const p=pts[i],lx=PW*(.5+p[0]),ly=PH*(.5+p[1]),o=rot(lx-PW/2,ly-PH/2,PA),tx=PX+o[0]-KX,ty=PY+o[1]-KY,k=Math.max(p[2],.7);
-  await fly([{x:ex,y:ey,h:0,r:-8,k:.975},{x:ex,y:ey,h:0,r:-8,k:.975,offset:.18},{x:(ex+tx)/2,y:(ey+ty)/2-16,h:.55,r:p[3]/2,offset:.6},{x:tx,y:ty,h:0,r:p[3],k}],{duration:till(1765+i*120,60),easing:'ease-in'});
-  pre[i]();
-  kacha(.55);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}splash(KX+tx,KY+ty,D/2*p[2],7);
-  an(paper,[{transform:PR},{transform:`translateY(3px) rotate(${PA-.4}deg) scale(.988)`,offset:.3},{transform:PR}],{duration:110});ex=tx;ey=ty}
- // ⑥ 木章抬走，印泥收回右下角
- an(pad,[{opacity:1,transform:'none'},{opacity:0,transform:'translate(70px,80px) scale(.8)'}],{duration:300,delay:120,easing:'ease-in'});
- fly([{x:ex,y:ey,h:0,r:-8,k:.975},{x:ex+30,y:ey-20,h:.9,r:-14,offset:.4},{x:ex+W*.7,y:ey+60,h:1.6,r:-30}],{duration:360,easing:'cubic-bezier(.5,0,.8,.4)'}).then(()=>{tool.style.opacity=0;tool.getAnimations().forEach(a=>a.cancel());shadow.getAnimations().forEach(a=>a.cancel())});
- an(print,[{transform:'rotate(-8deg) scale(1.03)'},{transform:'rotate(-8deg) scale(1)'}],{duration:500,easing:'ease-out'});
- // ⑦ 停一下让人看清，然后自己结束：纸收回日程里那件事上，那件事盖好章
- const tl=performance.now()-T0;window.__last=Math.round(tl);await at(Math.max(2700,tl+500));
- const row=api.row(id),cb=row&&row.querySelector('.cb'),r=cb?cb.getBoundingClientRect():{left:W/2,top:PY,width:20,height:20};
- const fx2=r.left+r.width/2-PX,fy2=r.top+r.height/2-PY;
- an(mask,[{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out'});
- setTimeout(()=>{try{api.stamp(id)}catch(e){}},340);
- await an(paper,[{transform:PR,opacity:1},{transform:`translate(${fx2*.5}px,${fy2*.35-20}px) rotate(-6deg) scale(.5)`,opacity:1,offset:.5},{transform:`translate(${fx2}px,${fy2}px) rotate(-10deg) scale(.06)`,opacity:0}],{duration:480,easing:'cubic-bezier(.5,0,.3,1)'});
- for(const e of [paper,mask,pad,print])e.getAnimations().forEach(a=>a.cancel());paper.style.opacity=0}
-const img=u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u});
-const pics=img('cat/seal2.png');
-function boot(){api=pg.contentWindow.__nfc;if(!api||id)return;
- // 日程里的颜色：这个预览把「习惯」换成粉色、「日程」换成蓝色；?kc=0 是原来的（习惯蓝、日程紫），?kc=3 是待办再接手空出来的紫色
+async function play(){if(busy||!api)return;if(!HB.on.length)return openSet();if(!HB.on.includes(HB.cur))HB.cur=HB.on[0];
+ busy=true;$('#hint').classList.add('off');$('#bar').classList.add('off');$('#tap').style.display='block';wake();try{api.wake()}catch(e){}
+ const c=Habits.cat(HB.cur),s=await getS(c.kind),row=ROW[c.id];
+ try{api.undo(row.id);api.show(row.id)}catch(e){}
+ const T0=performance.now(),at=ms=>wait(Math.max(0,ms-(performance.now()-T0)));
+ await playC(c,s,T0,at);
+ cancelAnimationFrame(raf);$('#tap').style.display='none';busy=false;window.__ms=Math.round(performance.now()-T0);window.__done=(window.__done||0)+1;bar();$('#bar').classList.remove('off')}
+
+/* 设置页：从右边滑进来；里面改了马上同步日程，「碰一下试试」关掉设置再放 */
+function openSet(c){const w=$('#setw');if(!w.firstChild)w.innerHTML='<iframe src="settings.html'+(c?'?c='+c+'&now=1':'')+'" title="设置"></iframe>';else try{w.firstChild.contentWindow.postMessage({nfc:1,reload:1},'*')}catch(e){}
+ requestAnimationFrame(()=>w.classList.add('on'));$('#hint').classList.add('off')}
+function closeSet(){$('#setw').classList.remove('on');sync()}
+addEventListener('message',e=>{const m=e.data||{};if(!m.nfc)return;if(m.save)sync();if(m.close)closeSet();if(m.try){closeSet();HB.cur=m.try;Habits.set(HB);bar();setTimeout(play,480)}});
+addEventListener('storage',e=>{if(e.key===Habits.KEY)sync()});
+
+function boot(){api=pg.contentWindow.__nfc;if(!api||api._b)return;api._b=1;
  const kc=Q.get('kc');if(kc!=='0')api.theme(kc==='3'?{habit:'pink',event:'blue',todo:'purple'}:{habit:'pink',event:'blue'});
- api.fill([['08:30','取快递',{done:1}],['10:00','回客户邮件'],['10:30','评审会',{du:60}],['11:30','交水电费'],['12:00','和同事吃午饭',{du:60}],['13:30','写首页文案'],['15:00','一对一',{du:45}],['16:30','买水果'],['17:30','去超市'],['19:00','和朋友吃饭',{du:90}]]);
- id=IDS[KIND]=api.add(KD[KIND].name,null,{rep:1});api.show(id);
- $('#again').innerHTML=ORDER.map(k=>`<button data-k="${k}">${KD[k].name}</button>`).join('')+'<a href="all.html">全部动图 ›</a>';
- Promise.all([pics,getS(KIND,MODE==='a')]).then(()=>{window.__ready=true;if(Q.get('auto'))setTimeout(play,700);ORDER.forEach(k=>Sticker.load(KD[k].src||k).catch(()=>{}))})}   // 先备好这一只，其余的在后台慢慢取
+ api.fill([['08:30','取快递',{done:1}],['10:30','评审会',{du:60}],['12:00','和同事吃午饭',{du:60}],['13:30','写首页文案'],['15:00','一对一',{du:45}],['16:30','买水果'],['19:00','和朋友吃饭',{du:90}]]);
+ sync();try{api.show(ROW[HB.cur].id)}catch(e){}
+ getS(Habits.cat(HB.cur).kind).then(()=>{window.__ready=true;if(Q.get('auto'))setTimeout(play,700);if(Q.get('set'))openSet(Q.get('set')==='1'?null:Q.get('set'));CATS.forEach(c=>Sticker.load(c.kind).catch(()=>{}))})}
 pg.addEventListener('load',boot);try{if(pg.contentWindow.__nfc)boot()}catch(e){}
 $('#tap').addEventListener('click',play);
-$('#again').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;KIND=b.dataset.k;play()});
+$('#bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.classList.contains('set'))return openSet();HB.cur=b.dataset.c;Habits.set(HB);bar();play()});
 </script>
 </body>
 </html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>碰一碰打卡</title>
+<style>
+/* 「碰一碰打卡」设置页：样子照线上「我的 / 设置」页（CabMe：圆形返回钮、居中标题、一行一行、细分隔线、粉色开关、淡粉渐变底）。
+   两页：习惯列表（开哪几类）→ 点一行进去改名字。嵌在打卡页里时从右边滑进来，左上角返回就收回去。
+   数据在 habits.js（localStorage），类别和每类的小猫在 spec.js（Sticker.cats）。 */
+:root{--ink:#26222A;--sub:#9A9296;--faint:#C9C2C6;--line:rgba(38,34,42,.07);--pk:#E0609A;--pkbg:#FCE4EF;--bg:#F6F6F8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+svg{display:block}
+.pg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 34% at 30% 0%,#F8D9EB 0%,rgba(248,217,235,0) 70%),radial-gradient(90% 26% at 100% 0%,#FBE7F1 0%,rgba(251,231,241,0) 70%),radial-gradient(70% 14% at 50% 100%,rgba(246,214,232,.6) 0%,rgba(246,214,232,0) 72%),var(--bg);transition:transform .42s cubic-bezier(.2,.85,.25,1),opacity .3s}
+.bd{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:104px 0 60px;-webkit-mask-image:linear-gradient(transparent 98px,#000 124px);mask-image:linear-gradient(transparent 98px,#000 124px)}
+.pg.r{transform:translateX(100%)}
+.pg.l{transform:translateX(-28%);opacity:.6}
+.top{position:absolute;left:0;right:0;top:0;z-index:3;height:110px;padding:52px 20px 0;display:flex;align-items:center}
+.back{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;box-shadow:0 2px 12px rgba(150,110,135,.12);color:var(--ink)}
+.back svg{width:22px;height:22px}
+.top h1{position:absolute;left:0;right:0;top:64px;margin:0;text-align:center;font-size:18px;font-weight:600;pointer-events:none}
+.sec{margin:28px 24px 2px;font-size:13.5px;font-weight:600;color:var(--sub)}
+.list{margin:0 24px}
+.row{width:100%;display:flex;align-items:center;gap:14px;min-height:62px;padding:0;text-align:left;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .tx{flex:1;min-width:0;font-size:17px;font-weight:500}
+.row .ch{flex:none;width:16px;height:16px;color:var(--faint)}
+.note{margin:6px 24px 0;font-size:13px;line-height:19px;color:var(--sub)}
+.sw{flex:none;position:relative;width:52px;height:31px;border-radius:16px;background:#E3DFE2;transition:background .25s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.sw.on{background:var(--pk)}
+.sw.on::after{transform:translateX(21px)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);padding:9px 18px;border-radius:20px;background:rgba(38,34,42,.86);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;z-index:9;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* 习惯一行：左边这一类的小猫（会动），中间小字类别、大字用户写的名字，右边开关 */
+.hb{min-height:76px}
+.hb .go{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:76px;text-align:left}
+.hb .go:active{opacity:.6}
+.th{flex:none;width:52px;height:52px;border-radius:16px;background:#fff;box-shadow:0 1px 6px rgba(150,110,135,.1);position:relative;overflow:hidden}
+.th .stk{position:absolute;inset:3px;width:auto;height:auto}
+.hb .tx small{display:block;font-size:12.5px;font-weight:500;color:var(--sub);letter-spacing:.04em;margin-bottom:3px}
+.hb .tx b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb.off .th{opacity:.55}
+.hb.off .tx b{color:#5A545A;font-weight:500}
+.lead{margin:2px 24px 0;font-size:14px;line-height:21px;color:#6E676C;text-align:center}
+.empty{padding:18px 0;font-size:14px;color:var(--sub)}
+/* 改名字那一页：上面一张深色小卡，照碰一下以后的样子：小字「学习打卡」、小猫、大字习惯名和「打卡完成」 */
+.pv{position:relative;margin:0 20px;border-radius:26px;background:#221D29;color:#fff;overflow:hidden;padding:18px 0 22px;text-align:center}
+.pv .glow{position:absolute;left:50%;top:44%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,247,.22) 0,rgba(255,216,234,.08) 42%,rgba(255,216,234,0) 70%)}
+.pv small{position:relative;display:block;font-size:12.5px;font-weight:600;letter-spacing:.2em;color:#F8A9C6}
+.pv .cat{position:relative;width:150px;height:150px;margin:6px auto 4px;--ol:7px}
+.pv .cat .stk{width:100%;height:100%}
+.pv b{position:relative;display:block;font-size:34px;line-height:1.2;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.pv em{position:relative;display:inline-block;margin-top:4px;font-style:normal;font-size:34px;line-height:1.2;font-weight:800;letter-spacing:.1em;color:#FF9CC4;padding:2px 14px;border:2.5px solid #FF9CC4;border-radius:12px;transform:rotate(-3deg)}
+.field{margin:0 24px;display:flex;align-items:center;min-height:62px;border-bottom:1px solid var(--line)}
+.field input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:20px;font-weight:600;color:var(--ink);padding:0;-webkit-user-select:text;user-select:text}
+.field input::placeholder{color:var(--faint);font-weight:500}
+.field .n{flex:none;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.chips{margin:12px 24px 0;display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:7px 14px;border-radius:16px;background:rgba(38,34,42,.05);font-size:14px;color:#5A545A}
+.chips button.on{background:var(--pkbg);color:var(--pk);font-weight:600}
+.btn{display:block;margin:30px 24px 0;width:calc(100% - 48px);height:54px;border-radius:27px;background:var(--ink);color:#fff;font-size:17px;font-weight:600;letter-spacing:.04em}
+.btn:active{opacity:.75}
+</style>
+</head>
+<body>
+<!-- 习惯列表 -->
+<div class="pg" id="p-ls">
+ <div class="top"><button class="back" data-back aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1>碰一碰打卡</h1></div>
+ <div class="bd">
+  <p class="lead">碰一下小咪，就给开着的习惯打卡。<br>每一类有一只自己的小猫，名字写成你自己的。</p>
+  <div class="sec">开着的习惯</div>
+  <div class="list" id="on"></div>
+  <div class="sec">还可以开</div>
+  <div class="list" id="off"></div>
+  <p class="note">点一行可以改名字。比如「学习」写成「刷题」「练字」，「生活」写成「早起」「护肤」「浇花」，碰一下时大字就是你写的名字。</p>
+ </div>
+</div>
+<!-- 改名字 -->
+<div class="pg r" id="p-ed">
+ <div class="top"><button class="back" data-back aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1 id="et"></h1></div>
+ <div class="bd">
+  <div class="pv"><i class="glow"></i><small id="pc"></small><div class="cat" id="pk"></div><b id="pn"></b><em>打卡完成</em></div>
+  <div class="sec">习惯名称</div>
+  <label class="field"><input id="in" maxlength="8" enterkeyhint="done" autocomplete="off"><span class="n" id="cnt"></span></label>
+  <div class="chips" id="sg"></div>
+  <div class="sec">开启</div>
+  <div class="list"><div class="row"><span class="tx" id="swt"></span><button class="sw" id="esw" aria-label="开启"></button></div></div>
+  <button class="btn" id="try">碰一下试试</button>
+ </div>
+</div>
+<div id="toast"></div>
+<script src="sticker.js"></script>
+<script src="boxes.js"></script>
+<script src="spec.js"></script>
+<script src="habits.js"></script>
+<script>
+const $=s=>document.querySelector(s),CATS=Sticker.cats,inFrame=parent!==window;
+let H=Habits.get(),edit=null;
+const tell=m=>{try{if(inFrame)parent.postMessage(Object.assign({nfc:1},m),'*')}catch(e){}};
+const save=()=>{Habits.set(H);tell({save:1})};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+
+/* 小猫缩略图：每类一只，一直在演（演完停一下再来） */
+const live=[];
+async function thumb(host,kind,ol){const s=await Sticker.make(kind,{outline:ol});host.replaceChildren(s.el);s.pose(0,{});live.push([s,host]);return s}
+(function loop(){const t=performance.now()/1000;for(const [s,h] of live)if(h.isConnected){const L=s.dur+1.4;s.pose((t+(h._ph||0))%L,{})}requestAnimationFrame(loop)})();
+
+function row(c,on){const e=document.createElement('div');e.className='row hb'+(on?'':' off');e.dataset.id=c.id;
+ e.innerHTML=`<button class="go"><span class="th"></span><span class="tx"><small>${c.name}</small><b></b></span><svg class="ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button><button class="sw${on?' on':''}" aria-label="开启${c.name}"></button>`;
+ e.querySelector('b').textContent=Habits.name(H,c.id);const th=e.querySelector('.th');th._ph=CATS.indexOf(c)*.37;thumb(th,c.kind,false);return e}
+function list(){live.length=0;const on=$('#on'),off=$('#off');on.replaceChildren();off.replaceChildren();
+ for(const id of H.on)on.appendChild(row(Habits.cat(id),true));
+ for(const c of CATS)if(!H.on.includes(c.id))off.appendChild(row(c,false));
+ if(!H.on.length)on.innerHTML='<div class="empty">还没有开着的习惯，在下面挑一个吧</div>';
+ if(edit)thumb($('#pk'),Habits.cat(edit).kind,true)}
+function toggle(id,v){const i=H.on.indexOf(id);if(v&&i<0)H.on.push(id);if(!v&&i>=0)H.on.splice(i,1);if(v)H.cur=id;else if(H.cur===id)H.cur=H.on[0]||H.cur;save()}
+
+/* 两页之间滑 */
+function go(id){edit=id;const c=Habits.cat(id);$('#et').textContent=c.name;$('#pc').textContent=c.name+'打卡';$('#swt').textContent='开启「'+c.name+'」';
+ $('#in').value=H.nm[id]||'';$('#in').placeholder=c.def;$('#sg').innerHTML=c.sug.map(s=>`<button>${s}</button>`).join('');upd();
+ $('#esw').classList.toggle('on',H.on.includes(id));thumb($('#pk'),c.kind,true);
+ $('#p-ls').classList.add('l');$('#p-ed').classList.remove('r')}
+function backTo(){edit=null;$('#in').blur();$('#p-ls').classList.remove('l');$('#p-ed').classList.add('r');list()}
+function upd(){const v=$('#in').value.trim(),c=Habits.cat(edit),n=v||c.def;$('#pn').textContent=n;$('#pn').style.fontSize=Math.min(34,Math.floor(280/Math.max(1,[...n].length)/1.08))+'px';
+ $('#cnt').textContent=[...$('#in').value].length+'/8';$('#sg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===n))}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.matches('[data-back]')){if(edit)return backTo();if(inFrame)return tell({close:1});location.href='index.html';return}
+ const r=b.closest('.hb');
+ if(r&&b.classList.contains('sw')){const v=!b.classList.contains('on');b.classList.toggle('on',v);toggle(r.dataset.id,v);toast(v?'开启了「'+Habits.cat(r.dataset.id).name+'」':'关掉了「'+Habits.cat(r.dataset.id).name+'」');setTimeout(list,260);return}
+ if(r&&b.classList.contains('go'))return go(r.dataset.id);
+ if(b.parentNode.id==='sg'){$('#in').value=b.textContent===Habits.cat(edit).def?'':b.textContent;H.nm[edit]=$('#in').value.trim();upd();save();return}
+ if(b.id==='esw'){const v=!b.classList.contains('on');b.classList.toggle('on',v);toggle(edit,v);return}
+ if(b.id==='try'){if(!H.on.includes(edit)){toggle(edit,true);$('#esw').classList.add('on')}H.cur=edit;save();
+  if(inFrame)tell({try:edit});else location.href='index.html?c='+edit+'&auto=1'}});
+$('#in').addEventListener('input',()=>{H.nm[edit]=$('#in').value.trim();upd();save()});
+$('#in').addEventListener('keydown',e=>{if(e.key==='Enter')$('#in').blur()});
+addEventListener('message',e=>{const m=e.data||{};if(m.nfc&&m.reload){H=Habits.get();if(edit)backTo();else list()}});
+list();const Q=new URLSearchParams(location.search);if(Habits.cat(Q.get('c')))setTimeout(()=>go(Q.get('c')),Q.get('now')?0:300);
+</script>
+</body>
+</html>

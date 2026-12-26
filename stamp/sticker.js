@@ -12,6 +12,12 @@
   const spring = t => t <= 0 ? 0 : 1 - Math.exp(-7 * t) * Math.cos(13 * t);          // 0 → 冲过 1 → 回到 1
   const about = (x, y, s) => `translate(${x} ${y}) ${s} translate(${-x} ${-y})`;      // 绕着 (x,y) 做变换
   const thin = (e, a) => e.style.setProperty('--k', clamp(a, 0, 1).toFixed(3));        // 冒出来 / 缩回去的小东西：白边跟着一起变细，不然缩没了还剩一个白点
+  // 一下一下的时间表 B=[[开始秒, 长度], …]：现在在第几下、这一下走到哪（0–1）、全部做完是几秒
+  function sched(t, B) { const n = B.length, end = B[n - 1][0] + B[n - 1][1]; let last = -1;
+    for (let k = 0; k < n; k++) { const [a, l] = B[k]; if (t >= a && t < a + l) return { k, p: (t - a) / l, on: true, n, end, tg: k + (t - a) / l }; if (t >= a + l) last = k }
+    return { k: Math.max(0, last), p: 0, on: false, n, end, tg: last + 1 } }
+  // 发条：做动作时一拧一拧地转（侧过去最窄到 0.45，不会转成一根竖线），停下来以后慢慢晃
+  const keyTurn = (t, on) => on ? .45 + .55 * Math.abs(Math.cos(Math.PI * t / .32)) : .82 + .18 * Math.cos(t * 2.4);
   const css = document.createElement('style');
   css.textContent = '.stk{position:relative}.stk svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;display:block}' +
     '.stk svg.ol *{fill:#fff;stroke:#fff;stroke-width:calc(var(--ol,12px)*var(--k,1));stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}';
@@ -19,23 +25,25 @@
 
   /* ---------- 喝水 ---------- */
   // 杯子在 (230.25, 396.41)，杯里的坐标：杯口 y=-75、杯底 y=75；水从 y=-37.5（七分半）喝到 y=22
-  function drink(P) {
-    const CX = 230.25, CY = 396.41, G = .46, T0 = .12;
+  function drink(P, S) {
+    const CX = 230.25, CY = 396.41, G = .46, T0 = .12, B = S.sips || [[.12, .46], [.58, .46], [1.04, .46]], A = S.sipAmp || B.map(() => 1);
     const hw = y => 68.8 + (y + 37.5) * (-9.6 / 106.7);                               // 杯里某个高度的半宽
     const cup = P['道具'].firstElementChild, K = cup.children, water = K[2], top = K[4];
     const rest = [...P['道具'].children].slice(1), bub = rest.filter(e => e.tagName === 'circle'), bars = rest.filter(e => e.tagName === 'rect').slice(1);
     const drops = [...P['前景'].children], base = drops.map(e => e.getAttribute('transform'));
     const bx = [34, 46, -30, -44], br = [6, 5, 4, 5];
     return (t, o) => {
-      o = o || {}; const n = o.loop ? 1e9 : (o.n || 3), tg = (t - T0) / G, k = Math.floor(tg), p = tg - k, on = t >= T0 && k < n;
-      const s = on ? Math.pow(Math.sin(Math.PI * clamp(p / .85, 0, 1)), 2) : 0;        // 一口：低头吸、松开
-      const prog = t < T0 ? 0 : o.loop ? 1 - Math.exp(-tg / 7) : k >= n ? 1 : (k + ease(clamp(p / .75, 0, 1))) / n;   // 喝掉了多少
-      const tf = t - (T0 + n * G), up = spring(tf / 1), pop = tf > 0 ? Math.exp(-tf * 5) : 0;       // 喝完：抬头「哈——」
+      o = o || {}; let n, tg, k, p, on, tf;
+      if (o.loop) { n = 1e9; tg = (t - T0) / G; k = Math.floor(tg); p = tg - k; on = t >= T0; tf = -1 }
+      else { const q = sched(t, B); n = q.n; k = q.k; p = q.p; on = q.on; tg = q.tg; tf = t - q.end }      // 一口一口的时间不一样长（spec 里的 sips）
+      const s = on ? Math.pow(Math.sin(Math.PI * clamp(p / .85, 0, 1)), 2) * (o.loop ? 1 : A[k]) : 0;        // 一口：低头吸、松开
+      const prog = t < T0 ? 0 : o.loop ? 1 - Math.exp(-tg / 7) : tf >= 0 ? 1 : on ? (k + ease(clamp(p / .75, 0, 1))) / n : Math.min(1, tg / n);   // 喝掉了多少
+      const up = spring(tf / 1), pop = tf > 0 ? Math.exp(-tf * 5) : 0;       // 喝完：抬头「哈——」
       // 头（连五官、发条）：吸的时候往下压一点、压扁一点；喝完抬起来往后仰一点
       const head = `translate(0 ${6 * s - 9 * up}) ` + about(240, 330, `rotate(${-4 * up}) scale(${1 + .025 * s - .012 * pop} ${1 - .035 * s + .02 * pop})`);
       P['头'].setAttribute('transform', head); P['五官'].setAttribute('transform', head);
-      const kx = on ? Math.cos(t * 2 * Math.PI / .92) : 1, kb = P['发条'].__c || (P['发条'].__c = (b => [b.x + b.width / 2, b.y + b.height])(P['发条'].getBBox()));
-      P['发条'].setAttribute('transform', head + ' ' + about(kb[0], kb[1], `scale(${kx} 1)`));                           // 发条跟着转
+      const kx = keyTurn(t, on), kb = P['发条'].__c || (P['发条'].__c = (b => [b.x + b.width / 2, b.y + b.height])(P['发条'].getBBox()));
+      P['发条'].setAttribute('transform', head + ' ' + about(kb[0], kb[1], `scale(${kx} 1)`)); thin(P['发条'], kx);        // 发条跟着转
       const body = about(240, 480, `scale(${1 + .012 * s} ${1 + .02 * s + .015 * up})`);
       P['身体'].setAttribute('transform', body); P['身体-2'].setAttribute('transform', body);
       const hold = `translate(0 ${-2.5 * s + 7 * up}) ` + about(CX, CY + 60, `rotate(${2.2 * up})`);                    // 杯子和两只爪：吸的时候往上递一点，喝完放下
@@ -129,14 +137,60 @@
     };
   }
 
-  const KIND = { drink: { fn: drink, beat: .46 }, lift: { fn: lift, beat: .54 } };
+
+  /* ---------- 第 10 版：一段「演出来」的动作（关键帧） ----------
+     第 9 版每张都是同一个节拍做三下（ABAB 来回），太像。这里每张图写一段自己的戏：先蓄力、做主要的动作（快慢不一样、中间会停一下）、
+     最后有个收尾（满足地晃一下、弹一下），再进入很轻的呼吸。每条 track 是一串关键帧：
+       k: [[秒, {x, y, r, sx, sy, o}, 缓动], …]   x y 挪多少、r 转几度、sx sy 宽高倍数（1 是原样）、o 透明度；没写的通道沿用上一帧
+       缓动：io 慢-快-慢（默认）、o 先快后慢、i 先慢后快、back 冲过头再回来、el 弹几下、lin 匀速、step 跳过去
+       on 动哪些东西（同第 9 版：'头'、'道具>2'、'身体-2>0>1,3'）；at 绕哪一点转 / 缩放（不写是自己的中心）；in 跟着哪一条（name）一起动
+       each 同一条里的几件东西依次晚这么多秒（一个个冒出来）；ph 整条晚多少秒
+       jit [[开始, 结束, 幅度, 每秒几下, 通道]] 抖（闹钟、用力时发抖）；idle {y, r, sy, hz} 做完以后的呼吸
+     发条自动加：做动作时一拧一拧地转，做完慢慢晃。 */
+  const EZ = { lin: x => x, io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, o: x => 1 - Math.pow(1 - x, 3), i: x => x * x * x,
+    back: x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) },
+    el: x => x <= 0 ? 0 : x >= 1 ? 1 : Math.pow(2, -9 * x) * Math.sin((x * 10 - .75) * 2 * Math.PI / 3) + 1, step: x => x < 1 ? 0 : 1 };
+  const REST = { x: 0, y: 0, r: 0, sx: 1, sy: 1, o: 1 };
+  function norm(k) { const out = []; let cur = Object.assign({}, REST); if (!k || !k.length) return [{ t: 0, v: cur, e: 'io' }];
+    if (k[0][0] > 0) out.push({ t: 0, v: Object.assign({}, cur), e: 'io' });
+    for (const [t, v, e] of k) { cur = Object.assign({}, cur, v || {}); out.push({ t, v: cur, e: e || 'io' }) } return out }
+  function samp(K, t) { if (t <= K[0].t) return K[0].v; const L = K[K.length - 1]; if (t >= L.t) return L.v;
+    for (let i = 1; i < K.length; i++) if (t <= K[i].t) { const a = K[i - 1], b = K[i], q = (EZ[b.e] || EZ.io)((t - a.t) / Math.max(1e-6, b.t - a.t)), v = {};
+      for (const c in REST) v[c] = a.v[c] + (b.v[c] - a.v[c]) * q; return v } return L.v }
+  function act(P, S) {
+    const D = S.dur || 2, tracks = [];
+    const pick = sel => { const [layer, ...subs] = sel.split('>'); let cur = P[layer] ? [P[layer]] : [];
+      for (const sub of subs) cur = [].concat(...cur.map(g => { const ch = [...g.children]; return sub === '*' ? ch : sub.split(',').map(i => ch[+i]).filter(Boolean) }));
+      return cur };
+    const list = (S.tracks || []).slice();
+    if (P['发条'] && !list.some(t => [].concat(t.on).includes('发条'))) list.push({ on: '发条', in: list.some(t => t.name === 'head') ? 'head' : null, key: 1 });
+    for (const t of list) { const els = [].concat(...[].concat(t.on).map(pick)); if (!els.length) continue;
+      tracks.push({ t, K: norm(t.k), els, base: els.map(e => e.getAttribute('transform') || ''), c: els.map(e => { const b = e.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.y + b.height] }),
+        thin: !!(t.thin || (t.k || []).some(q => q[1] && (q[1].o != null || (q[1].sx != null && q[1].sx < .6) || (q[1].sy != null && q[1].sy < .6)))) }) }
+    return (t, o) => {
+      const named = {}, w = clamp((t - D) / .35, 0, 1);                                     // w：做完以后的呼吸慢慢加进来
+      for (const T of tracks) { const d = T.t, par = d.in && named[d.in] ? named[d.in] + ' ' : '';
+        T.els.forEach((e, i) => { const tt = t - (d.ph || 0) - (d.each || 0) * i, v = Object.assign({}, samp(T.K, tt));
+          if (d.jit) for (const [a, b, amp, hz, ch] of d.jit) if (tt > a && tt < b) { const env = Math.sin(Math.PI * (tt - a) / (b - a)); v[ch || 'r'] += amp * env * Math.sin(2 * Math.PI * hz * (tt - a)) }
+          if (d.idle && w > 0) { const I = d.idle, ph = 2 * Math.PI * (I.hz || .7) * (t - D) + (I.ph || 0), s1 = Math.sin(ph) * w;
+            v.y += (I.y || 0) * s1; v.r += (I.r || 0) * s1; v.sy += (I.sy || 0) * s1; v.sx -= (I.sy || 0) * .5 * s1 }
+          const mv = `translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})`, rs = `rotate(${v.r.toFixed(2)}) scale(${Math.max(.001, v.sx).toFixed(4)} ${Math.max(.001, v.sy).toFixed(4)})`;
+          if (i === 0 && d.name) named[d.name] = par + mv + (d.at ? ' ' + about(d.at[0], d.at[1], rs) : '');
+          const c = T.c[i]; let tfm;
+          if (d.key) { const kx = t < D ? keyTurn(t, true) : keyTurn(t, false); tfm = par + T.base[i] + ' ' + about(c[0], c[2], `scale(${kx.toFixed(3)} 1)`); thin(e, kx) }
+          else tfm = par + mv + ' ' + (d.at ? about(d.at[0], d.at[1], rs) + ' ' + T.base[i] : T.base[i] + ' ' + about(c[0], c[1], rs));
+          e.setAttribute('transform', tfm);
+          if (T.thin) { e.setAttribute('opacity', clamp(v.o, 0, 1).toFixed(3)); thin(e, Math.min(v.o, v.sx, v.sy)) } }) }
+    };
+  }
+  const KIND = { drink: { fn: drink, beat: .46 } };
   async function make(kind, opt) {
     opt = opt || {}; const S = Sticker.spec[kind] || {}, txt = await load(S.src || kind), el = document.createElement('div'); el.className = 'stk';
     const mk = () => new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement, svgs = [];
     if (opt.outline) { const o = document.importNode(mk(), true); o.classList.add('ol'); el.appendChild(o); svgs.push(o) }
     const m = document.importNode(mk(), true); el.appendChild(m); svgs.push(m);
-    const K = KIND[kind] || { fn: rig, beat: S.beat || .5 };
-    let poses = null; const me = { el, kind, beat: K.beat, t0: .12, n: S.n || 3, box: null,
+    const K = KIND[kind] || (S.tracks && S.tracks.some(t => t.k) ? { fn: act, beat: .5 } : { fn: rig, beat: S.beat || .5 });
+    let poses = null; const me = { el, kind, beat: K.beat, t0: .12, n: S.n || 3, box: null, dur: S.dur || (S.sips ? (b => b[0] + b[1])(S.sips[S.sips.length - 1]) : .12 + (S.n || 3) * K.beat),
       pose(t, o) { if (!poses) init(); poses.forEach(f => f(t, o)) } };
     // 第一次摆之前：按这张图里猫和道具实际占的范围（boxes.js 里量好的），把画面对到它正中间（占 8 成），这样每张图浮在屏幕上一样大；顺便记下头顶、脚底、脚在哪
     const init = () => { const B = (Sticker.box || {})[S.src || kind] || [0, 0, 500, 500, 150, 350], [x0, y0, x1, y1, fa, fb] = B;

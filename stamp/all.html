@@ -13,7 +13,7 @@ body.strip h1,body.strip p{display:none}
 <body>
 <!-- 所有习惯的小猫动图放在一页里循环播，点一张进到打卡画面看整套效果。
      自己检查用：?strip=10 每张摆成 10 个定格排一行（&size=300 每格多大，&one=1 只看头两下）；?k=a,b 只看其中几张 -->
-<h1>习惯打卡 · 小猫动图</h1><p>每张都在循环播；点一张，看它在日程页上打卡的整套效果（有声音）。<br><a href="https://libtv-res.liblib.art/upload-images/2125700dcf5b4d2ea935df663943fdc3/0456f75fab4c06bb6c5fdda5aecdc53947a83b5d.zip" style="color:#FF9CC4">下载全部动图 GIF（深色底、白底各 14 张，18 MB）</a></p>
+<h1>碰一碰打卡 · 9 类小猫动图</h1><p>每类一只，用户在设置里写自己的习惯名（小字是这一类的例子）。点一张，看它在日程页上打卡的整套效果（有声音）。<br><a href="https://libtv-res.liblib.art/upload-images/2125700dcf5b4d2ea935df663943fdc3/75124e808b7b73af642f7d18ebe3181c97702a0a.zip" style="color:#FF9CC4">下载全部动图 GIF（9 类，深色底、白底各 9 张，14 MB）</a></p>
 <div id="g"></div>
 <script src="sticker.js"></script><script src="boxes.js"></script><script src="spec.js"></script>
 <script>
@@ -24,9 +24,9 @@ if(strip)document.body.classList.add('strip');if(Q.get('size'))document.head.app
  for(const k of list){
   if(strip){const r=document.createElement('div');r.className='row';r.innerHTML='<b>'+KD[k].name+'</b>';g.appendChild(r);
    for(let i=0;i<strip;i++){const s=await Sticker.make(k,{outline:true}),h=document.createElement('div');h.className='h';s.el.style.cssText='width:100%;height:100%';h.appendChild(s.el);r.appendChild(h);
-    const L=s.t0+s.n*s.beat+.9,t=Q.get('one')?s.t0+s.beat*(i/strip)*1.999:L*i/strip;s.pose(t,{n:s.n})}}
-  else{const a=document.createElement('a');a.className='c';a.href='index.html?k='+k;a.innerHTML='<div class="h"></div><b>'+KD[k].name+'</b><i>'+KD[k].words.join(' ')+'</i>';g.appendChild(a);
-   const s=await Sticker.make(k,{outline:true});s.el.style.cssText='width:100%;height:100%';a.firstChild.appendChild(s.el);s.pose(0,{n:s.n});live.push([s,s.t0+s.n*s.beat+.9])}}
+    const L=s.dur+.8,t=Q.get('one')?s.dur*i/strip:L*i/strip;s.pose(t,{n:s.n})}}
+  else{const a=document.createElement('a');a.className='c';a.href='index.html?k='+k;a.innerHTML='<div class="h"></div><b>'+KD[k].name+'</b><i>'+((Sticker.cats||[]).filter(c=>c.kind===k).map(c=>c.sug.slice(0,3).join(' · '))[0]||'')+'</i>';g.appendChild(a);
+   const s=await Sticker.make(k,{outline:true});s.el.style.cssText='width:100%;height:100%';a.firstChild.appendChild(s.el);s.pose(0,{n:s.n});live.push([s,s.dur+.8])}}
  if(!strip){const t0=performance.now();(function f(){const t=(performance.now()-t0)/1000;live.forEach(([s,L])=>s.pose(t%L,{n:s.n}));requestAnimationFrame(f)})()}
  window.__ready=true})();
 </script></body></html>

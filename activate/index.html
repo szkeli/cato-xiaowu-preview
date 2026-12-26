@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>厨师咪 · 激活与入住</title>
+<!--
+  CATO｜数字生命激活与入住 V1（厨师咪）预览页。
+  轻触开始 → 纯黑前奏（AI 视频里的厨师咪 + 代码画的闹钟 / 台历 / 纸 / 便签 / 消息 / 计划卡，声音和画面都跟着前奏视频的时间走）
+  → 黑场「开灯」→ 原来的入住片第 1 版（../movein/ 的视频，带音效）→ 淡进黄悦琳的猫猫小屋（面包房）→ 第一次见面的招呼（预览，只是叠在上面的一层）。
+  时间表在 tl.js（由 激活入住/tl.py 生成）。计划卡写在下面 PLAN 里，也可以用 ?plan=09:00 参加会议|12:30 记得吃午饭 换，只是演示，不写进任何账号。
+  测试用：?from=12 从前奏第 12 秒开始；?skip=1 跳过前奏直接入住。
+-->
+<style>
+html,body{margin:0;height:100%;height:100dvh;background:#000;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body.lit{background:#3A3140;transition:background .8s}
+#wrap{position:absolute;left:0;top:0;width:390px;height:var(--h,848px);transform-origin:0 0;overflow:hidden}
+#home{position:absolute;inset:0;width:100%;height:100%;border:0;background:#3A3140}
+/* —— 入住层：和 ../movein/ 一样（照小屋 .fit-full 画：紫底 + 模糊垫底 + 视频框 + 上下两层暮色） —— */
+#layer{position:absolute;inset:0;overflow:hidden;background:#3A3140;opacity:1;transition:opacity .3s linear}
+#layer.out{opacity:0;pointer-events:none}
+#blur{position:absolute;inset:-40px;background:url(../movein/v/end.webp) 50% 50%/cover no-repeat;filter:blur(26px) brightness(.82)}
+#mv,#idle,#still{position:absolute;left:0;top:77.33px;width:390px;height:693.33px;object-fit:fill;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+#still{background:url(../movein/v/s0.webp) 0 0/100% 100% no-repeat}
+#idle{opacity:0}#idle.on{opacity:1}
+.dusk-t{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(43,37,64,.5) 0%,rgba(43,37,64,0) 100%);pointer-events:none}
+.dusk-b{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(43,37,64,0) 0%,rgba(43,37,64,.55) 45%,rgba(43,37,64,.9) 100%);pointer-events:none}
+#vol{position:absolute;right:16px;top:56px;z-index:12;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);padding:0;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:none;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#vol.show{display:flex}#vol .von{display:none}#vol.on .von{display:block}#vol.on .voff{display:none}
+/* —— 激活前奏：纯黑 —— */
+#act{position:absolute;inset:0;z-index:4;background:#000;overflow:hidden}
+#act.go{opacity:0;transition:opacity .8s cubic-bezier(.4,0,.6,1)}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{position:absolute;inset:0;opacity:0}
+#cam.on{opacity:1;animation:wake .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes wake{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+#pv{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#000;object-fit:fill}
+#glass{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.o{position:absolute;left:0;top:0;display:none;will-change:transform,opacity;transform-origin:50% 50%;pointer-events:none}
+.o img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.o .tx{position:absolute;left:0;right:0;text-align:center;color:#3A3034;font-family:"Kaiti SC","STKaiti","KaiTi","PingFang SC","Noto Sans CJK SC",sans-serif;font-weight:700;letter-spacing:.04em}
+.bb{box-sizing:border-box;background:#fff;border-radius:38px;padding:20px 30px 22px;color:#1D1B1C;font:500 34px/1.35 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.bb small{display:block;font-size:24px;line-height:1.2;color:#9B9799;margin-bottom:6px;font-weight:500}
+.bb::after{content:"";position:absolute;left:34px;bottom:-12px;width:30px;height:30px;background:#fff;border-radius:0 0 8px 0;transform:rotate(45deg)}
+.bb.r::after{left:auto;right:34px}
+/* 计划卡：照「日程」页的样子（白卡、圆圈、时间胶囊、刚记下的浅粉描边） */
+.cd{position:absolute;left:20px;width:350px;height:50px;box-sizing:border-box;border-radius:14px;background:#fff;display:none;align-items:center;gap:12px;padding:0 12px 0 14px;
+  font:16.5px/1 -apple-system,"SF Pro Text","PingFang SC","Noto Sans CJK SC",sans-serif;color:#1D1B1C;will-change:transform,opacity;transform-origin:50% 50%;
+  box-shadow:0 0 0 1.5px rgba(217,129,159,var(--hl,0)),0 0 18px rgba(240,170,195,calc(var(--hl,0)*.55)),0 8px 24px rgba(0,0,0,.35)}
+.cd .cb{flex:none;width:20px;height:20px;border-radius:50%;border:1.6px solid #CFCBCD;box-sizing:border-box}
+.cd .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .tm{flex:none;height:24px;line-height:24px;padding:0 9px;border-radius:8px;background:#ECEBEA;font-size:13px;color:#8E8A8C;font-variant-numeric:tabular-nums}
+.cd.nx .tt{font-weight:600}.cd.nx .tm{background:#FBE7EE;color:#D9819F;font-weight:600}
+/* 轻触开始 */
+#gate{position:absolute;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#EDE3D6;
+  font:14px/1 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;letter-spacing:.28em;text-indent:.28em;transition:opacity .35s}
+#gate.out{opacity:0;pointer-events:none}
+#gate b{font-weight:400;opacity:.45}
+#gate.ready b{opacity:.85;animation:breath 2.4s ease-in-out infinite}
+@keyframes breath{50%{opacity:.4}}
+#gate i{display:block;width:96px;height:2px;border-radius:1px;background:rgba(237,227,214,.14);overflow:hidden}
+#gate i u{display:block;height:100%;width:var(--p,0%);background:rgba(237,227,214,.6);transition:width .2s}
+#gate.ready i{opacity:0;transition:opacity .4s}
+/* 第七幕：第一次见面（预览，只是叠在小屋上面的一层，不挡点击） */
+#greet{position:absolute;inset:0;z-index:8;pointer-events:none}
+#hi{position:absolute;left:204px;top:262px;width:max-content;max-width:270px;padding:11px 15px 12px;border-radius:17px;background:rgba(250,247,252,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  color:#4A3F48;font:14.5px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;letter-spacing:.02em;box-shadow:0 8px 24px rgba(43,37,64,.28);
+  transform:translate(-50%,-100%) translateY(8px) scale(.9);transform-origin:50% 100%;opacity:0;transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.3);white-space:pre-line}
+#hi.on{opacity:1;transform:translate(-50%,-100%) translateY(-12px)}
+#hi::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:0 0 3px 0}
+#ring{position:absolute;left:302px;width:80px;height:80px;border-radius:50%;opacity:0}
+#ring.on{opacity:1;animation:ring 1.7s ease-out 4 forwards}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,222,236,.7),0 0 22px 6px rgba(255,190,215,.5)}70%{box-shadow:0 0 0 20px rgba(255,222,236,0),0 0 22px 6px rgba(255,190,215,.15)}100%{box-shadow:0 0 0 22px rgba(255,222,236,0),0 0 22px 6px rgba(255,190,215,0)}}
+#again{position:absolute;left:50%;bottom:5px;z-index:12;transform:translateX(-50%);display:none;padding:5px 12px;border-radius:12px;border:0;background:rgba(250,247,252,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);color:#6B5A66;font:11px/1 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;letter-spacing:.04em}
+#again.show{display:block}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="home" title="猫猫小屋" allow="autoplay; fullscreen"></iframe>
+  <div id="layer">
+    <div id="blur"></div>
+    <div id="still"></div>
+    <video id="idle" muted playsinline webkit-playsinline loop preload="auto"></video>
+    <video id="mv" playsinline webkit-playsinline preload="auto" poster="../movein/v/s0.webp"></video>
+    <div class="dusk-t"></div><div class="dusk-b"></div>
+  </div>
+  <div id="act">
+    <div id="stage"><div id="cam">
+      <video id="pv" playsinline webkit-playsinline preload="auto"></video>
+      <canvas id="glass" width="540" height="960"></canvas>
+      <div id="objs"></div>
+    </div></div>
+    <div id="cards"></div>
+  </div>
+  <div id="greet"><div id="hi"></div><div id="ring"></div></div>
+  <button id="vol" type="button" aria-label="打开声音"><svg class="voff" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"/><path d="M14.5 8.8l4 4.4M18.5 8.8l-4 4.4"/></svg><svg class="von" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"/><path d="M14.2 8.4a3.6 3.6 0 0 1 0 5.2M16.6 6a7 7 0 0 1 0 10"/></svg></button>
+  <div id="gate"><b>轻触屏幕，唤醒小猫</b><i><u></u></i></div>
+  <button id="again" type="button">再看一遍</button>
+</div>
+<script src="tl.js"></script>
+<script>
+/* ---------------- 可以改的内容 ---------------- */
+// 计划卡（演示用，最多 4 条，和声音里的 4 下确认对齐）。?plan=09:00 参加会议|12:30 记得吃午饭|… 可以换
+let PLAN=[['09:00','参加会议'],['12:30','记得吃午饭'],['15:00','提交工作报告'],['22:30','准备睡觉']]
+// 砸下来的消息和纸上的字
+const MSG={boss:['老板','那个报告今天能给我吗？'],mate:['同事','别忘了明天开会。'],b3:['','在吗？'],b4:['工作群','@你 方案改好了吗？'],b5:['','？？']}
+const INK={paper1:'工作报告<br>今天交',paper2:'方案<br>第 3 版<br>再改改',note1:'吃饭',note2:'早点睡',cal:'10:00 周会'}
+const HELLO='好啦，我住下来了。\n你有什么事情想交给我吗？'
+/* ------------------------------------------------ */
+const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id)
+if(Q.get('plan'))PLAN=Q.get('plan').split('|').slice(0,4).map(s=>{s=s.trim();const m=s.match(/^(\d{1,2}[:：]\d{2})\s*(.*)$/);return m?[m[1].replace('：',':'),m[2]]:['',s]})
+const HOME=Q.get('home')||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?scene=chef'
+const wrap=$('wrap'),home=$('home'),layer=$('layer'),mv=$('mv'),act=$('act'),stage=$('stage'),cam=$('cam'),pv=$('pv'),cv=$('glass'),gx=cv.getContext('2d'),gate=$('gate'),vol=$('vol')
+const touch=matchMedia('(pointer:coarse)').matches
+let HH=848,S=1,SX=0,SY=0
+function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h,H=fill?Math.max(560,h/w*390):848,s=fill?w/390:Math.min(w/390,h/H)
+  HH=H;wrap.style.setProperty('--h',H+'px');wrap.style.transform=`translate(${(w-390*s)/2}px,${fill?0:(h-H*s)/2}px) scale(${s})`
+  // 前奏视频（1080×1920）像 object-fit:cover 一样铺满 390×H
+  S=Math.max(390/1080,H/1920);SX=(390-1080*S)/2;SY=(H-1920*S)/2;stage.style.transform=`translate(${SX}px,${SY}px) scale(${S})`
+  layoutCards();$('ring').style.top=(H-108)+'px'}
+const scr=(x,y)=>[SX+x*S,SY+y*S]
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u
+const bez=(p,c,q,u)=>[(1-u)*(1-u)*p[0]+2*(1-u)*u*c[0]+u*u*q[0],(1-u)*(1-u)*p[1]+2*(1-u)*u*c[1]+u*u*q[1]]
+
+/* ---------------- 东西：闹钟、台历、纸、便签、消息 ---------------- */
+const IMG={clock:['clock',385/520],cal:['cal',480/476],paper1:['paper',345/460],paper2:['paper',345/460],note1:['note',400/398],note2:['note',400/398],ball:['ball',300/296]}
+const O=TL.objs.map((o,i)=>{o=Object.assign({i},o);const el=document.createElement('div');el.className='o';el.style.width=o.w+'px'
+  if(o.kind==='bubble'){const m=MSG[o.id]||['',''];el.innerHTML=`<div class="bb${o.x>540?' r':''}">${m[0]?`<small>${m[0]}</small>`:''}${m[1]}</div>`}
+  else{const [src,ar]=IMG[o.id];o.h=o.w/ar;el.innerHTML=`<img src="img/${src}.webp" alt="">`
+    const ink=INK[o.id];if(ink){const t=document.createElement('div');t.className='tx';t.innerHTML=ink
+      const st={paper1:[.30,33,-3],paper2:[.25,27,4],note1:[.34,50,-4],note2:[.36,46,3],cal:[.62,24,-2]}[o.id]
+      t.style.top=(st[0]*100)+'%';t.style.fontSize=st[1]+'px';t.style.lineHeight='1.35';t.style.transform=`rotate(${st[2]}deg)`;if(o.id==='cal')t.style.color='#C2557B';el.appendChild(t)}}
+  $('objs').appendChild(el);o.el=el;return o})
+function measure(){for(const o of O){if(o.kind==='bubble'){const d=o.el.style.display,v=o.el.style.visibility;o.el.style.visibility='hidden';o.el.style.display='block';o.h=o.el.offsetHeight||120;o.el.style.display=d;o.el.style.visibility=v}
+  o.rc=o.kind==='bubble'?[o.x+o.w/2,o.y+o.h/2]:o.kind==='stick'?[o.x,o.y]:[o.x,o.y-o.h/2]}}
+function mouth(t){const m=TL.mouth;if(t<=m[0][0])return[m[0][1],m[0][2]];for(let k=1;k<m.length;k++)if(t<=m[k][0]){const u=(t-m[k-1][0])/(m[k][0]-m[k-1][0]);return[lerp(m[k-1][1],m[k][1],u),lerp(m[k-1][2],m[k][2],u)]}const l=m[m.length-1];return[l[1],l[2]]}
+const SPIN={paper1:-150,paper2:170,note1:120,note2:-130,ball:220,cal:35,boss:-18,mate:20,b3:-25,b4:22,b5:30}
+function objState(o,t){
+  if(t<o.t0)return null
+  let [cx,cy]=o.rc,rot=o.rot||0,sx=1,sy=1,op=1
+  if(o.kind==='drop'||o.kind==='flutter'){
+    if(t<o.land){const u=(t-o.t0)/(o.land-o.t0)
+      if(o.kind==='drop'){cy=lerp(-o.h*.6,o.rc[1],u*u);rot+=(o.heavy?16:70)*(1-u)}
+      else{cy=lerp(-o.h*.6,o.rc[1],u*.75+u*u*.25);cx+=110*Math.sin(u*Math.PI*2.5)*(1-u);rot+=38*Math.sin(u*Math.PI*3)*(1-u)+18*(1-u)}}
+    else{const dt=t-o.land
+      if(o.kind==='drop'){cy-=(o.heavy?20:46)*Math.abs(Math.sin(Math.PI*dt/(o.heavy?.15:.21)))*Math.exp(-dt*(o.heavy?15:8));const k=Math.exp(-dt*24)*(o.heavy?.16:.1);sy=1-k;sx=1+k*.6;cy+=o.h*(1-sy)/2}
+      else rot+=6*Math.exp(-dt*7)*Math.sin(dt*18)}}
+  else if(o.kind==='stick'){
+    if(t<o.land){const u=(t-o.t0)/(o.land-o.t0),e=1-(1-u)*(1-u);sx=sy=2.3-1.3*e;op=clamp(u*2.5);cy-=70*(1-e);rot-=14*(1-e)}
+    else{const k=Math.exp(-(t-o.land)*20)*.08;sx=1+k;sy=1-k}}
+  else{const dt=t-o.t0;const sc=dt<.12?lerp(.3,1.08,dt/.12):dt<.26?lerp(1.08,.97,(dt-.12)/.14):dt<.36?lerp(.97,1,(dt-.26)/.1):1;sx=sy=sc;op=clamp(dt/.07);cy+=5*Math.sin(t*2.1+o.i*1.7)}
+  if(o.id==='clock'&&t>=o.land&&t<TL.clock.in){rot+=4.5*Math.sin(t*2*Math.PI*21);cy-=5*Math.abs(Math.sin(t*2*Math.PI*10.5))}   // 闹钟一直在响、在抖
+  const sk=TL.suck[o.id]
+  if(sk){// 吸之前起风：纸和便签先哆嗦
+    const w=clamp((t-11.9)/(sk[0]-11.9)),light=o.kind!=='drop'||o.id==='ball'
+    if(w>0&&t<sk[0]){rot+=(light?5:1.5)*w*Math.sin(t*31+o.i);cx+=(light?7:2)*w*Math.sin(t*23+o.i*2)}
+    if(t>=sk[1])return null
+    if(t>=sk[0]){const u=(t-sk[0])/(sk[1]-sk[0]),e=Math.pow(u,2.1),M=mouth(t),P=[cx,cy]
+      const lift=(o.kind==='drop'||o.kind==='flutter')?(o.id==='cal'?150:230):60
+      const C=[P[0]+(M[0]-P[0])*.25+(o.kind==='bubble'||o.kind==='stick'?(P[0]<M[0]?-50:50):0),P[1]+(M[1]-P[1])*.2-lift]
+      ;[cx,cy]=bez(P,C,M,e);const s=1-.9*Math.pow(e,1.05);sx*=s;sy*=s;rot+=(SPIN[o.id]||40)*e;if(e>.82)op*=1-(e-.82)/.18
+      if(o.id==='cal'&&u<.25){cx+=4*Math.sin(t*70);rot+=2*Math.sin(t*60)}}}
+  if(o.id==='clock'){const c=TL.clock,P=o.rc,P1=[c.stuckX,c.stuckY]
+    if(t>=c.in)return null
+    if(t>=c.tremble&&t<c.lift){const w=(t-c.tremble)/(c.lift-c.tremble);cx+=9*w*Math.sin(t*64)-14*w;rot+=3*w*Math.sin(t*50)}
+    else if(t>=c.lift&&t<c.stuck){const u=(t-c.lift)/(c.stuck-c.lift),e=Math.pow(u,1.6);[cx,cy]=bez([P[0]-14,P[1]],[P[0]+40,P[1]-300],P1,e);sx=sy=1-.38*e;rot-=26*e}
+    else if(t>=c.stuck&&t<c.push){cx=P1[0]+6*Math.sin(t*71);cy=P1[1]+4*Math.sin(t*53);sx=sy=.62+.025*Math.sin(t*33);rot+=-26+6*Math.sin(t*47)}   // 卡在本子边上，进不去
+    else if(t>=c.push&&t<c.push+.07){const k=(t-c.push)/.07;cx=P1[0]-8*k;cy=P1[1]+14*k;sx=.62*(1+.12*k);sy=.62*(1-.22*k);rot+=-26-6*k}   // 爪子按下去
+    else if(t>=c.push+.07){const t1=c.push+.07,u=(t-t1)/(c.in-t1),e=u*u,M=mouth(t);cx=lerp(P1[0]-8,M[0],e);cy=lerp(P1[1]+14,M[1],e);sx=.62*(1-.86*e)*1.12;sy=.62*(1-.86*e)*.85;rot+=-32-40*e;op=1-clamp((e-.55)/.45)}}
+  return [cx,cy,rot,sx,sy,op]}
+function drawObjs(t){for(const o of O){const s=objState(o,t)
+  if(!s){if(o.on){o.el.style.display='none';o.on=false}continue}
+  if(!o.on){o.el.style.display='block';o.on=true}
+  o.el.style.transform=`translate(${s[0]-o.w/2}px,${s[1]-o.h/2}px) rotate(${s[2]}deg) scale(${s[3]},${s[4]})`;o.el.style.opacity=s[5]}}
+
+/* ---------------- 镜头抖一下：重东西落地、合本子 ---------------- */
+const SHAKE=[[TL.objs[0].land,12],[TL.objs[3].land,16],[TL.objs[8].land,5],[TL.slam,13]]
+function drawCam(t){let y=0,x=0;for(const [t0,a] of SHAKE){const d=t-t0;if(d>=0&&d<.5){const k=a*Math.exp(-d*13);y+=k*Math.sin(d*2*Math.PI*17);x+=k*.45*Math.sin(d*2*Math.PI*13+1)}}
+  cam.style.transform=(x||y)?`translate(${x}px,${y}px)`:''}
+
+/* ---------------- 玻璃：肉垫贴上去的雾、擦过的道、留下的爪印 ---------------- */
+const PAW=TL.paw
+function pawAt(t){if(t<=PAW[0][0])return PAW[0];for(let k=1;k<PAW.length;k++)if(t<=PAW[k][0])return PAW[k];return PAW[PAW.length-1]}
+function print(x,y,a){gx.fillStyle=`rgba(225,225,232,${a})`;gx.beginPath();gx.ellipse(x,y+8,25,20,0,0,7);gx.fill()
+  for(const [dx,dy,r] of [[-24,-20,8],[-9,-30,8.5],[9,-30,8.5],[24,-20,8]]){gx.beginPath();gx.arc(x+dx,y+dy,r,0,7);gx.fill()}}
+let glassOn=false
+function drawGlass(t){const t0=TL.touch,t1=TL.pawOff
+  if(t<t0-.05||t>8.2){if(glassOn){gx.clearRect(0,0,540,960);glassOn=false}return}
+  glassOn=true;gx.clearRect(0,0,540,960);gx.save();gx.scale(.5,.5)
+  const a=clamp((t-t0)/.3)*(1-clamp((t-(t1+.6))/1.6)),p0=PAW[0]
+  // 雾：肉垫贴近玻璃时呵出来的一小团
+  const g=gx.createRadialGradient(p0[1]-30,p0[2]-20,20,p0[1]-30,p0[2]-20,270);g.addColorStop(0,`rgba(230,232,240,${.16*a})`);g.addColorStop(.6,`rgba(230,232,240,${.08*a})`);g.addColorStop(1,'rgba(230,232,240,0)')
+  gx.fillStyle=g;gx.fillRect(0,0,1080,1920)
+  // 擦过的地方雾没了
+  gx.globalCompositeOperation='destination-out';gx.lineCap='round';gx.lineJoin='round';gx.lineWidth=118;gx.strokeStyle='#000';gx.beginPath();let n=0
+  for(const p of PAW){if(p[0]>t)break;n++?gx.lineTo(p[1],p[2]):gx.moveTo(p[1],p[2])}if(n===1){const p=PAW[0];gx.lineTo(p[1]+.1,p[2])}gx.stroke()
+  if(t<t1){const p=pawAt(t);gx.beginPath();gx.arc(p[1],p[2],70,0,7);gx.fill()}
+  gx.globalCompositeOperation='source-over'
+  // 爪子离开后留下的爪印（油乎乎的，很淡）
+  if(t>t1-.05){const b=clamp((t-t1)/.25)*(1-clamp((t-7.2)/1))*.2,l=PAW[PAW.length-1];print(l[1],l[2]-6,b);print(PAW[0][1]-60,PAW[0][2]+10,b*.6)}
+  // 一道很淡的反光扫过去：这里有一块玻璃
+  const r=clamp((t-t0)/.7);if(r>0&&r<1){const x=lerp(-500,1500,r);const lg=gx.createLinearGradient(x-150,0,x+150,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,`rgba(255,255,255,${.035*Math.sin(r*Math.PI)})`);lg.addColorStop(1,'rgba(255,255,255,0)')
+    gx.save();gx.translate(540,960);gx.rotate(-.5);gx.translate(-540,-960);gx.fillStyle=lg;gx.fillRect(-600,-600,2400,3200);gx.restore()}
+  gx.restore()}
+
+/* ---------------- 计划卡 ---------------- */
+const CD=PLAN.map((p,i)=>{const el=document.createElement('div');el.className='cd'+(i===0?' nx':'');el.innerHTML=`<span class="cb"></span><span class="tt"></span><span class="tm"></span>`
+  el.querySelector('.tt').textContent=p[1];el.querySelector('.tm').textContent=p[0];if(!p[0])el.querySelector('.tm').style.display='none';$('cards').appendChild(el);return{el,i}})
+function layoutCards(){const n=CD.length,bot=HH-26;CD.forEach(c=>{c.top=bot-(n-c.i)*58+8;c.el.style.top=c.top+'px';c.slot=[195,c.top+25]})}
+function cardState(c,t){const ti=TL.cards[c.i];if(ti==null)return null;const a=ti-.34;if(t<a)return null
+  const b0=TL.toBox[0]+c.i*.11,bd=.42;let x=c.slot[0],y=c.slot[1],sc=1,rot=0,op=1,hl=0
+  if(t<ti){const u=(t-a)/.34,e=1-Math.pow(1-u,3),o=scr(...TL.book);[x,y]=bez(o,[(o[0]+x)/2+50,Math.min(o[1],y)-70],[x,y],e);sc=.16+.84*e;op=clamp(u*3);rot=-9*(1-e)}
+  else{const dt=t-ti;sc=1+.07*Math.exp(-dt*8)*Math.sin(dt*22);hl=Math.exp(-dt*1.4)}
+  if(t>=b0){const u=(t-b0)/bd;if(u>=1)return null;const e=u*u,m=scr(...TL.boxMouth),p=[x,y];[x,y]=bez(p,[(p[0]+m[0])/2-20,Math.min(p[1],m[1])-110],m,e);sc*=1-.9*e;rot=26*e;if(u>.72)op*=1-(u-.72)/.28;hl=0}
+  return[x-c.slot[0],y-c.slot[1],rot,sc,op,hl]}
+function drawCards(t){for(const c of CD){const s=cardState(c,t);if(!s){if(c.on){c.el.style.display='none';c.on=false}continue}
+  if(!c.on){c.el.style.display='flex';c.on=true}
+  c.el.style.transform=`translate(${s[0]}px,${s[1]}px) rotate(${s[2]}deg) scale(${s[3]})`;c.el.style.opacity=s[4];c.el.style.setProperty('--hl',s[5].toFixed(3))}}
+
+function renderAt(t){drawObjs(t);drawCam(t);drawGlass(t);drawCards(t)}
+window.__renderAt=renderAt
+
+/* ---------------- 载入：先把前奏整段下好（有进度），好了才显示「轻触」 ---------------- */
+const av1=mv.canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'
+const MVSRC='../movein/v/movein-v1-'+(av1?'av1':'hevc')+'.mp4?v=2'
+const PSRC='v/prelude.mp4?v=1'
+let pReady=false,ctl=null
+function prelude(){if(Q.get('skip')){gateReady();return}
+  try{ctl=new AbortController()}catch(e){}
+  fetch(PSRC,ctl?{signal:ctl.signal}:{}).then(async r=>{if(!r.ok)throw 0;const len=+r.headers.get('content-length')||3.9e6
+    if(!r.body||!r.body.getReader)return r.blob();const rd=r.body.getReader(),parts=[];let got=0
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;gate.style.setProperty('--p',Math.min(100,got/len*100).toFixed(0)+'%')}
+    return new Blob(parts,{type:'video/mp4'})})
+  .then(b=>{if(started)return;pv.src=URL.createObjectURL(b);pv.load();gateReady()})
+  .catch(()=>{if(started)return;pv.src=PSRC;pv.load();gateReady()})}
+function gateReady(){if(pReady)return;pReady=true;gate.classList.add('ready');mv.src=MVSRC;mv.load()}
+// 网太慢时 8 秒后也让点（边下边放）
+setTimeout(()=>{if(!pReady&&!Q.get('skip')){gate.classList.add('ready')}},8000)
+
+/* ---------------- 声音解锁：轻触的那一下同时解锁前奏、入住片和招呼声 ---------------- */
+let ac=null,hiBuf=null,mvMuted=false,started=false
+function unlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;ac=new C();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);ac.resume&&ac.resume()
+  fetch('v/hi.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{hiBuf=b}).catch(()=>{})}catch(e){}}
+function chirp(){if(!ac||!hiBuf)return;try{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.8;s.buffer=hiBuf;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
+function begin(){if(started)return;started=true
+  if(!pReady&&!Q.get('skip')){try{ctl&&ctl.abort()}catch(e){}pv.src=PSRC;pReady=true;mv.src=MVSRC;mv.load()}
+  gate.classList.add('out');unlockAudio()
+  // 入住片：在这一下里先带声音放一下再停住，后面才能带声音接着放（iPhone 要求）
+  if(mv.src){mv.muted=false;const p=mv.play();if(p&&p.then)p.then(()=>{if(!mvGo){mv.pause();try{mv.currentTime=0}catch(e){}}}).catch(()=>{mvMuted=true})}
+  if(Q.get('skip')){act.style.display='none';goMovein();return}
+  const from=+Q.get('from')||0;if(from)try{pv.currentTime=from}catch(e){}
+  pv.muted=false;const p=pv.play();if(p&&p.catch)p.catch(()=>{pv.muted=true;pv.play().catch(()=>{});showVol(pv)})
+  cam.classList.add('on');measure();requestAnimationFrame(loop)}
+gate.addEventListener('click',begin)
+let volTarget=null
+function showVol(el){volTarget=el;vol.classList.add('show');vol.classList.toggle('on',!el.muted)}
+vol.addEventListener('click',e=>{e.stopPropagation();if(!volTarget)return;volTarget.muted=!volTarget.muted;vol.classList.toggle('on',!volTarget.muted);if(volTarget===pv)mvMuted=pv.muted})
+function loop(){if(mvGo)return;const t=pv.currentTime||0;renderAt(t)
+  if(t>=TL.click-.02||pv.ended){goMovein();return}requestAnimationFrame(loop)}
+
+/* ---------------- 黑场开灯 → 入住片 → 小屋（这一段照 ../movein/ 的做法） ---------------- */
+let mvGo=false,homeOK=false,shown=false,holding=false,rest=false
+home.addEventListener('load',()=>{homeOK=true},{once:true})
+const FADE=.3
+const IDLE=Q.get('home')?'':'https://yuelin-huang.github.io/cato-xiaowu-preview/assets/hyl-idle/'+(av1?'av1':'hevc')+'/chef.mp4?v=2'
+const idle=$('idle');let idleAt=0
+function loadRest(){if(rest)return;rest=true;home.src=HOME;getIdle()}
+const fullyBuffered=()=>mv.duration&&mv.buffered.length&&mv.buffered.end(mv.buffered.length-1)>=mv.duration-.2
+mv.addEventListener('progress',()=>{if(fullyBuffered())loadRest()});mv.addEventListener('canplaythrough',()=>{if(fullyBuffered())loadRest()})
+mv.addEventListener('timeupdate',()=>{if(mvGo&&mv.duration&&mv.currentTime>=mv.duration-6)loadRest()});mv.addEventListener('ended',loadRest)
+// 前奏放到一半入住片还没下完（网慢），也先开始载小屋，免得最后干等
+pv.addEventListener('timeupdate',()=>{if(pv.currentTime>18&&!rest&&mv.readyState>=3)loadRest()})
+function getIdle(){if(IDLE)fetch(IDLE,{mode:'cors'}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{idle.src=URL.createObjectURL(b);idle.load();idleAt=performance.now();if(holding)loopIdle()})
+  .catch(()=>{idle.src=IDLE;idle.addEventListener('canplaythrough',()=>{idleAt=performance.now();if(holding)loopIdle()},{once:true});idle.load()})}
+const ready=()=>homeOK&&(!IDLE||(idleAt&&performance.now()-idleAt>1200))
+mv.addEventListener('error',()=>{if(!/hevc/.test(mv.src)){mv.src=MVSRC.replace('av1','hevc');mv.load();if(mvGo)playMv()}else if(mvGo){loadRest();hold()}})
+function goMovein(){if(mvGo)return;mvGo=true;document.body.classList.add('lit')
+  const t0=performance.now();(function w(){if(mv.readyState>=2||performance.now()-t0>8000){playMv();act.classList.add('go');setTimeout(()=>{try{pv.pause()}catch(e){}act.style.display='none'},900)}else setTimeout(w,60)})()}
+function playMv(){try{mv.currentTime=0}catch(e){}mv.muted=mvMuted;const p=mv.play()
+  const ok=()=>{$('still').style.display='none';requestAnimationFrame(tick)}
+  if(p&&p.then)p.then(()=>{ok();if(mv.muted)showVol(mv);else{volTarget=mv;vol.classList.remove('show')}}).catch(()=>{mv.muted=true;mv.play().then(()=>{ok();showVol(mv)}).catch(()=>{loadRest();hold()})});else ok()}
+const tick=()=>{if(shown)return;if(mv.duration&&mv.currentTime>=mv.duration-FADE-.05&&ready()){reveal();return}requestAnimationFrame(tick)}
+mv.addEventListener('ended',()=>{if(shown||!mvGo)return;if(ready())reveal();else hold()})
+function hold(){if(holding)return;holding=true;if(idleAt)loopIdle();const t0=performance.now();
+  (function w(){if(shown)return;if(ready()||performance.now()-t0>25000){reveal();return}setTimeout(w,150)})()}
+function loopIdle(){if(idle.classList.contains('on'))return;try{idle.currentTime=0}catch(e){}idle.play().then(()=>{idle.classList.add('on');mv.style.visibility='hidden'}).catch(()=>{})}
+function reveal(){if(shown)return;shown=true;const msg={type:"cato-room-sync",endsIn:FADE};if(idle.classList.contains('on'))msg.idleAt=idle.currentTime
+  try{home.contentWindow.postMessage(msg,"*")}catch(e){}
+  layer.classList.add('out');vol.classList.remove('show');setTimeout(()=>{try{mv.pause();idle.pause()}catch(e){}layer.remove()},FADE*1000+100)
+  setTimeout(greet,1300)}
+
+/* ---------------- 第七幕：第一次见面（预览） ---------------- */
+function greet(){const hi=$('hi');hi.textContent='';hi.classList.add('on');chirp();let k=0
+  const type=()=>{k++;hi.textContent=HELLO.slice(0,k);if(k<HELLO.length)setTimeout(type,HELLO[k-1]==='。'||HELLO[k-1]==='\n'?260:55)};setTimeout(type,250)
+  setTimeout(()=>$('ring').classList.add('on'),HELLO.length*55+900)
+  setTimeout(()=>hi.classList.remove('on'),HELLO.length*55+7500)
+  setTimeout(()=>$('again').classList.add('show'),2500)}
+$('again').addEventListener('click',()=>{location.reload()})
+
+fit();addEventListener('resize',()=>{fit();measure()})
+measure();renderAt(+Q.get('from')||0);prelude()
+</script>
+</body>
+</html>

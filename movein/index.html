@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;height:100dvh;background:#3A3140;overflow:hidden;
 .dusk-b{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(43,37,64,0) 0%,rgba(43,37,64,.55) 45%,rgba(43,37,64,.9) 100%);pointer-events:none}
 #tip{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font:13px/1.4 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;letter-spacing:.04em;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #tip.on{opacity:1}
+#tip{z-index:5}
 </style>
 </head>
 <body>
@@ -28,7 +29,7 @@ html,body{margin:0;height:100%;height:100dvh;background:#3A3140;overflow:hidden;
   <div id="layer">
     <div id="blur"></div>
     <div id="still"></div>
-    <video id="mv" muted playsinline webkit-playsinline preload="auto" poster="v/s0.webp"></video>
+    <video id="mv" muted playsinline webkit-playsinline preload="auto" autoplay poster="v/s0.webp"></video>
     <div class="dusk-t"></div><div class="dusk-b"></div>
     <div id="tip">轻点屏幕，看厨师咪搬进新家</div>
   </div>
@@ -45,35 +46,30 @@ fit();addEventListener('resize',fit)
 // 视频：能放 AV1 的用 AV1，否则（iPhone、Safari）用 HEVC，和小屋一样
 const av1=mv.canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'
 mv.src='v/movein-'+(Q.get('codec')||(av1?'av1':'hevc'))+'.mp4?v=1'
-// 小屋先在底下载入，等它载好、视频也能放了再开始
-let homeAt=0
-home.addEventListener('load',()=>{homeAt=performance.now()},{once:true})
+// 小屋在底下同时载入；视频不等它，一打开就放（手机上不先等视频缓冲，iPhone 和微信不点不会预载）
+let homeOK=false,started=false,shown=false,waiting=false
+home.addEventListener('load',()=>{homeOK=true;if(waiting)reveal()},{once:true})
 home.src=HOME
-const ready=Promise.all([
-  new Promise(r=>home.addEventListener('load',r,{once:true})),
-  new Promise(r=>mv.readyState>=3?r():mv.addEventListener('canplaythrough',r,{once:true}))
-])
-// 揉面待机大约每 2 秒回到同一个姿势。推测小屋待机从载入后约 LAG 秒开始放，
-// 让入住片的最后一帧尽量落在那个姿势上，淡过去时手和面团不重影（估计不准时最多差半拍）
-const PERIOD=2.0,LAG=+(Q.get('lag')||0.6),FADE=.3
-async function go(){
-  await ready
-  const D=mv.duration||22.04,now=performance.now()/1000,idle0=homeAt/1000+LAG
-  const wait=((idle0-(now+D))%PERIOD+PERIOD)%PERIOD
-  setTimeout(play,wait*1000)
-}
-function play(){
-  mv.currentTime=0
-  mv.play().then(()=>{$('still').style.display='none'}).catch(()=>{tip.classList.add('on');addEventListener('pointerdown',()=>{tip.classList.remove('on');mv.play();$('still').style.display='none'},{once:true})})
-  const tick=()=>{if(mv.duration&&mv.currentTime>=mv.duration-FADE-.05){reveal();return}requestAnimationFrame(tick)}
-  requestAnimationFrame(tick);mv.addEventListener('ended',reveal,{once:true})
-}
-let shown=false
+const FADE=.3
+function start(){mv.play().then(()=>{started=true;tip.classList.remove('on');$('still').style.display='none'}).catch(askTap)}
+function askTap(){if(started)return;tip.classList.add('on')}
+// 自动播放被拦（微信、低电量模式等）或者 2.5 秒还没动起来，就提示轻点
+const tap=()=>{if(!started){tip.classList.remove('on');start()}}
+addEventListener('click',tap);addEventListener('touchend',tap)
+document.addEventListener('WeixinJSBridgeReady',start)
+setTimeout(()=>{if(!(mv.currentTime>0))askTap()},2500)
+mv.addEventListener('playing',()=>{started=true;tip.classList.remove('on');$('still').style.display='none'})
+// 这个格式放不了就换另一个；都不行直接进小屋
+mv.addEventListener('error',()=>{if(!/hevc/.test(mv.src)){mv.src='v/movein-hevc.mp4?v=1';start()}else{waiting=true;reveal()}})
+const tick=()=>{if(mv.duration&&mv.currentTime>=mv.duration-FADE-.05){end();return}requestAnimationFrame(tick)}
+requestAnimationFrame(tick);mv.addEventListener('ended',end,{once:true})
+// 放完：小屋已经载好就淡过去；还没好就停在最后一帧（就是待机第一帧）等它，最多再等 8 秒
+function end(){if(waiting||shown)return;waiting=true;if(homeOK)reveal();else setTimeout(reveal,8000)}
 // 淡出开始时通知小屋：入住片还有 endsIn 秒到最后一帧（= 待机第 0 帧）。
 // 小屋若加一行监听 v.currentTime = v.duration - endsIn，两段就完全对上；不加也照常工作。
 function reveal(){if(shown)return;shown=true;try{home.contentWindow.postMessage({type:"cato-room-sync",endsIn:FADE},"*")}catch(e){}
 layer.classList.add('out');setTimeout(()=>layer.remove(),FADE*1000+100)}
-go()
+start()
 </script>
 </body>
 </html>

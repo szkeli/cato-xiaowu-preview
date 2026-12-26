@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>厨师咪 · 搬进面包房</title>
+<style>
+html,body{margin:0;height:100%;height:100dvh;background:#3A3140;overflow:hidden;touch-action:manipulation}
+/* 和黄悦琳 hyl/desk.html 一样：小屋是 390 宽的画面，手机竖屏时宽度撑满，其他情况按比例放进去 */
+#wrap{position:absolute;left:0;top:0;width:390px;height:var(--h,848px);transform-origin:0 0}
+#home{position:absolute;inset:0;width:100%;height:100%;border:0;background:#3A3140}
+/* 入住这一层照小屋（Cab2HomeV20 .fit-full）画：紫底 + 模糊垫底 + 视频框（距顶 77.33、390×693.33、上下 9% 渐隐）+ 上下两层暮色 */
+#layer{position:absolute;inset:0;overflow:hidden;background:#3A3140;opacity:1;transition:opacity .3s linear}
+#layer.out{opacity:0;pointer-events:none}
+#blur{position:absolute;inset:-40px;background:url(v/end.webp) 50% 50%/cover no-repeat;filter:blur(26px) brightness(.82)}
+#mv,#still{position:absolute;left:0;top:77.33px;width:390px;height:693.33px;object-fit:fill;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+#still{background:url(v/s0.webp) 0 0/100% 100% no-repeat}
+.dusk-t{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(43,37,64,.5) 0%,rgba(43,37,64,0) 100%);pointer-events:none}
+.dusk-b{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(43,37,64,0) 0%,rgba(43,37,64,.55) 45%,rgba(43,37,64,.9) 100%);pointer-events:none}
+#tip{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font:13px/1.4 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;letter-spacing:.04em;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#tip.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="home" title="猫猫小屋" allow="autoplay; fullscreen"></iframe>
+  <div id="layer">
+    <div id="blur"></div>
+    <div id="still"></div>
+    <video id="mv" muted playsinline webkit-playsinline preload="auto" poster="v/s0.webp"></video>
+    <div class="dusk-t"></div><div class="dusk-b"></div>
+    <div id="tip">轻点屏幕，看厨师咪搬进新家</div>
+  </div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id)
+// 播完接到线上的面包房（黄悦琳的 Cab2HomeV20，scene=chef）。?home= 可以换
+const HOME=Q.get('home')||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?scene=chef'
+const wrap=$('wrap'),home=$('home'),layer=$('layer'),mv=$('mv'),tip=$('tip')
+const touch=matchMedia('(pointer:coarse)').matches
+function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h,H=fill?Math.max(560,h/w*390):848,s=fill?w/390:Math.min(w/390,h/H)
+  wrap.style.setProperty('--h',H+'px');wrap.style.transform=`translate(${(w-390*s)/2}px,${fill?0:(h-H*s)/2}px) scale(${s})`}
+fit();addEventListener('resize',fit)
+// 视频：能放 AV1 的用 AV1，否则（iPhone、Safari）用 HEVC，和小屋一样
+const av1=mv.canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'
+mv.src='v/movein-'+(Q.get('codec')||(av1?'av1':'hevc'))+'.mp4?v=1'
+// 小屋先在底下载入，等它载好、视频也能放了再开始
+let homeAt=0
+home.addEventListener('load',()=>{homeAt=performance.now()},{once:true})
+home.src=HOME
+const ready=Promise.all([
+  new Promise(r=>home.addEventListener('load',r,{once:true})),
+  new Promise(r=>mv.readyState>=3?r():mv.addEventListener('canplaythrough',r,{once:true}))
+])
+// 揉面待机大约每 2 秒回到同一个姿势。推测小屋待机从载入后约 LAG 秒开始放，
+// 让入住片的最后一帧尽量落在那个姿势上，淡过去时手和面团不重影（估计不准时最多差半拍）
+const PERIOD=2.0,LAG=+(Q.get('lag')||0.6),FADE=.3
+async function go(){
+  await ready
+  const D=mv.duration||22.04,now=performance.now()/1000,idle0=homeAt/1000+LAG
+  const wait=((idle0-(now+D))%PERIOD+PERIOD)%PERIOD
+  setTimeout(play,wait*1000)
+}
+function play(){
+  mv.currentTime=0
+  mv.play().then(()=>{$('still').style.display='none'}).catch(()=>{tip.classList.add('on');addEventListener('pointerdown',()=>{tip.classList.remove('on');mv.play();$('still').style.display='none'},{once:true})})
+  const tick=()=>{if(mv.duration&&mv.currentTime>=mv.duration-FADE-.05){reveal();return}requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);mv.addEventListener('ended',reveal,{once:true})
+}
+let shown=false
+// 淡出开始时通知小屋：入住片还有 endsIn 秒到最后一帧（= 待机第 0 帧）。
+// 小屋若加一行监听 v.currentTime = v.duration - endsIn，两段就完全对上；不加也照常工作。
+function reveal(){if(shown)return;shown=true;try{home.contentWindow.postMessage({type:"cato-room-sync",endsIn:FADE},"*")}catch(e){}
+layer.classList.add('out');setTimeout(()=>layer.remove(),FADE*1000+100)}
+go()
+</script>
+</body>
+</html>

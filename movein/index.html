@@ -13,9 +13,14 @@ html,body{margin:0;height:100%;height:100dvh;background:#3A3140;overflow:hidden;
 #layer{position:absolute;inset:0;overflow:hidden;background:#3A3140;opacity:1;transition:opacity .3s linear}
 #layer.out{opacity:0;pointer-events:none}
 #blur{position:absolute;inset:-40px;background:url(v/end.webp) 50% 50%/cover no-repeat;filter:blur(26px) brightness(.82)}
-#mv,#still{position:absolute;left:0;top:77.33px;width:390px;height:693.33px;object-fit:fill;
+#mv,#idle,#still{position:absolute;left:0;top:77.33px;width:390px;height:693.33px;object-fit:fill;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
 #still{background:url(v/s0.webp) 0 0/100% 100% no-repeat}
+#idle{opacity:0}
+#idle.on{opacity:1}
+/* 声音按钮：和小屋右上角那个一样的位置和样子；入住片自动播放只能先静音，点它开声音 */
+#vol{position:absolute;right:16px;top:56px;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);padding:0;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#vol .von{display:none}#vol.on .von{display:block}#vol.on .voff{display:none}
 .dusk-t{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(43,37,64,.5) 0%,rgba(43,37,64,0) 100%);pointer-events:none}
 .dusk-b{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(180deg,rgba(43,37,64,0) 0%,rgba(43,37,64,.55) 45%,rgba(43,37,64,.9) 100%);pointer-events:none}
 #tip{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font:13px/1.4 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;letter-spacing:.04em;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
@@ -33,9 +38,11 @@ html,body{margin:0;height:100%;height:100dvh;background:#3A3140;overflow:hidden;
   <div id="layer">
     <div id="blur"></div>
     <div id="still"></div>
-    <video id="mv" muted playsinline webkit-playsinline preload="auto" autoplay poster="v/s0.webp"></video>
+    <video id="idle" muted playsinline webkit-playsinline loop preload="auto"></video>
+    <video id="mv" muted playsinline webkit-playsinline preload="auto" poster="v/s0.webp"></video>
     <div class="dusk-t"></div><div class="dusk-b"></div>
     <div id="tip">轻点屏幕，看厨师咪搬进新家</div>
+    <button id="vol" type="button" aria-label="打开声音"><svg class="voff" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"/><path d="M14.5 8.8l4 4.4M18.5 8.8l-4 4.4"/></svg><svg class="von" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"/><path d="M14.2 8.4a3.6 3.6 0 0 1 0 5.2M16.6 6a7 7 0 0 1 0 10"/></svg></button>
   </div>
 </div>
 <nav id="ver"><a data-v="1">第 1 版</a><a data-v="2">第 2 版</a><a data-v="3">第 3 版</a></nav>
@@ -50,35 +57,61 @@ function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h,H=fill?Math.max(
 fit();addEventListener('resize',fit)
 // 视频：能放 AV1 的用 AV1，否则（iPhone、Safari）用 HEVC，和小屋一样
 const av1=mv.canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'
-// 三版：第 3 版是默认（movein-*.mp4），第 1、2 版是 movein-v1-* / movein-v2-*。?ver= 选版本
-const VER=['1','2','3'].includes(Q.get('ver'))?Q.get('ver'):'3',VP=VER==='3'?'movein-':'movein-v'+VER+'-'
-mv.src='v/'+VP+(Q.get('codec')||(av1?'av1':'hevc'))+'.mp4?v=1'
+// 三版：12-26 起第 1 版是默认（movein-v1-*.mp4，带音效），第 3 版 movein-*，第 2 版 movein-v2-*。?ver= 选版本
+const VER=['1','2','3'].includes(Q.get('ver'))?Q.get('ver'):'1',VP=VER==='3'?'movein-':'movein-v'+VER+'-'
+mv.src='v/'+VP+(Q.get('codec')||(av1?'av1':'hevc'))+'.mp4?v=2'
 for(const a of document.querySelectorAll('#ver a')){const q=new URLSearchParams(location.search);q.set('ver',a.dataset.v);a.href='?'+q
   if(a.dataset.v===VER)a.className='on'
   a.addEventListener('click',e=>e.stopPropagation());a.addEventListener('touchend',e=>e.stopPropagation())}
 // 小屋在底下同时载入；视频不等它，一打开就放（手机上不先等视频缓冲，iPhone 和微信不点不会预载）
-let homeOK=false,started=false,shown=false,waiting=false
-home.addEventListener('load',()=>{homeOK=true;if(waiting)reveal()},{once:true})
-home.src=HOME
+let homeOK=false,started=false,shown=false,holding=false
+home.addEventListener('load',()=>{homeOK=true},{once:true})
 const FADE=.3
-function start(){mv.play().then(()=>{started=true;tip.classList.remove('on');$('still').style.display='none'}).catch(askTap)}
+/* 12-26：小屋的「进门页」——它自己的待机视频下完以前，盖着一层暗紫色的罩子和转圈。网慢的时候入住片先放完，
+   一淡过去就看到这层罩子，接不上。所以这里自己也取一份同一条待机视频（同一个网址、同一种格式，浏览器两边共用这次下载）：
+   取完再等 1.2 秒（小屋那边也就下完、罩子撤了）才淡过去；没取完时，入住片放完就接着在这一层里放这条待机（尾帧就是它的第 0 帧，看不出接缝），等好了再淡。最多多等 25 秒。 */
+const IDLE=Q.get('home')?'':'https://yuelin-huang.github.io/cato-xiaowu-preview/assets/hyl-idle/'+(av1?'av1':'hevc')+'/chef.mp4?v=2'
+const idle=$('idle');let idleAt=0
+/* 12-27：网慢时三样东西一起下（入住片、小屋、待机）会互相抢，入住片放得一卡一卡（600 kbps 时 20 秒的片子放了 54 秒）。
+   所以先只下入住片：它整段缓冲好了（或者放到离结尾 6 秒、放完），再开始载小屋和待机。网快时一两秒就缓冲完，和原来一样。 */
+let rest=false
+function loadRest(){if(rest)return;rest=true;home.src=HOME;getIdle()}
+const fullyBuffered=()=>mv.duration&&mv.buffered.length&&mv.buffered.end(mv.buffered.length-1)>=mv.duration-.2
+mv.addEventListener('progress',()=>{if(fullyBuffered())loadRest()});mv.addEventListener('canplaythrough',()=>{if(fullyBuffered())loadRest()})
+mv.addEventListener('timeupdate',()=>{if(mv.duration&&mv.currentTime>=mv.duration-6)loadRest()});mv.addEventListener('ended',loadRest)
+function getIdle(){if(IDLE)fetch(IDLE,{mode:'cors'}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{idle.src=URL.createObjectURL(b);idle.load();idleAt=performance.now();if(holding)loopIdle()})
+  .catch(()=>{idle.src=IDLE;idle.addEventListener('canplaythrough',()=>{idleAt=performance.now();if(holding)loopIdle()},{once:true});idle.load()})}
+const ready=()=>homeOK&&(!IDLE||(idleAt&&performance.now()-idleAt>1200))
+/* 声音：先试着带声音放；浏览器不让（多数手机不点一下不让出声）就静音放，右上角的喇叭（和小屋那个一样）点一下开声音 */
+const vol=$('vol'),HASSND=VER==='1'
+vol.style.display=HASSND?'':'none'
+const setVol=()=>{vol.classList.toggle('on',!mv.muted);vol.setAttribute('aria-label',mv.muted?'打开声音':'关掉声音')}
+vol.addEventListener('click',e=>{e.stopPropagation();mv.muted=!mv.muted;if(!started)start();setVol()})
+vol.addEventListener('touchend',e=>e.stopPropagation())
+function start(loud){if(HASSND&&loud!==false)mv.muted=false;setVol()
+  mv.play().then(ok).catch(()=>{if(!mv.muted){mv.muted=true;setVol();mv.play().then(ok).catch(askTap)}else askTap()})}
+function ok(){started=true;tip.classList.remove('on');$('still').style.display='none'}
 function askTap(){if(started)return;tip.classList.add('on')}
-// 自动播放被拦（微信、低电量模式等）或者 2.5 秒还没动起来，就提示轻点
-const tap=()=>{if(!started){tip.classList.remove('on');start()}}
+// 自动播放被拦（微信、低电量模式等）或者 2.5 秒还没动起来，就提示轻点；点了顺便开声音
+const tap=()=>{if(!started){tip.classList.remove('on');start()}else if(HASSND&&mv.muted&&!shown){mv.muted=false;setVol()}}
 addEventListener('click',tap);addEventListener('touchend',tap)
-document.addEventListener('WeixinJSBridgeReady',start)
+document.addEventListener('WeixinJSBridgeReady',()=>start())
 setTimeout(()=>{if(!(mv.currentTime>0))askTap()},2500)
-mv.addEventListener('playing',()=>{started=true;tip.classList.remove('on');$('still').style.display='none'})
+mv.addEventListener('playing',ok)
 // 这个格式放不了就换另一个；都不行直接进小屋
-mv.addEventListener('error',()=>{if(!/hevc/.test(mv.src)){mv.src='v/'+VP+'hevc.mp4?v=1';start()}else{waiting=true;reveal()}})
-const tick=()=>{if(mv.duration&&mv.currentTime>=mv.duration-FADE-.05){end();return}requestAnimationFrame(tick)}
-requestAnimationFrame(tick);mv.addEventListener('ended',end,{once:true})
-// 放完：小屋已经载好就淡过去；还没好就停在最后一帧（就是待机第一帧）等它，最多再等 8 秒
-function end(){if(waiting||shown)return;waiting=true;if(homeOK)reveal();else setTimeout(reveal,8000)}
-// 淡出开始时通知小屋：入住片还有 endsIn 秒到最后一帧（= 待机第 0 帧）。
-// 小屋若加一行监听 v.currentTime = v.duration - endsIn，两段就完全对上；不加也照常工作。
-function reveal(){if(shown)return;shown=true;try{home.contentWindow.postMessage({type:"cato-room-sync",endsIn:FADE},"*")}catch(e){}
-layer.classList.add('out');setTimeout(()=>layer.remove(),FADE*1000+100)}
+mv.addEventListener('error',()=>{if(!/hevc/.test(mv.src)){mv.src='v/'+VP+'hevc.mp4?v=2';start()}else{loadRest();hold()}})
+// 快放完时小屋已经好了，就像原来一样在最后 0.3 秒淡过去；没好就放完、接着放待机等它
+const tick=()=>{if(shown)return;if(mv.duration&&mv.currentTime>=mv.duration-FADE-.05&&ready()){reveal();return}requestAnimationFrame(tick)}
+requestAnimationFrame(tick)
+mv.addEventListener('ended',()=>{if(shown)return;if(ready())reveal();else hold()},{once:true})
+function hold(){holding=true;if(idleAt)loopIdle();const t0=performance.now();
+  (function w(){if(shown)return;if(ready()||performance.now()-t0>25000){reveal();return}setTimeout(w,150)})()}
+function loopIdle(){if(idle.classList.contains('on'))return;try{idle.currentTime=0}catch(e){}idle.play().then(()=>{idle.classList.add('on');mv.style.visibility='hidden'}).catch(()=>{})}
+// 淡出开始时通知小屋：入住片还有 endsIn 秒到最后一帧（= 待机第 0 帧）。在这一层里放过待机的话，告诉它待机放到第几秒了。
+// 小屋若加一行监听就能完全对上；不加也照常工作。
+function reveal(){if(shown)return;shown=true;const msg={type:"cato-room-sync",endsIn:FADE};if(idle.classList.contains('on'))msg.idleAt=idle.currentTime
+  try{home.contentWindow.postMessage(msg,"*")}catch(e){}
+  layer.classList.add('out');setTimeout(()=>{try{mv.pause();idle.pause()}catch(e){}layer.remove()},FADE*1000+100)}
 start()
 </script>
 </body>

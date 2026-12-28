@@ -144,12 +144,14 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
     <button data-s="star">星星眼</button><button data-s="doze">打瞌睡</button><button data-s="stretch">伸懒腰</button><button data-s="talk">发一条弹幕</button><button data-s="leave">时间到，离开</button>
   </div>
 
-  <h3>⑤ 声音 <small>点名字开关，拖动调音量</small></h3>
+  <h3>⑤ 声音 <small>先选一套，再点名字开关、拖动调音量</small></h3>
+  <div class="chips" id="schemes"></div>
+  <div class="note" id="schemeNote" style="margin:0 0 8px"></div>
   <div class="vol" id="vol"></div>
   <div class="row"><button id="sndAll">🔈 打开声音</button></div>
 
   <div class="note">讲台小咪只在有人发消息时动：「催促任务」认真盯你、「看时间」拿闹钟报时、「写完了」夸你、「喝水」捧杯喝水、「好困」伸懒腰；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间、入座时叫名字打招呼；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -162,10 +164,18 @@ const POMO=[+(Q.get('focus')||25),+(Q.get('rest')||5)]
 const DEMO=LIVE?false:Q.get('demo')==='1'
 const SIM=!LIVE&&Q.get('sim')!=='0'
 const VOL=Q.get('vol')!==null?+Q.get('vol'):1
-// 声音（第 7 轮）：背景音乐 = 猫猫小屋「白色小屋」原视频里的轻音乐（去掉动作声，做成无缝循环）；教室底噪 = 小雨 + 偶尔翻书 + 远处小猫小声喵，默认小声开；写字声默认关
+// 声音（第 8 轮）：6 套「音乐 + 环境声」可选（?snd=house|musicbox|piano|guitar|lofi|raw），默认 house = 白色小屋原曲（从原片里只重建音符，不带写字声）+ 雨声翻书小猫；写字声默认关
 const qn=(k,d)=>Q.get(k)!==null&&Q.get(k)!==''?+Q.get(k):d
 const MIX={bgm:qn('bgm',.7),pen:qn('pen',0),amb:qn('amb',.35)}
-const FILE={bgm:'home-bgm',amb:'amb7'}   // 第 7 轮的新声音文件；旧版的 bgm.m4a / amb.m4a 留给 v6 以前用
+const SCHEMES={
+  house:   {n:'白色小屋原曲',d:'你白色小屋里的那段轻音乐（10 秒一循环，和小屋里一样）＋ 小雨 · 翻书 · 小猫小声喵',bgm:'snd/m-house',amb:'amb7'},
+  musicbox:{n:'八音盒',d:'八音盒摇篮曲（59 秒）＋ 午后窗外鸟鸣 · 翻书 · 小猫小声喵',bgm:'snd/m-musicbox',amb:'snd/a-birds'},
+  piano:   {n:'钢琴',d:'很慢的软钢琴（48 秒）＋ 窗外小雨 · 翻书',bgm:'snd/m-piano',amb:'snd/a-rain'},
+  guitar:  {n:'木吉他',d:'指弹尼龙弦吉他（44 秒）＋ 壁炉柴火 · 翻书',bgm:'snd/m-guitar',amb:'snd/a-fire'},
+  lofi:    {n:'Lo-fi',d:'Lo-fi 电钢琴加很轻的鼓（53 秒）＋ 夜晚虫鸣 · 翻书',bgm:'snd/m-lofi',amb:'snd/a-night'},
+  raw:     {n:'原片原声',d:'白色小屋原视频的声音，一点没动：音乐和写字声混在一起（对照用）',bgm:'snd/m-raw',amb:''}}
+let SCHEME=Q.get('snd')||(!LIVE&&localStorage.getItem('cato-sr-snd'))||'house';if(!SCHEMES[SCHEME])SCHEME='house'
+const FILE={bgm:SCHEMES[SCHEME].bgm,amb:SCHEMES[SCHEME].amb,pen:'pen'}
 let CHIME=qn('chime',1)
 const DESKS=['white','pink','mint','blue','yellow','lavender','wood']
 const COLS=6,ROWS=5,N=COLS*ROWS
@@ -189,9 +199,16 @@ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 async function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return
   AC=new C();master=AC.createGain();master.gain.value=0;master.connect(AC.destination)
   await Promise.all(Object.keys(MIX).filter(n=>MIX[n]>0).map(startTrack))}
-async function startTrack(n){if(!AC||TR[n])return;const v=AC.createGain();v.gain.value=MIX[n];v.connect(master);TR[n]={v}
-  try{if(!bufs[n]){const r=await fetch('assets/'+(FILE[n]||n)+'.m4a');bufs[n]=await AC.decodeAudioData(await r.arrayBuffer())}}catch(e){return}
-  const b=bufs[n],s=AC.createBufferSource();s.buffer=b;const e=FILE[n]?0:.03;s.loop=true;s.loopStart=e;s.loopEnd=b.duration-e;s.connect(v);s.start(0,e);TR[n].s=s}
+async function startTrack(n){const f=FILE[n];if(!AC||TR[n]||!f)return;const v=AC.createGain(),me={v,f};v.gain.value=0;v.connect(master);TR[n]=me
+  try{if(!bufs[f]){const r=await fetch('assets/'+f+'.m4a');bufs[f]=await AC.decodeAudioData(await r.arrayBuffer())}}catch(e){return}
+  if(TR[n]!==me)return                                             // 加载期间又换了方案
+  const b=bufs[f],s=AC.createBufferSource();s.buffer=b;const e=f==='pen'?.03:0;s.loop=true;s.loopStart=e;s.loopEnd=b.duration-e;s.connect(v);s.start(0,e);me.s=s
+  const t=AC.currentTime;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(MIX[n],t+.5)}
+function stopTrack(n){const t=TR[n];if(!t)return;delete TR[n];const now=AC.currentTime;t.v.gain.cancelScheduledValues(now);t.v.gain.setValueAtTime(t.v.gain.value,now);t.v.gain.linearRampToValueAtTime(0,now+.5)
+  setTimeout(()=>{try{t.s&&t.s.stop()}catch(e){}try{t.v.disconnect()}catch(e){}},700)}
+// 换一套声音：音乐和环境声一起换，旧的半秒淡出、新的半秒淡入
+function setScheme(k){if(!SCHEMES[k])return;SCHEME=k;try{localStorage.setItem('cato-sr-snd',k)}catch(e){}
+  for(const n of ['bgm','amb']){FILE[n]=SCHEMES[k][n];if(!AC)continue;if(TR[n]&&TR[n].f===FILE[n])continue;stopTrack(n);if(MIX[n]>0)startTrack(n)}}
 function setMix(n,x){MIX[n]=x;if(!AC)return;if(x>0&&!TR[n])startTrack(n);const t=TR[n];if(!t)return
   const now=AC.currentTime;t.v.gain.cancelScheduledValues(now);t.v.gain.setValueAtTime(t.v.gain.value,now);t.v.gain.linearRampToValueAtTime(x,now+.25)}
 function setSound(on){soundOn=on;if(!AC)return;const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t)
@@ -416,7 +433,7 @@ function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={comment,join,leave,like,gift,react,say,act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,loaded:Object.keys(bufs)}),reacts:()=>Object.keys(rvURL)}
+window.cato={comment,join,leave,like,gift,react,say,act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
 
 S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else if(u){showTag(i);if(META)AN[i]=seated(u)}});queueUI();count()
 const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now();
@@ -464,7 +481,10 @@ document.querySelectorAll('#sim .chips button[data-s]').forEach(b=>b.onclick=()=
   else if(k==='talk'){const t=pick(CHAT.filter(x=>!/催促|几点|写完|喝水/.test(x)));comment({uid:u.uid,name:u.name,text:t});slog(u.name+'：'+t)}
   else if(k==='leave'){slog((i+1)+' 号桌 '+u.name+' 时间到，离开');leave(u.uid)}})
 // 声音
-const SND=[['bgm','背景音乐（白色小屋轻音乐）',''],['amb','教室底噪（雨声·翻书·小猫）',''],['pen','写字声',''],['chime','入座小铃','']]
+$('schemes').innerHTML=Object.entries(SCHEMES).map(([k,v])=>`<button data-k="${k}">${v.n}</button>`).join('')
+function schemeUI(){$('schemes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===SCHEME));$('schemeNote').textContent=SCHEMES[SCHEME].d}
+$('schemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!soundOn)userStart();setScheme(b.dataset.k);schemeUI();slog('声音方案：'+SCHEMES[SCHEME].n)});schemeUI()
+const SND=[['bgm','背景音乐',''],['amb','环境声',''],['pen','写字声',''],['chime','入座小铃','']]
 $('vol').innerHTML=SND.map(([k,n])=>`<button data-k="${k}">${n}</button><input type="range" min="0" max="1.5" step="0.05" data-k="${k}"><span data-k="${k}"></span>`).join('')
 const getV=k=>k==='chime'?CHIME:MIX[k],lastV={bgm:.7,pen:.3,amb:.35,chime:1}
 function setV(k,x){if(k==='chime')CHIME=x;else setMix(k,x);if(x>0)lastV[k]=x;volUI()}

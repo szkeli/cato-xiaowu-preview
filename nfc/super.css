@@ -230,3 +230,41 @@ html.sx-pop .pg-home>*:not(.h2-poster):not(.h2-vids):not(.h2-dusk-t):not(.h2-dus
 .n5-cam{position:absolute;inset:0}
 .n5-in{position:absolute;left:50%;top:0;width:346px;margin-left:-173px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;will-change:transform}
 .n2.n5 .n2-sw{margin-top:0}
+
+/* ---------- 最近任务 · 第 6 版：第 5 版的精修（.n6）。咪往上、整体居中；纸跟着房间的光走（左上暖、右下偏紫），胶带半透，字只留两种粗细，装饰减到最少 ---------- */
+/* 四周：虚得更开，压暗只压一点，带房间的紫色，不是一块黑幕 */
+.n5.n6 .n5-dof{-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
+.n5.n6 .n5-dim{background:radial-gradient(circle at var(--fx,50%) var(--fy,22%),rgba(34,18,44,0) 0,rgba(34,18,44,0) 30%,rgba(34,18,44,.32) 88%),linear-gradient(180deg,rgba(34,18,44,0) 62%,rgba(34,18,44,.2) 100%)}
+/* 纸：奶油白，左上一片暖光、右下一点紫的环境色；纸边有一道很细的亮线和厚度 */
+.n2.n5.n6 .n2-f{padding:0 22px;box-shadow:inset 0 0 0 .5px rgba(120,84,96,.14);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .32 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+ linear-gradient(118deg,rgba(255,238,214,.55) 0,rgba(255,238,214,0) 46%,rgba(196,170,214,0) 62%,rgba(196,170,214,.2) 100%),linear-gradient(180deg,#FCF8F1 0%,#FBF5EC 66%,#F2E9E2 100%)}
+.n2.n5.n6 .n2-p.alt>.n2-f{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .32 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+ linear-gradient(118deg,rgba(255,238,214,.5) 0,rgba(255,238,214,0) 46%,rgba(196,170,214,0) 62%,rgba(196,170,214,.22) 100%),linear-gradient(180deg,#E9DFDA 0%,#F5EEE7 30%,#FAF5ED 100%)}
+.n2.n5.n6 .n2-p.top>.n2-f{box-shadow:inset 0 0 0 .5px rgba(120,84,96,.14),inset 0 16px 14px -12px rgba(190,70,120,.2)}   /* 胶带压着的那一条，透下来一点粉 */
+.n2.n5.n6 .n2-p.end>.n2-f{box-shadow:inset 0 0 0 .5px rgba(120,84,96,.14),inset 0 -2px 0 rgba(140,104,116,.2)}
+.n2.n5.n6 .n2-p.end>.n2-f::after{display:none}
+.n2.n5.n6 .n2-p:not(.top)>.n2-f::before{background:linear-gradient(90deg,rgba(90,60,76,.04),rgba(90,60,76,.16) 20%,rgba(90,60,76,.16) 80%,rgba(90,60,76,.04))}
+.n2.n5.n6 .n2-p.top>.n2-f,.n2.n5.n6 .n2-p.top>.n2-b{border-radius:2px 2px 0 0}
+.n2.n5.n6 .n2-p.end>.n2-f,.n2.n5.n6 .n2-p.end>.n2-b{border-radius:0 0 4px 4px}
+/* 影子：一层贴着纸的、一层散开的，带一点紫，不是纯黑 */
+.n2.n5.n6 .n2-sh{left:4px;right:4px;top:40px;border-radius:10px;background:rgba(40,16,46,.46);filter:blur(20px);transform:translateY(20px);box-shadow:0 -6px 6px rgba(40,16,46,.3)}
+/* 胶带：半透的和纸胶带，条纹细一点，上面一道高光；标题字小一号、松一点，猫爪收小 */
+.n2.n5.n6 .n2-tp{height:52px;filter:drop-shadow(0 3px 3.5px rgba(46,14,34,.3))}
+.n2.n5.n6 .n2-tb{gap:7px;background:linear-gradient(180deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.04) 22%,rgba(255,255,255,0) 60%,rgba(120,30,70,.1) 100%),repeating-linear-gradient(115deg,rgba(229,122,168,.86) 0,rgba(229,122,168,.86) 8px,rgba(236,146,186,.86) 8px,rgba(236,146,186,.86) 16px)}
+.n2.n5.n6 .n2-tp svg{width:28px;height:28px;margin:0 1px 0 0;opacity:.95}
+.n2.n5.n6 .n2-tp span{font-size:22px;font-weight:700;letter-spacing:.16em;text-shadow:0 1px 0 rgba(168,52,104,.38)}
+.n2.n5.n6 .n2-tp b{font-family:ui-rounded,"SF Pro Rounded","PingFang SC",system-ui,sans-serif;font-size:31px;font-weight:800;margin:0 5px;vertical-align:-3px}
+.n2.n5.n6 .n2-ch{margin-top:-14px}
+/* 字：时间用圆体数字，莓粉；事情用深梅色。第 1 件是主角，第 2、3 件退后一档（小一号、淡一点） */
+.n2.n5.n6 .n2-tm{font-family:ui-rounded,"SF Pro Rounded","PingFang SC",system-ui,sans-serif;color:#C8426E;letter-spacing:-.005em}
+.n2.n5.n6 .n2-n{color:#34242F}
+.n2.n5.n6 .n2-no{width:24px;height:24px;margin:6px 13px 0 0;border:0;background:#F3C3D6;color:#fff;font-family:ui-rounded,"SF Pro Rounded","PingFang SC",system-ui,sans-serif;font-size:15px;font-weight:800}
+.n2.n5.n6 .n2-c.u.first>.n2-no{width:28px;height:28px;margin-top:13px;background:#E0749E;font-size:17px}
+.n2.n5.n6 .n2-c.u.first>.n2-r>.n2-tm{font-size:48px;line-height:54px;align-items:center;gap:12px}
+.n2.n5.n6 .n2-c.u.first>.n2-r>.n2-tm small{padding:4px 10px;border-radius:11px;background:rgba(200,66,110,.1);color:#C8426E;font-family:"PingFang SC",system-ui,sans-serif;font-size:13px;line-height:17px;font-weight:600;letter-spacing:.06em}
+.n2.n5.n6 .n2-c.u.first>.n2-r>.n2-n{margin-top:1px;font-size:28px;line-height:36px;font-weight:700;letter-spacing:.02em}
+.n2.n5.n6 .n2-c.u:not(.first)>.n2-r>.n2-tm{font-size:27px;line-height:32px;color:#D26A90}
+.n2.n5.n6 .n2-c.u:not(.first)>.n2-r>.n2-n{margin-top:0;font-size:20px;line-height:27px;font-weight:600;color:#55424F}
+.n2.n5.n6 .n2-ht{font-size:12px;letter-spacing:.22em;color:rgba(255,255,255,.55)}
+.n2.n5.n6 .n2-ht u{width:36px;height:2px;margin-top:9px}

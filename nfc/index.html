@@ -71,7 +71,7 @@ select,input[type=text]{font:inherit;color:inherit;background:#3a3543;border:0;b
   <h2>② 最近任务<small>固定的快捷指令</small></h2>
   <div class="g" id="nexts"></div>
   <p class="note">最后两个是一组名字很长、带备注的日程。在手机里<b>长按</b>「最近任务」那条快捷指令，出来的也是详细版；详细版不会自己收，点一下才收。</p>
-  <label>样子<select id="nextV"><option value="5" selected>第 5 版 · 画面推近，便签挂在咪脸下（试验，所有场景通用）</option><option value="4">第 4 版 · 生成视频推近，咪举便签（只有书桌）</option><option value="3">第 3 版 · 精修，带 1、2、3</option><option value="2">第 2 版 · 上一稿</option><option value="1">第 1 版 · 卡片 + 表情包猫</option></select></label>
+  <label>样子<select id="nextV"><option value="6" selected>第 6 版 · 第 5 版精修：咪往上、整体居中，纸和胶带重做</option><option value="5">第 5 版 · 画面推近，便签挂在咪脸下（所有场景通用）</option><option value="4">第 4 版 · 生成视频推近，咪举便签（只有书桌）</option><option value="3">第 3 版 · 精修，带 1、2、3</option><option value="2">第 2 版 · 上一稿</option><option value="1">第 1 版 · 卡片 + 表情包猫</option></select></label>
   <label>读日程要多久<select id="lag"><option value="0" selected>马上</option><option value="1500">1.5 秒</option><option value="4000">4 秒</option></select></label>
   <label>不点的话，多久自己收<select id="auto"><option value="8" selected>8 秒</option><option value="5">5 秒</option><option value="0">不自己收</option></select></label>
 
@@ -138,7 +138,7 @@ HABITS.forEach(([n, t], i) => mk('#habits', `<button data-say="${t}" title="发�
 NEXTS.forEach(([k, n, s], i) => mk('#nexts', `<button data-next="${k}"${i === 0 ? ' class="w big"' : ''}>${n}${s ? '<i>' + s + '</i>' : ''}</button>`))
 Object.keys(SCENE).forEach(k => mk('#scenes', `<button data-scene="${k}">${SCENE[k]}</button>`))
 let scene = new URLSearchParams(location.search).get('scene') || 'desk'; if (!SCENE[scene]) scene = 'desk'
-const V = '7'
+const V = '8'
 function load(nfc) { frame.src = 'home.html?v=' + V + '&scene=' + scene + (nfc ? '&nfc=' + encodeURIComponent(nfc) : ''); seen = null; mark() }
 function mark() { document.querySelectorAll('[data-scene]').forEach(b => b.classList.toggle('on', b.dataset.scene === scene)) }
 function opts() { const s = sx(); if (!s) return; s.opt.lag = Number($('#lag').value); s.opt.nextV = Number($('#nextV').value); s.opt.auto = Number($('#auto').value); s.opt.mute = !$('#snd').checked }

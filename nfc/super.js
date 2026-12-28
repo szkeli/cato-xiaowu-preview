@@ -415,15 +415,15 @@
     if (!hv || !box || c._away) return playNextV2(arg);
     const state = String(arg || API.opt.now || 'auto').split(':')[0], T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0))), S = GS(), HT = document.documentElement;
     const dof = $('.n5-dof', n5), dim = $('.n5-dim', n5), cam = $('.n5-cam', n5), inn = $('.n5-in', n5), sw = $('.n2-sw', n5), sh = $('.n2-sh', n5), tp = $('.n2-tp', n5), ttl = $('.n2-tp span', n5), ch = $('.n2-ch', n5), ht = $('.n2-ht', n5), htT = $('.n2-ht span', n5), bar = $('.n2-ht i', n5);
-    const Z = [box, post].filter(Boolean); clear(dof, dim, cam, inn, sw, sh, tp, ht, bar, ...Z); [dof, dim, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px';
+    const fine = +API.opt.nextV >= 6; n5.classList.toggle('n6', fine); const Z = [box, post].filter(Boolean); clear(dof, dim, cam, inn, sw, sh, tp, ht, bar, ...Z); [dof, dim, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px';
     // 咪的脸现在在屏幕上哪里、多大；要放大多少倍、挪多少，脸才正好停在屏幕上方正中
     const sc = (c.scenes && c.scenes()[window.__desk]) || {}, C = CATS[window.__desk] || { x: sc.x || .52, y: (sc.y || .44) - .02, w: .24 };
     const vr = hv.getBoundingClientRect(), br = box.getBoundingClientRect(), k0 = br.width / (box.offsetWidth || br.width) || 1;      // k0：整页被缩放过的话（演示外壳里），屏幕上的 1 格等于页面里的几格
-    const fx = vr.left + C.x * vr.width, fy = vr.top + C.y * vr.height, hw0 = C.w * vr.width, ZM = Math.min(2.3, Math.max(1.3, W * .46 / hw0)), hw = hw0 * ZM, tx = W / 2, ty = Math.round(H * .3);
+    const fx = vr.left + C.x * vr.width, fy = vr.top + C.y * vr.height, hw0 = C.w * vr.width, ZM = Math.min(2.3, Math.max(1.3, W * .46 / hw0)), hw = hw0 * ZM, tx = W / 2, ty = Math.round(fine ? Math.max(H * .235, Math.min(hw * .75 + 44, H * .27)) : H * .3);
     const org = ((fx - br.left) / k0).toFixed(1) + 'px ' + ((fy - br.top) / k0).toFixed(1) + 'px', far = 'translate(0,0) scale(1)', near = `translate(${((tx - fx) / k0).toFixed(1)}px,${((ty - fy) / k0).toFixed(1)}px) scale(${ZM.toFixed(3)})`;
     Z.forEach(e => { e.style.transformOrigin = org });
     // 便签：和第 3 版一个样子（胶带 + 三节），上边挂在咪的下巴那里
-    const d = pickNext(state); API.next = Object.assign({ view: 'brief', v: 5 }, d); ttl.innerHTML = d.t;
+    const d = pickNext(state); API.next = Object.assign({ view: 'brief', v: fine ? 6 : 5 }, d); ttl.innerHTML = d.t;
     const rows = d.list.length ? d.list : [{ msg: d.e }], HS = [], P = [], REST = [3, -8, 8]; let par = ch;
     rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
       e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : i ? '' : ' big');
@@ -431,7 +431,7 @@
       const body = x.msg ? esc(x.msg) : `<i class="n2-no">${i + 1}</i><div class="n2-r">${tm}<div class="n2-n${len > (i ? 11 : 8.4) ? ' sm' : ''}">${esc(x.n)}</div></div>`;
       e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n2-c' + (x.msg ? '' : ' u' + (i ? '' : ' first')) + '">' + body + '</div></div>'; par.appendChild(e); par = e; P.push(e);
       const cH = e.querySelector('.n2-c').offsetHeight; HS[i] = x.msg ? 96 : i ? Math.max(94, cH + 30) : Math.max(136, cH + 30 + 20); e.style.setProperty('--h', HS[i] + 'px') });
-    const TOT = HS.reduce((a, b) => a + b, 0), FULL = 12 + 58 - 16 + TOT, Y0 = Math.round(ty + hw * .3), K = Math.min(1.04, W / 390, (H - Y0 - 62) / FULL);
+    const TOT = HS.reduce((a, b) => a + b, 0), FULL = 12 + 58 - 16 + TOT, Y0 = Math.round(ty + hw * (fine ? .34 : .3)), K = Math.min(fine ? .97 : 1.04, W / 390 * (fine ? .97 : 1), (H - Y0 - 62) / FULL);
     const put = (k, r) => `translate(0,${Y0}px) scale(${(K * k).toFixed(4)}) rotate(${r}deg)`; inn.style.transform = put(1, 0);
     [dof, dim].forEach(e => { e.style.setProperty('--fx', tx + 'px'); e.style.setProperty('--fy', ty + 'px') }); dof.style.setProperty('--fr', Math.round(hw * .62) + 'px');
     ht.style.setProperty('--y', Math.round(Y0 + FULL * K) + 'px'); htT.textContent = '点一下收起'; ht.classList.remove('stay');
@@ -550,6 +550,6 @@
     // 模拟碰一下玩偶：首页打开、视频能放了，自己放
     const nfc = Q.get('nfc'); if (nfc) { let n = 0; const go = () => { if ((c._vready || n > 60) && home()) { const [k, ...r] = nfc.split(':'); setTimeout(() => run(k, r.join(':') || undefined), 500) } else if (n++ < 80) setTimeout(go, 150) }; go() }
     return true }
-  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 5 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
+  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 6 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
   let tries = 0; (function tryBoot() { if (!boot() && tries++ < 200) setTimeout(tryBoot, 100) })();
 })();

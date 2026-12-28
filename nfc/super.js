@@ -110,7 +110,7 @@
    <div class="nx" id="sxNx"><div class="nx-in"><div class="nx-h"><div class="sx-k"></div><div class="nx-t"></div></div><div class="nx-e"></div>
     <div class="nx-l"><div class="nx-cat"></div><div class="nx-w">咪翻一下本子<i></i><i></i><i></i></div></div><button type="button" class="nx-ok"><i></i><span>知道啦</span></button></div></div>
    <div class="n2" id="sxN2"><div class="n2-bg"></div><div class="n2-gl"></div><div class="n2-cam"><div class="n2-in"><div class="sx-k">最近任务</div>
-    <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div><div class="n2-ch"></div></div><div class="n2-ht">点一下收起<u><i></i></u></div></div></div></div>
+    <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div><div class="n2-ch"></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div></div></div>
    <div class="fz" id="sxFz"><div class="fz-bk"></div><div class="fz-in"><div class="fz-h"><div class="sx-k">去专注</div><div class="fz-t">开始专注喽</div></div>
     <div class="fz-r"><svg viewBox="0 0 250 250"><circle class="a" cx="125" cy="125" r="118"/><circle class="b" cx="125" cy="125" r="118" stroke-dasharray="741.4" stroke-dashoffset="741.4"/></svg></div>
     <div class="fz-s">小咪陪着你</div></div><div class="fz-n"><span>25:00</span></div></div></div>`;
@@ -125,7 +125,9 @@
     Object.assign(stp.style, { left: HX + DW * .3 - SW / 2 + 'px', top: DY - SW * 1.14 + 'px', width: SW + 'px', height: SW * 1.32 + 'px' });
     grp.style.transformOrigin = HX + 'px ' + HY + 'px';
     const s = Math.min(1, W / 390, (H - 36) / 640); nx.style.setProperty('--s', s.toFixed(3)); nx.style.paddingTop = Math.round(Math.max(18, (H - 600 * s) * .46)) + 'px';
-    const s2 = Math.min(1.06, W / 390, (H - 30) / 540); n2.style.setProperty('--s', s2.toFixed(3)); $('.n2-cam', n2).style.paddingTop = Math.round(Math.max(16, (H - 500 * s2) * .46)) + 'px'; fz.style.setProperty('--s', Math.min(1, W / 390, (H - 36) / 560).toFixed(3)) }
+    fitN2(); fz.style.setProperty('--s', Math.min(1, W / 390, (H - 36) / 560).toFixed(3)) }
+  // 最近任务第 2 版：整串便签有多长（n2Tot），就按多长来缩放、定上边距；字多的时候整串变长，自动缩一点保证放得下
+  let n2Tot = 362; function fitN2() { const full = n2Tot + 140, s2 = Math.min(1.06, W / 390, (H - 30) / (full + 38)); n2.style.setProperty('--s', s2.toFixed(3)); $('.n2-cam', n2).style.paddingTop = Math.round(Math.max(16, (H - full * s2) * .46)) + 'px' }
   function inkPrint() { const w = 560, h = 155, R = (a, b) => a + Math.random() * (b - a); let dots = '';
     for (let i = 0; i < 340; i++) dots += `<circle cx="${R(0, w).toFixed(1)}" cy="${R(0, h).toFixed(1)}" r="${R(.5, 2.2).toFixed(2)}" opacity="${R(.5, 1).toFixed(2)}"/>`;
     for (let i = 0; i < 10; i++) dots += `<ellipse cx="${R(0, w).toFixed(1)}" cy="${R(0, h).toFixed(1)}" rx="${R(8, 26).toFixed(1)}" ry="${R(3, 7).toFixed(1)}" opacity=".22"/>`;
@@ -197,21 +199,29 @@
   /* ---------- ② 最近任务 ---------- */
   // 演示里的「今天」是首页示范数据的 23 号。state：auto = 下午 14:20（今天还有好几件）；few = 晚上 21:40（今天只剩 1 件，后面接明天的）；
   // done = 夜里 23:10（今天的都做完了，放明天的）；none = 后面几天都没有安排；real = 按手机现在的时间
-  const NOWS = { auto: '14:20', few: '21:40', done: '23:10' }, DAYN = ['今天', '明天', '后天'];
+  const NOWS = { auto: '14:20', few: '21:40', done: '23:10', busy: '14:20' }, DAYN = ['今天', '明天', '后天'];
+  // busy = 一组「事情比较复杂」的示范日程：名字很长、带备注、有每天重复的、后面还排着好几件。用的都是日程里本来就有的内容（名字、备注、重复、目标）
+  const BUSY = { 23: [
+    { t: '14:30', n: '和沛杰对一下 NFC 三个超级画面的方案，定这周先发哪几个', memo: '带上下午的会议纪要，先讲习惯打卡，再讲最近任务' },
+    { t: '15:00', n: '把详情页长图第 9 版和 9 张主图一起发给设计师', memo: '文案还在等运营核对，先发图' },
+    { t: '19:30', n: '夜跑 5 公里，跑完拉伸 10 分钟再去洗澡', memo: '跑鞋在门口鞋柜第二层，记得带水', rep: 1 },
+    { t: '20:30', n: '睡前阅读', rep: 1 }, { t: '21:00', n: '读 20 页', kind: 'goal' }, { t: '21:30', n: '交周报' }, { t: '22:30', n: '泡脚' }] };
   function pickNext(state) { const c = cat(), D = c && c.D ? c.D() : { days: {} }, T = 23;
     const d0 = new Date(), now = state === 'real' ? String(d0.getHours()).padStart(2, '0') + ':' + String(d0.getMinutes()).padStart(2, '0') : NOWS[state] || NOWS.auto, list = [];
-    if (state !== 'none') for (let d = T; d <= T + 3 && list.length < 3; d++) (D.days[d] || []).filter(x => !x.rec && !x.note && !x.done && /^\d\d:\d\d$/.test(x.t) && (d > T || x.t > now)).sort((a, b) => a.t.localeCompare(b.t)).forEach(x => { if (list.length < 3) list.push({ t: x.t, n: x.n, day: d - T }) });
+    const src = state === 'busy' ? BUSY : D.days, ok = (x, d) => !x.rec && !x.note && !x.done && /^\d\d:\d\d$/.test(x.t) && (d > T || x.t > now);
+    if (state !== 'none') for (let d = T; d <= T + 3 && list.length < 3; d++) (src[d] || []).filter(x => ok(x, d)).sort((a, b) => a.t.localeCompare(b.t)).forEach(x => { if (list.length < 3) list.push({ t: x.t, n: x.n, day: d - T, memo: x.memo || '', rep: !!x.rep, goal: x.kind === 'goal' }) });
+    const more = state === 'none' ? 0 : (src[T] || []).filter(x => ok(x, T)).length - list.filter(x => !x.day).length;   // 今天排在这 3 件后面的还有几件
     const mins = t => +t.slice(0, 2) * 60 + +t.slice(3);
     list.forEach((x, i) => { const m = mins(x.t) - mins(now);
       const h = Math.round(m / 30) / 2;                                              // 一小时以上按半小时凑整
       x.rel = x.day ? (DAYN[x.day] || x.day + ' 天后') : i ? '' : m < 60 ? '还有 ' + m + ' 分钟' : '还有 ' + (h % 1 ? Math.floor(h) + ' 个半小时' : h + ' 小时') });
     const n = list.length, allLater = n && list.every(x => x.day > 0), oneDay = allLater && list.every(x => x.day === list[0].day);
     if (oneDay) list.forEach(x => { x.rel = '' });                                    // 标题已经写了「明天 3 件事」，卡片上不用再写
-    return { now, list, k: !n ? '最近任务' : allLater ? '今天的都搞定啦' : '最近任务',
+    return { now, list, more, k: !n ? '最近任务' : allLater ? '今天的都搞定啦' : '最近任务',
       t: !n ? '接下来没有安排' : (oneDay ? DAYN[list[0].day] || '接下来' : '接下来') + '<b>' + n + '</b>件事',
       e: !n ? '想到什么，跟咪说一句就记上' : '' } }
   let nxClose = null;
-  const playNext = state => (+API.opt.nextV === 1 ? playNextV1 : playNextV2)(state);
+  const playNext = arg => +API.opt.nextV === 1 ? playNextV1(arg && String(arg).split(':')[0]) : playNextV2(arg);
   async function playNextV1(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
     const head = $('.nx-h', nx), kick = $('.sx-k', nx), ttl = $('.nx-t', nx), emp = $('.nx-e', nx), L = $('.nx-l', nx), ok = $('.nx-ok', nx), okBar = $('i', ok), cw = $('.nx-cat', nx), wt = $('.nx-w', nx);
     L.querySelectorAll('.nx-c').forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); head.style.opacity = 0; emp.style.opacity = 0; ok.style.opacity = 0; cw.style.opacity = 0; wt.classList.remove('on');
@@ -257,10 +267,25 @@
   /* ---------- ② 最近任务 · 第 2 版：胶带「啪」贴上，折着的便签一节一节往下翻开 ---------- */
   // 声音直接用首页里任务拆解那一套（带一点房间回声的「啪 + 咚 + 噔」，一下比一下高），听起来是一家的
   const GS = () => { const none = { wake() {}, rest() {}, whoosh() {}, slap() {}, tap() {}, chime() {}, rip() {}, buzz() {} }; if (API.opt.mute) return Object.assign({}, none, { buzz: vib }); try { return cat().gSnd() || none } catch (e) { return none } };
-  async function playNextV2(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0))), S = GS();
-    const bg = $('.n2-bg', n2), gl = $('.n2-gl', n2), cam = $('.n2-cam', n2), kick = $('.n2-in>.sx-k', n2), sw = $('.n2-sw', n2), sh = $('.n2-sh', n2), tp = $('.n2-tp', n2), ttl = $('.n2-tp span', n2), ch = $('.n2-ch', n2), ht = $('.n2-ht', n2), bar = $('.n2-ht i', n2);
-    clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); [bg, kick, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px'; kick.textContent = '最近任务'; ttl.innerHTML = '接下来<i></i><i></i><i></i>'; n2.classList.add('on');
-    const lag = Math.max(0, +API.opt.lag || 0), data = wait(lag).then(() => pickNext(state || API.opt.now || 'auto'));
+  // arg = 哪种情况[:detail]。detail = 长按出来的详细版：名字写全、带备注和「每天 / 目标」，不自己收
+  async function playNextV2(arg) { if (busy) return; const [state, view] = String(arg || API.opt.now || 'auto').split(':'), detail = view === 'detail';
+    const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0))), S = GS();
+    const bg = $('.n2-bg', n2), gl = $('.n2-gl', n2), cam = $('.n2-cam', n2), kick = $('.n2-in>.sx-k', n2), sw = $('.n2-sw', n2), sh = $('.n2-sh', n2), tp = $('.n2-tp', n2), ttl = $('.n2-tp span', n2), ch = $('.n2-ch', n2), ht = $('.n2-ht', n2), htT = $('.n2-ht span', n2), bar = $('.n2-ht i', n2);
+    clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); [bg, kick, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px'; kick.textContent = '最近任务'; ttl.innerHTML = '接下来<i></i><i></i><i></i>'; n2Tot = 362; fitN2(); n2.classList.add('on');
+    const lag = Math.max(0, +API.opt.lag || 0), data = wait(lag).then(() => pickNext(state));
+    // 把便签做出来（先全都折在胶带后面）。每一节多高，看里面的字有多少：名字长就多一行，有备注再多一两行
+    let HS = [], P = [], TOT = 0; const REST = [3, -8, 8];
+    const build = d => { API.next = Object.assign({ view: view || 'brief' }, d); kick.textContent = d.k; ttl.innerHTML = d.t;
+      const rows = d.list.length ? d.list : [{ msg: d.e }], tags = x => (x.rep ? '<em>每天</em>' : '') + (x.goal ? '<em>目标</em>' : '');
+      let par = ch; rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
+        const extra = detail && !x.msg && (x.memo || x.rep || x.goal), stack = !x.msg && i && (len > 15 || (detail && (extra || len > 9)));
+        e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : i ? '' : ' big');
+        e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n2-c' + (x.msg ? '' : i ? (stack ? ' st' : '') : ' big') + (detail ? ' dt' : '') + '">' + (x.msg ? esc(x.msg) :
+          `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div><div class="n2-r"><div class="n2-n${len > (i ? (stack ? 99 : 7.6) : 10) ? ' sm' : ''}">${esc(x.n)}</div>${extra ? '<div class="n2-m">' + tags(x) + esc(x.memo) + '</div>' : ''}</div>`) + '</div></div>';
+        par.appendChild(e); par = e; P.push(e); const c = e.querySelector('.n2-c').offsetHeight; HS[i] = x.msg ? 96 : i ? Math.max(102, c + 32) : Math.max(158, c + 30 + 18); e.style.setProperty('--h', HS[i] + 'px') });
+      TOT = HS.reduce((a, b) => a + b, 0); n2Tot = TOT; fitN2(); const y = 20 + 12 + 62 - 16 + TOT + 'px'; n2.style.setProperty('--y', y); ht.style.setProperty('--y', y);
+      htT.textContent = (detail && d.more > 0 ? '今天后面还有 ' + d.more + ' 件 · ' : '') + '点一下收起'; ht.classList.toggle('stay', detail) };
+    let d = null; if (!lag) { d = pickNext(state); build(d) }                         // 日程马上读得到：一开始就按内容排好，胶带直接贴在该在的位置
     try { S.wake() } catch (e) {}
     const camKick = k => cam.animate([{ transform: 'none' }, { transform: `translate(${k % 2 ? 2 : -2}px,4px) scale(1.012)`, offset: .25 }, { transform: `translate(${k % 2 ? -1 : 1}px,-2px)`, offset: .6 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
     const ripple = y => { const u = document.createElement('u'); u.className = 'n2-rp'; u.style.left = W / 2 + 'px'; u.style.top = y + 'px'; n2.appendChild(u); u.animate([{ opacity: .7, transform: 'scale(.62)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 440, easing: 'ease-out' }).onfinish = () => u.remove() };
@@ -273,14 +298,8 @@
     an(kick, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 160, easing: 'ease-out' });
     await at(110 + 186); S.slap(0); S.buzz(16); camKick(0); ripple(tp.getBoundingClientRect().top + 30);
     // ③ 数据到了：把便签做出来（先全都折在胶带后面），再一节一节翻开
-    const d = await data; API.next = d; kick.textContent = d.k; ttl.innerHTML = d.t;
+    if (!d) { d = await data; if (!busy) return; build(d) }                           // 读得慢：读到了再排，整串变长的话胶带跟着往上让一点
     if (lag > 300) tp.animate([{ transform: 'rotate(-2.5deg) scale(1)' }, { transform: 'rotate(-1deg) scale(1.06)', offset: .4 }, { transform: 'rotate(-2.5deg) scale(1)' }], { duration: 260, easing: 'ease-out' });
-    const rows = d.list.length ? d.list : [{ msg: d.e }], HS = rows.map((x, i) => x.msg ? 96 : i ? 102 : 158), REST = [3, -8, 8], P = [];
-    let par = ch; rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
-      e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : i ? '' : ' big'); e.style.setProperty('--h', HS[i] + 'px');
-      e.innerHTML = '<div class="n2-b"></div><div class="n2-f">' + (x.msg ? esc(x.msg) : `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div><div class="n2-n${len > (i ? 7.6 : 10) ? ' sm' : ''}">${esc(x.n)}</div>`) + '</div>';
-      par.appendChild(e); par = e; P.push(e) });
-    const TOT = HS.reduce((a, b) => a + b, 0); n2.style.setProperty('--y', 20 + 12 + 62 - 16 + TOT + 'px'); $('.n2-ht', n2).style.setProperty('--y', 20 + 12 + 62 - 16 + TOT + 'px');
     // 每一节：从折着的那一面翻下来（单数节从后面翻、双数节朝着人翻，真的折页就是这样一正一反），冲过头一点再弹回去。落定的那一下：声音、震动、镜头晃、整串跟着荡
     const t1 = Math.max(performance.now() - T0 + 40, 330), GAP = 250, DUR = 430, LAND = .54; let swing = 0;
     const sway = (amp, ms) => { swing++; sw.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${amp}deg)`, offset: .22 }, { transform: `rotate(${-amp * .6}deg)`, offset: .5 }, { transform: `rotate(${amp * .28}deg)`, offset: .76 }, { transform: 'rotate(0deg)' }], { duration: ms, easing: 'ease-out' }) };
@@ -295,7 +314,7 @@
     const idle = [sw.animate([{ transform: 'rotate(-.55deg)' }, { transform: 'rotate(.55deg)' }], { duration: 2600, delay: 700, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })];
     P.forEach((e, i) => { if (i) idle.push(e.animate([{ transform: `rotateX(${REST[i]}deg)` }, { transform: `rotateX(${REST[i] * .55}deg)` }], { duration: 1700 + i * 380, delay: 500, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })) });
     an(ht, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 150 });
-    const auto = +API.opt.auto || 0; let timer = 0;
+    const auto = detail ? 0 : +API.opt.auto || 0; let timer = 0;
     await new Promise(res => { nxClose = res; if (auto) { bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: auto * 1000, easing: 'linear', fill: 'forwards' }); timer = setTimeout(res, auto * 1000) } });
     clearTimeout(timer); nxClose = null; idle.forEach(a2 => a2.cancel());
     // ④ 收：从最下面一节开始「嗒、嗒、嗒」折回去，剩下胶带和一小沓，一起缩回导航栏的「日程」里；焦点回到房间
@@ -307,7 +326,7 @@
     an(kick, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }); an(sh, [{ opacity: 1 }, { opacity: 0 }], { duration: 120 });
     an(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 120, easing: 'ease-in-out' }); setTimeout(() => hop(bk.el), 400);
     await an(sw, [{ transform: 'none', opacity: 1 }, { transform: `translate(${x * .45}px,${y * .3 - 18}px) scale(.5) rotate(-8deg)`, opacity: 1, offset: .5 }, { transform: `translate(${x}px,${y}px) scale(.05) rotate(6deg)`, opacity: 0 }], { duration: 470, easing: 'cubic-bezier(.5,0,.3,1)' });
-    await wait(190); try { S.rest() } catch (e) {} ch.replaceChildren(); clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); end('next', T0) }
+    await wait(190); try { S.rest() } catch (e) {} ch.replaceChildren(); clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); n2Tot = 362; end('next', T0) }
 
   /* ---------- ③ 去专注 ---------- */
   const MINS = 25;
@@ -377,7 +396,14 @@
       const fixed = FIXED.map(([k, t]) => `<button type="button" class="h2-q sx-star" data-sx="${k}">${STAR}${t}</button>`).join(''), first = el.querySelector('.h2-q[data-i]');
       if (first) first.insertAdjacentHTML('afterend', fixed); else el.insertAdjacentHTML('afterbegin', fixed) };
     c._ql = null; c.quickDraw();
-    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.h2-q[data-sx]'); if (!b) return; e.stopPropagation(); e.preventDefault(); if (home()) run(b.dataset.sx) }, true);
+    // 长按「最近任务」半秒：出详细版（演示里配的是那组复杂的日程）。松手带出来的那一下点击不算数，不然刚出来就被收掉
+    let lpT = 0, lpHeld = false, lpX = 0, lpY = 0; const lpOff = () => clearTimeout(lpT);
+    document.addEventListener('pointerdown', e => { lpOff(); lpHeld = false; const b = e.target.closest && e.target.closest('.h2-q[data-sx="next"]'); if (!b) return; lpX = e.clientX; lpY = e.clientY;
+      lpT = setTimeout(() => { if (busy || !home()) return; lpHeld = true; vib(12); run('next', 'busy:detail') }, 480) }, true);
+    document.addEventListener('pointermove', e => { if (Math.abs(e.clientX - lpX) > 8 || Math.abs(e.clientY - lpY) > 8) lpOff() }, true);
+    ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, lpOff, true));
+    document.addEventListener('click', e => { if (lpHeld) { lpHeld = false; e.stopPropagation(); e.preventDefault(); return }
+      const b = e.target.closest && e.target.closest('.h2-q[data-sx]'); if (!b) return; e.stopPropagation(); e.preventDefault(); if (home()) run(b.dataset.sx) }, true);
     // 发出去的话踩到关键词：放打卡画面；咪照常收消息、照常回一句
     const send0 = c.send.bind(c), resp0 = c.respond.bind(c);
     c.send = function (line, viaVoice, quick) { const h = hit(line); if (h && !busy && home()) playHabit(h); return send0(tidy(line) || line, viaVoice, quick) };

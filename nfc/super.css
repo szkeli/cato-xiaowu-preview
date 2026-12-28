@@ -1,0 +1,87 @@
+/* 三个「超级画面」，叠在首页（黄悦琳那版小屋，390 宽）上：习惯打卡 / 最近任务 / 去专注。
+   三个画面用同一套样子：同一块黑幕、最上面一行粉色小字、下面白色大字、暖白的卡片、粉色的印。
+   字都是干净的字：不加阴影、不加滤镜。 */
+.sx{position:fixed;inset:0;z-index:80;overflow:hidden;visibility:hidden;pointer-events:none;font-family:-apple-system,"SF Pro Text","PingFang SC","Noto Sans CJK SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.sx.on{visibility:visible;pointer-events:auto}
+.sx *{box-sizing:border-box}
+.sx-bg{position:absolute;inset:-20px;opacity:0;background:radial-gradient(120% 72% at 50% 44%,rgba(22,16,33,.8) 0%,rgba(9,6,16,.92) 80%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sx-wd{position:absolute;inset:0;will-change:transform}
+.sx-k{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.24em;text-indent:.24em;color:#F8A9C6;white-space:nowrap}
+
+/* 快捷指令里：点了会出超级画面的，前面是一颗星 */
+.h2-q.sx-star{color:rgba(255,255,255,.86);border-color:rgba(255,224,150,.34)}
+.h2-q.sx-star svg{opacity:1}
+
+/* ---------- 习惯打卡（和 stamp/ 第 10 版一样的一组：小字、小猫、习惯名、盖出来的「打卡完成」） ---------- */
+#sxGrp{position:absolute;inset:0;opacity:0;will-change:transform}
+#sxGrp>*{position:absolute}
+#sxTop{left:0;right:0;text-align:center}
+#sxHero{width:0;height:0}
+#sxHero>*{position:absolute;pointer-events:none}
+#sxHero .glow{border-radius:50%;background:radial-gradient(circle,rgba(255,240,247,.3) 0,rgba(255,216,234,.13) 40%,rgba(255,216,234,0) 70%)}
+#sxHero .sh{border-radius:50%;background:radial-gradient(ellipse,rgba(4,2,9,.85) 0,rgba(4,2,9,.5) 45%,rgba(4,2,9,0) 72%)}
+#sxCat{--ol:12px}
+#sxCat .stk{width:100%;height:100%}
+#sxHero .wd svg{display:block;width:100%;height:100%;overflow:visible}
+#sxNm{left:0;right:0;text-align:center;color:#fff;font-weight:700;letter-spacing:.06em;white-space:nowrap;line-height:1}
+#sxDn{opacity:0;overflow:visible}
+#sxDn svg{display:block;width:100%;height:100%;overflow:visible}
+#sxStp{opacity:0;will-change:transform;transform-origin:50% 86%}
+#sxStp svg{display:block;width:100%;height:100%;overflow:visible}
+#sxFx{position:absolute;inset:0;pointer-events:none}
+#sxFx i{position:absolute;border-radius:50%;pointer-events:none}
+
+/* ---------- 最近任务：接下来 3 件事，一张一张蹦出来 ---------- */
+.nx{position:absolute;inset:0;display:none;align-items:flex-start;justify-content:center}
+.nx.on{display:flex}
+.nx-in{flex:none;width:390px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;transform:scale(var(--s,1))}   /* 从上往下排，位置按「3 张卡」算好，卡片少也不会跳 */
+.nx-h{text-align:center;opacity:0}
+.nx-t{margin-top:8px;font-size:38px;line-height:54px;font-weight:800;color:#fff;letter-spacing:.05em;white-space:nowrap}
+.nx-t b{display:inline-block;margin:0 6px;font-size:54px;font-weight:800;color:#FF9CC4;font-variant-numeric:tabular-nums;vertical-align:-3px}
+.nx-l{position:relative;margin-top:66px;width:100%;min-height:128px;display:flex;flex-direction:column;align-items:center;gap:14px;isolation:isolate}
+/* 一张卡：左边大大的时间，右边是这件事。第一张（最近的一件）最大 */
+.nx-c{position:relative;display:flex;align-items:center;width:316px;min-height:92px;padding:14px 18px 14px 22px;border-radius:24px;background:#FFFDF8;color:#3B2B3A;opacity:0;will-change:transform}
+.nx-c.big{display:block;width:344px;min-height:132px;padding:16px 22px 18px 24px;border-radius:28px}
+.nx-tm{flex:none;width:104px;font-size:34px;line-height:38px;font-weight:800;font-variant-numeric:tabular-nums}
+.nx-c.big .nx-tm{width:auto;display:flex;align-items:baseline;justify-content:space-between;font-size:48px;line-height:54px}
+.nx-tm small{display:block;margin-top:4px;font-size:13px;line-height:17px;font-weight:700;color:#D2527F;letter-spacing:.03em;white-space:nowrap}
+.nx-c.big .nx-tm small{margin:0;padding:5px 11px;border-radius:14px;background:#FFE3EE;font-size:14px;line-height:18px;transform:translateY(-9px)}
+.nx-n{flex:1;min-width:0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.nx-c.big .nx-n{margin-top:4px;font-size:29px;line-height:36px;font-weight:800;-webkit-line-clamp:1}
+.nx-n.sm{font-size:18px;line-height:23px}
+.nx-c.big .nx-n.sm{font-size:22px;line-height:28px;-webkit-line-clamp:2}
+.nx-i{position:absolute;left:-8px;top:-8px;width:30px;height:30px;border-radius:50%;background:#FF7FB2;border:2.5px solid #FFFDF8;color:#fff;font-size:17px;line-height:1;font-weight:800;display:flex;align-items:center;justify-content:center}
+/* 小猫趴在第一张卡后面探出半个身子（翻本子的那只） */
+.nx-cat{position:absolute;right:34px;top:-72px;width:124px;height:124px;z-index:-1;opacity:0;--ol:9px;pointer-events:none}
+.nx-cat .stk{width:100%;height:100%}
+/* 没有安排时：小猫自己坐在中间看本子 */
+.nx.empty .nx-l{min-height:170px}
+.nx.empty .nx-cat{right:calc(50% - 78px);top:-34px;width:156px;height:156px;z-index:0}
+.nx-r{position:absolute;z-index:-1;border-radius:28px;border:2px solid #fff;opacity:0;pointer-events:none}
+.nx-w{position:absolute;left:0;right:0;top:46px;text-align:center;font-size:17px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.82);opacity:0;transition:opacity .25s}
+.nx-w.on{opacity:1}
+.nx-w i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:#FF9CC4;animation:nxDot .9s ease-in-out infinite}
+.nx-w i:nth-child(2){animation-delay:.14s}.nx-w i:nth-child(3){animation-delay:.28s}
+@keyframes nxDot{0%,100%{transform:none;opacity:.5}40%{transform:translateY(-5px);opacity:1}}
+.nx-e{margin-top:4px;font-size:17px;line-height:26px;font-weight:500;color:rgba(255,255,255,.76);letter-spacing:.04em;text-align:center;opacity:0}
+.nx-ok{position:relative;margin-top:26px;height:52px;min-width:156px;padding:0 32px;border:0;border-radius:26px;background:rgba(255,255,255,.17);color:#fff;font:inherit;font-size:17px;font-weight:700;letter-spacing:.14em;text-indent:.14em;overflow:hidden;opacity:0;cursor:pointer}
+.nx-ok i{position:absolute;left:0;top:0;bottom:0;width:100%;background:rgba(255,156,196,.46);transform-origin:0 50%;transform:scaleX(0)}
+.nx-ok span{position:relative}
+.nx-ok:active{background:rgba(255,255,255,.28)}
+
+/* ---------- 去专注：灯暗下来 → 「开始专注喽」→ 25:00 → 进专注页，直接开始倒计时 ---------- */
+.fz{position:absolute;inset:0;display:none}
+.fz.on{display:block}
+.fz-bk{position:absolute;inset:-20px;background:#04060C;opacity:0}
+.fz-in{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%) scale(var(--s,1));display:flex;flex-direction:column;align-items:center}
+.fz-h{text-align:center;opacity:0}
+.fz-t{margin-top:8px;font-size:42px;line-height:54px;font-weight:800;color:#fff;letter-spacing:.07em;text-indent:.07em;white-space:nowrap}
+.fz-r{position:relative;margin-top:26px;width:250px;height:250px;opacity:0}
+.fz-r svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fz-r circle{fill:none;stroke-width:5;stroke-linecap:round}
+.fz-r .a{stroke:rgba(255,255,255,.13)}
+.fz-r .b{stroke:#FF9CC4}
+.fz-s{margin-top:22px;font-size:19px;line-height:28px;font-weight:600;color:rgba(255,255,255,.86);letter-spacing:.1em;text-indent:.1em;opacity:0;white-space:nowrap}
+/* 这个数字最后会挪到专注页自己那个时间的位置上，所以单独一层 */
+.fz-n{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform}
+.fz-n span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-family:-apple-system,"SF Pro Display","Helvetica Neue","PingFang SC",sans-serif;font-size:66px;line-height:1;font-weight:300;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}

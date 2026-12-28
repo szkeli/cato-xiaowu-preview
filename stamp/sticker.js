@@ -7,7 +7,7 @@
    每张图怎么动写在 spec.js 里（Sticker.spec.<名字>）：喝水、举哑铃是专门写的，其余的用下面通用的 rig（按「一下一下」的节拍挪各层）。 */
 (function () {
   const cache = {};
-  const load = k => cache[k] || (cache[k] = fetch('cat/' + k + '.svg').then(r => r.text()));
+  const load = k => cache[k] || (cache[k] = fetch((window.STICKER_BASE || '') + 'cat/' + k + '.svg').then(r => r.text()));   // STICKER_BASE：别的文件夹里的页面（nfc/）也用这套图
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x), frac = x => x - Math.floor(x);
   const spring = t => t <= 0 ? 0 : 1 - Math.exp(-7 * t) * Math.cos(13 * t);          // 0 → 冲过 1 → 回到 1
   const about = (x, y, s) => `translate(${x} ${y}) ${s} translate(${-x} ${-y})`;      // 绕着 (x,y) 做变换

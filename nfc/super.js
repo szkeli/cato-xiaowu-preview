@@ -1,0 +1,335 @@
+/* 三个「超级画面」，叠在首页上（12-28 会议定的三个：习惯打卡 / 最近任务 / 去专注）。
+   碰一下玩偶（NFC）和在软件里点快捷指令，放的是同一个画面，都在首页上放；专注放完过场就进专注页。
+
+   怎么触发（和会议里沛杰说的一样，快捷指令 = 给咪发一句话）：
+   · 习惯打卡：这句话踩到关键词就放。下面 KW 那张表就是「关键词 → 放哪张小猫」：前 5 类是主推的专门动图，
+     后 3 类是已经做好的另外 3 张；踩到「打卡 / 习惯」但不在表里的，从通用的那几张（GEN）里随机放一张。
+     咪照常收到消息、照常回话，画面只是多出来的一层。
+   · 最近任务、去专注：两条固定的快捷指令（不能改、不发消息），直接放。
+   外面的演示页（index.html）通过 window.__sx 来放：__sx.run('habit','习惯打卡：吃药') / run('next') / run('focus')。
+   网址后面加 ?nfc=habit:习惯打卡：吃药 / ?nfc=next / ?nfc=focus：模拟「碰一下 → 打开首页 → 自己放」。 */
+(function () {
+  const Q = new URLSearchParams(location.search), INK = '#FF9CC4';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const an = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'forwards' }, o)).finished.catch(() => {});
+  const clear = (...els) => els.forEach(e => e && e.getAnimations().forEach(a => a.cancel()));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cat = () => window.__cat || null;
+
+  /* ---------- 关键词表：给开发对的就是这张 ---------- */
+  const KW = [
+    { kind: 'pill', cat: '吃药', name: '吃药', re: /吃药|服药|吃了药|药吃|吃维生素|吃钙片/, main: 1 },
+    { kind: 'word', cat: '背单词', name: '背单词', re: /单词|背词|学英语|学外语|学日语/, main: 1 },
+    { kind: 'drink', cat: '喝水', name: '喝水', re: /喝水|喝了水|喝完水|喝过水|喝了一杯/, main: 1 },
+    { kind: 'lift', cat: '运动', name: '运动', re: /运动|健身|锻炼|跑步|跑完步|撸铁|瑜伽|跳绳|游泳|拉伸|练腿/, main: 1 },
+    { kind: 'read', cat: '阅读', name: '阅读', re: /读书|阅读|看书|读完|读了/, main: 1 },
+    { kind: 'write', cat: '学习', name: '学习', re: /学习|刷题|写作业|练字|日记|复盘|网课/ },
+    { kind: 'paint', cat: '创作', name: '画画', re: /画画|画了|创作|练琴|写稿/ },
+    { kind: 'sleep', cat: '早睡', name: '早睡', re: /早睡|睡觉了|要睡了|晚安/ },
+  ];
+  const GEN = ['life'];                                   // 通用的小猫（目标 10 张，现在只有「又完成一件」这一张）
+  const TRIG = /打卡|习惯/, DONE = /打卡|习惯|了|完|好啦|搞定/;
+  // 这些是在记提醒、问问题、说还没做：不放
+  const NOT = /提醒|记得|叫我|明天|后天|下周|[0-9一二三四五六七八九十两]\s*点|几点|吗|？|\?|不想|懒得|要去|该去|准备|帮我|还没/;
+  const tidy = t => String(t || '').replace(/[\u{1F31F}\u2B50\u2728]/gu, '').trim();
+  let lastGen = '';
+  function hit(text) {
+    const t = tidy(text); if (!t || NOT.test(t)) return null;
+    const kw = KW.find(k => k.re.test(t));
+    if (!(kw ? DONE.test(t) : TRIG.test(t))) return null;
+    // 大字写什么：「习惯打卡：护肤」「护肤打卡」写用户自己的名字；「小咪我喝水了」这种写这一类的名字；都没有就只有「打卡完成」
+    let name = '';
+    const m = t.match(/打卡\s*[：:·\- ]\s*(.{1,8})$/) || t.match(/^(.{1,8}?)(?:习惯)?打卡(?:完成|成功)?[了啦]?[！!。~～]*$/);
+    if (m) name = m[1].replace(/^(小咪|咪)?[，,、 ]*(我)?(今天)?(的)?/, '').replace(/(完成|做完|好)?[了啦]$/, '').replace(/习惯$/, '').trim();
+    if (!name && kw) name = kw.name;
+    let kind = kw ? kw.kind : GEN[Math.floor(Math.random() * GEN.length)];
+    if (!kw && GEN.length > 1) while (kind === lastGen) kind = GEN[Math.floor(Math.random() * GEN.length)];
+    if (!kw) lastGen = kind;
+    return { kind, name, top: (kw ? kw.cat : '习惯') + '打卡', special: !!kw, text: t };
+  }
+
+  /* ---------- 声音（WebAudio 现合成，和 stamp/ 第 10 版同一套） ---------- */
+  let AC = null;
+  function wake() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = AC || new C(); if (AC.state === 'suspended') AC.resume() } catch (e) {} }
+  function noise(t, dur, type, f, q, vol, atk) { const n = Math.ceil(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); fl.connect(g); g.connect(AC.destination);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + (atk || .002)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.start(t); s.stop(t + dur + .02) }
+  function tone(t, f0, f1, dur, vol, type) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02) }
+  const T = dt => AC.currentTime + .005 + (dt || 0), rnd = (a, b) => a + Math.random() * (b - a);
+  const SND = {
+    pop(dt) { const t = T(dt); tone(t, 300, 760, .1, .3); noise(t, .03, 'bandpass', 1800, 1, .1) },
+    sip(dt) { const t = T(dt); noise(t, .5, 'bandpass', 700, 1.4, .16, .12); for (let i = 0; i < 7; i++) { const f = rnd(380, 720); tone(t + .06 + i * .065 + rnd(0, .02), f, f * 1.6, .04, .16) } },
+    gulp(dt, k) { const t = T(dt), m = [1, 1.12, .94][k % 3]; tone(t, 170 * m, 92 * m, .1, .55); tone(t + .055, 250 * m, 590 * m, .09, .36); noise(t, .07, 'lowpass', 500, .8, .12, .02) },
+    haa(dt) { noise(T(dt), .34, 'bandpass', 1500, .6, .24, .06) },
+    scrib(dt, k) { const t = T(dt), n = k ? 10 : 7, L = k ? .5 : .7; for (let i = 0; i < n; i++) { const a = t + L * i / n + rnd(0, .03); noise(a, rnd(.035, .07), 'bandpass', rnd(2800, 4300), 2, rnd(.28, .48), .006) } },
+    tick(dt) { const t = T(dt); noise(t, .14, 'highpass', 2400, .7, .34, .03); tone(t + .06, 1700, 2700, .07, .12, 'triangle') },
+    say(dt, k) { const t = T(dt), m = k ? 1.14 : 1; tone(t, 560 * m, 880 * m, .08, .17, 'triangle'); tone(t + .07, 880 * m, 600 * m, .15, .14, 'triangle') },
+    flick(dt, k) { const t = T(dt); noise(t, .05, 'highpass', 3400 + k * 500, .8, .32); tone(t + .01, 1300 + k * 150, 700, .035, .1) },
+    yay(dt, k) { const t = T(dt), m = k ? 1.19 : 1; tone(t, 660 * m, 990 * m, .09, .16, 'triangle'); tone(t + .08, 990 * m, 1320 * m, .12, .15, 'triangle') },
+    page(dt, k) { const t = T(dt); if (k) { noise(t, .08, 'highpass', 3000, .7, .3, .02); noise(t + .07, .025, 'bandpass', 1700, 1.2, .2) } else { noise(t, .22, 'highpass', 2400, .6, .28, .09); noise(t + .2, .035, 'bandpass', 1400, 1.2, .24) } },
+    chime(dt, k) { const t = T(dt), f = k ? [784, 987.8, 1174.7] : [1046.5, 1318.5]; f.forEach((x, i) => tone(t + i * .08, x, x, .5, .13)) },
+    stroke(dt) { noise(T(dt), .48, 'bandpass', 950, .6, .36, .16) },
+    dab(dt, k) { const t = T(dt); noise(t, .05, 'lowpass', 900, .8, .3); tone(t, 330 - k * 35, 190 - k * 20, .06, .3) },
+    whoosh(dt) { noise(T(dt) + .03, .26, 'bandpass', 520, .7, .24, .16) },
+    clink(dt, k) { const h = T(dt), m = [1, 1.06, 1.13][k % 3]; tone(h, 140, 74, .12, .5); tone(h, 2093 * m, 2080 * m, .16, .14, 'triangle'); noise(h, .02, 'bandpass', 4200, 1.2, .16) },
+    strain(dt) { const t = T(dt); tone(t, 196, 182, .34, .12, 'triangle'); noise(t, .34, 'lowpass', 400, .7, .08, .08) },
+    rattle(dt) { const t = T(dt); for (let i = 0; i < 5; i++) noise(t + i * .045 + rnd(0, .012), .016, 'bandpass', rnd(4600, 5800), 2, .42) },
+    plop(dt) { const t = T(dt); tone(t, 380, 920, .07, .3); noise(t, .025, 'bandpass', 2000, 1, .1) },
+    breath(dt, k) { noise(T(dt), k ? .75 : .95, 'lowpass', k ? 520 : 640, .7, .2, k ? .3 : .45) },
+    rustle(dt) { const t = T(dt); noise(t, .16, 'bandpass', 1500, .7, .18, .04); noise(t + .13, .12, 'bandpass', 1200, .7, .14, .03) },
+    twinkle(dt) { const t = T(dt); [2349, 2960, 3520].forEach((f, i) => tone(t + i * .08, f, f, .3, .06)) },
+    boing(dt) { const t = T(dt); tone(t, 220, 540, .16, .26, 'triangle'); tone(t + .14, 540, 320, .12, .14, 'triangle') },
+    jingle(dt) { const t = T(dt); [1568, 2093, 2637].forEach((f, i) => tone(t + i * .06, f, f, .28, .14, 'triangle')) },
+    stamp(dt) { const t = T(dt); tone(t, 170, 58, .18, .8); noise(t, .05, 'lowpass', 900, .8, .55); noise(t, .012, 'highpass', 3500, .8, .25); tone(t + .004, 780, 380, .04, .1, 'triangle') },
+    ding(dt) { const t = T(dt); tone(t, 1318.5, 1318, .55, .2); tone(t + .1, 1975.5, 1975, .7, .17); tone(t + .1, 3951, 3950, .3, .04) },
+    // 这一版新加的
+    open(dt) { const t = T(dt); noise(t, .22, 'bandpass', 1100, .7, .16, .1); tone(t + .05, 392, 587, .14, .14, 'triangle') },                      // 黑幕暗下来「唰」
+    tok(dt, k) { const t = T(dt), f = [523.3, 659.3, 784][k % 3]; tone(t, f * .5, f, .06, .36, 'triangle'); tone(t + .045, f, f, .34, .2); noise(t, .03, 'bandpass', 2100, 1, .16) },   // 卡片「噔」，一张比一张高
+    put(dt) { const t = T(dt); noise(t, .16, 'bandpass', 1300, .8, .16, .05); tone(t + .12, 660, 440, .1, .12, 'triangle') },                   // 收回去
+    dim(dt) { const t = T(dt); tone(t, 196, 98, .6, .26); noise(t, .6, 'lowpass', 320, .7, .16, .25) },                                         // 灯暗下来
+    roll(dt, k) { const t = T(dt); noise(t, .016, 'bandpass', 3000 + k * 160, 2, .2); tone(t, 880 + k * 60, 860 + k * 60, .03, .05, 'triangle') },   // 数字滚上去的「嗒」
+    bell(dt) { const t = T(dt); [659.3, 987.8].forEach((f, i) => { tone(t + i * .2, f, f, 1.1, .17); tone(t + i * .2, f * 2, f * 2, .5, .04) }) } };   // 「叮——咚」开始
+  const snd = (n, dt, k) => { try { if (AC && !API.opt.mute && SND[n]) SND[n](dt, k || 0) } catch (e) {} };
+  const vib = v => { try { navigator.vibrate && navigator.vibrate(v) } catch (e) {} };
+  const BUZZ = { gulp: 14, clink: 18, flick: 8, dab: 8, tick: 12, plop: 10, boing: 12, yay: 6, scrib: 6, page: 6, rattle: 8 };
+
+  /* ---------- 这一层的结构 ---------- */
+  const root = document.createElement('div'); root.className = 'sx'; root.id = 'sx';
+  root.innerHTML = `<div class="sx-bg"></div><div class="sx-wd">
+   <div id="sxGrp"><div id="sxTop" class="sx-k"></div><div id="sxHero"><i class="glow"></i><i class="sh"></i><div id="sxCat"></div></div><div id="sxNm"></div><div id="sxDn"></div>
+    <div id="sxStp"><svg viewBox="0 0 100 132" aria-hidden="true"><defs>
+     <linearGradient id="sxw1" x1="0" x2="1"><stop offset="0" stop-color="#B57749"/><stop offset=".45" stop-color="#E2AE7C"/><stop offset="1" stop-color="#9C6238"/></linearGradient>
+     <linearGradient id="sxw2" x1="0" x2="1"><stop offset="0" stop-color="#7A4A2A"/><stop offset=".4" stop-color="#A86C40"/><stop offset="1" stop-color="#6A3E22"/></linearGradient>
+     <radialGradient id="sxkn" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#F1C595"/><stop offset=".55" stop-color="#C68752"/><stop offset="1" stop-color="#8E5530"/></radialGradient></defs>
+     <circle cx="50" cy="22" r="19" fill="url(#sxkn)"/><ellipse cx="43" cy="14" rx="7" ry="4" fill="#fff" opacity=".28" transform="rotate(-25 43 14)"/>
+     <path d="M41 38 Q50 44 59 38 L61 66 H39Z" fill="url(#sxw1)"/><rect x="12" y="64" width="76" height="40" rx="9" fill="url(#sxw2)"/><rect x="16" y="68" width="68" height="5" rx="2.5" fill="#fff" opacity=".16"/>
+     <path d="M24 82 Q50 78 76 84" stroke="#4E2C16" stroke-width="1.4" fill="none" opacity=".35"/><rect x="16" y="103" width="68" height="11" rx="3" fill="#F48DB8"/><rect x="16" y="103" width="68" height="3" rx="1.5" fill="#C9608D" opacity=".6"/></svg></div></div>
+   <div id="sxFx"></div>
+   <div class="nx" id="sxNx"><div class="nx-in"><div class="nx-h"><div class="sx-k"></div><div class="nx-t"></div></div><div class="nx-e"></div>
+    <div class="nx-l"><div class="nx-cat"></div><div class="nx-w">咪翻一下本子<i></i><i></i><i></i></div></div><button type="button" class="nx-ok"><i></i><span>知道啦</span></button></div></div>
+   <div class="fz" id="sxFz"><div class="fz-bk"></div><div class="fz-in"><div class="fz-h"><div class="sx-k">去专注</div><div class="fz-t">开始专注喽</div></div>
+    <div class="fz-r"><svg viewBox="0 0 250 250"><circle class="a" cx="125" cy="125" r="118"/><circle class="b" cx="125" cy="125" r="118" stroke-dasharray="741.4" stroke-dashoffset="741.4"/></svg></div>
+    <div class="fz-s">小咪陪着你</div></div><div class="fz-n"><span>25:00</span></div></div></div>`;
+  const mask = $('.sx-bg', root), world = $('.sx-wd', root), grp = $('#sxGrp', root), hero = $('#sxHero', root), hcat = $('#sxCat', root), top_ = $('#sxTop', root), nm = $('#sxNm', root), dn = $('#sxDn', root), stp = $('#sxStp', root), fx = $('#sxFx', root);
+  const nx = $('#sxNx', root), fz = $('#sxFz', root);
+  let W = 390, H = 848, CS, HX, HY, TY, NY, NF, DY, DW, DH, SW, busy = false;
+  function size() { W = innerWidth; H = innerHeight; CS = Math.round(Math.min(W * .62, H * .34, 300)); NF = Math.round(Math.min(CS * .24, (W - 48) / 4.4, 64));
+    const tot = 26 + CS * .98 + NF * 1.25 + NF * 1.7, y0 = Math.round(H * .47 - tot / 2);
+    TY = y0; HX = W / 2; HY = Math.round(y0 + 26 + CS * .47); NY = Math.round(HY + CS * .5 + 4); DY = Math.round(NY + NF * 1.25 + NF * .85); DW = Math.round(NF * 5.6); DH = Math.round(NF * 1.55); SW = Math.round(Math.max(58, CS * .3));
+    top_.style.top = TY + 'px'; hero.style.left = HX + 'px'; hero.style.top = HY + 'px'; nm.style.top = NY + 'px';
+    Object.assign(dn.style, { left: HX - DW / 2 + 'px', top: DY - DH / 2 + 'px', width: DW + 'px', height: DH + 'px' });
+    Object.assign(stp.style, { left: HX + DW * .3 - SW / 2 + 'px', top: DY - SW * 1.14 + 'px', width: SW + 'px', height: SW * 1.32 + 'px' });
+    grp.style.transformOrigin = HX + 'px ' + HY + 'px';
+    const s = Math.min(1, W / 390, (H - 36) / 640); nx.style.setProperty('--s', s.toFixed(3)); nx.style.paddingTop = Math.round(Math.max(18, (H - 600 * s) * .46)) + 'px'; fz.style.setProperty('--s', Math.min(1, W / 390, (H - 36) / 560).toFixed(3)) }
+  function inkPrint() { const w = 560, h = 155, R = (a, b) => a + Math.random() * (b - a); let dots = '';
+    for (let i = 0; i < 340; i++) dots += `<circle cx="${R(0, w).toFixed(1)}" cy="${R(0, h).toFixed(1)}" r="${R(.5, 2.2).toFixed(2)}" opacity="${R(.5, 1).toFixed(2)}"/>`;
+    for (let i = 0; i < 10; i++) dots += `<ellipse cx="${R(0, w).toFixed(1)}" cy="${R(0, h).toFixed(1)}" rx="${R(8, 26).toFixed(1)}" ry="${R(3, 7).toFixed(1)}" opacity=".22"/>`;
+    dn.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><defs><mask id="sxim" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${w + 20}" height="${h + 20}"><rect x="-10" y="-10" width="${w + 20}" height="${h + 20}" fill="#fff"/><g fill="#000">${dots}</g></mask></defs>
+ <g mask="url(#sxim)" fill="${INK}" transform="rotate(-3 ${w / 2} ${h / 2})"><rect x="8" y="8" width="${w - 16}" height="${h - 16}" rx="22" fill="none" stroke="${INK}" stroke-width="7"/><rect x="20" y="20" width="${w - 40}" height="${h - 40}" rx="14" fill="none" stroke="${INK}" stroke-width="2.2"/>
+ <text x="${w / 2}" y="${h / 2 + 33}" text-anchor="middle" font-size="94" font-weight="800" letter-spacing="10" font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif'>打卡完成</text></g></svg>` }
+
+  /* ---------- 小猫 ---------- */
+  const SC = {}; const getS = k => SC[k] || (SC[k] = Sticker.make(k, { outline: true }));
+  let raf = 0; function runS(s, c0) { cancelAnimationFrame(raf); const f = () => { s.pose(Math.max(0, (performance.now() - c0) / 1000), {}); raf = requestAnimationFrame(f) }; f() }
+  const box = (e, x, y, w, h) => Object.assign(e.style, { left: x - w / 2 + 'px', top: y - h / 2 + 'px', width: w + 'px', height: h + 'px' });
+  function place(B) { const fy = (B.foot - .5) * CS, x = (B.bx - .5) * CS; Object.assign(hcat.style, { width: CS + 'px', height: CS + 'px', left: -CS / 2 + 'px', top: -CS / 2 + 'px' });
+    box($('.glow', hero), 0, 0, CS * 1.6, CS * 1.6); box($('.sh', hero), x, fy, CS * Math.max(.34, Math.min(.7, B.bw * 1.15)), CS * .07) }
+  let pk = 0; function word(txt, B) { const p = [[-.42, -.04, -10], [.42, -.06, 9]][pk++ % 2], sz = CS * .24, e = document.createElement('div'); e.className = 'wd';
+    const L = [...txt].reduce((a, c) => a + (c === ' ' ? .3 : c.charCodeAt(0) > 255 ? 1 : .6), 0), fs = Math.round(Math.min(60, 104 / Math.max(1, L)));
+    box(e, p[0] * CS, (B.top - .5 + p[1]) * CS, sz, sz);
+    e.innerHTML = `<svg viewBox="0 0 100 100"><text x="50" y="72" text-anchor="middle" font-size="${fs}" font-weight="800" font-family='"SF Pro Rounded","PingFang SC",-apple-system,sans-serif' fill="#FF7FB2" stroke="#fff" stroke-width="${Math.round(fs * .2)}" stroke-linejoin="round" paint-order="stroke">${txt}</text></svg>`;
+    hero.appendChild(e); const r = `rotate(${p[2]}deg)`;
+    e.animate([{ opacity: 0, transform: `${r} scale(.3)` }, { opacity: 1, transform: `translateY(-6px) ${r} scale(1.14)`, offset: .28 }, { opacity: 1, transform: `translateY(-12px) ${r} scale(1)`, offset: .75 }, { opacity: 0, transform: `translateY(-22px) ${r} scale(.96)` }], { duration: 760, easing: 'ease-out' }).onfinish = () => e.remove() }
+  function dot(css) { const i = document.createElement('i'); i.style.cssText = css; fx.appendChild(i); return i }
+  function burst(cx, cy, RX, RY, n) { for (let k = 0; k < n; k++) { const a = Math.PI * 2 * (k + Math.random() * .6) / n, s = 3 + Math.random() * 5, d0 = .92 + Math.random() * .08, d1 = 1.12 + Math.random() * .3;
+    const p = dot(`left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;background:${k % 3 ? '#fff' : INK};opacity:0`);
+    p.animate([{ transform: `translate(${Math.cos(a) * RX * d0}px,${Math.sin(a) * RY * d0}px) scale(1)`, opacity: .95 }, { transform: `translate(${Math.cos(a) * RX * d1}px,${Math.sin(a) * RY * d1}px) scale(.3)`, opacity: 0 }], { duration: 420 + Math.random() * 260, easing: 'cubic-bezier(.15,.8,.3,1)' }).onfinish = () => p.remove() } }
+  // 导航栏上「日程」那个图标在哪：打卡完、看完任务，东西都收回它那里
+  function bookAt() { const b = document.querySelectorAll('.h2-nav .h2-ni')[1], r = b && b.getBoundingClientRect(); return r && r.width ? { el: b, x: r.left + r.width / 2, y: r.top + r.height / 2 } : { el: null, x: W * .27, y: H - 72 } }
+  const hop = el => el && el.animate([{ transform: 'none' }, { transform: 'translateY(-7px) scale(1.16)', offset: .35 }, { transform: 'translateY(1px) scale(.96)', offset: .7 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+
+  function begin(name) { busy = true; API.now = name; size(); wake(); root.classList.add('on'); clear(mask, world); return performance.now() }
+  function end(name, T0) { cancelAnimationFrame(raf); root.classList.remove('on'); nx.classList.remove('on'); fz.classList.remove('on'); clear(mask, world); mask.style.opacity = 0; busy = false; API.now = '';
+    API.last = { name, ms: Math.round(performance.now() - T0) }; API.done[name] = (API.done[name] || 0) + 1 }
+
+  /* ---------- ① 习惯打卡（4.5 秒左右，按一张总时间表走） ---------- */
+  async function playHabit(h) { if (busy) return; const T0 = begin('habit'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
+    const s = await getS(h.kind), K = Sticker.spec[h.kind] || {}, D = Math.round(s.dur * 1000), CLK = 450, IMP = CLK + D + 60;
+    hcat.replaceChildren(s.el); s.pose(0, {}); const B = s.box; place(B); hero.querySelectorAll('.wd').forEach(e => e.remove()); pk = 0;
+    top_.textContent = h.top; nm.textContent = h.name; nm.style.fontSize = Math.min(NF, Math.floor((W - 48) / Math.max(1, [...h.name].length) / 1.08)) + 'px';
+    clear(grp, hero, top_, nm, dn, stp); dn.style.opacity = 0; stp.style.opacity = 0;
+    const up = h.name ? 0 : Math.round(NF * 1.15), PY = DY - up; dn.style.top = PY - DH / 2 + 'px'; stp.style.top = PY - SW * 1.14 + 'px';   // 没有习惯名（只说了「打卡」）：「打卡完成」往上挪到名字的位置
+    // ① 黑幕暗下来，小猫「啵」地蹦到中间，上面的小字和下面的名字跟着出来
+    an(mask, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' }); vib(8); grp.style.opacity = 1;
+    hero.style.opacity = 0; top_.style.opacity = 0; nm.style.opacity = 0;
+    await at(170); snd('pop');
+    an(hero, [{ opacity: 0, transform: 'translateY(46px) scale(.45)' }, { opacity: 1, transform: 'translateY(-8px) scale(1.06)', offset: .62, easing: 'ease-out' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    an(top_, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 90, easing: 'ease-out' });
+    an(nm, [{ opacity: 0, transform: 'translateY(12px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 200, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    // ② 小猫演它那一段
+    await at(CLK); runS(s, performance.now());
+    (K.cues || []).forEach(([t, n, k]) => { snd(n, t, k); if (BUZZ[n]) setTimeout(() => vib(BUZZ[n]), t * 1000) });
+    (K.pops || []).forEach(([t, w]) => setTimeout(() => { if (busy) word(w, B) }, t * 1000));
+    // ③ 小木章落下来，「咚」地盖下去，盖出来的就是「打卡完成」
+    await at(IMP - 460); stp.style.opacity = 1;
+    an(stp, [{ transform: `translate(${W * .55}px,${-H * .08}px) rotate(34deg) scale(1.3)` }, { transform: 'translate(14px,-34px) rotate(10deg) scale(1.1)', offset: .6, easing: 'ease-out' }, { transform: 'translate(10px,-44px) rotate(8deg) scale(1.13)', offset: .82, easing: 'ease-in' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.4,0,.6,1)' });
+    await at(IMP); snd('stamp'); vib([22, 30, 12]); API.hitMs = Math.round(performance.now() - T0);
+    dn.style.opacity = 1;
+    an(dn, [{ transform: 'scale(1.12)', clipPath: 'circle(9% at 80% 50%)' }, { transform: 'scale(.97)', clipPath: 'circle(110% at 80% 50%)', offset: .5 }, { transform: 'none', clipPath: 'circle(110% at 80% 50%)' }], { duration: 320, easing: 'ease-out' });
+    an(stp, [{ transform: 'none' }, { transform: 'scale(1.06,.88)', offset: .35 }, { transform: 'none' }], { duration: 150, easing: 'ease-out' });
+    an(world, [{ transform: 'none' }, { transform: 'translate(0,6px)' }, { transform: 'translate(0,-3px)' }, { transform: 'translate(0,1.5px)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    burst(HX, PY, DW * .55, DH * .75, 18);
+    const ring = dot(`left:${HX}px;top:${PY}px;width:${DW}px;height:${DH * 1.2}px;margin:${-DH * .6}px 0 0 ${-DW / 2}px;border-radius:30px;border:2.5px solid ${INK};opacity:0`);
+    ring.animate([{ transform: 'scale(.9)', opacity: .7 }, { transform: 'scale(1.18)', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => ring.remove();
+    snd('ding', .17);
+    await at(IMP + 210); an(stp, [{ transform: 'none', opacity: 1 }, { transform: 'translate(18px,-26px) rotate(12deg) scale(1.08)', opacity: 1, offset: .35, easing: 'ease-out' }, { transform: `translate(${W * .55}px,${-H * .06}px) rotate(34deg) scale(1.3)`, opacity: 0 }], { duration: 420, easing: 'ease-in' });
+    // ④ 停一下让人看清，然后整组缩回导航栏的「日程」里（记上了），黑幕散开，回到首页
+    await at(IMP + 1150); const bk = bookAt(), x = bk.x - HX, y = bk.y - HY;
+    an(mask, [{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: 'ease-in-out' }); setTimeout(() => hop(bk.el), 400);
+    await an(grp, [{ transform: 'none', opacity: 1 }, { transform: `translate(${x * .5}px,${y * .35 - 20}px) scale(.45)`, opacity: 1, offset: .5 }, { transform: `translate(${x}px,${y}px) scale(.04)`, opacity: 0 }], { duration: 500, easing: 'cubic-bezier(.5,0,.3,1)' });
+    clear(grp, hero, top_, nm, dn, stp); grp.style.opacity = 0; dn.style.opacity = 0; stp.style.opacity = 0; end('habit', T0) }
+
+  /* ---------- ② 最近任务 ---------- */
+  // 演示里的「今天」是首页示范数据的 23 号。state：auto = 下午 14:20（今天还有好几件）；few = 晚上 21:40（今天只剩 1 件，后面接明天的）；
+  // done = 夜里 23:10（今天的都做完了，放明天的）；none = 后面几天都没有安排；real = 按手机现在的时间
+  const NOWS = { auto: '14:20', few: '21:40', done: '23:10' }, DAYN = ['今天', '明天', '后天'];
+  function pickNext(state) { const c = cat(), D = c && c.D ? c.D() : { days: {} }, T = 23;
+    const d0 = new Date(), now = state === 'real' ? String(d0.getHours()).padStart(2, '0') + ':' + String(d0.getMinutes()).padStart(2, '0') : NOWS[state] || NOWS.auto, list = [];
+    if (state !== 'none') for (let d = T; d <= T + 3 && list.length < 3; d++) (D.days[d] || []).filter(x => !x.rec && !x.note && !x.done && /^\d\d:\d\d$/.test(x.t) && (d > T || x.t > now)).sort((a, b) => a.t.localeCompare(b.t)).forEach(x => { if (list.length < 3) list.push({ t: x.t, n: x.n, day: d - T }) });
+    const mins = t => +t.slice(0, 2) * 60 + +t.slice(3);
+    list.forEach((x, i) => { const m = mins(x.t) - mins(now);
+      const h = Math.round(m / 30) / 2;                                              // 一小时以上按半小时凑整
+      x.rel = x.day ? (DAYN[x.day] || x.day + ' 天后') : i ? '' : m < 60 ? '还有 ' + m + ' 分钟' : '还有 ' + (h % 1 ? Math.floor(h) + ' 个半小时' : h + ' 小时') });
+    const n = list.length, allLater = n && list.every(x => x.day > 0), oneDay = allLater && list.every(x => x.day === list[0].day);
+    if (oneDay) list.forEach(x => { x.rel = '' });                                    // 标题已经写了「明天 3 件事」，卡片上不用再写
+    return { now, list, k: !n ? '最近任务' : allLater ? '今天的都搞定啦' : '最近任务',
+      t: !n ? '接下来没有安排' : (oneDay ? DAYN[list[0].day] || '接下来' : '接下来') + '<b>' + n + '</b>件事',
+      e: !n ? '想到什么，跟咪说一句就记上' : '' } }
+  let nxClose = null;
+  async function playNext(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
+    const head = $('.nx-h', nx), kick = $('.sx-k', nx), ttl = $('.nx-t', nx), emp = $('.nx-e', nx), L = $('.nx-l', nx), ok = $('.nx-ok', nx), okBar = $('i', ok), cw = $('.nx-cat', nx), wt = $('.nx-w', nx);
+    L.querySelectorAll('.nx-c').forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); head.style.opacity = 0; emp.style.opacity = 0; ok.style.opacity = 0; cw.style.opacity = 0; wt.classList.remove('on');
+    kick.textContent = '最近任务'; ttl.innerHTML = '接下来…'; emp.textContent = ''; nx.classList.remove('empty'); nx.classList.add('on');
+    // 数据：真的产品里要去拉日程（会议里说可能慢）。画面先出标题和小猫，数据到了卡片再蹦；超过 0.6 秒还没到，出一行「咪翻一下本子」
+    const lag = Math.max(0, +API.opt.lag || 0), data = wait(lag).then(() => pickNext(state || API.opt.now || 'auto'));
+    let got = null; data.then(d => { got = d });
+    const s = await getS('read'); cw.replaceChildren(s.el); s.pose(0, {});
+    an(mask, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }); vib(8); snd('open');
+    await at(140);
+    an(head, [{ opacity: 0, transform: 'translateY(14px) scale(.9)' }, { opacity: 1, transform: 'translateY(-3px) scale(1.04)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    await at(330); runS(s, performance.now());
+    an(cw, [{ opacity: 0, transform: 'translateY(64px)' }, { opacity: 1, transform: 'translateY(-8px)', offset: .65, easing: 'ease-out' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); snd('pop');
+    await at(460); const slow = setTimeout(() => { if (!got) wt.classList.add('on') }, 200);
+    const d = await data; clearTimeout(slow); wt.classList.remove('on'); API.next = d;
+    kick.textContent = d.k; ttl.innerHTML = d.t; nx.classList.toggle('empty', !d.list.length);
+    if (lag > 300) an(ttl, [{ transform: 'scale(.92)' }, { transform: 'scale(1.05)', offset: .6 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    if (d.e) { emp.textContent = d.e; an(emp, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 120, easing: 'ease-out' }) }
+    // 一张一张「噔、噔、噔」蹦出来：第一张最大（最近的一件），带「还有多久」
+    const cards = d.list.map((x, i) => { const e = document.createElement('div'); e.className = 'nx-c' + (i ? '' : ' big');
+      const len = [...x.n].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 1 : .56), 0);       // 名字长了换小一号、两行
+      e.innerHTML = `<i class="nx-i">${i + 1}</i><div class="nx-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div><div class="nx-n${len > (i ? 7.4 : 10) ? ' sm' : ''}">${esc(x.n)}</div>`; L.appendChild(e); return e });
+    const R = [-1.6, 1.3, -.9], t1 = performance.now() - T0 + 60;
+    cards.forEach((e, i) => setTimeout(() => { if (!busy) return; const r = `rotate(${R[i]}deg)`; snd('tok', 0, i); vib(i ? 12 : 18);
+      an(e, [{ opacity: 0, transform: `translateY(70px) scale(.3) rotate(${-R[i] * 4}deg)` }, { opacity: 1, transform: `translateY(-6px) scale(1.09) ${r}`, offset: .55, easing: 'ease-out' }, { opacity: 1, transform: `translateY(2px) scale(.97) ${r}`, offset: .78 }, { opacity: 1, transform: r }], { duration: 430, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      const ring = document.createElement('u'); ring.className = 'nx-r'; ring.style.cssText = `left:${e.offsetLeft}px;top:${e.offsetTop}px;width:${e.offsetWidth}px;height:${e.offsetHeight}px`; L.appendChild(ring);   // 落下来时四周荡开一圈
+      ring.animate([{ transform: 'scale(.92)', opacity: 0 }, { transform: 'scale(1)', opacity: .55, offset: .3 }, { transform: 'scale(1.14)', opacity: 0 }], { duration: 520, delay: 150, easing: 'ease-out' }).onfinish = () => ring.remove() }, t1 + i * 270 - (performance.now() - T0)));
+    await at(t1 + Math.max(0, cards.length - 1) * 270 + 470); API.shown = Math.round(performance.now() - T0); if (cards.length) snd('chime', .02, 1);
+    an(ok, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    // 看完：点「知道啦」或点空白处；不点的话过几秒自己收（按钮上有一条慢慢走满的进度）
+    const auto = +API.opt.auto || 0; let timer = 0;
+    await new Promise(res => { nxClose = res; if (auto) { okBar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: auto * 1000, easing: 'linear', fill: 'forwards' }); timer = setTimeout(res, auto * 1000) } });
+    clearTimeout(timer); nxClose = null;
+    // 卡片叠起来，收回导航栏的「日程」里（想看全的去那里），黑幕散开
+    const bk = bookAt(); snd('put');
+    cards.slice().reverse().forEach((e, j) => { const b = e.getBoundingClientRect(), i = cards.length - 1 - j, x = bk.x - (b.left + b.width / 2), y = bk.y - (b.top + b.height / 2);
+      an(e, [{ opacity: 1, transform: `rotate(${R[i]}deg)` }, { opacity: 1, transform: `translate(${x * .4}px,${y * .3 - 14}px) scale(.5) rotate(0deg)`, offset: .5 }, { opacity: 0, transform: `translate(${x}px,${y}px) scale(.06)` }], { duration: 440, delay: j * 70, easing: 'cubic-bezier(.5,0,.3,1)' }) });
+    an(head, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 260, easing: 'ease-in' }); an(emp, [{ opacity: emp.textContent ? 1 : 0 }, { opacity: 0 }], { duration: 220 }); an(ok, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 }); an(cw, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(50px)' }], { duration: 260, easing: 'ease-in' });
+    an(mask, [{ opacity: 1 }, { opacity: 0 }], { duration: 480, delay: 160, easing: 'ease-in-out' }); if (cards.length) setTimeout(() => hop(bk.el), 380 + (cards.length - 1) * 70);
+    await wait(680 + Math.max(0, cards.length - 1) * 70); cards.forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); end('next', T0) }
+  root.addEventListener('click', e => { if (nxClose && (e.target.closest('.nx-ok') || !e.target.closest('.nx-c'))) nxClose() });
+
+  /* ---------- ③ 去专注 ---------- */
+  const MINS = 25;
+  async function playFocus() { if (busy) return; const c = cat(); if (!c) return; const T0 = begin('focus'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
+    const bk = $('.fz-bk', fz), head = $('.fz-h', fz), ring = $('.fz-r', fz), arc = $('.fz-r .b', fz), sub = $('.fz-s', fz), num = $('.fz-n', fz), nt = $('span', num);
+    clear(bk, head, ring, arc, sub, num, $('.fz-in', fz)); [bk, head, ring, sub, num].forEach(e => { e.style.opacity = 0 }); nt.textContent = '00:00'; fz.classList.add('on');
+    // ① 灯暗下来（整屏压成专注页的底色），大字「开始专注喽」
+    an(mask, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }); an(bk, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-in' }); vib(10); snd('dim');
+    await at(160); an(head, [{ opacity: 0, transform: 'translateY(16px) scale(.88)' }, { opacity: 1, transform: 'translateY(-3px) scale(1.04)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    // 黑幕盖严以后，底下就先切到专注页去加载（专注页第一次进要读一会儿，过场的这两秒正好用上）
+    await at(440); try { c.goTab('focus') } catch (e) {}
+    // ② 一圈粉色的环画出来，中间的数字从 00:00 滚到 25:00
+    const rr = ring.getBoundingClientRect(), cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2; num.style.transform = `translate(${cx}px,${cy}px)`;
+    an(ring, [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); an(num, [{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
+    an(arc, [{ strokeDashoffset: 741.4 }, { strokeDashoffset: 0 }], { duration: 760, delay: 80, easing: 'cubic-bezier(.4,0,.2,1)' });
+    const r0 = performance.now(), RD = 720; let lastM = -1;
+    await new Promise(res => { const f = () => { const p = Math.min(1, (performance.now() - r0) / RD), m = Math.round(MINS * (1 - Math.pow(1 - p, 3)));
+      if (m !== lastM) { nt.textContent = String(m).padStart(2, '0') + ':00'; if (m % 3 === 0 || m === MINS) snd('roll', 0, m / 3); lastM = m } if (p < 1) requestAnimationFrame(f); else res() }; setTimeout(f, 90) });
+    vib(14); snd('bell', .04); an(nt, [{ transform: 'translate(-50%,-50%) scale(1.12)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 260, easing: 'ease-out' });
+    an(sub, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 80, easing: 'ease-out' });
+    // ③ 专注页准备好了就让它随机进一个场景、直接开始 25 分钟倒计时（和日程里点「开始专注」是同一条路）；最多等 8 秒
+    await at(1900); let w = null, doc = null, clock = null;
+    for (let i = 0; i < 80; i++) { const f = $('iframe.fc-fold'); try { w = f && f.contentWindow; doc = f && f.getAttribute('src') && f.contentDocument } catch (e) { doc = null }
+      if (doc && doc.readyState !== 'loading' && doc.getElementById('clock') && doc.querySelector('.card')) break; doc = null; await wait(100) }
+    const sess = () => { try { return w.__mi.st.sess } catch (e) { return null } };
+    if (doc) { await wait(250); const old = sess(); try { w.postMessage({ fold: 'task', n: '' }, '*') } catch (e) {}
+      for (let i = 0; i < 30; i++) { if (doc.getElementById('app') && doc.getElementById('app').classList.contains('imm') && sess() && sess() !== old) break; await wait(100) }   // 等它进了沉浸、新的一轮开始数
+      // 专注页自己的默认时长是白天 25 分钟、深夜 30 分钟；碰一下统一是 25 分钟番茄：随机到深夜场景时把这一轮改成 25 分钟
+      const S0 = sess();
+      if (S0 && S0.total !== MINS * 60) { S0.total = S0.left = MINS * 60; S0.endAt = Date.now() + MINS * 60000; const e2 = new Date(S0.endAt), sb = doc.querySelector('#clock .sub');
+        if (sb) sb.textContent = '咪陪着你 · 预计 ' + String(e2.getHours()).padStart(2, '0') + ':' + String(e2.getMinutes()).padStart(2, '0') + ' 结束' }
+      // 专注页那边已经开始数了：过场里的数字跟着它一起往下数（25:00 → 24:59 …），化开的时候两边是同一个数
+      const tk = () => { if (!busy) return; try { const S = sess(), l = S ? Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000)) : 0; if (l > 0) nt.textContent = String(Math.floor(l / 60)).padStart(2, '0') + ':' + String(l % 60).padStart(2, '0') } catch (e) {} requestAnimationFrame(tk) }; tk();
+      await wait(450); clock = doc.querySelector('#clock .dg') }
+    API.focusReady = Math.round(performance.now() - T0);
+    // ④ 大字和环淡掉，数字挪到专注页自己那个时间的位置上，黑幕化开 —— 接上去就是 24:59、24:58……
+    const cr = clock && clock.getBoundingClientRect(), fr = clock && $('iframe.fc-fold').getBoundingClientRect();
+    an(head, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 300, easing: 'ease-in' }); an(ring, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 320, easing: 'ease-in' }); an(sub, [{ opacity: 1 }, { opacity: 0 }], { duration: 240 });
+    if (cr && cr.width) { const tx = fr.left + cr.left + cr.width / 2, ty = fr.top + cr.top + cr.height / 2, k = cr.height / 66;
+      an(num, [{ transform: `translate(${cx}px,${cy}px) scale(1)` }, { transform: `translate(${tx}px,${ty}px) scale(${Math.max(.5, Math.min(1.2, k)).toFixed(3)})` }], { duration: 520, easing: 'cubic-bezier(.5,0,.2,1)' }) }
+    await wait(360); an(mask, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out' }); an(bk, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out' }); an(num, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 200 });
+    await wait(540); clear(bk, head, ring, arc, sub, num); end('focus', T0) }
+
+  /* ---------- 接到首页上 ---------- */
+  const STAR = '<svg width="13" height="13" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L9 12.9l-4.3 2.4.9-4.9L2 7l4.9-.6z" fill="#FFD25E" stroke="#FFD25E" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  const FIXED = [['next', '最近任务'], ['focus', '去专注']];
+  const DEF = ['习惯打卡：吃药', '小咪我喝水了', '背单词打卡', '习惯打卡：护肤', '我瘫着不想动，该去吃饭了', '中午12点提醒我吃饭'];
+  const home = () => { const c = cat(); return c && c.page() === 'home' && !c.st().chat && !document.documentElement.classList.contains('nb-on') && !document.querySelector('.g-on') };
+  async function toHome() { const c = cat(); if (!c) return false; if (home()) return true; try { window.__nb && window.__nb(false); if (c.st().chat) c.closeChat(); if (c.page() !== 'home') c.goTab('home') } catch (e) {} await wait(520); return home() }
+  async function run(kind, arg) { if (busy || !cat()) return false; if (!await toHome()) return false; const c = cat();
+    if (kind === 'habit') { const text = arg || DEF[0]; if (!hit(text)) return false; c.send(text, false, true); return true }   // 和点快捷指令一样：发这句话，踩到关键词就放
+    if (kind === 'next') { playNext(arg); return true }
+    if (kind === 'focus') { playFocus(); return true }
+    return false }
+  function boot() { const c = cat(); if (!c || c._sx || !c.quickList) return false; c._sx = 1; document.body.appendChild(root); size(); inkPrint(); addEventListener('resize', size);
+    // 默认的几条快捷指令（用户改过就用他自己的）
+    // 存在这个演示页自己的名字下面，不动同一个网站上别的首页存的那份
+    const KEY = 'h2quick-nfc1';
+    c.quickList = function () { if (!this._ql) { let L = null; try { L = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) {} this._ql = Array.isArray(L) ? L.map(x => String(x)).filter(Boolean) : DEF.slice() } return this._ql };
+    c.quickSave = function () { const L = Array.from(this._ov.querySelectorAll('.qe-r input')).map(x => x.value.trim()).filter(Boolean); this._ql = L; try { localStorage.setItem(KEY, JSON.stringify(L)) } catch (e) {}
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.quickDraw(); this.ovClose() };
+    API.reset = () => { try { localStorage.removeItem(KEY) } catch (e) {} c._ql = null; c.quickDraw() };
+    // 画快捷指令：踩得到关键词的前面换成星星；两条固定的（最近任务、去专注）跟在第一条后面，长按也不能改
+    const qd0 = c.quickDraw.bind(c);
+    c.quickDraw = function () { qd0(); const el = this._qk; if (!el) return; const L = this.quickList();
+      el.querySelectorAll('.h2-q[data-i]').forEach(b => { const t = L[+b.dataset.i]; if (hit(t)) { b.classList.add('sx-star'); const s = b.querySelector('svg'); if (s) s.outerHTML = STAR } });
+      const fixed = FIXED.map(([k, t]) => `<button type="button" class="h2-q sx-star" data-sx="${k}">${STAR}${t}</button>`).join(''), first = el.querySelector('.h2-q[data-i]');
+      if (first) first.insertAdjacentHTML('afterend', fixed); else el.insertAdjacentHTML('afterbegin', fixed) };
+    c._ql = null; c.quickDraw();
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.h2-q[data-sx]'); if (!b) return; e.stopPropagation(); e.preventDefault(); if (home()) run(b.dataset.sx) }, true);
+    // 发出去的话踩到关键词：放打卡画面；咪照常收消息、照常回一句
+    const send0 = c.send.bind(c), resp0 = c.respond.bind(c);
+    c.send = function (line, viaVoice, quick) { const h = hit(line); if (h && !busy && home()) playHabit(h); return send0(tidy(line) || line, viaVoice, quick) };
+    c.respond = function (text) { const h = hit(text); if (h && !/喝水了|喝了水|喝过水|喝完水/.test(text)) { const say = (h.name || '这件事') + '打卡记上啦，老大真棒喵'; return { say, out: [{ k: 'cat', x: say }, { k: 'stk', s: 'happy' }] } } return resp0(text) };
+    // 咪看完消息再回话（5 秒多），回话正好落在画面收掉以后
+    try { if (!Q.get('delay')) window.hylPreview.delay = 5200 } catch (e) {}
+    ['pill', 'word', 'drink', 'lift', 'read', 'life'].forEach(k => getS(k).catch(() => {}));
+    API.ready = true;
+    // 模拟碰一下玩偶：首页打开、视频能放了，自己放
+    const nfc = Q.get('nfc'); if (nfc) { let n = 0; const go = () => { if ((c._vready || n > 60) && home()) { const [k, ...r] = nfc.split(':'); setTimeout(() => run(k, r.join(':') || undefined), 500) } else if (n++ < 80) setTimeout(go, 150) }; go() }
+    return true }
+  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
+  let tries = 0; (function tryBoot() { if (!boot() && tries++ < 200) setTimeout(tryBoot, 100) })();
+})();

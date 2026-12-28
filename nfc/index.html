@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CATO 小屋">
+<meta name="theme-color" content="#3b3650">
+<link rel="icon" href="data:,">
+<title>碰一下 · 三个超级画面（演示）</title>
+<style>
+/* 演示页：左边是手机（黄悦琳那版首页 + 三个超级画面），右边是菜单。样子和操作照她的 hyl/desk.html：
+   电脑默认开着菜单，手机默认只有画面；连点画面顶部三下或按 M 开 / 收菜单，按 F 全屏。
+   手机里那一排快捷指令本身就能点：带星星的会出超级画面。 */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#201d26;color:#f3eef2;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html,body{height:100dvh;touch-action:manipulation}
+body{display:flex;overflow:hidden}
+main{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+iframe{width:390px;height:var(--h,848px);border:0;flex:none;transform:scale(var(--scale,1));background:#2b2731}
+.menu iframe{border-radius:28px}
+aside{display:none;width:372px;flex:none;height:100%;overflow:auto;background:#2a2631;padding:20px 20px 28px}
+.menu aside{display:block}
+.top{display:flex;gap:8px;margin-bottom:14px}
+.top button{flex:1;text-align:center}
+#tip{position:absolute;left:50%;top:max(20px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:14px;background:rgba(32,29,38,.86);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;z-index:3}
+#tip.on{opacity:1}
+.now{position:sticky;top:-20px;margin:-20px -20px 0;padding:20px 20px 14px;background:#2a2631;z-index:1}
+.now b{display:block;font-size:20px;line-height:1.35}
+.now p{margin:4px 0 0;color:#bdb4c0;min-height:21px;font-variant-numeric:tabular-nums}
+h2{font-size:13px;font-weight:600;color:#bdb4c0;margin:20px 0 8px}
+h2 small{font-weight:400;color:#8f8795;margin-left:6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{grid-template-columns:1fr 1fr 1fr}
+button{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:10px;min-height:40px;padding:8px 12px;text-align:left;cursor:pointer}
+button:hover{background:#474152}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f0a3b5;outline-offset:2px}
+button.on{background:#f0a3b5;color:#2a2028}
+button.w{grid-column:1/-1}
+button.big{min-height:48px;font-weight:600;background:#4a3a4c}
+button.big:hover{background:#5a4659}
+button:disabled{opacity:.45;cursor:default}
+button i{font-style:normal;color:#a99fae;font-size:12px;margin-left:6px;white-space:nowrap}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+input[type=checkbox]{width:18px;height:18px;accent-color:#f0a3b5}
+select,input[type=text]{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:8px;padding:6px 8px}
+.say{display:flex;gap:8px;margin-top:8px}
+.say input{flex:1;min-width:0;min-height:40px;padding:8px 12px;border-radius:10px}
+.say button{flex:none;text-align:center;min-width:56px}
+.note{margin:6px 0 0;color:#8f8795;font-size:12.5px;line-height:1.55;min-height:19px}
+.note b{color:#f0a3b5;font-weight:600}
+@media(max-width:760px){body{flex-direction:column}.menu main{flex:none;height:62vh}aside{width:100%;flex:1;min-height:0}}
+</style>
+</head>
+<body>
+<main><iframe title="猫猫小屋" allow="autoplay; fullscreen"></iframe><div id="tip" role="status"></div></main>
+<aside>
+  <div class="now"><div class="top"><button id="full">全屏</button><button id="hide">收起菜单</button></div><b id="cur">读取中</b><p id="nxt"></p></div>
+
+  <h2>怎么放</h2>
+  <label>像真的碰一下玩偶：重新打开首页，自己放<input type="checkbox" id="cold"></label>
+  <p class="note">不勾 = 在首页上直接放（和点手机里那排快捷指令一样）。勾上以后没有点按，浏览器不让出声音。</p>
+
+  <h2>① 习惯打卡<small>发一句话，踩到关键词就放</small></h2>
+  <div class="g g3" id="habits"></div>
+  <div class="say"><input type="text" id="say" maxlength="24" placeholder="自己写一句，比如：跑完步了" aria-label="自己写一句"><button id="sayGo">发</button></div>
+  <p class="note" id="sayTip"></p>
+
+  <h2>② 最近任务<small>固定的快捷指令</small></h2>
+  <div class="g" id="nexts"></div>
+  <label>读日程要多久<select id="lag"><option value="0" selected>马上</option><option value="1500">1.5 秒</option><option value="4000">4 秒</option></select></label>
+  <label>不点的话，多久自己收<select id="auto"><option value="8" selected>8 秒</option><option value="5">5 秒</option><option value="0">不自己收</option></select></label>
+
+  <h2>③ 去专注<small>固定的快捷指令</small></h2>
+  <div class="g"><button class="w big" data-run="focus">去专注 · 25 分钟番茄</button></div>
+
+  <h2>场景</h2>
+  <div class="g" id="scenes"></div>
+
+  <h2>设置</h2>
+  <label>声音<input type="checkbox" id="snd" checked></label>
+  <div class="g"><button id="home">回到首页</button><button id="reset">快捷指令恢复默认</button></div>
+</aside>
+<script>
+const $ = s => document.querySelector(s), frame = $('iframe'), main = $('main'), root = document.documentElement
+const cat = () => { try { return frame.contentWindow.__cat || null } catch (e) { return null } }
+const sx = () => { try { const s = frame.contentWindow.__sx; return s && s.ready ? s : null } catch (e) { return null } }
+const touch = matchMedia('(pointer:coarse)').matches, gap = () => root.classList.contains('menu') ? 24 : 0
+// 手机竖着打开时画面铺满屏幕；电脑、横屏、开着菜单时整块画面按比例放进去
+function fit() {
+  const w = main.clientWidth, h = main.clientHeight, fill = touch && !gap() && w < h, H = fill ? Math.max(560, h / w * 390) : 848
+  frame.style.setProperty('--h', H + 'px')
+  frame.style.setProperty('--scale', Math.min((w - gap()) / 390, (h - gap()) / H))
+  try { frame.contentDocument.documentElement.toggleAttribute('data-fill', fill); cat().planFit() } catch (e) {}
+}
+let tipT = 0
+function tip(x, ms) { const t = $('#tip'); t.textContent = x; t.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => t.classList.remove('on'), ms) }
+function menu(on) { root.classList.toggle('menu', on); $('#tip').classList.remove('on'); fit() }
+const flip = () => menu(!root.classList.contains('menu'))
+let taps = [], back = false
+async function full() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return }
+  back = root.classList.contains('menu'); menu(false)
+  const go = root.requestFullscreen || root.webkitRequestFullscreen
+  try { if (!go) throw 0; await go.call(root) } catch (e) { tip('这个浏览器不能直接全屏。iPhone 可以点分享，选「添加到主屏幕」，从桌面打开就是全屏', 7000) }
+}
+;['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, () => { if (back && !document.fullscreenElement && !document.webkitFullscreenElement) { back = false; menu(true) } }))
+function tap(top) { const n = performance.now(); taps = top ? taps.filter(t => n - t < 900).concat(n) : []; if (taps.length > 2) { taps = []; flip() } }
+function key(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return
+  const k = e.key.toLowerCase()
+  if (k === 'm') flip(); else if (k === 'f') full()
+}
+$('#full').onclick = full; $('#hide').onclick = () => menu(false)
+addEventListener('keydown', key)
+main.addEventListener('pointerdown', e => tap(e.clientY < innerHeight * .15))
+frame.addEventListener('load', () => {
+  const d = frame.contentDocument
+  fit(); d.documentElement.style.touchAction = 'manipulation'
+  d.addEventListener('keydown', key)
+  d.addEventListener('pointerdown', e => tap(e.clientY < 120 && !e.target.closest('button')), true)
+})
+menu(!touch); addEventListener('resize', fit)
+
+// ---------- 菜单 ----------
+// 习惯打卡：每个按钮就是发出去的一句话。前 5 个是主推的 5 类，后 3 个是另外做好的 3 张，最后两个走通用的小猫
+const HABITS = [['吃药', '习惯打卡：吃药'], ['背单词', '背单词打卡'], ['喝水', '小咪我喝水了'], ['运动', '习惯打卡：跑步'], ['阅读', '读书打卡'],
+  ['学习', '习惯打卡：刷题'], ['画画', '画画打卡'], ['早睡', '早睡打卡'], ['通用', '习惯打卡：护肤'], ['只说打卡', '打卡']]
+const NEXTS = [['auto', '今天还有好几件', '下午 14:20'], ['few', '今天只剩 1 件', '晚上 21:40'], ['done', '今天的都做完了', '夜里 23:10'], ['none', '后面也没安排', ''], ['real', '按现在的真实时间', '']]
+const SCENE = { desk: '默认咪', kitchen: '喝水咪', chef: '厨师咪', office: '打工咪', read: '读书咪', crib: '宝宝咪', bath: '洗澡咪', loft: '睡觉咪' }
+const mk = (box, html) => { $(box).insertAdjacentHTML('beforeend', html) }
+HABITS.forEach(([n, t], i) => mk('#habits', `<button data-say="${t}" title="发：${t}"${i === 9 ? ' class="w"' : ''}>${n}${i === 9 ? '<i>没有习惯名</i>' : i === 8 ? '<i>护肤</i>' : ''}</button>`))
+NEXTS.forEach(([k, n, s], i) => mk('#nexts', `<button data-next="${k}"${i === 0 ? ' class="w big"' : ''}>${n}${s ? '<i>' + s + '</i>' : ''}</button>`))
+Object.keys(SCENE).forEach(k => mk('#scenes', `<button data-scene="${k}">${SCENE[k]}</button>`))
+let scene = new URLSearchParams(location.search).get('scene') || 'desk'; if (!SCENE[scene]) scene = 'desk'
+const V = '1'
+function load(nfc) { frame.src = 'home.html?v=' + V + '&scene=' + scene + (nfc ? '&nfc=' + encodeURIComponent(nfc) : ''); seen = null; mark() }
+function mark() { document.querySelectorAll('[data-scene]').forEach(b => b.classList.toggle('on', b.dataset.scene === scene)) }
+function opts() { const s = sx(); if (!s) return; s.opt.lag = Number($('#lag').value); s.opt.auto = Number($('#auto').value); s.opt.mute = !$('#snd').checked }
+document.querySelectorAll('select,input[type=checkbox]').forEach(e => e.addEventListener('change', opts))
+// 放一个：kind = habit / next / focus；arg = 那句话 / 哪种情况
+function play(kind, arg) {
+  const s = sx(); opts()
+  if ($('#cold').checked) { load(kind + (arg ? ':' + arg : '')); return }
+  if (!s) { tip('首页还在读取，等一下', 1800); return }
+  if (s.busy()) return
+  s.run(kind, arg).then(ok => { if (!ok && kind === 'habit') tip('这句话没踩到关键词，咪只是照常回话', 2600) })
+}
+function sayTip() { const s = sx(), t = $('#say').value.trim(), el = $('#sayTip'); if (!t || !s) { el.textContent = ''; return }
+  const h = s.hit(t); el.innerHTML = h ? '会放：<b>' + h.top + '</b>' + (h.special ? '' : '（通用小猫，随机一张）') + (h.name ? '，大字「' + h.name + '」' : '，没有习惯名，只有「打卡完成」') : '不会放：没踩到关键词，或者这是在记提醒 / 问问题' }
+$('#say').addEventListener('input', sayTip)
+$('#say').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) $('#sayGo').click() })
+document.addEventListener('click', e => {
+  const b = e.target.closest('aside button'); if (!b) return
+  if (b.dataset.say) play('habit', b.dataset.say)
+  else if (b.dataset.next) play('next', b.dataset.next)
+  else if (b.dataset.run) play(b.dataset.run)
+  else if (b.dataset.scene) { const c = cat(); scene = b.dataset.scene; mark(); if (c && c.page() === 'home' && !c.st().chat && !(sx() && sx().busy())) c.setScene(scene, true); else load() }
+  else if (b.id === 'sayGo') { const t = $('#say').value.trim(), s = sx(); if (!t || !s) return; if ($('#cold').checked && s.hit(t)) { load('habit:' + t); return } opts(); const c = cat(); if (s.hit(t)) s.run('habit', t); else if (c && c.page() === 'home') { c.send(t); tip('这句话没踩到关键词，咪只是照常回话', 2600) } }
+  else if (b.id === 'home') { const c = cat(); try { frame.contentWindow.__nb && frame.contentWindow.__nb(false); c.st().chat && c.closeChat(); c.page() === 'focus' ? c.focusQuit() : c.goTab('home') } catch (er) { load() } }
+  else if (b.id === 'reset') { const s = sx(); if (s && s.reset) { s.reset(); tip('快捷指令恢复默认了', 1600) } }
+})
+// 上面那两行字：现在在放什么
+const NAME = { habit: '习惯打卡', next: '最近任务', focus: '去专注' }, PAGE = { home: '首页', book: '日程', focus: '专注页' }
+let seen = null
+setInterval(() => {
+  const c = cat(), s = sx()
+  document.querySelectorAll('aside [data-say],aside [data-next],aside [data-run],#sayGo').forEach(b => { b.disabled = !s || (s.busy() && !$('#cold').checked) })
+  if (!c || !s) { $('#cur').textContent = '读取中'; $('#nxt').textContent = ''; return }
+  if (seen !== s) { seen = s; opts(); fit(); sayTip(); if (!root.classList.contains('menu')) tip(touch ? '点下面带星星的快捷指令；连点顶部三下开菜单' : '按 M 或连点画面顶部三下，打开菜单；按 F 全屏', 5000) }
+  let at = ''; try { at = frame.contentWindow.__desk } catch (e) {}
+  if (at && SCENE[at] && at !== scene && c.page() === 'home') { scene = at; mark() }
+  const pg = frame.contentDocument.documentElement.classList.contains('nb-on') ? '笔记本' : PAGE[c.page()] || ''
+  if (s.now) $('#tip').classList.remove('on')
+  $('#cur').textContent = s.now ? NAME[s.now] + ' · 正在放' : (SCENE[scene] || '') + ' · ' + pg
+  $('#nxt').textContent = s.now ? (s.now === 'next' ? '点「知道啦」或空白处收掉' : '') : s.last ? '刚才：' + NAME[s.last.name] + '，' + (s.last.ms / 1000).toFixed(1) + ' 秒' : '点右边任意一个，或者直接点手机里那排快捷指令'
+}, 200)
+load(new URLSearchParams(location.search).get('nfc') || '')
+</script>
+</body>
+</html>

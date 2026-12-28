@@ -149,7 +149,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="row"><button id="sndAll">🔈 打开声音</button></div>
 
   <div class="note">讲台小咪只在有人发消息时动：「催促任务」认真盯你、「看时间」拿闹钟报时、「写完了」夸你、「喝水」捧杯喝水、「好困」伸懒腰；「小咪 / 可爱 / 摸鱼 / 加油 / 拜拜 / 好难」回一句；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -162,9 +162,9 @@ const POMO=[+(Q.get('focus')||25),+(Q.get('rest')||5)]
 const DEMO=LIVE?false:Q.get('demo')==='1'
 const SIM=!LIVE&&Q.get('sim')!=='0'
 const VOL=Q.get('vol')!==null?+Q.get('vol'):1
-// 声音：默认只放线上猫猫小屋（白桌拍摄版）的原声；第 3~5 轮的 BGM、教室底噪默认关，测试台里可以打开对比
+// 声音：默认放轻音乐铺底（线上专注页的 pad，第 3~5 轮的 BGM）；写字声（小屋原声，已削掉刺耳的高频和尖峰）默认关；教室底噪默认关
 const qn=(k,d)=>Q.get(k)!==null&&Q.get(k)!==''?+Q.get(k):d
-const MIX={house:qn('house',1),bgm:qn('bgm',0),amb:qn('amb',0)}
+const MIX={bgm:qn('bgm',.7),pen:qn('pen',0),amb:qn('amb',0)}
 let CHIME=qn('chime',1)
 const DESKS=['white','pink','mint','blue','yellow','lavender','wood']
 const COLS=6,ROWS=5,N=COLS*ROWS
@@ -182,7 +182,7 @@ fit();addEventListener('resize',fit);setTimeout(fit,50)
 if(!SIM)$('feed').style.display='none'
 const room=$('room');room.play().catch(()=>{})
 
-// ———— 声音：小屋原声（线上白桌视频的声音，交叉淡化成 9.6 秒无缝循环）；BGM / 底噪可选；入座一声小铃 ————
+// ———— 声音：轻音乐铺底（默认）；写字声 / 教室底噪可选，各自无缝循环；入座一声小铃 ————
 let AC=null,master=null,soundOn=false,bufs={};const TR={}
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 async function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return
@@ -415,7 +415,7 @@ const NICK=['十勤','失温','小猫不吃鱼','NN','寒江雪','怜','xxx.J','
 const fake=()=>{const n=pick(NICK)+(Math.random()<.3?Math.floor(Math.random()*90+10):'');return {uid:'demo:'+n,name:n}}
 const me=()=>{const n=($('simName').value||'我').trim().slice(0,12);return {uid:'me:'+n,name:n,me:1}}
 const CHAT=['好可爱','加油加油','今天也要学习','好困啊','小咪在吗','摸鱼中…','背完一章了','冲冲冲','打卡学习','猫猫老师好','催促任务','现在几点了','写完一页了','去喝口水','这题好难','哈哈哈']
-const IDLE=['哈哈哈','今天好冷','有人一起吗','第一次来','好安静','背单词中','明天考试','刚下课','好治愈','这个声音好舒服','几点下播','求关注','打卡第3天','好想睡觉']
+const IDLE=['哈哈哈','今天好冷','有人一起吗','第一次来','好安静','背单词中','明天考试','刚下课','好治愈','这个bgm好听','几点下播','求关注','打卡第3天','好想睡觉']
 let WHO='me'
 function slog(t){$('simLog').textContent=t}
 function seatedRand(st){const on=[];S.seats.forEach((u,i)=>{if(u&&AN[i]&&!AN[i].fade&&(!st||AN[i].a===st))on.push(i)});return on.length?pick(on):-1}
@@ -441,9 +441,9 @@ document.querySelectorAll('#sim .chips button[data-s]').forEach(b=>b.onclick=()=
   else if(k==='gift'){feed(u.name,'送出 小星星 ×1 🎁');gift({uid:u.uid,name:u.name,gift:'小星星',count:1});slog(u.name+' 送了礼物，加时 10 分钟')}
   else if(k==='leave'){slog((i+1)+' 号桌 '+u.name+' 时间到，离开');leave(u.uid)}})
 // 声音
-const SND=[['house','小屋原声','线上白桌视频的声音'],['bgm','旧 BGM',''],['amb','教室底噪',''],['chime','入座小铃','']]
+const SND=[['bgm','背景音乐',''],['pen','写字声',''],['amb','教室底噪',''],['chime','入座小铃','']]
 $('vol').innerHTML=SND.map(([k,n])=>`<button data-k="${k}">${n}</button><input type="range" min="0" max="1.5" step="0.05" data-k="${k}"><span data-k="${k}"></span>`).join('')
-const getV=k=>k==='chime'?CHIME:MIX[k],lastV={house:1,bgm:.6,amb:.5,chime:1}
+const getV=k=>k==='chime'?CHIME:MIX[k],lastV={bgm:.7,pen:.3,amb:.4,chime:1}
 function setV(k,x){if(k==='chime')CHIME=x;else setMix(k,x);if(x>0)lastV[k]=x;volUI()}
 function volUI(){SND.forEach(([k])=>{const v=getV(k),q=s=>$('vol').querySelector(s+'[data-k="'+k+'"]');q('button').classList.toggle('on',v>0);q('input').value=v;q('span').textContent=Math.round(v*100)+'%'})
   $('sndAll').textContent=soundOn?'🔇 全部静音':'🔈 打开声音'}

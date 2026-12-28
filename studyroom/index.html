@@ -37,6 +37,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 .seat .im .pw{display:none;opacity:0;will-change:opacity}
 .seat.on .im .pw{display:block}
 .seat.on.w .im .pw{opacity:1}
+.seat.on.w .im .sp{opacity:0}   /* 写字第二帧是整张图，和第一帧来回切 */
 .seat.pop .im{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
 .seat .tag{position:absolute;left:50%;top:-4px;transform:translateX(-50%);max-width:86px;display:flex;align-items:center;gap:3px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.9);color:#4a3f52;font-size:10px;line-height:14px;white-space:nowrap;box-shadow:0 1px 3px rgba(60,30,20,.22);z-index:2}
 .seat .tag i{flex:none;width:14px;height:14px;border-radius:50%;background:#c9b3d6;color:#fff;font-style:normal;font-size:9px;line-height:14px;text-align:center;background-size:cover}
@@ -58,17 +59,6 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 #guide li.hi b{color:#c4507f}
 #guide li.go{animation:go .9s ease-out}
 @keyframes go{0%{background:#e98bb0;color:#fff}100%{background:#f6e2ec}}
-/* 右边弹出的小咪书桌（线上版本黄悦琳书桌的片段） */
-#pop{display:none;padding:4px;overflow:hidden}
-#right.popping #likes{display:none}
-#pop.on{display:block;animation:popin .35s cubic-bezier(.3,1.4,.5,1) both}
-#pop.off{animation:popout .3s ease-in both}
-@keyframes popin{0%{opacity:0;transform:translateX(30px) scale(.9)}100%{opacity:1;transform:none}}
-@keyframes popout{0%{opacity:1}100%{opacity:0;transform:translateX(20px)}}
-#pop video{display:block;width:110px;height:137.5px;border-radius:8px;background:#ddd6d8;object-fit:cover}
-#pop .k{position:absolute;left:8px;top:8px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.88);color:#c4507f;font-size:9px;line-height:13px;font-weight:600}
-#pop p{margin:4px 1px 1px;font-size:10px;line-height:13px;color:#4a3f52;min-height:26px;opacity:0;transition:opacity .3s}
-#pop p.on{opacity:1}
 #right{position:absolute;right:10px;top:112px;width:118px;display:flex;flex-direction:column;gap:5px}
 #right .card{position:relative;padding:6px 9px}
 #noise{display:flex;align-items:center;gap:7px;cursor:pointer}
@@ -123,7 +113,6 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
     <div class="card" id="noise" title="点一下开 / 关声音"><div class="bars"><i></i><i></i><i></i><i></i></div><div><small id="noiseLabel">点一下开声音</small><b>BGM · 写字声</b></div></div>
     <div class="card" id="likes"><small>点赞解锁 小猫伸懒腰</small><b>还差 <span id="likeLeft">5,000</span> 赞</b><div class="bar"><i id="likeBar"></i></div></div>
     <div class="card" id="queue">排队中 <b id="qn">0</b> 人</div>
-    <div class="card" id="pop"><video id="popV" muted playsinline webkit-playsinline preload="auto"></video><span class="k" id="popK"></span><p id="popP"></p></div>
   </div>
   <div id="say"></div>
   <div id="toast"></div>
@@ -139,7 +128,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
     <button data-k="like">❤️ 点赞</button><button data-k="gift">🎁 送礼</button>
   </div>
   <div class="row"><button id="simSeat" class="g">模拟有人入座 +1</button><button id="simSeat5" class="g">+5 人</button><button id="simDemo" class="g">自动观众：开</button><button id="simClear" class="g">清空</button></div>
-  <div class="note">右边弹窗（线上版本小咪书桌）：评论里有「催促 / 看时间 / 写完 / 喝水 / 好难 / 困 / 下桌」弹出对应片段，同一类 12 秒一次。讲台小猫：「小咪 / 可爱 / 摸鱼 / 加油」马上回一句；其它评论每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），不引用原话；每入座 5~10 人星星眼欢迎；没人说话会偷偷打盹。</div>
+  <div class="note">讲台老师咪（动作照线上白桌版本）：评论「催促任务」认真盯你、「看时间」拿出闹钟报时、「写完了」满足地夸你、「喝水」捧杯喝水、「困」伸懒腰、「下桌」招手再见，同一类 12 秒一次；「小咪 / 可爱 / 摸鱼 / 加油」马上回一句；其它评论每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），不引用原话；每入座 5~10 人星星眼欢迎；没人说话会偷偷打盹。</div>
   <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。直播用：链接后加 <b>?live=1</b>。旧版：<a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
@@ -206,43 +195,38 @@ function chime(){if(!AC||!soundOn||AC.state!=='running')return;const t=AC.curren
 // 每段都是「写字 → 表情 → 回到写字」，只覆盖讲台那块（R = 舞台上的位置），表情照黄悦琳书桌那套确认过的神态
 const R=window.CATO_R||{x:190,y:130,w:180,h:180}
 const RV=$('rv');Object.assign(RV.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px'})
-const REACT={star:{f:'star'},doze:{f:'doze'},serious:{f:'serious'}}   // aside（望窗外）、stretch（伸懒腰）的眼睛不合规范，停用
-const rvURL={};let busy=false,pending=null,lastReact=Date.now()
+// 照线上白桌版本（黄悦琳书桌）的神态：star 星星眼招手、serious 认真盯你（= 任务催促）、doze 打盹、clock 拿出闹钟、done 写完了满足、drink 捧杯喝水、stretch2 伸懒腰（> < 眼 + 张嘴）
+// 第 3 轮的 aside（望窗外）和 stretch（^^ 眼）眼睛不合规范，停用
+const REACT={star:{f:'star'},serious:{f:'serious'},doze:{f:'doze'},clock:{f:'clock'},done:{f:'done'},drink:{f:'drink'},stretch2:{f:'stretch2'}}
+const rvURL={};let busy=false,lastReact=Date.now();const rq=[]
 // 先把几段反应整段下载进内存，切换时不等网络
 Object.keys(REACT).forEach(k=>fetch('assets/r/'+REACT[k].f+'.mp4').then(r=>r.ok?r.blob():null).then(b=>{if(b)rvURL[k]=URL.createObjectURL(b)}).catch(()=>{}))
-function react(k,text){if(text)say(text);if(!rvURL[k])return;if(busy){pending=k;return}busy=true;lastReact=Date.now()
+// auto = 自动反应（欢迎、每 N 条评论、打盹、番茄钟）：讲台忙就跳过；观众弹幕触发的才排队（最多 2 个）
+function react(k,text,auto){if(!rvURL[k]){if(text)say(text);return true}if(busy){if(auto||rq.length>=2||rq.some(q=>q.k===k))return false;rq.push({k,text});return true}busy=true;lastReact=Date.now();if(text)say(text)
   RV.src=rvURL[k];RV.currentTime=0;const p=RV.play();if(p&&p.catch)p.catch(()=>{busy=false})
   RV.onplaying=()=>{RV.classList.add('on')}
   RV.ontimeupdate=()=>{if(RV.duration&&RV.currentTime>RV.duration-.32&&RV.classList.contains('on')){RV.classList.remove('on');try{room.currentTime=0}catch(e){}
-    setTimeout(()=>{RV.pause();busy=false;if(pending){const n=pending;pending=null;setTimeout(()=>react(n),600)}},320)}}
-  RV.onended=()=>{if(RV.classList.contains('on')){RV.classList.remove('on');try{room.currentTime=0}catch(e){}}setTimeout(()=>{busy=false},320)}}
-let sayT;function say(t){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('on'),4200)}
+    setTimeout(()=>{RV.pause();busy=false;const n=rq.shift();if(n)setTimeout(()=>react(n.k,n.text),600)},320)}}
+  RV.onended=()=>{if(RV.classList.contains('on')){RV.classList.remove('on');try{room.currentTime=0}catch(e){}}setTimeout(()=>{if(!busy)return;busy=false;const n=rq.shift();if(n)setTimeout(()=>react(n.k,n.text),600)},320)}}
+let sayT;function say(t){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove("on"),6000)}
 // ———— 弹幕安全：小猫的话里不引用观众原话；同学头上的气泡只显示短、干净的话 ————
 const BAD=/微信|vx|v信|wx|qq|扣扣|加我|私信|私聊|链接|代购|兼职|赚钱|返利|优惠|淘宝|拼多多|主页|约|傻|逼|操|草泥|cnm|sb|nmsl|死|滚|妈的|尼玛|你妈|色|黄|性|裸|胸|骚|赌|毒|枪|政|党|习近平|毛泽东|台独|法轮|共产|国家|主席|广告|http|www|\.com|\d{4,}|[a-z]{6,}/i
 function clean(t,max){t=String(t||'').replace(/\s+/g,'');if(!t||t.length>max||BAD.test(t))return '';return t}
 function nick(n){return clean(n,10)||'同学'}
-// ———— 右边弹窗：评论关键词 → 小咪书桌的一段（片段和台词都来自线上版本，黄悦琳确认过的） ————
-// at = 台词在第几秒出来（对上片段里的动作）
-const POPS=[
-  {k:'催促任务',re:/催促|催我|催一下|催催|监督|督促|盯着/,v:'14',at:1.1,line:['快去写作业！我盯着你喵','任务还没做完哦，快去喵']},
-  {k:'看时间',re:/几点|时间|闹钟|看时间|多久/,v:'15',at:3.2,line:()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),p=pomo()
+// ———— 评论关键词 → 讲台老师咪做对应的动作（动作和台词照线上白桌版本） ————
+const ACTS=[
+  {k:'催促任务',re:/催促|催我|催一下|催催|监督|督促|盯着/,r:'serious',line:['快去写作业！我盯着你喵','任务还没做完哦，快去喵']},
+  {k:'看时间',re:/几点|时间|闹钟|看时间|多久/,r:'clock',line:()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),p=pomo()
      return `现在 ${hm}，这一轮${p.focus?'专注':'休息'}还剩 ${Math.max(1,Math.ceil(p.left/60))} 分钟喵`}},
-  {k:'写完了',re:/写完|完成|搞定|做完|学完|背完/,v:'08',at:2.4,line:['任务完成！今天真能干喵','搞定啦，又少一件事喵','哇，也太厉害了喵']},
-  {k:'喝水',re:/喝水|口渴|喝口水|渴了/,v:'05',at:5.6,line:['一起喝口水，润润喉喵','喝口水再继续喵']},
-  {k:'好难',re:/好难|不会|想想|难题|想不出|卡住/,v:'07',at:1.2,line:['别急，我陪你一起想喵','慢慢来，想一想就会了喵']},
-  {k:'好困',re:/好累|困|累了|伸懒腰|写不动|学不动/,v:'04',at:.8,line:['伸个懒腰，再坚持一下喵','困了就活动一下喵']},
-  {k:'下桌',re:/下桌|晚安|溜了|走了|拜拜/,v:'17',at:.4,line:['辛苦啦，明天见喵～','今天也很棒，拜拜喵']}]
-const popURL={};POPS.forEach(p=>{if(popURL[p.v]!==undefined)return;popURL[p.v]='';fetch('assets/pop/'+p.v+'.mp4').then(r=>r.ok?r.blob():null).then(b=>{if(b)popURL[p.v]=URL.createObjectURL(b)}).catch(()=>{})})
-const popCool={},popQ=[];let popBusy=false
-function popFor(t){return POPS.find(p=>p.re.test(t))}
-function showPop(p,force){if(!p)return false;if(!force&&Date.now()-(popCool[p.k]||0)<12000)return false;popCool[p.k]=Date.now();guideGo(p.k)
-  if(popBusy){if(popQ.length<2&&!popQ.includes(p))popQ.push(p);return true}
-  const u=popURL[p.v];if(!u)return false;popBusy=true
-  const box=$('pop'),v=$('popV'),P=$('popP');box.className='card on';$('right').classList.add('popping');$('popK').textContent='「'+p.k+'」';P.className='';P.textContent=typeof p.line==='function'?p.line():pick(p.line)
-  v.src=u;v.currentTime=0;v.play().catch(()=>{})
-  clearTimeout(box._a);box._a=setTimeout(()=>P.className='on',p.at*1000)
-  const done=()=>{v.onended=null;clearTimeout(box._z);box._z=setTimeout(()=>{box.className='card off';setTimeout(()=>{box.className='card';popBusy=false;if(!popQ.length)$('right').classList.remove('popping');const n=popQ.shift();if(n)setTimeout(()=>showPop(n,true),400)},300)},1400)}
-  v.onended=done;clearTimeout(box._s);box._s=setTimeout(done,12000);return true}
+  {k:'写完了',re:/写完|完成|搞定|做完|学完|背完/,r:'done',line:['任务完成！今天真能干喵','搞定啦，又少一件事喵','哇，也太厉害了喵']},
+  {k:'喝水',re:/喝水|口渴|喝口水|渴了/,r:'drink',line:['一起喝口水，润润喉喵','喝口水再继续喵']},
+  {k:'好困',re:/好累|困|累了|伸懒腰|写不动|学不动/,r:'stretch2',line:['伸个懒腰，再坚持一下喵','困了就活动一下喵']},
+  {k:'好难',re:/好难|不会|难题|想不出|卡住/,r:null,line:['别急，我陪你一起想喵','慢慢来，想一想就会了喵']},
+  {k:'下桌',re:/下桌|晚安|溜了|走了|拜拜/,r:'star',line:['辛苦啦，明天见喵～','今天也很棒，拜拜喵']}]
+const actCool={}
+function actFor(t){return ACTS.find(a=>a.re.test(t))}
+function act(a,force){if(!a)return false;if(!force&&Date.now()-(actCool[a.k]||0)<12000)return false;actCool[a.k]=Date.now();guideGo(a.k)
+  const line=typeof a.line==='function'?a.line():pick(a.line);if(a.r&&!react(a.r,line)){actCool[a.k]=0;return false}if(!a.r)say(line);return true}
 // ———— 左上角互动引导：轮流亮一行；有人触发时那一行闪一下 ————
 const GUIDE=[['自习','坐下来一起写'],['催促任务','小咪催你'],['看时间','拿出闹钟'],['写完了','小咪夸你'],['喝水','一起喝口水'],['下桌','先走一步']]
 $('guideList').innerHTML=GUIDE.map(([k,d])=>`<li data-k="${k}"><b>「${k}」</b>${d}</li>`).join('')
@@ -265,12 +249,12 @@ const cn=()=>{const e=$('cn');if(e)e.textContent='再 '+Math.max(1,cmtGoal-cmtCo
 function onComment(replied){if(replied){cmtCount=0;cmtGoal=5+Math.floor(Math.random()*6);cn();return}
   cmtCount++;if(cmtCount<cmtGoal){cn();return}cmtCount=0;cmtGoal=5+Math.floor(Math.random()*6);cn()
   const k=pick(['star','star','serious'])
-  react(k,pick({star:['看到大家的弹幕啦～','弹幕好热闹，开心喵','谢谢大家陪我写作业喵'],serious:['聊完记得回去写作业喵','弹幕好热闹，大家别忘了专心喵']}[k]))}
+  react(k,pick({star:['看到大家的弹幕啦～','弹幕好热闹，开心喵','谢谢大家陪我写作业喵'],serious:['聊完记得回去写作业喵','弹幕好热闹，大家别忘了专心喵']}[k]),true)}
 // 每入座 5~10 人：星星眼欢迎
 let joinCount=0,joinGoal=5+Math.floor(Math.random()*6)
-function onJoined(){joinCount++;if(joinCount>=joinGoal){joinCount=0;joinGoal=5+Math.floor(Math.random()*6);react('star',pick(['欢迎新同学～一起加油喵！','又来了好多同学，好开心喵','大家都好认真，我也要努力喵']))}}
+function onJoined(){joinCount++;if(joinCount>=joinGoal){joinCount=0;joinGoal=5+Math.floor(Math.random()*6);react('star',pick(['欢迎新同学～一起加油喵！','又来了好多同学，好开心喵','大家都好认真，我也要努力喵']),true)}}
 // 一阵子没反应：讲台小猫偷偷打个盹
-setInterval(()=>{if(busy||Date.now()-lastReact<50000+Math.random()*40000)return;react('doze','呼…呼…（偷偷打了个盹）')},5000)
+setInterval(()=>{if(busy||Date.now()-lastReact<50000+Math.random()*40000)return;react('doze','呼…呼…（偷偷打了个盹）',true)},5000)
 
 // ———— 座位：5 排 × 6 列，后排小一点 ————
 const wrap=$('seats'),cells=[]
@@ -281,7 +265,6 @@ for(let r=0;r<ROWS;r++){const t=r/(ROWS-1),size=84+16*t,rowW=468+60*t,base=FLOOR
     wrap.appendChild(d);cells.push(d)}}
 // 同学的表情（贴在脸上的一小块，和黄悦琳书桌那套一样的神态）+ 写字第二帧
 const ST='assets/st/'   // 同学表情：fx-star 星星眼、fx-shut 闭眼、fx-happy 乐眼（都是 CATO 规范里有的）
-cells.forEach(c=>{c.querySelector('.pw').style.backgroundImage=`url(${ST}penb.webp)`})
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function empty(i){const c=cells[i];c.className='seat';c.querySelector('.sp').style.backgroundImage=`url(${ST}empty.webp)`;fx(i,null)
   c.querySelectorAll('.tag,.left,.bub').forEach(e=>e.remove())}
@@ -295,7 +278,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function paint(i,pop){const u=S.seats[i],c=cells[i];if(!u){empty(i);return}
   c.className='seat on'+(pop?' pop':'');const col=DESKS[hash(u.uid)%DESKS.length]
-  c.querySelector('.sp').style.backgroundImage=`url(${ST}${col}.webp)`
+  c.querySelector('.sp').style.backgroundImage=`url(${ST}${col}.webp)`;c.querySelector('.pw').style.backgroundImage=`url(${ST}penb-${col}.webp)`
   let tag=c.querySelector('.tag');if(!tag){tag=document.createElement('div');tag.className='tag';c.appendChild(tag)}
   const hue=hash(u.uid)%360
   tag.innerHTML=(u.avatar?`<i style="background-image:url('${esc(u.avatar)}')"></i>`:`<i style="background:hsl(${hue} 32% 70%)">${esc([...u.name][0]||'猫')}</i>`)+`<b>${esc(u.name)}</b>`
@@ -318,22 +301,22 @@ function leave(uid,why){const i=seatOf(uid);if(i<0){S.queue=S.queue.filter(q=>q.
 function queueUI(){$('queue').style.display=S.queue.length?'block':'none';$('qn').textContent=S.queue.length}
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 function like(n){S.likes+=n;const l=Math.max(0,LIKE_GOAL-S.likes);$('likeLeft').textContent=l.toLocaleString();$('likeBar').style.width=Math.min(100,S.likes/LIKE_GOAL*100)+'%'
-  if(l===0&&!S.egg){S.egg=1;showPop({...POPS.find(p=>p.v==='04'),k:'点赞满啦',line:['点赞满啦！伸个大懒腰喵～']},true)}save()}
+  if(l===0&&!S.egg){S.egg=1;react('stretch2','点赞满啦！伸个大懒腰喵～')}save()}
 function gift(g){const i=seatOf(g.uid);if(i>=0){S.seats[i].until+=10*60000*(g.count||1);left(i);fx(i,'star',3000)}else join(g)
   react('star',`谢谢 ${nick(g.name)} 的礼物！加时 ${10*(g.count||1)} 分钟喵`);save()}
 // 评论入口：所有评论都从这里进来（接口、WebSocket、模拟器、演示都一样）
 function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
-  if(LEAVE.some(k=>t.includes(k))){showPop(POPS.find(p=>p.k==='下桌'));leave(c.uid,'评论下桌');return}
+  if(LEAVE.some(k=>t.includes(k))){act(ACTS.find(a=>a.k==='下桌'));leave(c.uid,'评论下桌');return}
   if(KW.some(k=>t.includes(k))){join(c);guideGo('自习');return}
-  const i=seatOf(c.uid),p=popFor(t)
-  if(i>=0){bubble(i,t);fx(i,p&&p.k==='好困'?'shut':(/可爱|谢谢|哈哈|开心/.test(t)?'happy':'star'),3500)}
-  if(p&&showPop(p)){onComment(true);return}
+  const i=seatOf(c.uid),a=actFor(t)
+  if(i>=0){bubble(i,t);fx(i,a&&a.k==='好困'?'shut':(/可爱|谢谢|哈哈|开心/.test(t)?'happy':'star'),3500)}
+  if(a&&act(a)){onComment(true);return}
   onComment(catReply(t))}
 // 模拟评论区
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={comment,join,leave,like,gift,react,say,showPop,pops:()=>Object.keys(popURL).filter(k=>popURL[k]),state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,loaded:Object.keys(bufs)}),reacts:()=>Object.keys(rvURL)}
+window.cato={comment,join,leave,like,gift,react,say,act:k=>act(ACTS.find(a=>a.k===k),true),state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,loaded:Object.keys(bufs)}),reacts:()=>Object.keys(rvURL)}
 
 // ———— 同学动起来：写字的手两帧来回换；时不时有人换个表情 ————
 setInterval(()=>{const on=S.seats.map((u,i)=>u?i:-1).filter(i=>i>=0);if(!on.length)return;for(let k=Math.min(6,Math.ceil(on.length/3));k>0;k--)cells[pick(on)].classList.toggle('w')},700)
@@ -346,7 +329,7 @@ function pomo(){const cyc=(POMO[0]+POMO[1])*60000,e=(Date.now()-t0)%cyc,f=e<POMO
 setInterval(()=>{S.seats.forEach((u,i)=>{if(!u)return;if(u.until<=Date.now())leave(u.uid,'时间到');else left(i)})
   const P=pomo(),f=P.focus,n=P.n,r=P.left;$('pomoT').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')
   $('pomoLabel').textContent=(f?'专注':'休息')+' · 第 '+n+' 轮'
-  if(f!==wasFocus){wasFocus=f;if(f)react('serious','开始专注啦，大家加油喵');else showPop({...POPS.find(p=>p.k==='喝水'),k:'休息啦',line:[`休息 ${POMO[1]} 分钟，一起喝口水喵`]},true)}},1000)
+  if(f!==wasFocus){wasFocus=f;if(f)react('serious','开始专注啦，大家加油喵',true);else react('drink',`休息 ${POMO[1]} 分钟，一起喝口水喵`,true)}},1000)
 
 // ———— 接评论工具：?xhs=1（小红书弹幕姬）或 ?ws=ws://… ————
 function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){return}

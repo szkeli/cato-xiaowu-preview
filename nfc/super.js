@@ -110,7 +110,7 @@
    <div class="nx" id="sxNx"><div class="nx-in"><div class="nx-h"><div class="sx-k"></div><div class="nx-t"></div></div><div class="nx-e"></div>
     <div class="nx-l"><div class="nx-cat"></div><div class="nx-w">咪翻一下本子<i></i><i></i><i></i></div></div><button type="button" class="nx-ok"><i></i><span>知道啦</span></button></div></div>
    <div class="n2" id="sxN2"><div class="n2-bg"></div><div class="n2-gl"></div><div class="n2-cam"><div class="n2-in"><div class="sx-k">最近任务</div>
-    <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div><div class="n2-ch"></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div></div></div>
+    <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><div class="n2-tb"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div></div><div class="n2-ch"></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div></div></div>
    <div class="fz" id="sxFz"><div class="fz-bk"></div><div class="fz-in"><div class="fz-h"><div class="sx-k">去专注</div><div class="fz-t">开始专注喽</div></div>
     <div class="fz-r"><svg viewBox="0 0 250 250"><circle class="a" cx="125" cy="125" r="118"/><circle class="b" cx="125" cy="125" r="118" stroke-dasharray="741.4" stroke-dashoffset="741.4"/></svg></div>
     <div class="fz-s">小咪陪着你</div></div><div class="fz-n"><span>25:00</span></div></div></div>`;
@@ -221,7 +221,7 @@
       t: !n ? '接下来没有安排' : (oneDay ? DAYN[list[0].day] || '接下来' : '接下来') + '<b>' + n + '</b>件事',
       e: !n ? '想到什么，跟咪说一句就记上' : '' } }
   let nxClose = null;
-  const playNext = arg => +API.opt.nextV === 1 ? playNextV1(arg && String(arg).split(':')[0]) : playNextV2(arg);
+  const playNext = arg => +API.opt.nextV === 1 ? playNextV1(arg && String(arg).split(':')[0]) : playNextV2(arg);   // nextV：3 = 精修（默认，带 1、2、3），2 = 上一稿，1 = 最早的卡片
   async function playNextV1(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
     const head = $('.nx-h', nx), kick = $('.sx-k', nx), ttl = $('.nx-t', nx), emp = $('.nx-e', nx), L = $('.nx-l', nx), ok = $('.nx-ok', nx), okBar = $('i', ok), cw = $('.nx-cat', nx), wt = $('.nx-w', nx);
     L.querySelectorAll('.nx-c').forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); head.style.opacity = 0; emp.style.opacity = 0; ok.style.opacity = 0; cw.style.opacity = 0; wt.classList.remove('on');
@@ -271,18 +271,22 @@
   async function playNextV2(arg) { if (busy) return; const [state, view] = String(arg || API.opt.now || 'auto').split(':'), detail = view === 'detail';
     const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0))), S = GS();
     const bg = $('.n2-bg', n2), gl = $('.n2-gl', n2), cam = $('.n2-cam', n2), kick = $('.n2-in>.sx-k', n2), sw = $('.n2-sw', n2), sh = $('.n2-sh', n2), tp = $('.n2-tp', n2), ttl = $('.n2-tp span', n2), ch = $('.n2-ch', n2), ht = $('.n2-ht', n2), htT = $('.n2-ht span', n2), bar = $('.n2-ht i', n2);
-    clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); [bg, kick, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px'; kick.textContent = '最近任务'; ttl.innerHTML = '接下来<i></i><i></i><i></i>'; n2Tot = 362; fitN2(); n2.classList.add('on');
+    clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); [bg, kick, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px'; kick.textContent = '最近任务'; ttl.innerHTML = '接下来<i></i><i></i><i></i>'; n2Tot = 362; fitN2(); const R3 = +API.opt.nextV !== 2; n2.classList.toggle('r3', R3); n2.classList.remove('plain'); n2.classList.add('on');
     const lag = Math.max(0, +API.opt.lag || 0), data = wait(lag).then(() => pickNext(state));
     // 把便签做出来（先全都折在胶带后面）。每一节多高，看里面的字有多少：名字长就多一行，有备注再多一两行
     let HS = [], P = [], TOT = 0; const REST = [3, -8, 8];
-    const build = d => { API.next = Object.assign({ view: view || 'brief' }, d); kick.textContent = d.k; ttl.innerHTML = d.t;
+    const build = d => { API.next = Object.assign({ view: view || 'brief' }, d); kick.textContent = d.k; ttl.innerHTML = d.t; n2.classList.toggle('plain', d.k === '最近任务');   // 精修版：平常不再在胶带上面多写一行「最近任务」
       const rows = d.list.length ? d.list : [{ msg: d.e }], tags = x => (x.rep ? '<em>每天</em>' : '') + (x.goal ? '<em>目标</em>' : '');
       let par = ch; rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
         const extra = detail && !x.msg && (x.memo || x.rep || x.goal), stack = !x.msg && i && (len > 15 || (detail && (extra || len > 9)));
         e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : i ? '' : ' big');
-        e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n2-c' + (x.msg ? '' : i ? (stack ? ' st' : '') : ' big') + (detail ? ' dt' : '') + '">' + (x.msg ? esc(x.msg) :
-          `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div><div class="n2-r"><div class="n2-n${len > (i ? (stack ? 99 : 7.6) : 10) ? ' sm' : ''}">${esc(x.n)}</div>${extra ? '<div class="n2-m">' + tags(x) + esc(x.memo) + '</div>' : ''}</div>`) + '</div></div>';
-        par.appendChild(e); par = e; P.push(e); const c = e.querySelector('.n2-c').offsetHeight; HS[i] = x.msg ? 96 : i ? Math.max(102, c + 32) : Math.max(158, c + 30 + 18); e.style.setProperty('--h', HS[i] + 'px') });
+        const tm = x.msg ? '' : `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div>`, memo = extra ? '<div class="n2-m">' + tags(x) + esc(x.memo) + '</div>' : '';
+        // 精修版：三节一个骨架：左边带圈的序号（和任务拆解的便签同一个圈），右边上面时间、下面这件事
+        const body = x.msg ? esc(x.msg) : R3 ? `<i class="n2-no">${i + 1}</i><div class="n2-r">${tm}<div class="n2-n${len > (i ? 11 : 8.4) ? ' sm' : ''}">${esc(x.n)}</div>${memo}</div>`
+          : `${tm}<div class="n2-r"><div class="n2-n${len > (i ? (stack ? 99 : 7.6) : 10) ? ' sm' : ''}">${esc(x.n)}</div>${memo}</div>`;
+        e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n2-c' + (x.msg ? '' : R3 ? ' u' + (i ? '' : ' first') : i ? (stack ? ' st' : '') : ' big') + (detail ? ' dt' : '') + '">' + body + '</div></div>';
+        par.appendChild(e); par = e; P.push(e); const c = e.querySelector('.n2-c').offsetHeight;
+        HS[i] = x.msg ? 96 : R3 ? (i ? Math.max(94, c + 30) : Math.max(136, c + 30 + 20)) : i ? Math.max(102, c + 32) : Math.max(158, c + 30 + 18); e.style.setProperty('--h', HS[i] + 'px') });
       TOT = HS.reduce((a, b) => a + b, 0); n2Tot = TOT; fitN2(); const y = 20 + 12 + 62 - 16 + TOT + 'px'; n2.style.setProperty('--y', y); ht.style.setProperty('--y', y);
       htT.textContent = (detail && d.more > 0 ? '今天后面还有 ' + d.more + ' 件 · ' : '') + '点一下收起'; ht.classList.toggle('stay', detail) };
     let d = null; if (!lag) { d = pickNext(state); build(d) }                         // 日程马上读得到：一开始就按内容排好，胶带直接贴在该在的位置
@@ -415,6 +419,6 @@
     // 模拟碰一下玩偶：首页打开、视频能放了，自己放
     const nfc = Q.get('nfc'); if (nfc) { let n = 0; const go = () => { if ((c._vready || n > 60) && home()) { const [k, ...r] = nfc.split(':'); setTimeout(() => run(k, r.join(':') || undefined), 500) } else if (n++ < 80) setTimeout(go, 150) }; go() }
     return true }
-  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 2 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
+  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 3 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
   let tries = 0; (function tryBoot() { if (!boot() && tries++ < 200) setTimeout(tryBoot, 100) })();
 })();

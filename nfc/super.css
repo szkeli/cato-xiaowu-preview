@@ -147,6 +147,44 @@
 .n2-m{margin-top:7px;padding-left:10px;border-left:3px solid #F6BDD4;font-size:14.5px;line-height:21px;font-weight:500;letter-spacing:.01em;color:#7A6573;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 .n2-m em{font-style:normal;display:inline-block;margin-right:7px;padding:0 7px;border-radius:9px;background:#FFE3EE;color:#D2527F;font-size:12px;line-height:18px;font-weight:700;vertical-align:1.5px}
 .n2-p.msg>.n2-f>.n2-c{display:block;padding-top:10px;font-size:19px;font-weight:600;letter-spacing:.04em;color:#6B5765;text-align:center}
+/* ---------- 最近任务 · 精修（.r3）：三节一个骨架、带圈序号、纸有纸的质感、胶带像真的和纸胶带 ---------- */
+.n2-tb{display:contents}
+/* 胶带：比纸宽一点，两头搭在玻璃上；半透明，压着的纸边隐约透出来；底下一点影子 */
+.n2.r3 .n2-tp{display:block;width:346px;height:58px;margin-left:-173px;background:none;clip-path:none;filter:drop-shadow(0 2px 2.5px rgba(50,16,36,.3))}
+.n2.r3 .n2-tb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;color:#fff;
+ background:linear-gradient(180deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 30%,rgba(120,30,70,.07) 100%),repeating-linear-gradient(115deg,rgba(234,134,178,.93) 0,rgba(234,134,178,.93) 11px,rgba(241,160,197,.93) 11px,rgba(241,160,197,.93) 22px);
+ clip-path:polygon(0 0,100% 0,98.6% 12.5%,100% 25%,98.6% 37.5%,100% 50%,98.6% 62.5%,100% 75%,98.6% 87.5%,100% 100%,0 100%,1.4% 87.5%,0 75%,1.4% 62.5%,0 50%,1.4% 37.5%,0 25%,1.4% 12.5%)}
+.n2.r3 .n2-tp svg{width:40px;height:40px;margin:0 -1px 0 -4px}
+.n2.r3 .n2-tp span{font-size:27px;letter-spacing:.08em;text-shadow:0 1px 0 rgba(176,60,110,.4)}
+.n2.r3 .n2-tp b{font-size:37px;margin:0 6px;vertical-align:-3px}
+.n2.r3.plain .n2-in>.sx-k{visibility:hidden}
+/* 纸：一种暖白，带一点纸纹；折痕靠明暗表现（朝上的那面亮、背光的那面暗一点），不画虚线 */
+.n2.r3 .n2-f{padding:0 20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#FFFDF8 0%,#FFFDF8 64%,#F7F1ED 100%)}
+.n2.r3 .n2-p.alt>.n2-f{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#EFE7E3 0%,#F8F3EF 34%,#FDFAF5 100%)}
+.n2.r3 .n2-b{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#E9DFDD,#F1E8E5)}
+.n2.r3 .n2-p:not(.top)>.n2-f::before{left:0;right:0;border-top:0;height:1px;background:rgba(59,43,58,.1)}
+.n2.r3 .n2-p.top>.n2-f,.n2.r3 .n2-p.top>.n2-b{border-radius:3px 3px 0 0}
+.n2.r3 .n2-p.end>.n2-f,.n2.r3 .n2-p.end>.n2-b{border-radius:0 0 5px 5px}
+.n2.r3 .n2-p.big>.n2-f{padding:32px 20px 0}
+/* 最后一节右下角一枚很淡的猫爪印，像盖了个章 */
+.n2.r3 .n2-p.end>.n2-f::after{content:"";position:absolute;right:13px;bottom:10px;width:44px;height:44px;transform:rotate(-16deg);opacity:.15;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23D2527F'%3E%3Cellipse cx='10' cy='12.8' rx='4.2' ry='3.3'/%3E%3Ccircle cx='4.7' cy='8.6' r='1.7'/%3E%3Ccircle cx='8' cy='5.7' r='1.8'/%3E%3Ccircle cx='12' cy='5.7' r='1.8'/%3E%3Ccircle cx='15.3' cy='8.6' r='1.7'/%3E%3C/svg%3E") center/contain no-repeat}
+.n2.r3 .n2-c{position:relative;z-index:1}
+/* 一节：左边带圈的序号（和任务拆解便签上的圈一样），右边上面时间、下面这件事 */
+.n2-c.u{align-items:flex-start}
+.n2-no{flex:none;width:30px;height:30px;margin:3px 12px 0 0;box-sizing:border-box;border-radius:50%;border:2.5px solid #D2527F;color:#D2527F;font-size:18px;line-height:1;font-weight:800;font-style:normal;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
+.n2-c.u>.n2-r>.n2-tm{min-width:0;margin:0;display:flex;align-items:baseline;gap:10px;font-size:30px;line-height:36px}
+.n2-c.u>.n2-r>.n2-tm small{margin:0;font-size:13.5px;line-height:18px;font-weight:700;color:#BE8DA3;letter-spacing:.04em}
+.n2-c.u>.n2-r>.n2-n{margin-top:1px;font-size:22px;line-height:29px;font-weight:700}
+.n2-c.u>.n2-r>.n2-n.sm{font-size:19px;line-height:26px}
+.n2-c.u.first>.n2-no{width:34px;height:34px;margin-top:9px;font-size:20px}
+.n2-c.u.first>.n2-r>.n2-tm{font-size:46px;line-height:52px;gap:12px}
+.n2-c.u.first>.n2-r>.n2-tm small{font-size:14.5px}
+.n2-c.u.first>.n2-r>.n2-n{margin-top:2px;font-size:29px;line-height:37px;font-weight:800}
+.n2-c.u.first>.n2-r>.n2-n.sm{font-size:21px;line-height:28px}
+.n2-c.u.dt>.n2-r>.n2-n{-webkit-line-clamp:3}
+.n2.r3 .n2-m{font-size:14px;line-height:20px;border-left-width:2px;color:#806A78}
+.n2.r3 .n2-ht{font-size:13px;color:rgba(255,255,255,.52)}
+.n2.r3 .n2-ht u{width:44px;height:2px;margin-top:8px;background:rgba(255,255,255,.16)}
 .n2-ht{position:absolute;left:0;right:0;top:calc(var(--y,520px) + 28px);text-align:center;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.12em;color:rgba(255,255,255,.66);opacity:0}
 .n2-ht.stay u{display:none}
 .n2-ht u{display:block;margin:9px auto 0;width:74px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;text-decoration:none}

@@ -37,38 +37,71 @@ button.g{background:#e6dde3;color:#4a3f52}
 <h2>1. 讲台上的老师咪</h2>
 <p class="sub">动作和神态照小严线上白桌版本（黄悦琳书桌）里你确认过的那套做；只换讲台那一块，播完回到写字。表情在切点直接换，中间眼睛淡出、半闭的过渡帧都剪掉了。</p>
 <div class="grid">
-  <div class="it"><video src="assets/r/serious.mp4" muted loop autoplay playsinline></video><b>认真盯你（任务催促）</b><p><span class="q">催促任务</span><span class="q">摸鱼</span></p><p>「快去写作业！我盯着你喵」；番茄钟开始专注时也会出来。照线上 14 任务催促</p></div>
+  <div class="it"><video src="assets/r/serious.mp4" muted loop autoplay playsinline></video><b>认真盯你（任务催促）</b><p><span class="q">催促任务</span><span class="q">摸鱼</span></p><p>「快去写作业！我盯着你喵」。照线上 14 任务催促</p></div>
   <div class="it"><video src="assets/r/clock.mp4" muted loop autoplay playsinline></video><b>拿出闹钟（看时间）</b><p><span class="q">看时间</span><span class="q">几点</span><span class="q">闹钟</span></p><p>「现在 HH:MM，这一轮专注还剩 X 分钟喵」（实时算）。照线上 15 闹钟提醒</p></div>
   <div class="it"><video src="assets/r/done.mp4" muted loop autoplay playsinline></video><b>写完了，满足</b><p><span class="q">写完了</span><span class="q">完成</span><span class="q">搞定</span></p><p>「任务完成！今天真能干喵」。照线上 08</p></div>
-  <div class="it"><video src="assets/r/drink.mp4" muted loop autoplay playsinline></video><b>捧杯喝水</b><p><span class="q">喝水</span><span class="q">口渴</span></p><p>「一起喝口水，润润喉喵」；番茄钟休息时也会出来。照线上 05</p></div>
-  <div class="it"><video src="assets/r/stretch2.mp4" muted loop autoplay playsinline></video><b>伸懒腰（&gt; &lt; 眼 + 张嘴）</b><p><span class="q">好困</span><span class="q">好累</span><span class="q">写不动</span></p><p>「伸个懒腰，再坚持一下喵」；点赞满了也会出来。照线上 04</p></div>
-  <div class="it"><video src="assets/r/star.mp4" muted loop autoplay playsinline></video><b>星星眼招手</b><p><span class="q">小咪</span><span class="q">可爱</span><span class="q">下桌</span></p><p>每入座 5~10 人欢迎、送礼道谢、有人下桌说再见、每 5~10 条普通评论</p></div>
-  <div class="it"><video src="assets/r/doze.mp4" muted loop autoplay playsinline></video><b>偷偷打盹</b><p>一阵子（约 1 分钟）没有互动</p></div>
+  <div class="it"><video src="assets/r/drink.mp4" muted loop autoplay playsinline></video><b>捧杯喝水</b><p><span class="q">喝水</span><span class="q">口渴</span></p><p>「一起喝口水，润润喉喵」。照线上 05</p></div>
+  <div class="it"><video src="assets/r/stretch2.mp4" muted loop autoplay playsinline></video><b>伸懒腰（&gt; &lt; 眼 + 张嘴）</b><p><span class="q">好困</span><span class="q">好累</span><span class="q">写不动</span></p><p>「伸个懒腰，再坚持一下喵」。照线上 04</p></div>
+  <div class="it"><video src="assets/r/star.mp4" muted loop autoplay playsinline></video><b>星星眼招手</b><p><span class="q">小咪</span><span class="q">可爱</span><span class="q">拜拜</span></p><p>送礼道谢、每 5~10 条普通评论抬头回应</p></div>
+  <div class="it off"><video src="assets/r/doze.mp4" muted loop autoplay playsinline></video><b>偷偷打盹</b><p>第 5 轮起老师咪只在观众发消息时互动，没人说话不再自己打盹</p></div>
   <div class="it off"><video src="assets/r/aside.mp4" muted loop autoplay playsinline></video><b>望窗外</b><p>半闭眼，规范里没有</p></div>
   <div class="it off"><video src="assets/r/stretch.mp4" muted loop autoplay playsinline></video><b>旧伸懒腰</b><p>^^ 眼配小圆嘴不合规范，已换成上面照线上 04 做的新版</p></div>
 </div>
 
 <h2>2. 座位上的同学</h2>
-<p class="sub">每个同学一张小桌子（7 种颜色按用户随机分）。平时写字两帧整张来回换（第二帧眼睛和第一帧完全一样），时不时闭眼或乐一下；发弹幕时星星眼（说「可爱 / 哈哈」是乐眼，说「困」是闭眼）。</p>
+<p class="sub">每个同学一张小桌子（7 种颜色按用户随机分）。全部是整段视频帧（不再拼贴两张图）：平时写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰；自己发消息时星星眼（说「困」伸懒腰）。表情在切点直接换，半闭眼的过渡帧剪掉了。</p>
 <div class="row" id="big"></div>
 <p class="sub" style="margin-top:14px">直播里的实际大小：</p>
 <div class="row small" id="small"></div>
-<p class="sub" style="margin-top:14px">7 种桌子颜色：</p>
+<p class="sub" style="margin-top:14px">7 种桌子颜色：每张桌子本来就有颜色（空桌也是），谁坐上去就是那张桌子的颜色；空桌带椅子，小猫进场就是从这张桌子开始：</p>
 <div class="row small" id="desks"></div>
-<p class="sub" style="margin-top:14px">动起来的样子（和直播里同一套逻辑）：</p>
-<div class="row" id="live"></div>
+<h2>3. 进场：抱着本子从左边走进来，坐下摆好本子开始写</h2>
+<p class="sub">评论「自习」后，小猫从画面左边沿着那一排桌子前面的过道（下一排同学头顶那个高度）走到随机的一张空桌，路过的同学会被挡住，快到时斜着往里退一步；到桌边接上进场视频（绕到桌后坐下、摊开本子、拿起笔），然后开始写字循环。下面模拟第 3 张桌子。</p>
+<div class="btns"><button id="again">再走一次</button></div>
+<canvas id="walk" style="width:100%;max-width:900px;background:#c9a27c;border-radius:10px"></canvas>
 </main>
 <script>
-const S='assets/st/',FACES=[[null,'平时（圆眼 + w 嘴）'],['penb2','写字第二帧（整张换）'],['fx-star','星星眼'],['fx-shut','闭眼'],['fx-happy','乐眼']]
-const cell=(desk,ov)=>ov==='penb2'?`<div class="stu"><img src="${S}penb-${desk}.webp"></div>`:`<div class="stu"><img src="${S}${desk}.webp">${ov?`<img src="${S}${ov}.webp">`:''}</div>`
-document.getElementById('big').innerHTML=FACES.map(([o,n])=>`<div>${cell('mint',o)}<div class="cap">${n}</div></div>`).join('')
-document.getElementById('small').innerHTML=FACES.map(([o,n])=>`<div>${cell('pink',o)}<div class="cap">${n}</div></div>`).join('')
-document.getElementById('desks').innerHTML=['white','pink','mint','blue','yellow','lavender','wood'].map(d=>`<div>${cell(d,null)}<div class="cap">${d}</div></div>`).join('')+`<div>${'<div class="stu"><img src="'+S+'empty.webp"></div>'}<div class="cap">空座</div></div>`
-const live=document.getElementById('live');['white','blue','yellow','lavender'].forEach(d=>{const w=document.createElement('div');w.innerHTML=`<div class="stu"><img class="sp" src="${S}${d}.webp"><img class="pw" src="${S}penb-${d}.webp" style="opacity:0"><img class="fx" style="display:none"></div>`;live.appendChild(w)
-  const pw=w.querySelector('.pw'),sp=w.querySelector('.sp'),fx=w.querySelector('.fx');fx.style.zIndex=2;setInterval(()=>{if(Math.random()<.5){const on=pw.style.opacity!=='1';pw.style.opacity=on?'1':'0';sp.style.opacity=on?'0':'1'}},700)
-  setInterval(()=>{if(fx.style.display==='block'||Math.random()<.5)return;fx.src=S+['fx-shut','fx-shut','fx-happy','fx-star'][Math.floor(Math.random()*4)]+'.webp';fx.style.display='block';setTimeout(()=>fx.style.display='none',2500+Math.random()*3000)},1500)})
-document.querySelectorAll('video').forEach(v=>v.onclick=()=>{v.currentTime=0;v.play()})
-document.getElementById('all').onclick=()=>document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play()})
+const ST='assets/st5/',IMG={};let M=null
+const img=n=>{if(!IMG[n]){IMG[n]=new Image();IMG[n].src=ST+n+'.webp'}return IMG[n]}
+function compile(p){let last=0;return p.map(s=>{if(s[0]==='h'){const o=last;return {d:s[1],o:()=>o}}if(s[0]==='at'){last=s[1];const o=s[1];return {d:s[2],o:()=>o}}const [a,b,sp]=s;last=b;const d=Math.abs(b-a)/24/sp*1000;return {d,o:t=>a+(b-a)*t/d}})}
+const ev=(p,ms)=>{for(const s of p){if(ms<s.d)return s.o(ms);ms-=s.d}return null}
+const fi=(m,o)=>m.lut[Math.max(0,Math.min(m.span,o|0))]
+function spr(g,n,m,f,x,y,w,h){const im=img(n);if(!im.complete||!im.naturalWidth)return;const fw=m?m.fw:im.naturalWidth,fh=m?m.fh:im.naturalHeight,c=m?m.cols:1;g.drawImage(im,(f%c)*fw,Math.floor(f/c)*fh,fw,fh,x,y,w,h)}
+const P={}
+const ACT=[['write','写字循环（平时）'],['star','星星眼'],['doze','打瞌睡（闭眼 → 低头睡着 → 抬头）'],['stretch','伸懒腰（放下笔，> < 眼 + 张嘴）'],['enter','进场（坐下摆好本子）']]
+const players=[]
+function player(el,col,a,px){const c=document.createElement('canvas'),m=M[a],w=(m.w||1);c.width=Math.round(px*w*2);c.height=px*2;c.style.width=px*w+'px';c.style.height=px+'px';c.style.background='#c9a27c';c.style.borderRadius='10px';el.prepend(c)
+  players.push({g:c.getContext('2d'),col,a,px,t0:performance.now()})}
+fetch(ST+'meta.json').then(r=>r.json()).then(m=>{M=m
+  for(const a of ['write','star','doze','stretch','enter','walk']){const x=m[a],s0=x.src[0],span=x.src[x.n-1]-s0,lut=new Int16Array(span+1);let k=0;for(let o=0;o<=span;o++){while(k+1<x.n&&x.src[k+1]-s0<=o)k++;lut[o]=k}x.span=span;x.s0=s0;x.lut=lut}
+  P.star=compile([['h',800],[0,m.star.span,1],['h',1500],[m.star.span,0,1.5],['h',800]]);P.stretch=compile([['h',800],[0,m.stretch.span,1.1],['h',1000],[m.stretch.span,0,1.3],['h',800]])
+  P.doze=compile([['at',m.doze.span,900],[m.doze.span,0,.8],['h',1800],[0,m.doze.span,.9],['h',500]]);P.enter=compile([[0,46-m.enter.s0,1.6],[46-m.enter.s0,m.enter.span,1.15],['h',1500]])
+  const big=document.getElementById('big'),small=document.getElementById('small'),desks=document.getElementById('desks')
+  ACT.forEach(([a,n])=>{const d=document.createElement('div');d.innerHTML=`<div class="cap">${n}</div>`;big.appendChild(d);player(d,'mint',a,240)
+    const e=document.createElement('div');e.innerHTML=`<div class="cap">${n.split('（')[0]}</div>`;small.appendChild(e);player(e,'pink',a,90)})
+  m.colors.forEach(col=>{const d=document.createElement('div');d.innerHTML=`<div class="cap">${col}</div>`;desks.appendChild(d);player(d,col,'write',90)})
+  m.colors.forEach(col=>{const d=document.createElement('div');d.innerHTML=`<div class="stu"><img src="${ST}empty-${col}.webp"></div><div class="cap">空桌 ${col}</div>`;desks.appendChild(d)})
+  walkDemo();requestAnimationFrame(tick)})
+function tick(now){requestAnimationFrame(tick)
+  for(const p of players){const m=M[p.a],g=p.g;g.clearRect(0,0,g.canvas.width,g.canvas.height);let o
+    if(p.a==='write'){const T=m.span*2,t=((now-p.t0)/1000*24)%T;o=t>m.span?T-t:t}else{o=ev(P[p.a],now-p.t0);if(o===null){p.t0=now;o=0}}
+    spr(g,p.a+'-'+p.col,m,fi(m,o),0,0,g.canvas.width,g.canvas.height)}
+  drawWalk(now)}
+// 进场演示：一排 5 张桌子，前两张有人在写字，第 3 张空着；小猫从最左边走过来
+let W=null;const WK={fast:2.4,skate:1.5,leg:1.6,zone:.6}
+const cw=document.getElementById('walk'),cg=cw.getContext('2d');cw.width=1800;cw.height=480
+const S=170,GX=i=>40+i*178
+function walkDemo(){W={u:-GX(2)/S-M.walk.w-.05,end:M.walk.ox21,last:performance.now(),phase:'walk',t0:0}}
+document.getElementById('again').onclick=walkDemo
+function drawWalk(now){if(!W)return;const m=M.walk,dt=Math.min(.1,(now-W.last)/1000);W.last=now
+  const z=WK.zone,sp=r=>r>z?WK.fast:WK.leg+(WK.fast-WK.leg)*r/z,a=(WK.skate-1)/z,f=x=>Math.log(1+a*x)/(a*m.v),ph=r=>r<=z?f(r):f(z)+(r-z)/(m.v*WK.skate)
+  if(W.phase==='walk'){W.u+=m.v*24*sp(W.end-W.u)*dt;if(W.u>=W.end){W.phase='enter';W.t0=now}}
+  cg.setTransform(2,0,0,2,0,0);cg.clearRect(0,0,900,220);const y=30
+  for(let i=0;i<5;i++){const x=GX(i)
+    if(i===2){if(W.phase==='walk')spr(cg,'empty-white',null,0,x,y,S,S);else{const e=M.enter;let o=ev(P.enter,now-W.t0);if(o===null){walkDemo();o=0}spr(cg,'enter-white',e,fi(e,o),x+e.ox*S,y,e.w*S,S)}}
+    else if(i<2){const w=M.write,T=w.span*2,t=((now/1000+i*1.3)*24)%T;spr(cg,'write-'+['blue','yellow'][i],w,fi(w,t>w.span?T-t:t),x,y,S,S)}
+    else spr(cg,'empty-'+['pink','mint','blue','yellow','lavender'][i],null,0,x,y,S,S)}
+  if(W.phase==='walk'){let o=m.period-(ph(Math.max(0,W.end-W.u))%m.period);if(o>=m.period)o-=m.period;const rem=Math.max(0,W.end-W.u),k=Math.min(1,rem/.5);spr(cg,'walk',m,fi(m,o),GX(2)+W.u*S,y+.18*S*k*k*(3-2*k),m.w*S,S)}}
 </script>
 </body>
 </html>

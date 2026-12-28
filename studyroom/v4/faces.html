@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>猫猫自习室 · 所有猫的神情</title>
+<style>
+body{margin:0;background:#f5f0ec;color:#3f3546;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+h1{margin:0 0 4px;font-size:24px}
+h2{margin:36px 0 4px;font-size:18px}
+.sub{color:#86788f;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.it{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 4px rgba(60,30,40,.08)}
+.it video,.it img{display:block;width:100%;border-radius:8px;background:#e9e3e6;cursor:pointer}
+.it b{display:block;margin-top:7px;font-size:14px}
+.it p{margin:2px 0 0;color:#7d7086;font-size:12.5px;line-height:1.5}
+.it .q{display:inline-block;margin:4px 4px 0 0;padding:0 6px;border-radius:6px;background:#f6e2ec;color:#b0476f;font-size:12px}
+.off{opacity:.62}
+.off b::after{content:" · 已停用";color:#c0504f;font-weight:500;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.stu{position:relative;width:240px;height:240px;background:#c9a27c;border-radius:10px;overflow:hidden}
+.stu img{position:absolute;left:0;top:0;width:100%;height:100%}
+.cap{font-size:12.5px;color:#7d7086;text-align:center;margin-top:4px}
+.small .stu{width:90px;height:90px}
+.btns{margin:10px 0}
+button{padding:7px 14px;border-radius:9px;border:0;background:#e7789f;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+button.g{background:#e6dde3;color:#4a3f52}
+</style>
+</head>
+<body>
+<main>
+<h1>猫猫自习室 · 所有猫的神情</h1>
+<p class="sub">直播画面里出现的每一种神情都在这里，点视频可以从头再播。表情只用 CATO 规范里有的：圆眼、星星眼、闭眼（平的粉色横条）、乐眼、凶眼；嘴只有 w、小圆嘴、张嘴。</p>
+<div class="btns"><button id="all">全部从头播放</button> <button class="g" onclick="location.href='../'">回到直播画面</button></div>
+
+<h2>1. 讲台上的老师咪</h2>
+<p class="sub">动作和神态照小严线上白桌版本（黄悦琳书桌）里你确认过的那套做；只换讲台那一块，播完回到写字。表情在切点直接换，中间眼睛淡出、半闭的过渡帧都剪掉了。</p>
+<div class="grid">
+  <div class="it"><video src="../assets/r/serious.mp4" muted loop autoplay playsinline></video><b>认真盯你（任务催促）</b><p><span class="q">催促任务</span><span class="q">摸鱼</span></p><p>「快去写作业！我盯着你喵」；番茄钟开始专注时也会出来。照线上 14 任务催促</p></div>
+  <div class="it"><video src="../assets/r/clock.mp4" muted loop autoplay playsinline></video><b>拿出闹钟（看时间）</b><p><span class="q">看时间</span><span class="q">几点</span><span class="q">闹钟</span></p><p>「现在 HH:MM，这一轮专注还剩 X 分钟喵」（实时算）。照线上 15 闹钟提醒</p></div>
+  <div class="it"><video src="../assets/r/done.mp4" muted loop autoplay playsinline></video><b>写完了，满足</b><p><span class="q">写完了</span><span class="q">完成</span><span class="q">搞定</span></p><p>「任务完成！今天真能干喵」。照线上 08</p></div>
+  <div class="it"><video src="../assets/r/drink.mp4" muted loop autoplay playsinline></video><b>捧杯喝水</b><p><span class="q">喝水</span><span class="q">口渴</span></p><p>「一起喝口水，润润喉喵」；番茄钟休息时也会出来。照线上 05</p></div>
+  <div class="it"><video src="../assets/r/stretch2.mp4" muted loop autoplay playsinline></video><b>伸懒腰（&gt; &lt; 眼 + 张嘴）</b><p><span class="q">好困</span><span class="q">好累</span><span class="q">写不动</span></p><p>「伸个懒腰，再坚持一下喵」；点赞满了也会出来。照线上 04</p></div>
+  <div class="it"><video src="../assets/r/star.mp4" muted loop autoplay playsinline></video><b>星星眼招手</b><p><span class="q">小咪</span><span class="q">可爱</span><span class="q">下桌</span></p><p>每入座 5~10 人欢迎、送礼道谢、有人下桌说再见、每 5~10 条普通评论</p></div>
+  <div class="it"><video src="../assets/r/doze.mp4" muted loop autoplay playsinline></video><b>偷偷打盹</b><p>一阵子（约 1 分钟）没有互动</p></div>
+  <div class="it off"><video src="../assets/r/aside.mp4" muted loop autoplay playsinline></video><b>望窗外</b><p>半闭眼，规范里没有</p></div>
+  <div class="it off"><video src="../assets/r/stretch.mp4" muted loop autoplay playsinline></video><b>旧伸懒腰</b><p>^^ 眼配小圆嘴不合规范，已换成上面照线上 04 做的新版</p></div>
+</div>
+
+<h2>2. 座位上的同学</h2>
+<p class="sub">每个同学一张小桌子（7 种颜色按用户随机分）。平时写字两帧整张来回换（第二帧眼睛和第一帧完全一样），时不时闭眼或乐一下；发弹幕时星星眼（说「可爱 / 哈哈」是乐眼，说「困」是闭眼）。</p>
+<div class="row" id="big"></div>
+<p class="sub" style="margin-top:14px">直播里的实际大小：</p>
+<div class="row small" id="small"></div>
+<p class="sub" style="margin-top:14px">7 种桌子颜色：</p>
+<div class="row small" id="desks"></div>
+<p class="sub" style="margin-top:14px">动起来的样子（和直播里同一套逻辑）：</p>
+<div class="row" id="live"></div>
+</main>
+<script>
+const S='../assets/st/',FACES=[[null,'平时（圆眼 + w 嘴）'],['penb2','写字第二帧（整张换）'],['fx-star','星星眼'],['fx-shut','闭眼'],['fx-happy','乐眼']]
+const cell=(desk,ov)=>ov==='penb2'?`<div class="stu"><img src="${S}penb-${desk}.webp"></div>`:`<div class="stu"><img src="${S}${desk}.webp">${ov?`<img src="${S}${ov}.webp">`:''}</div>`
+document.getElementById('big').innerHTML=FACES.map(([o,n])=>`<div>${cell('mint',o)}<div class="cap">${n}</div></div>`).join('')
+document.getElementById('small').innerHTML=FACES.map(([o,n])=>`<div>${cell('pink',o)}<div class="cap">${n}</div></div>`).join('')
+document.getElementById('desks').innerHTML=['white','pink','mint','blue','yellow','lavender','wood'].map(d=>`<div>${cell(d,null)}<div class="cap">${d}</div></div>`).join('')+`<div>${'<div class="stu"><img src="'+S+'empty.webp"></div>'}<div class="cap">空座</div></div>`
+const live=document.getElementById('live');['white','blue','yellow','lavender'].forEach(d=>{const w=document.createElement('div');w.innerHTML=`<div class="stu"><img class="sp" src="${S}${d}.webp"><img class="pw" src="${S}penb-${d}.webp" style="opacity:0"><img class="fx" style="display:none"></div>`;live.appendChild(w)
+  const pw=w.querySelector('.pw'),sp=w.querySelector('.sp'),fx=w.querySelector('.fx');fx.style.zIndex=2;setInterval(()=>{if(Math.random()<.5){const on=pw.style.opacity!=='1';pw.style.opacity=on?'1':'0';sp.style.opacity=on?'0':'1'}},700)
+  setInterval(()=>{if(fx.style.display==='block'||Math.random()<.5)return;fx.src=S+['fx-shut','fx-shut','fx-happy','fx-star'][Math.floor(Math.random()*4)]+'.webp';fx.style.display='block';setTimeout(()=>fx.style.display='none',2500+Math.random()*3000)},1500)})
+document.querySelectorAll('video').forEach(v=>v.onclick=()=>{v.currentTime=0;v.play()})
+document.getElementById('all').onclick=()=>document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play()})
+</script>
+</body>
+</html>

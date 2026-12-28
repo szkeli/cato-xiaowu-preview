@@ -31,10 +31,12 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 #seats{position:absolute;left:0;top:0;width:540px;height:960px}
 .seat{position:absolute;width:100px;height:100px;margin-left:-50px;transform-origin:50% 100%}
 .seat .sh{position:absolute;left:14%;right:14%;bottom:-1%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,40,20,.38),rgba(70,40,20,0))}
-.seat .im{position:absolute;left:0;top:0;width:100%;height:100%;filter:sepia(.1) saturate(1.04) brightness(.97)}
+.seat .im{position:absolute;left:0;top:0;width:100%;height:100%}
 .seat .im i{position:absolute;left:0;top:0;width:100%;height:100%;background-size:100% 100%}
-.seat .im .pw,.seat .im .fx{display:none}
-.seat.on .im{animation:bob 3.2s ease-in-out infinite}
+.seat .im .fx{display:none}
+.seat .im .pw{display:none;opacity:0;will-change:opacity}
+.seat.on .im .pw{display:block}
+.seat.on.w .im .pw{opacity:1}
 .seat.pop .im{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
 .seat .tag{position:absolute;left:50%;top:-4px;transform:translateX(-50%);max-width:86px;display:flex;align-items:center;gap:3px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.9);color:#4a3f52;font-size:10px;line-height:14px;white-space:nowrap;box-shadow:0 1px 3px rgba(60,30,20,.22);z-index:2}
 .seat .tag i{flex:none;width:14px;height:14px;border-radius:50%;background:#c9b3d6;color:#fff;font-style:normal;font-size:9px;line-height:14px;text-align:center;background-size:cover}
@@ -43,18 +45,30 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 .seat .bub{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);max-width:120px;padding:3px 8px;border-radius:9px;background:#fff;color:#4a3f52;font-size:11px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(60,30,20,.25);z-index:3;animation:bub .3s ease-out both}
 .seat .bub::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#fff}
 .seat.leaving .im,.seat.leaving .tag,.seat.leaving .left{transition:opacity .8s;opacity:0}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 @keyframes pop{0%{transform:scale(.4) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes bub{0%{opacity:0;transform:translate(-50%,6px)}100%{opacity:1;transform:translate(-50%,0)}}
 /* 窗户上的两张小卡 */
-.card{position:absolute;border-radius:12px;background:rgba(252,248,244,.84);color:#4a3f52;box-shadow:0 2px 10px rgba(60,30,20,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#rank{left:10px;top:112px;width:118px;padding:7px 9px 8px}
-#rank h2{margin:0 0 4px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em}
-#rank ol{margin:0;padding:0;list-style:none;font-size:10.5px;line-height:16px}
-#rank ol li{display:flex;gap:4px;white-space:nowrap;overflow:hidden}
-#rank ol li em{flex:none;width:11px;color:#b0907c;font-style:normal;font-size:9.5px}
-#rank ol li span{overflow:hidden;text-overflow:ellipsis;flex:1}
-#rank ol li u{text-decoration:none;color:#a596ad;font-size:9px}
+.card{position:absolute;border-radius:12px;background:rgba(252,248,244,.94);color:#4a3f52;box-shadow:0 2px 10px rgba(60,30,20,.18)}
+#guide{left:10px;top:112px;width:122px;padding:7px 8px 6px}
+#guide h2{margin:0 0 3px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.03em}
+#guide ul{margin:0;padding:0;list-style:none}
+#guide li{display:flex;align-items:baseline;gap:4px;margin:0 -4px;padding:1px 4px;border-radius:6px;font-size:9.5px;line-height:15px;color:#7d7086;white-space:nowrap;transition:background .4s,color .4s}
+#guide li b{flex:none;font-weight:600;color:#4a3f52;font-size:10.5px}
+#guide li.hi{background:#f6e2ec;color:#9a5c79}
+#guide li.hi b{color:#c4507f}
+#guide li.go{animation:go .9s ease-out}
+@keyframes go{0%{background:#e98bb0;color:#fff}100%{background:#f6e2ec}}
+/* 右边弹出的小咪书桌（线上版本黄悦琳书桌的片段） */
+#pop{display:none;padding:4px;overflow:hidden}
+#right.popping #likes{display:none}
+#pop.on{display:block;animation:popin .35s cubic-bezier(.3,1.4,.5,1) both}
+#pop.off{animation:popout .3s ease-in both}
+@keyframes popin{0%{opacity:0;transform:translateX(30px) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes popout{0%{opacity:1}100%{opacity:0;transform:translateX(20px)}}
+#pop video{display:block;width:110px;height:137.5px;border-radius:8px;background:#ddd6d8;object-fit:cover}
+#pop .k{position:absolute;left:8px;top:8px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.88);color:#c4507f;font-size:9px;line-height:13px;font-weight:600}
+#pop p{margin:4px 1px 1px;font-size:10px;line-height:13px;color:#4a3f52;min-height:26px;opacity:0;transition:opacity .3s}
+#pop p.on{opacity:1}
 #right{position:absolute;right:10px;top:112px;width:118px;display:flex;flex-direction:column;gap:5px}
 #right .card{position:relative;padding:6px 9px}
 #noise{display:flex;align-items:center;gap:7px;cursor:pointer}
@@ -104,11 +118,12 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
     <div class="r">正在自习<b><span id="cnt">0</span> 人</b></div>
   </div>
   <div id="seats"></div>
-  <div class="card" id="rank"><h2>今日自习榜</h2><ol id="rankList"></ol></div>
+  <div class="card" id="guide"><h2>发弹幕和小咪互动</h2><ul id="guideList"></ul></div>
   <div id="right">
     <div class="card" id="noise" title="点一下开 / 关声音"><div class="bars"><i></i><i></i><i></i><i></i></div><div><small id="noiseLabel">点一下开声音</small><b>BGM · 写字声</b></div></div>
     <div class="card" id="likes"><small>点赞解锁 小猫伸懒腰</small><b>还差 <span id="likeLeft">5,000</span> 赞</b><div class="bar"><i id="likeBar"></i></div></div>
     <div class="card" id="queue">排队中 <b id="qn">0</b> 人</div>
+    <div class="card" id="pop"><video id="popV" muted playsinline webkit-playsinline preload="auto"></video><span class="k" id="popK"></span><p id="popP"></p></div>
   </div>
   <div id="say"></div>
   <div id="toast"></div>
@@ -119,13 +134,13 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <h3>模拟器 · 假装你是直播间里的观众（不会出现在直播画面里）</h3>
   <div class="row"><input id="simName" value="雀" placeholder="昵称"><input id="simText" placeholder="发一条评论试试，比如「自习」" enterkeyhint="send"><button id="simSend">发送</button></div>
   <div class="chips">
-    <button data-t="自习">自习</button><button data-t="加油！">加油</button><button data-t="好困啊">好困</button><button data-t="小咪在吗">小咪在吗</button>
-    <button data-t="好可爱">好可爱</button><button data-t="摸鱼中">摸鱼</button><button data-t="下桌啦">下桌</button>
+    <button data-t="自习">自习</button><button data-t="催促任务">催促任务</button><button data-t="看时间">看时间</button><button data-t="写完了">写完了</button><button data-t="喝水">喝水</button>
+    <button data-t="这题好难">好难</button><button data-t="好困啊">好困</button><button data-t="小咪在吗">小咪在吗</button><button data-t="好可爱">好可爱</button><button data-t="摸鱼中">摸鱼</button><button data-t="加油！">加油</button><button data-t="下桌啦">下桌</button>
     <button data-k="like">❤️ 点赞</button><button data-k="gift">🎁 送礼</button>
   </div>
   <div class="row"><button id="simSeat" class="g">模拟有人入座 +1</button><button id="simSeat5" class="g">+5 人</button><button id="simDemo" class="g">自动观众：开</button><button id="simClear" class="g">清空</button></div>
-  <div class="note">讲台小猫：每 5~10 条评论会抬头回应一次（<b id="cn">再 5 条</b>）；每入座 5~10 人星星眼欢迎；评论里有「小咪 / 加油 / 困 / 摸鱼 / 可爱 / 下桌」马上回应；一段时间没人说话会自己发呆、打瞌睡、伸懒腰。</div>
-  <div class="note">直播用：链接后加 <b>?live=1</b>（不显示模拟器，自动连小红书弹幕）。旧版：<a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">右边弹窗（线上版本小咪书桌）：评论里有「催促 / 看时间 / 写完 / 喝水 / 好难 / 困 / 下桌」弹出对应片段，同一类 12 秒一次。讲台小猫：「小咪 / 可爱 / 摸鱼 / 加油」马上回一句；其它评论每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），不引用原话；每入座 5~10 人星星眼欢迎；没人说话会偷偷打盹。</div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。直播用：链接后加 <b>?live=1</b>。旧版：<a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -191,7 +206,7 @@ function chime(){if(!AC||!soundOn||AC.state!=='running')return;const t=AC.curren
 // 每段都是「写字 → 表情 → 回到写字」，只覆盖讲台那块（R = 舞台上的位置），表情照黄悦琳书桌那套确认过的神态
 const R=window.CATO_R||{x:190,y:130,w:180,h:180}
 const RV=$('rv');Object.assign(RV.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px'})
-const REACT={star:{f:'star'},aside:{f:'aside'},doze:{f:'doze'},stretch:{f:'stretch'},serious:{f:'serious'}}
+const REACT={star:{f:'star'},doze:{f:'doze'},serious:{f:'serious'}}   // aside（望窗外）、stretch（伸懒腰）的眼睛不合规范，停用
 const rvURL={};let busy=false,pending=null,lastReact=Date.now()
 // 先把几段反应整段下载进内存，切换时不等网络
 Object.keys(REACT).forEach(k=>fetch('assets/r/'+REACT[k].f+'.mp4').then(r=>r.ok?r.blob():null).then(b=>{if(b)rvURL[k]=URL.createObjectURL(b)}).catch(()=>{}))
@@ -202,34 +217,60 @@ function react(k,text){if(text)say(text);if(!rvURL[k])return;if(busy){pending=k;
     setTimeout(()=>{RV.pause();busy=false;if(pending){const n=pending;pending=null;setTimeout(()=>react(n),600)}},320)}}
   RV.onended=()=>{if(RV.classList.contains('on')){RV.classList.remove('on');try{room.currentTime=0}catch(e){}}setTimeout(()=>{busy=false},320)}}
 let sayT;function say(t){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('on'),4200)}
-// 评论里的关键词 → 小猫怎么回（同一类 20 秒内只回一次）
+// ———— 弹幕安全：小猫的话里不引用观众原话；同学头上的气泡只显示短、干净的话 ————
+const BAD=/微信|vx|v信|wx|qq|扣扣|加我|私信|私聊|链接|代购|兼职|赚钱|返利|优惠|淘宝|拼多多|主页|约|傻|逼|操|草泥|cnm|sb|nmsl|死|滚|妈的|尼玛|你妈|色|黄|性|裸|胸|骚|赌|毒|枪|政|党|习近平|毛泽东|台独|法轮|共产|国家|主席|广告|http|www|\.com|\d{4,}|[a-z]{6,}/i
+function clean(t,max){t=String(t||'').replace(/\s+/g,'');if(!t||t.length>max||BAD.test(t))return '';return t}
+function nick(n){return clean(n,10)||'同学'}
+// ———— 右边弹窗：评论关键词 → 小咪书桌的一段（片段和台词都来自线上版本，黄悦琳确认过的） ————
+// at = 台词在第几秒出来（对上片段里的动作）
+const POPS=[
+  {k:'催促任务',re:/催促|催我|催一下|催催|监督|督促|盯着/,v:'14',at:1.1,line:['快去写作业！我盯着你喵','任务还没做完哦，快去喵']},
+  {k:'看时间',re:/几点|时间|闹钟|看时间|多久/,v:'15',at:3.2,line:()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),p=pomo()
+     return `现在 ${hm}，这一轮${p.focus?'专注':'休息'}还剩 ${Math.max(1,Math.ceil(p.left/60))} 分钟喵`}},
+  {k:'写完了',re:/写完|完成|搞定|做完|学完|背完/,v:'08',at:2.4,line:['任务完成！今天真能干喵','搞定啦，又少一件事喵','哇，也太厉害了喵']},
+  {k:'喝水',re:/喝水|口渴|喝口水|渴了/,v:'05',at:5.6,line:['一起喝口水，润润喉喵','喝口水再继续喵']},
+  {k:'好难',re:/好难|不会|想想|难题|想不出|卡住/,v:'07',at:1.2,line:['别急，我陪你一起想喵','慢慢来，想一想就会了喵']},
+  {k:'好困',re:/好累|困|累了|伸懒腰|写不动|学不动/,v:'04',at:.8,line:['伸个懒腰，再坚持一下喵','困了就活动一下喵']},
+  {k:'下桌',re:/下桌|晚安|溜了|走了|拜拜/,v:'17',at:.4,line:['辛苦啦，明天见喵～','今天也很棒，拜拜喵']}]
+const popURL={};POPS.forEach(p=>{if(popURL[p.v]!==undefined)return;popURL[p.v]='';fetch('assets/pop/'+p.v+'.mp4').then(r=>r.ok?r.blob():null).then(b=>{if(b)popURL[p.v]=URL.createObjectURL(b)}).catch(()=>{})})
+const popCool={},popQ=[];let popBusy=false
+function popFor(t){return POPS.find(p=>p.re.test(t))}
+function showPop(p,force){if(!p)return false;if(!force&&Date.now()-(popCool[p.k]||0)<12000)return false;popCool[p.k]=Date.now();guideGo(p.k)
+  if(popBusy){if(popQ.length<2&&!popQ.includes(p))popQ.push(p);return true}
+  const u=popURL[p.v];if(!u)return false;popBusy=true
+  const box=$('pop'),v=$('popV'),P=$('popP');box.className='card on';$('right').classList.add('popping');$('popK').textContent='「'+p.k+'」';P.className='';P.textContent=typeof p.line==='function'?p.line():pick(p.line)
+  v.src=u;v.currentTime=0;v.play().catch(()=>{})
+  clearTimeout(box._a);box._a=setTimeout(()=>P.className='on',p.at*1000)
+  const done=()=>{v.onended=null;clearTimeout(box._z);box._z=setTimeout(()=>{box.className='card off';setTimeout(()=>{box.className='card';popBusy=false;if(!popQ.length)$('right').classList.remove('popping');const n=popQ.shift();if(n)setTimeout(()=>showPop(n,true),400)},300)},1400)}
+  v.onended=done;clearTimeout(box._s);box._s=setTimeout(done,12000);return true}
+// ———— 左上角互动引导：轮流亮一行；有人触发时那一行闪一下 ————
+const GUIDE=[['自习','坐下来一起写'],['催促任务','小咪催你'],['看时间','拿出闹钟'],['写完了','小咪夸你'],['喝水','一起喝口水'],['下桌','先走一步']]
+$('guideList').innerHTML=GUIDE.map(([k,d])=>`<li data-k="${k}"><b>「${k}」</b>${d}</li>`).join('')
+let gi=0;const gl=[...document.querySelectorAll('#guide li')]
+function guideHi(i){gl.forEach((e,k)=>e.classList.toggle('hi',k===i))}
+setInterval(()=>{gi=(gi+1)%gl.length;guideHi(gi)},2600);guideHi(0)
+function guideGo(k){const i=gl.findIndex(e=>e.dataset.k===k);if(i<0)return;gi=i;guideHi(i);gl[i].classList.remove('go');void gl[i].offsetWidth;gl[i].classList.add('go')}
+// 其它关键词 → 讲台小猫回一句（同一类 20 秒内只回一次）
 const REPLIES=[
   [/小咪|咪咪|猫猫|老师|在吗/,'star',['我在呢～ 好好写作业喵','在的在的！陪你一起学喵']],
   [/可爱|好萌|喜欢|爱了/,'star',['嘿嘿，谢谢喵～','被夸了，开心喵']],
-  [/困|累|好难|不想学|学不动/,'stretch',['伸个懒腰，再坚持一下喵','困了就喝口水，加油喵']],
   [/摸鱼|玩手机|刷手机|偷懒/,'serious',['不许摸鱼！专心写作业喵','手机放下，我看着你呢喵']],
-  [/加油|冲|努力|奋斗/,null,['一起加油喵！','冲鸭，你可以的喵']],
-  [/晚安|下桌|溜了|走了/,null,['辛苦啦，明天见喵～','今天也很棒，拜拜喵']]]
+  [/加油|冲|努力|奋斗/,null,['一起加油喵！','冲鸭，你可以的喵']]]
 const cool={};const pick=a=>a[Math.floor(Math.random()*a.length)]
-function catReply(t,name){for(const [re,k,lines] of REPLIES){if(re.test(t)){const id=re.source;if(Date.now()-(cool[id]||0)<20000)return false;cool[id]=Date.now()
+function catReply(t){for(const [re,k,lines] of REPLIES){if(re.test(t)){const id=re.source;if(Date.now()-(cool[id]||0)<20000)return false;cool[id]=Date.now()
   const line=pick(lines);if(k)react(k,line);else say(line);return true}}return false}
-// 每 5~10 条评论：小猫抬头看一眼弹幕，点名回应最新那条
+// 每 5~10 条普通评论：讲台小猫抬头看一眼弹幕，说一句通用的话（不引用原话、不点名）
 let cmtCount=0,cmtGoal=5+Math.floor(Math.random()*6)
 const cn=()=>{const e=$('cn');if(e)e.textContent='再 '+Math.max(1,cmtGoal-cmtCount)+' 条'}
-function onComment(t,name,replied){if(replied){cmtCount=0;cmtGoal=5+Math.floor(Math.random()*6);cn();return}
+function onComment(replied){if(replied){cmtCount=0;cmtGoal=5+Math.floor(Math.random()*6);cn();return}
   cmtCount++;if(cmtCount<cmtGoal){cn();return}cmtCount=0;cmtGoal=5+Math.floor(Math.random()*6);cn()
-  const n=String(name||'同学').slice(0,8),q=t.length>10?t.slice(0,10)+'…':t
-  const k=pick(['star','star','serious','stretch'])
-  const line={star:[`看到 ${n} 的「${q}」啦～`,`${n} 说得对喵！`,`收到 ${n} 的弹幕，开心喵`],
-    serious:[`${n}，聊完记得回去写作业喵`,`弹幕好热闹，大家别忘了专心喵`],
-    stretch:[`陪 ${n} 一起伸个懒腰喵`,`看了一圈弹幕，继续写喵～`]}[k]
-  react(k,pick(line))}
+  const k=pick(['star','star','serious'])
+  react(k,pick({star:['看到大家的弹幕啦～','弹幕好热闹，开心喵','谢谢大家陪我写作业喵'],serious:['聊完记得回去写作业喵','弹幕好热闹，大家别忘了专心喵']}[k]))}
 // 每入座 5~10 人：星星眼欢迎
 let joinCount=0,joinGoal=5+Math.floor(Math.random()*6)
-function onJoined(name){joinCount++;if(joinCount>=joinGoal){joinCount=0;joinGoal=5+Math.floor(Math.random()*6);react('star',pick(['欢迎新同学～一起加油喵！','又来了好多同学，好开心喵','大家都好认真，我也要努力喵']))}}
-// 一阵子没反应：自己发呆、打瞌睡、伸懒腰
-setInterval(()=>{if(busy||Date.now()-lastReact<45000+Math.random()*30000)return
-  const k=pick(['aside','aside','doze','stretch']);react(k,{aside:'（望着窗外发会儿呆…）',doze:'呼…呼…（偷偷打了个盹）',stretch:'写累了，伸个懒腰喵'}[k])},5000)
+function onJoined(){joinCount++;if(joinCount>=joinGoal){joinCount=0;joinGoal=5+Math.floor(Math.random()*6);react('star',pick(['欢迎新同学～一起加油喵！','又来了好多同学，好开心喵','大家都好认真，我也要努力喵']))}}
+// 一阵子没反应：讲台小猫偷偷打个盹
+setInterval(()=>{if(busy||Date.now()-lastReact<50000+Math.random()*40000)return;react('doze','呼…呼…（偷偷打了个盹）')},5000)
 
 // ———— 座位：5 排 × 6 列，后排小一点 ————
 const wrap=$('seats'),cells=[]
@@ -239,14 +280,14 @@ for(let r=0;r<ROWS;r++){const t=r/(ROWS-1),size=84+16*t,rowW=468+60*t,base=FLOOR
     d.style.left=(270-rowW/2+rowW*(c+.5)/COLS)+'px';d.style.top=(base-100)+'px';d.style.transform=`scale(${size/100})`;d.style.zIndex=r
     wrap.appendChild(d);cells.push(d)}}
 // 同学的表情（贴在脸上的一小块，和黄悦琳书桌那套一样的神态）+ 写字第二帧
-const FX=['star','yawn','doze','aside'];const ST='assets/st/'
+const ST='assets/st/'   // 同学表情：fx-star 星星眼、fx-shut 闭眼、fx-happy 乐眼（都是 CATO 规范里有的）
 cells.forEach(c=>{c.querySelector('.pw').style.backgroundImage=`url(${ST}penb.webp)`})
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function empty(i){const c=cells[i];c.className='seat';c.querySelector('.sp').style.backgroundImage=`url(${ST}empty.webp)`;fx(i,null);c.querySelector('.pw').style.display='none'
+function empty(i){const c=cells[i];c.className='seat';c.querySelector('.sp').style.backgroundImage=`url(${ST}empty.webp)`;fx(i,null)
   c.querySelectorAll('.tag,.left,.bub').forEach(e=>e.remove())}
 function fx(i,k,ms){const e=cells[i].querySelector('.fx');clearTimeout(e._t);if(!k){e.style.display='none';return}
   e.style.backgroundImage=`url(${ST}fx-${k}.webp)`;e.style.display='block';if(ms)e._t=setTimeout(()=>{e.style.display='none'},ms)}
-function bubble(i,t){const c=cells[i];c.querySelectorAll('.bub').forEach(e=>e.remove());const b=document.createElement('div');b.className='bub';b.textContent=t;c.appendChild(b);setTimeout(()=>b.remove(),3800)}
+function bubble(i,t){t=clean(t,10);if(!t)return;const c=cells[i];c.querySelectorAll('.bub').forEach(e=>e.remove());const b=document.createElement('div');b.className='bub';b.textContent=t;c.appendChild(b);setTimeout(()=>b.remove(),3800)}
 const KEY='cato-studyroom-v3'
 let S={seats:Array(N).fill(null),queue:[],likes:0,minutes:{},day:new Date().toDateString()}
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.seats&&o.seats.length===N)S=o;if(S.day!==new Date().toDateString()){S.minutes={};S.likes=0;S.egg=0;S.day=new Date().toDateString()}}catch(e){}
@@ -263,51 +304,49 @@ function paint(i,pop){const u=S.seats[i],c=cells[i];if(!u){empty(i);return}
 function left(i){const u=S.seats[i];if(!u)return;const m=Math.max(0,Math.ceil((u.until-Date.now())/60000));const l=cells[i].querySelector('.left');if(l)l.textContent='剩'+m+'min'}
 function count(){$('cnt').textContent=S.seats.filter(Boolean).length}
 function seatOf(uid){return S.seats.findIndex(u=>u&&u.uid===uid)}
-function join(u){if(!u||!u.uid)return;u.name=String(u.name||u.uid).slice(0,12)
+function join(u){if(!u||!u.uid)return;u.name=nick(u.name)
   let i=seatOf(u.uid);if(i>=0){toast(`${u.name} 已经在 ${i+1} 号桌啦`);return}
   if(S.queue.some(q=>q.uid===u.uid))return
   const start=hash(u.uid)%N;for(let k=0;k<N;k++){const j=(start+k*7)%N;if(!S.seats[j]){i=j;break}}
   if(i<0){S.queue.push(u);queueUI();toast(`${u.name} 排上队了，前面 ${S.queue.length-1} 人`);save();return}
   S.seats[i]={uid:u.uid,name:u.name,avatar:u.avatar||'',since:Date.now(),until:Date.now()+Math.min(MAXMIN,u.mins||MAXMIN)*60000}
-  paint(i,true);count();chime();toast(`${u.name} 坐到了 ${i+1} 号桌`);save();onJoined(u.name)}
+  paint(i,true);count();chime();toast(`${u.name} 坐到了 ${i+1} 号桌`);save();onJoined()}
 function leave(uid,why){const i=seatOf(uid);if(i<0){S.queue=S.queue.filter(q=>q.uid!==uid);queueUI();return}
   const u=S.seats[i];S.minutes[u.name]=(S.minutes[u.name]||0)+Math.round((Date.now()-u.since)/60000);
-  S.seats[i]=null;cells[i].classList.add('leaving');save();rank();count()
+  S.seats[i]=null;cells[i].classList.add('leaving');save();count()
   setTimeout(()=>{empty(i);const nx=S.queue.shift();queueUI();if(nx)join(nx);save()},850)}
 function queueUI(){$('queue').style.display=S.queue.length?'block':'none';$('qn').textContent=S.queue.length}
-function rank(){const m={...S.minutes};S.seats.forEach(u=>{if(u)m[u.name]=(m[u.name]||0)+Math.round((Date.now()-u.since)/60000)})
-  const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5)
-  $('rankList').innerHTML=top.length?top.map(([n,v],k)=>`<li><em>${k+1}</em><span>${esc(n)}</span><u>${v}min</u></li>`).join(''):'<li><span style="color:#a596ad">等第一位同学…</span></li>'}
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 function like(n){S.likes+=n;const l=Math.max(0,LIKE_GOAL-S.likes);$('likeLeft').textContent=l.toLocaleString();$('likeBar').style.width=Math.min(100,S.likes/LIKE_GOAL*100)+'%'
-  if(l===0&&!S.egg){S.egg=1;react('stretch','点赞满啦！伸个大懒腰喵～')}save()}
+  if(l===0&&!S.egg){S.egg=1;showPop({...POPS.find(p=>p.v==='04'),k:'点赞满啦',line:['点赞满啦！伸个大懒腰喵～']},true)}save()}
 function gift(g){const i=seatOf(g.uid);if(i>=0){S.seats[i].until+=10*60000*(g.count||1);left(i);fx(i,'star',3000)}else join(g)
-  react('star',`谢谢 ${String(g.name||'同学').slice(0,8)} 的${g.gift||'礼物'}！加时 ${10*(g.count||1)} 分钟喵`);save()}
+  react('star',`谢谢 ${nick(g.name)} 的礼物！加时 ${10*(g.count||1)} 分钟喵`);save()}
 // 评论入口：所有评论都从这里进来（接口、WebSocket、模拟器、演示都一样）
 function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
-  if(LEAVE.some(k=>t.includes(k))){catReply(t,c.name);leave(c.uid,'评论下桌');return}
-  if(KW.some(k=>t.includes(k))){join(c);return}
-  const i=seatOf(c.uid);if(i>=0){bubble(i,t.slice(0,14));fx(i,/困|累/.test(t)?'yawn':'star',3500)}
-  onComment(t,c.name,catReply(t,c.name))}
+  if(LEAVE.some(k=>t.includes(k))){showPop(POPS.find(p=>p.k==='下桌'));leave(c.uid,'评论下桌');return}
+  if(KW.some(k=>t.includes(k))){join(c);guideGo('自习');return}
+  const i=seatOf(c.uid),p=popFor(t)
+  if(i>=0){bubble(i,t);fx(i,p&&p.k==='好困'?'shut':(/可爱|谢谢|哈哈|开心/.test(t)?'happy':'star'),3500)}
+  if(p&&showPop(p)){onComment(true);return}
+  onComment(catReply(t))}
 // 模拟评论区
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={comment,join,leave,like,gift,react,say,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,loaded:Object.keys(bufs)}),reacts:()=>Object.keys(rvURL)}
+window.cato={comment,join,leave,like,gift,react,say,showPop,pops:()=>Object.keys(popURL).filter(k=>popURL[k]),state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,loaded:Object.keys(bufs)}),reacts:()=>Object.keys(rvURL)}
 
 // ———— 同学动起来：写字的手两帧来回换；时不时有人换个表情 ————
-setInterval(()=>{S.seats.forEach((u,i)=>{if(!u||Math.random()<.45)return;const e=cells[i].querySelector('.pw');e.style.display=e.style.display==='block'?'none':'block'})},420)
+setInterval(()=>{const on=S.seats.map((u,i)=>u?i:-1).filter(i=>i>=0);if(!on.length)return;for(let k=Math.min(6,Math.ceil(on.length/3));k>0;k--)cells[pick(on)].classList.toggle('w')},700)
 setInterval(()=>{const on=S.seats.map((u,i)=>u?i:-1).filter(i=>i>=0);if(!on.length)return
-  const i=pick(on),e=cells[i].querySelector('.fx');if(e.style.display==='block')return;fx(i,pick(['yawn','doze','aside','aside','star']),2500+Math.random()*3500)},1600)
+  const i=pick(on),e=cells[i].querySelector('.fx');if(e.style.display==='block')return;fx(i,pick(['shut','shut','happy','star']),2500+Math.random()*3000)},2200)
 
-S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else paint(i,false)});queueUI();rank();like(0);count()
+S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else paint(i,false)});queueUI();like(0);count()
 const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now();let wasFocus=true
+function pomo(){const cyc=(POMO[0]+POMO[1])*60000,e=(Date.now()-t0)%cyc,f=e<POMO[0]*60000;return {focus:f,left:Math.ceil(((f?POMO[0]*60000:cyc)-e)/1000),n:Math.floor((Date.now()-t0)/cyc)%99+1}}
 setInterval(()=>{S.seats.forEach((u,i)=>{if(!u)return;if(u.until<=Date.now())leave(u.uid,'时间到');else left(i)})
-  const cyc=(POMO[0]+POMO[1])*60000,e=(Date.now()-t0)%cyc,n=Math.floor((Date.now()-t0)/cyc)%99+1,f=e<POMO[0]*60000
-  const r=Math.ceil(((f?POMO[0]*60000:cyc)-e)/1000);$('pomoT').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')
+  const P=pomo(),f=P.focus,n=P.n,r=P.left;$('pomoT').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')
   $('pomoLabel').textContent=(f?'专注':'休息')+' · 第 '+n+' 轮'
-  if(f!==wasFocus){wasFocus=f;if(f)react('serious','开始专注啦，大家加油喵');else react('stretch','休息 5 分钟，喝口水喵')}},1000)
-setInterval(rank,30000)
+  if(f!==wasFocus){wasFocus=f;if(f)react('serious','开始专注啦，大家加油喵');else showPop({...POPS.find(p=>p.k==='喝水'),k:'休息啦',line:[`休息 ${POMO[1]} 分钟，一起喝口水喵`]},true)}},1000)
 
 // ———— 接评论工具：?xhs=1（小红书弹幕姬）或 ?ws=ws://… ————
 function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){return}
@@ -331,7 +370,7 @@ $('simSeat5').onclick=()=>{for(let k=0;k<5;k++)setTimeout(()=>$('simSeat').oncli
 $('simClear').onclick=()=>{S.seats.forEach((u,i)=>{S.seats[i]=null;empty(i)});S.queue=[];queueUI();count();save()}
 // ———— 自动观众（预览默认开；正式直播 ?live=1 关掉） ————
 let demoOn=DEMO,demoT
-const CHAT=['好可爱','加油加油','今天也要学习','好困啊','小咪在吗','摸鱼中…','背完一章了','冲冲冲','晚安啦','打卡学习','猫猫老师好','写不动了']
+const CHAT=['好可爱','加油加油','今天也要学习','好困啊','小咪在吗','摸鱼中…','背完一章了','冲冲冲','打卡学习','猫猫老师好','催促任务','现在几点了','写完一页了','去喝口水','这题好难','哈哈哈']
 function demoUI(){$('simDemo').textContent='自动观众：'+(demoOn?'开':'关')}
 $('simDemo').onclick=()=>{demoOn=!demoOn;demoUI();clearTimeout(demoT);if(demoOn)demo()};demoUI()
 function demo(){if(!demoOn)return;const filled=S.seats.filter(Boolean).length,r=Math.random()

@@ -67,17 +67,32 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 #tap{position:absolute;left:50%;top:600px;transform:translateX(-50%);padding:9px 18px;border-radius:20px;background:rgba(74,52,44,.82);color:#fff;font-size:14px;white-space:nowrap;display:none;z-index:60;cursor:pointer;animation:breathe 2s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.85}50%{opacity:1}}
 /* 模拟器 */
-#sim{position:absolute;box-sizing:border-box;padding:10px 12px;background:#1f1a24;color:#ddd;font-size:13px;display:none}
-#sim h3{margin:0 0 7px;font-size:12px;font-weight:500;color:#a99db3;letter-spacing:.04em}
-#sim .row{display:flex;gap:6px;margin-bottom:7px}
-#sim input{min-width:0;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid #3e3546;background:#2c2533;color:#fff;font:inherit;font-size:14px}
-#sim #simName{width:72px;flex:none}
+#sim{position:absolute;box-sizing:border-box;padding:12px 18px 16px;background:#1f1a24;color:#ddd;font-size:13px;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sim>*{max-width:470px}
+#sim h2{margin:0 0 2px;font-size:15px;font-weight:600;color:#fff}
+#sim .sub{font-size:11.5px;color:#8d8197;margin-bottom:10px}
+#sim h3{margin:12px 0 6px;font-size:12px;font-weight:500;color:#c9a7d8;letter-spacing:.04em}
+#sim h3 small{color:#7c718a;font-weight:400;margin-left:6px;letter-spacing:0}
+#sim .row{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;align-items:center}
+#sim input[type=text]{min-width:0;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid #3e3546;background:#2c2533;color:#fff;font:inherit;font-size:14px}
+#sim #simName{width:76px;flex:none}
 #sim #simText{flex:1}
-#sim button{flex:none;padding:8px 12px;border-radius:9px;border:0;background:#e7789f;color:#fff;font:inherit;font-size:13px;cursor:pointer}
-#sim button.g{background:#3a3342;color:#e8e0ee}
-#sim .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
-#sim .chips button{padding:6px 10px;border-radius:16px;background:#3a3342;font-size:12.5px}
-#sim .note{font-size:11px;color:#8d8197;line-height:1.5;margin-top:2px}
+#sim button{flex:none;padding:7px 11px;border-radius:9px;border:0;background:#3a3342;color:#e8e0ee;font:inherit;font-size:12.5px;cursor:pointer}
+#sim button:active{transform:scale(.96)}
+#sim button.p{background:#e7789f;color:#fff}
+#sim button.on{background:#e7789f;color:#fff}
+#sim .seg{display:flex;border-radius:9px;overflow:hidden;flex:none}
+#sim .seg button{border-radius:0;padding:6px 9px}
+#sim .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#sim .chips button{border-radius:16px;padding:6px 10px}
+#sim .chips button i{font-style:normal;color:#ffd9a8;margin-right:3px}
+#sim .vol{display:grid;grid-template-columns:auto 1fr 34px;gap:6px 8px;align-items:center;margin-bottom:4px}
+#sim .vol button{padding:5px 9px;min-width:86px;text-align:left}
+#sim .vol input{width:100%;accent-color:#e7789f}
+#sim .vol span{font-size:11px;color:#a99db3;text-align:right}
+#sim .log{font-size:11.5px;color:#a99db3;min-height:16px;margin:2px 0 4px}
+#sim .note{font-size:11px;color:#8d8197;line-height:1.55;margin-top:8px}
+#sim label{font-size:12px;color:#bdb2c6;display:flex;align-items:center;gap:5px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -102,16 +117,39 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div id="tap">🔈 轻点一下，打开声音</div>
 </div>
 <div id="sim">
-  <h3>模拟器 · 假装你是直播间里的观众（不会出现在直播画面里）</h3>
-  <div class="row"><input id="simName" value="雀" placeholder="昵称"><input id="simText" placeholder="发一条评论试试，比如「自习」" enterkeyhint="send"><button id="simSend">发送</button></div>
+  <h2>测试台</h2>
+  <div class="sub">假装直播间里有人进来、发弹幕，看各种效果。这一栏不会出现在直播画面里（直播链接加 ?live=1）。</div>
+
+  <h3>① 发弹幕 <small>谁来发：</small></h3>
+  <div class="row"><div class="seg" id="who"><button data-w="me" class="on">我</button><button data-w="new">随机新观众</button><button data-w="seat">随机在座同学</button></div></div>
+  <div class="row"><input type="text" id="simName" value="雀" placeholder="昵称"><input type="text" id="simText" placeholder="随便打一句，回车发送" enterkeyhint="send"><button id="simSend" class="p">发送</button></div>
+  <div class="log" id="simLog">　</div>
+
+  <h3>② 观众进场</h3>
+  <div class="row"><button id="simEnter">有人进直播间（只是来看）</button></div>
+  <div class="row"><button id="simSeat" class="p">有人发「自习」→ 走进来坐下</button><button id="simSeat5">+5 人</button><button id="simSeat10">+10 人</button></div>
+  <div class="row"><button id="simDemo">自动观众：关</button><button id="simClear">清空教室</button></div>
+
+  <h3>③ 讲台小咪 <small>弹幕口令</small></h3>
   <div class="chips">
-    <button data-t="自习">自习</button><button data-t="催促任务">催促任务</button><button data-t="看时间">看时间</button><button data-t="写完了">写完了</button><button data-t="喝水">喝水</button>
-    <button data-t="这题好难">好难</button><button data-t="好困啊">好困</button><button data-t="小咪在吗">小咪在吗</button><button data-t="好可爱">好可爱</button><button data-t="摸鱼中">摸鱼</button><button data-t="加油！">加油</button>
-    <button data-k="gift">🎁 送礼</button>
+    <button data-t="自习"><i>1</i>自习</button><button data-t="催促任务"><i>2</i>催促任务</button><button data-t="看时间"><i>3</i>看时间</button><button data-t="写完了"><i>4</i>写完了</button><button data-t="喝水"><i>5</i>喝水</button><button data-t="好困啊"><i>6</i>好困</button>
   </div>
-  <div class="row"><button id="simSeat" class="g">模拟有人入座 +1</button><button id="simSeat5" class="g">+5 人</button><button id="simDemo" class="g">自动观众：开</button><button id="simClear" class="g">清空</button></div>
-  <div class="note">只有观众发消息时才互动。讲台老师咪（动作照线上白桌版本）：「催促任务」认真盯你、「看时间」拿出闹钟报时、「写完了」满足地夸你、「喝水」捧杯喝水、「好困」伸懒腰，同一类 12 秒一次；「小咪 / 可爱 / 摸鱼 / 加油」马上回一句；其它评论每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），不引用原话。同学：评论「自习」→ 小猫抱着本子从左边走进来，随机找一张空桌坐下写 25 分钟，时间到自己离开；坐着时写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发消息会星星眼（说困就伸懒腰）。</div>
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。直播用：链接后加 <b>?live=1</b>。旧版：<a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="chips">
+    <button data-t="这题好难">好难</button><button data-t="小咪在吗">小咪在吗</button><button data-t="好可爱">好可爱</button><button data-t="摸鱼中">摸鱼</button><button data-t="加油！">加油</button><button data-t="拜拜">拜拜</button><button data-t="*">随便聊一句</button><button data-t="*5">连发 5 条闲聊</button>
+  </div>
+  <div class="row"><label><input type="checkbox" id="noCool" checked>测试时不等冷却（直播时同一口令 12 秒一次）</label></div>
+
+  <h3>④ 同学 <small>随机挑一位在座的</small></h3>
+  <div class="chips">
+    <button data-s="star">星星眼</button><button data-s="doze">打瞌睡</button><button data-s="stretch">伸懒腰</button><button data-s="talk">发一条弹幕</button><button data-s="gift">🎁 送礼物</button><button data-s="leave">时间到，离开</button>
+  </div>
+
+  <h3>⑤ 声音 <small>点名字开关，拖动调音量</small></h3>
+  <div class="vol" id="vol"></div>
+  <div class="row"><button id="sndAll">🔈 打开声音</button></div>
+
+  <div class="note">讲台小咪只在有人发消息时动：「催促任务」认真盯你、「看时间」拿闹钟报时、「写完了」夸你、「喝水」捧杯喝水、「好困」伸懒腰；「小咪 / 可爱 / 摸鱼 / 加油 / 拜拜 / 好难」回一句；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -121,11 +159,13 @@ const LIVE=Q.get('live')==='1'                                  // 正式直播�
 const KW=(Q.get('kw')||'自习,学习,打卡,写作业').split(',')
 const MAXMIN=+(Q.get('mins')||25)
 const POMO=[+(Q.get('focus')||25),+(Q.get('rest')||5)]
-const DEMO=LIVE?false:(Q.get('demo')!==null?Q.get('demo')!=='0':true)
+const DEMO=LIVE?false:Q.get('demo')==='1'
 const SIM=!LIVE&&Q.get('sim')!=='0'
 const VOL=Q.get('vol')!==null?+Q.get('vol'):1
-// 三条声音的音量：BGM 为主，写字声小一点，教室底噪更小
-const MIX={bgm:+(Q.get('bgm')||1),write:+(Q.get('pen')||.28),amb:+(Q.get('amb')||.5)}
+// 声音：默认只放线上猫猫小屋（白桌拍摄版）的原声；第 3~5 轮的 BGM、教室底噪默认关，测试台里可以打开对比
+const qn=(k,d)=>Q.get(k)!==null&&Q.get(k)!==''?+Q.get(k):d
+const MIX={house:qn('house',1),bgm:qn('bgm',0),amb:qn('amb',0)}
+let CHIME=qn('chime',1)
 const DESKS=['white','pink','mint','blue','yellow','lavender','wood']
 const COLS=6,ROWS=5,N=COLS*ROWS
 
@@ -133,25 +173,26 @@ const COLS=6,ROWS=5,N=COLS*ROWS
 const stage=$('stage'),sim=$('sim')
 function fit(){const W=innerWidth,H=innerHeight;let s,x=0,y=0
   if(!SIM){s=Math.min(W/540,H/960);x=(W-540*s)/2;y=(H-960*s)/2}
-  else if(W>H*0.95){const sw=Math.min(420,W*.4);s=Math.min((W-sw)/540,H/960);x=0;y=(H-960*s)/2
+  else if(W>=700){const sw=Math.max(300,Math.min(460,W*.42));s=Math.min((W-sw)/540,H/960);x=0;y=(H-960*s)/2
     Object.assign(sim.style,{display:'block',left:540*s+'px',top:'0',width:(W-540*s)+'px',height:H+'px'})}
-  else{const sh=sim.offsetHeight||190;Object.assign(sim.style,{display:'block',left:'0',width:W+'px',height:'auto'})
-    const h2=sim.offsetHeight;s=Math.min(W/540,(H-h2)/960);x=(W-540*s)/2;y=0;sim.style.top=960*s+'px';sim.style.bottom='0'}
+  else{s=Math.min(W/540,H*.58/960);x=(W-540*s)/2;y=0       // 竖屏：上面舞台，下面测试台（可滚动）
+    Object.assign(sim.style,{display:'block',left:'0',top:960*s+'px',width:W+'px',height:(H-960*s)+'px'})}
   stage.style.transform=`translate(${x}px,${y}px) scale(${s})`;sizeFloor(s)}
 fit();addEventListener('resize',fit);setTimeout(fit,50)
 if(!SIM)$('feed').style.display='none'
 const room=$('room');room.play().catch(()=>{})
 
-// ———— 声音：BGM（主）+ 写字声（小）+ 教室底噪（更小），各自无缝循环；入座一声小铃 ————
-let AC=null,master=null,soundOn=false,bufs={}
+// ———— 声音：小屋原声（线上白桌视频的声音，交叉淡化成 9.6 秒无缝循环）；BGM / 底噪可选；入座一声小铃 ————
+let AC=null,master=null,soundOn=false,bufs={};const TR={}
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 async function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return
   AC=new C();master=AC.createGain();master.gain.value=0;master.connect(AC.destination)
-  const load=async n=>{try{const r=await fetch('assets/'+n+'.m4a');bufs[n]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){}}
-  await Promise.all(['bgm','write','amb'].map(load))
-  for(const n of ['bgm','write','amb']){const b=bufs[n];if(!b)continue
-    const s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.03;s.loopEnd=b.duration-.03;v.gain.value=MIX[n]
-    s.connect(v).connect(master);s.start(0,.03)}}
+  await Promise.all(Object.keys(MIX).filter(n=>MIX[n]>0).map(startTrack))}
+async function startTrack(n){if(!AC||TR[n])return;const v=AC.createGain();v.gain.value=MIX[n];v.connect(master);TR[n]={v}
+  try{if(!bufs[n]){const r=await fetch('assets/'+n+'.m4a');bufs[n]=await AC.decodeAudioData(await r.arrayBuffer())}}catch(e){return}
+  const b=bufs[n],s=AC.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.03;s.loopEnd=b.duration-.03;s.connect(v);s.start(0,.03);TR[n].s=s}
+function setMix(n,x){MIX[n]=x;if(!AC)return;if(x>0&&!TR[n])startTrack(n);const t=TR[n];if(!t)return
+  const now=AC.currentTime;t.v.gain.cancelScheduledValues(now);t.v.gain.setValueAtTime(t.v.gain.value,now);t.v.gain.linearRampToValueAtTime(x,now+.25)}
 function setSound(on){soundOn=on;if(!AC)return;const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t)
   master.gain.linearRampToValueAtTime(on?VOL:0,t+.6)
   $('tap').style.display=on||Q.get('tap')==='0'?'none':'block'}
@@ -161,12 +202,13 @@ async function tryStart(){await initAudio();if(!AC)return;AC.resume().catch(()=>
   if(AC.state==='running')setSound(Q.get('sound')!=='0');else $('tap').style.display=Q.get('tap')==='0'?'none':'block'}
 function userStart(){if(!AC){initAudio().then(()=>{AC.resume();setSound(true)});return}AC.resume().catch(()=>{});setSound(true)}
 $('tap').onclick=e=>{e.stopPropagation();userStart()}
-addEventListener('pointerdown',()=>{if(!soundOn)userStart()},{once:true})
+let justStarted=0
+addEventListener('pointerdown',()=>{if(!soundOn){justStarted=Date.now();userStart()}},{once:true})
 addEventListener('keydown',()=>{if(!soundOn)userStart()},{once:true})
 tryStart()
-function chime(){if(!AC||!soundOn||AC.state!=='running')return;const t=AC.currentTime
+function chime(){if(!AC||!soundOn||!CHIME||AC.state!=='running')return;const t=AC.currentTime
   ;[[1318.5,0],[1975.5,.09]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f
-    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.04,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+1.1)
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.04*CHIME,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+1.1)
     o.connect(g).connect(master);o.start(t+d);o.stop(t+d+1.2)})}
 
 // ———— 讲台小猫的反应 ————
@@ -203,7 +245,8 @@ const ACTS=[
   {k:'拜拜',re:/晚安|拜拜|再见|明天见/,r:'star',line:['辛苦啦，明天见喵～','今天也很棒，拜拜喵']}]
 const actCool={}
 function actFor(t){return ACTS.find(a=>a.re.test(t))}
-function act(a,force){if(!a)return false;if(!force&&Date.now()-(actCool[a.k]||0)<12000)return false;actCool[a.k]=Date.now()
+let NOCOOL=false
+function act(a,force){if(!a)return false;if(!force&&!NOCOOL&&Date.now()-(actCool[a.k]||0)<12000)return false;actCool[a.k]=Date.now()
   const line=typeof a.line==='function'?a.line():pick(a.line);if(a.r&&!react(a.r,line)){actCool[a.k]=0;return false}if(!a.r)say(line);return true}
 // ———— 左上角：互动口令 1~6，静态罗列，不用点 ————
 const GUIDE=[['自习','一起写 25 分钟'],['催促任务','小咪催你'],['看时间','小咪报时'],['写完了','小咪夸你'],['喝水','一起喝口水'],['好困','伸个懒腰']]
@@ -215,7 +258,7 @@ const REPLIES=[
   [/摸鱼|玩手机|刷手机|偷懒/,'serious',['不许摸鱼！专心写作业喵','手机放下，我看着你呢喵']],
   [/加油|冲|努力|奋斗/,null,['一起加油喵！','冲鸭，你可以的喵']]]
 const cool={};const pick=a=>a[Math.floor(Math.random()*a.length)]
-function catReply(t){for(const [re,k,lines] of REPLIES){if(re.test(t)){const id=re.source;if(Date.now()-(cool[id]||0)<20000)return false;cool[id]=Date.now()
+function catReply(t){for(const [re,k,lines] of REPLIES){if(re.test(t)){const id=re.source;if(!NOCOOL&&Date.now()-(cool[id]||0)<20000)return false;cool[id]=Date.now()
   const line=pick(lines);if(k)react(k,line);else say(line);return true}}return false}
 // 每 5~10 条普通评论：讲台小猫抬头看一眼弹幕，说一句通用的话（不引用原话、不点名）
 let cmtCount=0,cmtGoal=5+Math.floor(Math.random()*6)
@@ -367,20 +410,50 @@ function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){return}
     (Array.isArray(m)?m:[m]).forEach(x=>{if(x.type==='comment')comment(x);else if(x.type==='like')like(+x.count||1);else if(x.type==='gift')gift(x);else if(x.type==='join')join(x);else if(x.type==='leave')leave(x.uid)})}}
 const XHS=Q.get('xhs')||(LIVE?'1':'');if(XHS)connect('ws://127.0.0.1:'+(/^\d{4,5}$/.test(XHS)?XHS:'8787')+'/ws');else if(Q.get('ws'))connect(Q.get('ws'))
 
-// ———— 模拟器 ————
-const me=()=>{const n=($('simName').value||'我').trim().slice(0,12);return {uid:'me:'+n,name:n,me:1}}
-function send(t){t=String(t||'').trim();if(!t)return;comment({...me(),text:t})}
-$('simSend').onclick=()=>{send($('simText').value);$('simText').value=''}
-$('simText').addEventListener('keydown',e=>{if(e.key==='Enter'){send($('simText').value);$('simText').value=''}})
-document.querySelectorAll('#sim .chips button').forEach(b=>b.onclick=()=>{if(b.dataset.k==='like'){like(50);feed(me().name,'点了 50 个赞 ❤️',1)}else if(b.dataset.k==='gift'){feed(me().name,'送出 小星星 ×1 🎁',1);gift({...me(),gift:'小星星',count:1})}else send(b.dataset.t)})
+// ———— 测试台 ————
 const NICK=['十勤','失温','小猫不吃鱼','NN','寒江雪','怜','xxx.J','罐装','ゆう','逍遥','如初','啊，','雾烬','泣褶','迟眠','本想','炙熵','可汽','冰块猫','Lia狸','雾凇','肆意','褪色雨','奶糖','过年啦','月狸','澳門','日夕','云舒','林宝','哈林','山茶ula','嗯','给我一杯','CH','麦芽糖','早睡早起','考研上岸','背单词中','画图的鱼']
 const fake=()=>{const n=pick(NICK)+(Math.random()<.3?Math.floor(Math.random()*90+10):'');return {uid:'demo:'+n,name:n}}
+const me=()=>{const n=($('simName').value||'我').trim().slice(0,12);return {uid:'me:'+n,name:n,me:1}}
+const CHAT=['好可爱','加油加油','今天也要学习','好困啊','小咪在吗','摸鱼中…','背完一章了','冲冲冲','打卡学习','猫猫老师好','催促任务','现在几点了','写完一页了','去喝口水','这题好难','哈哈哈']
+const IDLE=['哈哈哈','今天好冷','有人一起吗','第一次来','好安静','背单词中','明天考试','刚下课','好治愈','这个声音好舒服','几点下播','求关注','打卡第3天','好想睡觉']
+let WHO='me'
+function slog(t){$('simLog').textContent=t}
+function seatedRand(st){const on=[];S.seats.forEach((u,i)=>{if(u&&AN[i]&&!AN[i].fade&&(!st||AN[i].a===st))on.push(i)});return on.length?pick(on):-1}
+function who(){if(WHO==='new')return fake();if(WHO==='seat'){const i=seatedRand();if(i>=0){const u=S.seats[i];return {uid:u.uid,name:u.name}}slog('教室里还没人坐，先用「我」发');}return me()}
+function send(t){t=String(t||'').trim();if(!t)return;const u=who();comment({...u,text:t});slog(u.name+'：'+t)}
+document.querySelectorAll('#who button').forEach(b=>b.onclick=()=>{WHO=b.dataset.w;document.querySelectorAll('#who button').forEach(x=>x.classList.toggle('on',x===b))})
+$('simSend').onclick=()=>{send($('simText').value);$('simText').value=''}
+$('simText').addEventListener('keydown',e=>{if(e.key==='Enter'){send($('simText').value);$('simText').value=''}})
+document.querySelectorAll('#sim .chips button[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t
+  if(t==='*')send(pick(IDLE));else if(t==='*5'){for(let k=0;k<5;k++)setTimeout(()=>{const u=Math.random()<.5?fake():who();comment({...u,text:pick(IDLE)})},k*450);slog('连发 5 条闲聊')}else send(t)})
+$('noCool').onchange=e=>{NOCOOL=e.target.checked};NOCOOL=SIM&&$('noCool').checked
+$('simEnter').onclick=()=>{const u=fake();feed(u.name,'',0,'in');slog(u.name+' 进了直播间')}
 $('simSeat').onclick=()=>{const u=fake();comment({...u,mins:Math.floor(Math.random()*22+3),text:'自习'})}
 $('simSeat5').onclick=()=>{for(let k=0;k<5;k++)setTimeout(()=>$('simSeat').onclick(),k*350)}
-$('simClear').onclick=()=>{S.seats.forEach((u,i)=>{S.seats[i]=null;empty(i);AN[i]=null});walkers.length=0;S.queue=[];queueUI();count();save()}
+$('simSeat10').onclick=()=>{for(let k=0;k<10;k++)setTimeout(()=>$('simSeat').onclick(),k*350)}
+$('simClear').onclick=()=>{S.seats.forEach((u,i)=>{S.seats[i]=null;empty(i);AN[i]=null});walkers.length=0;S.queue=[];queueUI();count();save();slog('教室清空了')}
+const SNAME={star:'星星眼',doze:'打瞌睡',stretch:'伸懒腰'}
+document.querySelectorAll('#sim .chips button[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s
+  const i=seatedRand(k in SNAME?'write':'');if(i<0){slog(S.seats.some(Boolean)?'大家都在忙，等一下再点':'教室里还没人坐，先点「有人发自习」');return}
+  const u=S.seats[i]
+  if(k in SNAME){doAct(i,k);slog((i+1)+' 号桌 '+u.name+'：'+SNAME[k])}
+  else if(k==='talk'){const t=pick(CHAT.filter(x=>!/催促|几点|写完|喝水/.test(x)));comment({uid:u.uid,name:u.name,text:t});slog(u.name+'：'+t)}
+  else if(k==='gift'){feed(u.name,'送出 小星星 ×1 🎁');gift({uid:u.uid,name:u.name,gift:'小星星',count:1});slog(u.name+' 送了礼物，加时 10 分钟')}
+  else if(k==='leave'){slog((i+1)+' 号桌 '+u.name+' 时间到，离开');leave(u.uid)}})
+// 声音
+const SND=[['house','小屋原声','线上白桌视频的声音'],['bgm','旧 BGM',''],['amb','教室底噪',''],['chime','入座小铃','']]
+$('vol').innerHTML=SND.map(([k,n])=>`<button data-k="${k}">${n}</button><input type="range" min="0" max="1.5" step="0.05" data-k="${k}"><span data-k="${k}"></span>`).join('')
+const getV=k=>k==='chime'?CHIME:MIX[k],lastV={house:1,bgm:.6,amb:.5,chime:1}
+function setV(k,x){if(k==='chime')CHIME=x;else setMix(k,x);if(x>0)lastV[k]=x;volUI()}
+function volUI(){SND.forEach(([k])=>{const v=getV(k),q=s=>$('vol').querySelector(s+'[data-k="'+k+'"]');q('button').classList.toggle('on',v>0);q('input').value=v;q('span').textContent=Math.round(v*100)+'%'})
+  $('sndAll').textContent=soundOn?'🔇 全部静音':'🔈 打开声音'}
+const fresh=()=>Date.now()-justStarted<800   // 这一下点击刚把声音打开，就不再当开关用
+$('vol').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!soundOn)userStart();if(fresh()&&getV(k)>0)return;setV(k,getV(k)>0?0:lastV[k])})
+$('vol').querySelectorAll('input').forEach(r=>r.oninput=()=>{if(!soundOn)userStart();setV(r.dataset.k,+r.value)})
+$('sndAll').onclick=()=>{if(fresh())return setTimeout(volUI,50);if(soundOn)setSound(false);else userStart();setTimeout(volUI,50)}
+setInterval(volUI,1000);volUI()
 // ———— 自动观众（预览默认开；正式直播 ?live=1 关掉） ————
 let demoOn=DEMO,demoT
-const CHAT=['好可爱','加油加油','今天也要学习','好困啊','小咪在吗','摸鱼中…','背完一章了','冲冲冲','打卡学习','猫猫老师好','催促任务','现在几点了','写完一页了','去喝口水','这题好难','哈哈哈']
 function demoUI(){$('simDemo').textContent='自动观众：'+(demoOn?'开':'关')}
 $('simDemo').onclick=()=>{demoOn=!demoOn;demoUI();clearTimeout(demoT);if(demoOn)demo()};demoUI()
 function demo(){if(!demoOn)return;const filled=S.seats.filter(Boolean).length,r=Math.random()

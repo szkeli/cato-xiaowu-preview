@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="row"><button id="sndAll">🔈 打开声音</button></div>
 
   <div class="note">讲台小咪只在有人发消息时动：「催促任务」认真盯你、「看时间」拿闹钟报时、「写完了」夸你、「喝水」捧杯喝水、「好困」伸懒腰；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间、入座时叫名字打招呼；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -164,16 +164,17 @@ const POMO=[+(Q.get('focus')||25),+(Q.get('rest')||5)]
 const DEMO=LIVE?false:Q.get('demo')==='1'
 const SIM=!LIVE&&Q.get('sim')!=='0'
 const VOL=Q.get('vol')!==null?+Q.get('vol'):1
-// 声音（第 8 轮）：6 套「音乐 + 环境声」可选（?snd=house|musicbox|piano|guitar|lofi|raw），默认 house = 白色小屋原曲（从原片里只重建音符，不带写字声）+ 雨声翻书小猫；写字声默认关
+// 声音（第 9 轮）：7 套「音乐 + 环境声」可选（?snd=house|housep|musicbox|piano|guitar|lofi|raw），默认 house = 照白色小屋那段音乐的调、音、节奏重新写的 48 秒新曲（钢片琴铃音，真乐器采样）+ 雨声翻书小猫；写字声默认关
 const qn=(k,d)=>Q.get(k)!==null&&Q.get(k)!==''?+Q.get(k):d
 const MIX={bgm:qn('bgm',.7),pen:qn('pen',0),amb:qn('amb',.35)}
 const SCHEMES={
-  house:   {n:'白色小屋原曲',d:'你白色小屋里的那段轻音乐（10 秒一循环，和小屋里一样）＋ 小雨 · 翻书 · 小猫小声喵',bgm:'snd/m-house',amb:'amb7'},
+  house:   {n:'小屋风 · 铃音',d:'照白色小屋那段音乐重新写的新曲（48 秒一循环）：同一个调、同样稀疏的走法，音色是钢片琴 ＋ 小雨 · 翻书 · 小猫小声喵',bgm:'snd/m-home-a',amb:'amb7'},
+  housep:  {n:'小屋风 · 软钢琴',d:'同一首新曲，换成压暗的软钢琴（48 秒一循环）＋ 小雨 · 翻书 · 小猫小声喵',bgm:'snd/m-home-b',amb:'amb7'},
   musicbox:{n:'八音盒',d:'八音盒摇篮曲（59 秒）＋ 午后窗外鸟鸣 · 翻书 · 小猫小声喵',bgm:'snd/m-musicbox',amb:'snd/a-birds'},
   piano:   {n:'钢琴',d:'很慢的软钢琴（48 秒）＋ 窗外小雨 · 翻书',bgm:'snd/m-piano',amb:'snd/a-rain'},
   guitar:  {n:'木吉他',d:'指弹尼龙弦吉他（44 秒）＋ 壁炉柴火 · 翻书',bgm:'snd/m-guitar',amb:'snd/a-fire'},
   lofi:    {n:'Lo-fi',d:'Lo-fi 电钢琴加很轻的鼓（53 秒）＋ 夜晚虫鸣 · 翻书',bgm:'snd/m-lofi',amb:'snd/a-night'},
-  raw:     {n:'原片原声',d:'白色小屋原视频的声音，一点没动：音乐和写字声混在一起（对照用）',bgm:'snd/m-raw',amb:''}}
+  raw:     {n:'原片原声',d:'白色小屋原视频的声音，一点没动：音乐和写字声混在一起，只有 10 秒（对照用）',bgm:'snd/m-raw',amb:''}}
 let SCHEME=Q.get('snd')||(!LIVE&&localStorage.getItem('cato-sr-snd'))||'house';if(!SCHEMES[SCHEME])SCHEME='house'
 const FILE={bgm:SCHEMES[SCHEME].bgm,amb:SCHEMES[SCHEME].amb,pen:'pen'}
 let CHIME=qn('chime',1)

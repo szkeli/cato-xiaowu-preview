@@ -111,11 +111,13 @@
     <div class="nx-l"><div class="nx-cat"></div><div class="nx-w">咪翻一下本子<i></i><i></i><i></i></div></div><button type="button" class="nx-ok"><i></i><span>知道啦</span></button></div></div>
    <div class="n2" id="sxN2"><div class="n2-bg"></div><div class="n2-gl"></div><div class="n2-cam"><div class="n2-in"><div class="sx-k">最近任务</div>
     <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><div class="n2-tb"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div></div><div class="n2-ch"></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div></div></div>
+   <div class="n2 r3 n4" id="sxN4"><div class="n4-dim"></div>
+    <div class="n4-cam"><div class="n4-sw"><div class="n2-sh"></div><div class="n2-ch"></div></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div>
    <div class="fz" id="sxFz"><div class="fz-bk"></div><div class="fz-in"><div class="fz-h"><div class="sx-k">去专注</div><div class="fz-t">开始专注喽</div></div>
-    <div class="fz-r"><svg viewBox="0 0 250 250"><circle class="a" cx="125" cy="125" r="118"/><circle class="b" cx="125" cy="125" r="118" stroke-dasharray="741.4" stroke-dashoffset="741.4"/></svg></div>
+    <div class="fz-r"><svg viewBox="0 0 250 250"><circle class="a" cx="125" cy="125" r="118"/><circle class="b" cx="125" cy="125" r="118" stroke-dasharray="741.4" stroke-dashoffset="741.4"/></svg><svg class="p" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg></div>
     <div class="fz-s">小咪陪着你</div></div><div class="fz-n"><span>25:00</span></div></div></div>`;
   const mask = $('.sx-bg', root), world = $('.sx-wd', root), grp = $('#sxGrp', root), hero = $('#sxHero', root), hcat = $('#sxCat', root), top_ = $('#sxTop', root), nm = $('#sxNm', root), dn = $('#sxDn', root), stp = $('#sxStp', root), fx = $('#sxFx', root);
-  const nx = $('#sxNx', root), fz = $('#sxFz', root), n2 = $('#sxN2', root);
+  const nx = $('#sxNx', root), fz = $('#sxFz', root), n2 = $('#sxN2', root), n4 = $('#sxN4', root);
   let W = 390, H = 848, CS, HX, HY, TY, NY, NF, DY, DW, DH, SW, busy = false;
   function size() { W = innerWidth; H = innerHeight; CS = Math.round(Math.min(W * .62, H * .34, 300)); NF = Math.round(Math.min(CS * .24, (W - 48) / 4.4, 64));
     const tot = 26 + CS * .98 + NF * 1.25 + NF * 1.7, y0 = Math.round(H * .47 - tot / 2);
@@ -221,7 +223,7 @@
       t: !n ? '接下来没有安排' : (oneDay ? DAYN[list[0].day] || '接下来' : '接下来') + '<b>' + n + '</b>件事',
       e: !n ? '想到什么，跟咪说一句就记上' : '' } }
   let nxClose = null;
-  const playNext = arg => +API.opt.nextV === 1 ? playNextV1(arg && String(arg).split(':')[0]) : playNextV2(arg);   // nextV：3 = 精修（默认，带 1、2、3），2 = 上一稿，1 = 最早的卡片
+  const playNext = arg => +API.opt.nextV === 1 ? playNextV1(arg && String(arg).split(':')[0]) : +API.opt.nextV === 4 && !/:detail/.test(String(arg || '')) ? playNextV4(arg) : playNextV2(arg);   // nextV：3 = 精修（默认，带 1、2、3），2 = 上一稿，1 = 最早的卡片
   async function playNextV1(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
     const head = $('.nx-h', nx), kick = $('.sx-k', nx), ttl = $('.nx-t', nx), emp = $('.nx-e', nx), L = $('.nx-l', nx), ok = $('.nx-ok', nx), okBar = $('i', ok), cw = $('.nx-cat', nx), wt = $('.nx-w', nx);
     L.querySelectorAll('.nx-c').forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); head.style.opacity = 0; emp.style.opacity = 0; ok.style.opacity = 0; cw.style.opacity = 0; wt.classList.remove('on');
@@ -332,27 +334,94 @@
     await an(sw, [{ transform: 'none', opacity: 1 }, { transform: `translate(${x * .45}px,${y * .3 - 18}px) scale(.5) rotate(-8deg)`, opacity: 1, offset: .5 }, { transform: `translate(${x}px,${y}px) scale(.05) rotate(6deg)`, opacity: 0 }], { duration: 470, easing: 'cubic-bezier(.5,0,.3,1)' });
     await wait(190); try { S.rest() } catch (e) {} ch.replaceChildren(); clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); n2Tot = 362; end('next', T0) }
 
+  /* ---------- ② 最近任务 · 第 4 版（试验）：镜头推近到咪，咪从桌上拿起一张便签举到镜头前，三件事印在这张纸上、往下翻开 ----------
+     只做了书桌这一个场景、简版；别的场景和长按的详细版还是放第 3 版。视频两条：push.mp4（推近 1.2 秒 + 停住 1 秒）、back.mp4（倒着收回 0.6 秒），
+     首帧就是首页待机那条的第 0 帧。PAPER 是纸在视频最后一段里的位置（1080×1920 里的像素），换视频要重新量。 */
+  const PAPER = { x: 155, y: 957, w: 769, h: 401, at: 1.2 };
+  // 两条视频各压了两份：h264 到处都能放；放不了的（没带这个解码器的浏览器）用 av1
+  // 视频放进首页自己的视频层（.h2-vids）里，和首页的片子用同一套摆法、柔边、上下压暗，接缝才看不出来；首页的界面另外用 html.sx-push 淡掉
+  const mkV = (name, cls) => { const e = document.createElement('video'), ok = e.canPlayType('video/mp4; codecs="avc1.640028"') !== '';
+    e.className = 'h2-vid n4-v' + cls; e.muted = true; e.defaultMuted = true; e.playsInline = true; e.setAttribute('playsinline', ''); e.setAttribute('webkit-playsinline', ''); e.preload = 'auto'; e.src = 'push/' + name + (ok ? '.mp4' : '.av1.mp4') + '?v=1'; try { e.load() } catch (er) {} return e };
+  const v4 = mkV('push', ''), v4b = mkV('back', ' n4-b');
+  const v4box = () => { const box = document.querySelector('.h2-vids'); if (box && v4.parentElement !== box) { box.appendChild(v4); box.appendChild(v4b) } return box };
+  { let n = 0; const iv = setInterval(() => { if (v4box() || n++ > 100) clearInterval(iv) }, 300) }
+  async function playNextV4(arg) { if (busy) return; const c = cat(), hv = c && c.clipEl && c.clipEl(c.cur()), v = v4, vb = v4b;
+    if (!hv || !v4box() || (window.__desk || 'desk') !== 'desk' || v.readyState < 2 || vb.readyState < 2) return playNextV2(arg);
+    const state = String(arg || API.opt.now || 'auto').split(':')[0], T0 = begin('next'), S = GS();
+    const dim = $('.n4-dim', n4), HT = document.documentElement, cam = $('.n4-cam', n4), sw = $('.n4-sw', n4), sh = $('.n2-sh', n4), ch = $('.n2-ch', n4), ht = $('.n2-ht', n4), htT = $('.n2-ht span', n4), bar = $('.n2-ht i', n4);
+    clear(dim, cam, sw, sh, ht, bar, v, vb); [dim, sh, ht, v, vb].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px';
+    // 视频摆得和首页那条一模一样（位置、裁法），再算出纸落在屏幕上的哪一块
+    const r = hv.getBoundingClientRect(), cs = getComputedStyle(hv), fit = cs.objectFit, VW = 1080, VH = 1920; let kx, ky, ox, oy;
+    if (fit === 'cover' || fit === 'contain') { const k = (fit === 'cover' ? Math.max : Math.min)(r.width / VW, r.height / VH), po = cs.objectPosition.split(' ').map(parseFloat); kx = ky = k; ox = r.left + (r.width - VW * k) * (po[0] || 0) / 100; oy = r.top + (r.height - VH * k) * (po[1] || 0) / 100 }
+    else { kx = r.width / VW; ky = r.height / VH; ox = r.left; oy = r.top }
+    const PX = ox + PAPER.x * kx, PY = oy + PAPER.y * ky, PW = PAPER.w * kx, PH = PAPER.h * ky, K = PW / 326;
+    sw.style.transform = `translate(${PX.toFixed(1)}px,${PY.toFixed(1)}px) scale(${K.toFixed(4)})`;
+    // 便签：第 1 节就是咪手里那张纸（背景透明，字直接印在视频里的纸上），第 2、3 节接在它下边
+    const d = pickNext(state); API.next = Object.assign({ view: 'brief', v: 4 }, d);
+    const rows = d.list.length ? d.list : [{ msg: d.e }], HS = [], P = [], REST = [0, -7, 7]; let par = ch;
+    rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
+      e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : '');
+      const tm = x.msg ? '' : `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div>`, hd = i ? '' : `<div class="n4-hd">${d.t}</div>`;
+      const body = x.msg ? `<div class="n4-msg">${esc(x.msg)}</div>` : `<div class="n2-c u${i ? '' : ' first'}"><i class="n2-no">${i + 1}</i><div class="n2-r">${tm}<div class="n2-n${len > (i ? 11 : 8.4) ? ' sm' : ''}">${esc(x.n)}</div></div></div>`;
+      e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n4-in">' + hd + body + '</div></div>'; par.appendChild(e); par = e; P.push(e);
+      HS[i] = i ? Math.max(94, e.querySelector('.n4-in').offsetHeight + 30) : PH / K; e.style.setProperty('--h', HS[i] + 'px') });
+    const TOT = HS.reduce((a, b) => a + b, 0), ink = P[0].querySelector('.n4-in'); ink.style.opacity = 0; P[0].style.visibility = 'visible'; sh.style.top = HS[0] + 'px';
+    ht.style.setProperty('--y', (PY + TOT * K).toFixed(0) + 'px'); htT.textContent = '点一下收起'; ht.classList.remove('stay');
+    const camKick = k => cam.animate([{ transform: 'none' }, { transform: `translate(${k % 2 ? 2 : -2}px,4px) scale(1.012)`, offset: .25 }, { transform: `translate(${k % 2 ? -1 : 1}px,-2px)`, offset: .6 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    try { S.wake() } catch (e) {}
+    // ① 碰下去：镜头马上朝咪推过去（首页的界面跟着淡掉）
+    n4.classList.add('on'); try { v.currentTime = 0; vb.currentTime = 0; vb.pause() } catch (e) {}
+    try { const q = v.play(); if (q && q.catch) q.catch(() => {}) } catch (e) {}
+    HT.classList.remove('sx-pop'); HT.classList.add('sx-push'); an(v, [{ opacity: 0 }, { opacity: 1 }], { duration: 120 }); S.whoosh(.2);
+    // ② 等咪把纸举稳（看视频放到第几秒，不看钟：手机卡的时候视频会放得慢）
+    await new Promise(res => { const t0 = performance.now(), f = () => { if (!busy || v.currentTime >= PAPER.at || v.ended || performance.now() - t0 > 2800) res(); else requestAnimationFrame(f) }; f() });
+    if (!busy) return;
+    // ③ 字印到纸上；下面两节一节一节翻开
+    S.slap(0); S.buzz(16); camKick(0); an(ink, [{ opacity: 0, transform: 'scale(1.05)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    an(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 120 });
+    const t1 = performance.now() - T0 + 200, at = ms => wait(Math.max(0, ms - (performance.now() - T0))), GAP = 240, DUR = 420, LAND = .54;
+    P.forEach((e, i) => { if (!i) return; const from = i % 2 ? 176 : -176, sgn = i % 2 ? -1 : 1, a = REST[i] || 0;
+      setTimeout(() => { if (!busy) return; e.style.visibility = 'visible'; S.whoosh(.1 + i * .03);
+        an(e, [{ transform: `rotateX(${from}deg)`, easing: 'cubic-bezier(.5,0,.85,.55)' }, { transform: `rotateX(${a + sgn * 22}deg)`, offset: LAND, easing: 'ease-out' }, { transform: `rotateX(${a - sgn * 9}deg)`, offset: .74, easing: 'ease-in-out' }, { transform: `rotateX(${a + sgn * 3}deg)`, offset: .9, easing: 'ease-in-out' }, { transform: `rotateX(${a}deg)` }], { duration: DUR, easing: 'linear' });
+        setTimeout(() => { if (!busy) return; S.slap(i); S.buzz(i === P.length - 1 ? [22, 30, 30] : 18); camKick(i);
+          const y0 = HS.slice(1, i).reduce((p, q) => p + q, 0); an(sh, [{ opacity: 1, height: y0 + 'px' }, { opacity: 1, height: y0 + HS[i] + 'px' }], { duration: 160, easing: 'ease-out' }) }, DUR * LAND) }, t1 + (i - 1) * GAP - (performance.now() - T0)) });
+    await at(t1 + Math.max(0, P.length - 2) * GAP + (P.length > 1 ? DUR : 0) + 60); if (!busy) return; API.shown = Math.round(performance.now() - T0); if (d.list.length) S.chime(Math.min(3, P.length));
+    const idle = []; P.forEach((e, i) => { if (i) idle.push(e.animate([{ transform: `rotateX(${REST[i]}deg)` }, { transform: `rotateX(${REST[i] * .55}deg)` }], { duration: 1700 + i * 380, delay: 500, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })) });
+    an(ht, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 150 });
+    const auto = +API.opt.auto || 0; let timer = 0;
+    await new Promise(res => { nxClose = res; if (auto) { bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: auto * 1000, easing: 'linear', fill: 'forwards' }); timer = setTimeout(res, auto * 1000) } });
+    clearTimeout(timer); nxClose = null; idle.forEach(a2 => a2.cancel());
+    // ④ 收：下面两节折回去，字淡掉，咪把纸放下、镜头拉回原来的位置（倒着放的那条），最后接回首页的待机
+    an(ht, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 }); an(dim, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+    for (let i = P.length - 1; i >= 1; i--) { const e = P[i], to = i % 2 ? 176 : -176; S.tap(); S.buzz(8);
+      an(sh, [{ height: HS.slice(1, i + 1).reduce((p, q) => p + q, 0) + 'px' }, { height: HS.slice(1, i).reduce((p, q) => p + q, 0) + 'px' }], { duration: 120 });
+      await an(e, [{ transform: `rotateX(${REST[i] || 0}deg)` }, { transform: `rotateX(${to}deg)` }], { duration: 120, easing: 'cubic-bezier(.5,0,.8,.6)' }); e.style.visibility = 'hidden' }
+    an(sh, [{ opacity: 1 }, { opacity: 0 }], { duration: 100 }); await an(ink, [{ opacity: 1 }, { opacity: 0 }], { duration: 110 });
+    S.rip(1); try { vb.currentTime = 0; const q = vb.play(); if (q && q.catch) q.catch(() => {}) } catch (e) {}
+    await new Promise(res => { const t0 = performance.now(), f = () => { if (vb.currentTime > .03 || performance.now() - t0 > 400) res(); else requestAnimationFrame(f) }; f() });
+    vb.style.opacity = 1; clear(vb); v.style.opacity = 0; clear(v); try { v.pause() } catch (e) {}
+    await new Promise(res => { const t0 = performance.now(), f = () => { if (vb.ended || performance.now() - t0 > 1400) res(); else requestAnimationFrame(f) }; f() });
+    try { if (c.cur() === 'write') hv.currentTime = 0 } catch (e) {}                 // 倒放的最后一帧就是待机的第 0 帧：让首页那条也从头放，接得上
+    HT.classList.remove('sx-push'); HT.classList.add('sx-pop'); setTimeout(() => HT.classList.remove('sx-pop'), 400); await an(vb, [{ opacity: 1 }, { opacity: 0 }], { duration: 160 });
+    try { S.rest() } catch (e) {} ch.replaceChildren(); clear(dim, cam, sw, sh, ht, bar, v, vb); v.style.opacity = 0; vb.style.opacity = 0; n4.classList.remove('on'); end('next', T0) }
+
   /* ---------- ③ 去专注 ---------- */
   const MINS = 25;
   async function playFocus() { if (busy) return; const c = cat(); if (!c) return; const T0 = begin('focus'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
-    const bk = $('.fz-bk', fz), head = $('.fz-h', fz), ring = $('.fz-r', fz), arc = $('.fz-r .b', fz), sub = $('.fz-s', fz), num = $('.fz-n', fz), nt = $('span', num);
-    clear(bk, head, ring, arc, sub, num, $('.fz-in', fz)); [bk, head, ring, sub, num].forEach(e => { e.style.opacity = 0 }); nt.textContent = '00:00'; fz.classList.add('on');
+    const bk = $('.fz-bk', fz), head = $('.fz-h', fz), ring = $('.fz-r', fz), arc = $('.fz-r .b', fz), sub = $('.fz-s', fz), num = $('.fz-n', fz), paw = $('.fz-r .p', fz);
+    clear(bk, head, ring, arc, sub, num, paw, $('.fz-in', fz)); [bk, head, ring, sub, num, paw].forEach(e => { e.style.opacity = 0 }); fz.classList.add('on');
     // ① 灯暗下来（整屏压成专注页的底色），大字「开始专注喽」
     an(mask, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }); an(bk, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-in' }); vib(10); snd('dim');
     await at(160); an(head, [{ opacity: 0, transform: 'translateY(16px) scale(.88)' }, { opacity: 1, transform: 'translateY(-3px) scale(1.04)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,.8,.3,1)' });
     // 黑幕盖严以后，底下就先切到专注页去加载（专注页第一次进要读一会儿，过场的这两秒正好用上）
     await at(440); try { c.goTab('focus') } catch (e) {}
-    // ② 一圈粉色的环画出来，中间的数字从 00:00 滚到 25:00
-    const rr = ring.getBoundingClientRect(), cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2; num.style.transform = `translate(${cx}px,${cy}px)`;
-    an(ring, [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); an(num, [{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
-    an(arc, [{ strokeDashoffset: 741.4 }, { strokeDashoffset: 0 }], { duration: 760, delay: 80, easing: 'cubic-bezier(.4,0,.2,1)' });
-    const r0 = performance.now(), RD = 720; let lastM = -1;
-    await new Promise(res => { const f = () => { const p = Math.min(1, (performance.now() - r0) / RD), m = Math.round(MINS * (1 - Math.pow(1 - p, 3)));
-      if (m !== lastM) { nt.textContent = String(m).padStart(2, '0') + ':00'; if (m % 3 === 0 || m === MINS) snd('roll', 0, m / 3); lastM = m } if (p < 1) requestAnimationFrame(f); else res() }; setTimeout(f, 90) });
-    vib(14); snd('bell', .04); an(nt, [{ transform: 'translate(-50%,-50%) scale(1.12)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 260, easing: 'ease-out' });
-    an(sub, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 80, easing: 'ease-out' });
+    // ② 一圈粉色的环画出来，环画满的那一下中间按上一枚猫爪。过场是固定的一段，不带具体的分钟数（时长能改，数字在专注页上已经有了）
+    an(ring, [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    an(arc, [{ strokeDashoffset: 741.4 }, { strokeDashoffset: 0 }], { duration: 700, delay: 80, easing: 'cubic-bezier(.4,0,.2,1)' }); snd('roll', 0, 2); setTimeout(() => busy && snd('roll', 0, 5), 300);
+    await at(1180); vib(14); snd('bell', .04); an(paw, [{ opacity: 0, transform: 'rotate(-12deg) scale(1.7)' }, { opacity: 1, transform: 'rotate(-12deg) scale(.92)', offset: .6 }, { opacity: 1, transform: 'rotate(-12deg) scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,.9,.3,1)' });
+    an(sub, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 120, easing: 'ease-out' });
     // ③ 专注页准备好了就让它随机进一个场景、直接开始 25 分钟倒计时（和日程里点「开始专注」是同一条路）；最多等 8 秒
-    await at(1900); let w = null, doc = null, clock = null;
+    await at(1900); let w = null, doc = null;
     for (let i = 0; i < 80; i++) { const f = $('iframe.fc-fold'); try { w = f && f.contentWindow; doc = f && f.getAttribute('src') && f.contentDocument } catch (e) { doc = null }
       if (doc && doc.readyState !== 'loading' && doc.getElementById('clock') && doc.querySelector('.card')) break; doc = null; await wait(100) }
     const sess = () => { try { return w.__mi.st.sess } catch (e) { return null } };
@@ -362,17 +431,12 @@
       const S0 = sess();
       if (S0 && S0.total !== MINS * 60) { S0.total = S0.left = MINS * 60; S0.endAt = Date.now() + MINS * 60000; const e2 = new Date(S0.endAt), sb = doc.querySelector('#clock .sub');
         if (sb) sb.textContent = '咪陪着你 · 预计 ' + String(e2.getHours()).padStart(2, '0') + ':' + String(e2.getMinutes()).padStart(2, '0') + ' 结束' }
-      // 专注页那边已经开始数了：过场里的数字跟着它一起往下数（25:00 → 24:59 …），化开的时候两边是同一个数
-      const tk = () => { if (!busy) return; try { const S = sess(), l = S ? Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000)) : 0; if (l > 0) nt.textContent = String(Math.floor(l / 60)).padStart(2, '0') + ':' + String(l % 60).padStart(2, '0') } catch (e) {} requestAnimationFrame(tk) }; tk();
-      await wait(450); clock = doc.querySelector('#clock .dg') }
+      await wait(450) }
     API.focusReady = Math.round(performance.now() - T0);
-    // ④ 大字和环淡掉，数字挪到专注页自己那个时间的位置上，黑幕化开 —— 接上去就是 24:59、24:58……
-    const cr = clock && clock.getBoundingClientRect(), fr = clock && $('iframe.fc-fold').getBoundingClientRect();
+    // ④ 大字、环和猫爪淡掉，黑幕化开，底下就是已经在倒计时的专注页
     an(head, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 300, easing: 'ease-in' }); an(ring, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 320, easing: 'ease-in' }); an(sub, [{ opacity: 1 }, { opacity: 0 }], { duration: 240 });
-    if (cr && cr.width) { const tx = fr.left + cr.left + cr.width / 2, ty = fr.top + cr.top + cr.height / 2, k = cr.height / 66;
-      an(num, [{ transform: `translate(${cx}px,${cy}px) scale(1)` }, { transform: `translate(${tx}px,${ty}px) scale(${Math.max(.5, Math.min(1.2, k)).toFixed(3)})` }], { duration: 520, easing: 'cubic-bezier(.5,0,.2,1)' }) }
-    await wait(360); an(mask, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out' }); an(bk, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out' }); an(num, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 200 });
-    await wait(540); clear(bk, head, ring, arc, sub, num); end('focus', T0) }
+    await wait(260); an(mask, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out' }); an(bk, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out' });
+    await wait(540); clear(bk, head, ring, arc, sub, num, paw); end('focus', T0) }
 
   /* ---------- 接到首页上 ---------- */
   const STAR = '<svg width="13" height="13" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L9 12.9l-4.3 2.4.9-4.9L2 7l4.9-.6z" fill="#FFD25E" stroke="#FFD25E" stroke-width="1.2" stroke-linejoin="round"/></svg>';
@@ -419,6 +483,6 @@
     // 模拟碰一下玩偶：首页打开、视频能放了，自己放
     const nfc = Q.get('nfc'); if (nfc) { let n = 0; const go = () => { if ((c._vready || n > 60) && home()) { const [k, ...r] = nfc.split(':'); setTimeout(() => run(k, r.join(':') || undefined), 500) } else if (n++ < 80) setTimeout(go, 150) }; go() }
     return true }
-  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 3 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
+  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 4 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
   let tries = 0; (function tryBoot() { if (!boot() && tries++ < 200) setTimeout(tryBoot, 100) })();
 })();

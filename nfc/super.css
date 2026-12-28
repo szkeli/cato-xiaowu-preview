@@ -81,6 +81,8 @@
 .fz-r circle{fill:none;stroke-width:5;stroke-linecap:round}
 .fz-r .a{stroke:rgba(255,255,255,.13)}
 .fz-r .b{stroke:#FF9CC4}
+.fz-r .p{position:absolute;inset:auto;left:50%;top:50%;width:128px;height:128px;margin:-66px 0 0 -64px;fill:#FF9CC4;opacity:0;transform:rotate(-12deg)}
+.fz-r .p circle{fill:#FF9CC4;stroke:none}
 .fz-s{margin-top:22px;font-size:19px;line-height:28px;font-weight:600;color:rgba(255,255,255,.86);letter-spacing:.1em;text-indent:.1em;opacity:0;white-space:nowrap}
 /* 这个数字最后会挪到专注页自己那个时间的位置上，所以单独一层 */
 .fz-n{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform}
@@ -190,3 +192,32 @@
 .n2-ht u{display:block;margin:9px auto 0;width:74px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;text-decoration:none}
 .n2-ht u i{display:block;height:100%;background:#F09CC2;transform-origin:0 50%;transform:scaleX(0)}
 .n2-rp{position:absolute;width:330px;height:150px;margin:-75px 0 0 -165px;border-radius:50%;border:1.5px solid rgba(255,255,255,.42);opacity:0;pointer-events:none}
+
+/* ---------- 最近任务 · 第 4 版（试验）：镜头推近到咪，字印在咪举着的那张纸上 ---------- */
+/* 两条视频在首页的视频层里（.h2-vids），摆法、柔边都跟首页的片子走；这里只管叠在最上面、平时不显示 */
+.h2-vids .n4-v{opacity:0;z-index:99990;left:-1px!important;width:calc(100% + 2px)!important}   /* 左右各多出 1 像素：整页被缩放的时候（演示外壳里），边上不会透出底下那条视频的一条细线 */
+/* 推近的时候首页的界面淡掉：只留房间（封面、视频）和上下压暗那两层；收回来的时候再淡回来 */
+html.sx-push .pg-home>*:not(.h2-poster):not(.h2-vids):not(.h2-dusk-t):not(.h2-dusk-b),html.sx-push .h2>*:not(.pg){opacity:0!important;pointer-events:none!important;transition:opacity .14s linear!important}
+html.sx-pop .pg-home>*:not(.h2-poster):not(.h2-vids):not(.h2-dusk-t):not(.h2-dusk-b),html.sx-pop .h2>*:not(.pg){animation:sxPop .3s ease both}
+@keyframes sxPop{from{opacity:0}}
+.n4-dim{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(26,14,34,0) 46%,rgba(26,14,34,.5) 100%)}
+.n4-cam{position:absolute;inset:0}
+.n4-sw{position:absolute;left:0;top:0;width:326px;transform-origin:0 0;perspective:1100px;perspective-origin:50% 60%}
+.n2.n4 .n2-ch{margin-top:0}
+.n2.n4 .n2-sh{left:10px;right:10px;top:0;background:rgba(20,8,26,.55);filter:blur(13px);transform:translateY(10px)}
+/* 第 1 节：就是视频里那张纸，不再画一层纸；两边留出咪的爪子 */
+.n2.n4 .n2-p.top>.n2-f{background:none;padding:0 30px 0 34px}
+.n2.n4 .n2-p.top>.n2-b{display:none}
+.n2.n4 .n2-f{display:flex;align-items:center}
+.n4-in{flex:1;min-width:0;transform-origin:50% 50%}
+.n4-hd{margin:0 0 3px 1px;font-size:14.5px;line-height:20px;font-weight:800;letter-spacing:.14em;color:#D2527F}
+.n4-hd b{font-size:19px;margin:0 3px;vertical-align:-1px;font-variant-numeric:tabular-nums}
+.n4-hd i{display:none}
+.n2.n4 .n2-c.u.first>.n2-no{margin-top:8px}
+.n2.n4 .n2-c.u.first>.n2-r>.n2-tm{font-size:42px;line-height:46px}
+.n2.n4 .n2-c.u.first>.n2-r>.n2-n{font-size:27px;line-height:34px}
+.n4-msg{padding:6px 0;font-size:19px;line-height:28px;font-weight:600;letter-spacing:.04em;color:#6B5765}
+/* 第 2、3 节：颜色照视频里那张纸（房间的粉紫光下偏暖灰），不用第 3 版的亮白 */
+.n2.n4 .n2-p:not(.top)>.n2-f{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .3 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#D5C8C2 0%,#E2D6CF 30%,#E6DBD4 100%)}
+.n2.n4 .n2-b{background:linear-gradient(180deg,#C9BCB7,#D8CCC6)}
+.n2.n4 .n2-ht{color:rgba(255,255,255,.7)}

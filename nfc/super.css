@@ -221,3 +221,12 @@ html.sx-pop .pg-home>*:not(.h2-poster):not(.h2-vids):not(.h2-dusk-t):not(.h2-dus
 .n2.n4 .n2-p:not(.top)>.n2-f{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .3 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#D5C8C2 0%,#E2D6CF 30%,#E6DBD4 100%)}
 .n2.n4 .n2-b{background:linear-gradient(180deg,#C9BCB7,#D8CCC6)}
 .n2.n4 .n2-ht{color:rgba(255,255,255,.7)}
+
+/* ---------- 最近任务 · 第 5 版（试验）：画面用代码朝咪推近，便签挂在咪的脸下面；所有场景通用 ---------- */
+/* 四周变虚（咪的脸那一圈保持清楚，像镜头对焦在它脸上）、压暗 */
+.n5-dof{position:absolute;inset:0;opacity:0;pointer-events:none;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+ -webkit-mask-image:radial-gradient(circle at var(--fx,50%) var(--fy,27%),transparent 0,transparent var(--fr,110px),#000 calc(var(--fr,110px) * 2.1));mask-image:radial-gradient(circle at var(--fx,50%) var(--fy,27%),transparent 0,transparent var(--fr,110px),#000 calc(var(--fr,110px) * 2.1))}
+.n5-dim{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,30%),rgba(22,12,30,0) 0,rgba(22,12,30,0) 26%,rgba(22,12,30,.46) 80%),linear-gradient(180deg,rgba(22,12,30,0) 55%,rgba(22,12,30,.34) 100%)}
+.n5-cam{position:absolute;inset:0}
+.n5-in{position:absolute;left:50%;top:0;width:346px;margin-left:-173px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;will-change:transform}
+.n2.n5 .n2-sw{margin-top:0}

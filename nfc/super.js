@@ -113,11 +113,13 @@
     <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><div class="n2-tb"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div></div><div class="n2-ch"></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div></div></div>
    <div class="n2 r3 n4" id="sxN4"><div class="n4-dim"></div>
     <div class="n4-cam"><div class="n4-sw"><div class="n2-sh"></div><div class="n2-ch"></div></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div>
+   <div class="n2 r3 n5" id="sxN5"><div class="n5-dof"></div><div class="n5-dim"></div><div class="n5-cam"><div class="n5-in">
+    <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><div class="n2-tb"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div></div><div class="n2-ch"></div></div></div></div><div class="n2-ht"><span>点一下收起</span><u><i></i></u></div></div>
    <div class="fz" id="sxFz"><div class="fz-bk"></div><div class="fz-in"><div class="fz-h"><div class="sx-k">去专注</div><div class="fz-t">开始专注喽</div></div>
     <div class="fz-r"><svg viewBox="0 0 250 250"><circle class="a" cx="125" cy="125" r="118"/><circle class="b" cx="125" cy="125" r="118" stroke-dasharray="741.4" stroke-dashoffset="741.4"/></svg><svg class="p" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg></div>
     <div class="fz-s">小咪陪着你</div></div><div class="fz-n"><span>25:00</span></div></div></div>`;
   const mask = $('.sx-bg', root), world = $('.sx-wd', root), grp = $('#sxGrp', root), hero = $('#sxHero', root), hcat = $('#sxCat', root), top_ = $('#sxTop', root), nm = $('#sxNm', root), dn = $('#sxDn', root), stp = $('#sxStp', root), fx = $('#sxFx', root);
-  const nx = $('#sxNx', root), fz = $('#sxFz', root), n2 = $('#sxN2', root), n4 = $('#sxN4', root);
+  const nx = $('#sxNx', root), fz = $('#sxFz', root), n2 = $('#sxN2', root), n4 = $('#sxN4', root), n5 = $('#sxN5', root);
   let W = 390, H = 848, CS, HX, HY, TY, NY, NF, DY, DW, DH, SW, busy = false;
   function size() { W = innerWidth; H = innerHeight; CS = Math.round(Math.min(W * .62, H * .34, 300)); NF = Math.round(Math.min(CS * .24, (W - 48) / 4.4, 64));
     const tot = 26 + CS * .98 + NF * 1.25 + NF * 1.7, y0 = Math.round(H * .47 - tot / 2);
@@ -223,7 +225,7 @@
       t: !n ? '接下来没有安排' : (oneDay ? DAYN[list[0].day] || '接下来' : '接下来') + '<b>' + n + '</b>件事',
       e: !n ? '想到什么，跟咪说一句就记上' : '' } }
   let nxClose = null;
-  const playNext = arg => +API.opt.nextV === 1 ? playNextV1(arg && String(arg).split(':')[0]) : +API.opt.nextV === 4 && !/:detail/.test(String(arg || '')) ? playNextV4(arg) : playNextV2(arg);   // nextV：3 = 精修（默认，带 1、2、3），2 = 上一稿，1 = 最早的卡片
+  const playNext = arg => +API.opt.nextV === 1 ? playNextV1(arg && String(arg).split(':')[0]) : +API.opt.nextV >= 4 && !/:detail/.test(String(arg || '')) ? (+API.opt.nextV === 4 ? playNextV4(arg) : playNextV5(arg)) : playNextV2(arg);   // nextV：3 = 精修（默认，带 1、2、3），2 = 上一稿，1 = 最早的卡片
   async function playNextV1(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
     const head = $('.nx-h', nx), kick = $('.sx-k', nx), ttl = $('.nx-t', nx), emp = $('.nx-e', nx), L = $('.nx-l', nx), ok = $('.nx-ok', nx), okBar = $('i', ok), cw = $('.nx-cat', nx), wt = $('.nx-w', nx);
     L.querySelectorAll('.nx-c').forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); head.style.opacity = 0; emp.style.opacity = 0; ok.style.opacity = 0; cw.style.opacity = 0; wt.classList.remove('on');
@@ -405,6 +407,71 @@
     HT.classList.remove('sx-push'); HT.classList.add('sx-pop'); setTimeout(() => HT.classList.remove('sx-pop'), 400); await an(vb, [{ opacity: 1 }, { opacity: 0 }], { duration: 160 });
     try { S.rest() } catch (e) {} ch.replaceChildren(); clear(dim, cam, sw, sh, ht, bar, v, vb); v.style.opacity = 0; vb.style.opacity = 0; n4.classList.remove('on'); end('next', T0) }
 
+  /* ---------- ② 最近任务 · 第 5 版（试验）：不用专门的视频。把首页正在放的那条画面朝咪推近（代码放大），咪的脸停在上面，便签从它下巴那里弹出来、往下翻开 ----------
+     所有场景通用：只要知道咪的脸在画面哪里（CATS：脸的中心 x、y 和头有多宽，都是占画面的比例）。没量过的场景用场景表里的位置和一个大概的宽度。
+     咪照常放它的待机，不做专门的动作；咪不在画面里的时候（离开了）放第 3 版。 */
+  const CATS = { desk: { x: .55, y: .473, w: .295 }, loft: { x: .51, y: .40, w: .14 }, kitchen: { x: .54, y: .42, w: .24 }, bath: { x: .50, y: .40, w: .23 }, chef: { x: .47, y: .375, w: .23 }, office: { x: .565, y: .41, w: .24 }, read: { x: .50, y: .44, w: .24 }, crib: { x: .45, y: .46, w: .155 } };
+  async function playNextV5(arg) { if (busy) return; const c = cat(), hv = c && c.clipEl && c.clipEl(c.cur()), box = document.querySelector('.h2-vids'), post = document.querySelector('.pg-home>.h2-poster');
+    if (!hv || !box || c._away) return playNextV2(arg);
+    const state = String(arg || API.opt.now || 'auto').split(':')[0], T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0))), S = GS(), HT = document.documentElement;
+    const dof = $('.n5-dof', n5), dim = $('.n5-dim', n5), cam = $('.n5-cam', n5), inn = $('.n5-in', n5), sw = $('.n2-sw', n5), sh = $('.n2-sh', n5), tp = $('.n2-tp', n5), ttl = $('.n2-tp span', n5), ch = $('.n2-ch', n5), ht = $('.n2-ht', n5), htT = $('.n2-ht span', n5), bar = $('.n2-ht i', n5);
+    const Z = [box, post].filter(Boolean); clear(dof, dim, cam, inn, sw, sh, tp, ht, bar, ...Z); [dof, dim, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px';
+    // 咪的脸现在在屏幕上哪里、多大；要放大多少倍、挪多少，脸才正好停在屏幕上方正中
+    const sc = (c.scenes && c.scenes()[window.__desk]) || {}, C = CATS[window.__desk] || { x: sc.x || .52, y: (sc.y || .44) - .02, w: .24 };
+    const vr = hv.getBoundingClientRect(), br = box.getBoundingClientRect(), k0 = br.width / (box.offsetWidth || br.width) || 1;      // k0：整页被缩放过的话（演示外壳里），屏幕上的 1 格等于页面里的几格
+    const fx = vr.left + C.x * vr.width, fy = vr.top + C.y * vr.height, hw0 = C.w * vr.width, ZM = Math.min(2.3, Math.max(1.3, W * .46 / hw0)), hw = hw0 * ZM, tx = W / 2, ty = Math.round(H * .3);
+    const org = ((fx - br.left) / k0).toFixed(1) + 'px ' + ((fy - br.top) / k0).toFixed(1) + 'px', far = 'translate(0,0) scale(1)', near = `translate(${((tx - fx) / k0).toFixed(1)}px,${((ty - fy) / k0).toFixed(1)}px) scale(${ZM.toFixed(3)})`;
+    Z.forEach(e => { e.style.transformOrigin = org });
+    // 便签：和第 3 版一个样子（胶带 + 三节），上边挂在咪的下巴那里
+    const d = pickNext(state); API.next = Object.assign({ view: 'brief', v: 5 }, d); ttl.innerHTML = d.t;
+    const rows = d.list.length ? d.list : [{ msg: d.e }], HS = [], P = [], REST = [3, -8, 8]; let par = ch;
+    rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
+      e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : i ? '' : ' big');
+      const tm = x.msg ? '' : `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div>`;
+      const body = x.msg ? esc(x.msg) : `<i class="n2-no">${i + 1}</i><div class="n2-r">${tm}<div class="n2-n${len > (i ? 11 : 8.4) ? ' sm' : ''}">${esc(x.n)}</div></div>`;
+      e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n2-c' + (x.msg ? '' : ' u' + (i ? '' : ' first')) + '">' + body + '</div></div>'; par.appendChild(e); par = e; P.push(e);
+      const cH = e.querySelector('.n2-c').offsetHeight; HS[i] = x.msg ? 96 : i ? Math.max(94, cH + 30) : Math.max(136, cH + 30 + 20); e.style.setProperty('--h', HS[i] + 'px') });
+    const TOT = HS.reduce((a, b) => a + b, 0), FULL = 12 + 58 - 16 + TOT, Y0 = Math.round(ty + hw * .3), K = Math.min(1.04, W / 390, (H - Y0 - 62) / FULL);
+    const put = (k, r) => `translate(0,${Y0}px) scale(${(K * k).toFixed(4)}) rotate(${r}deg)`; inn.style.transform = put(1, 0);
+    [dof, dim].forEach(e => { e.style.setProperty('--fx', tx + 'px'); e.style.setProperty('--fy', ty + 'px') }); dof.style.setProperty('--fr', Math.round(hw * .62) + 'px');
+    ht.style.setProperty('--y', Math.round(Y0 + FULL * K) + 'px'); htT.textContent = '点一下收起'; ht.classList.remove('stay');
+    const camKick = k => cam.animate([{ transform: 'none' }, { transform: `translate(${k % 2 ? 2 : -2}px,4px) scale(1.012)`, offset: .25 }, { transform: `translate(${k % 2 ? -1 : 1}px,-2px)`, offset: .6 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    try { S.wake() } catch (e) {}
+    // ① 碰下去：画面马上朝咪推过去，四周变虚、压暗，首页的界面淡掉
+    n5.classList.add('on'); HT.classList.remove('sx-pop'); HT.classList.add('sx-push');
+    Z.forEach(e => an(e, [{ transform: far }, { transform: near }], { duration: 480, easing: 'cubic-bezier(.16,.84,.3,1)' }));
+    an(dof, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 80 }); an(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 60 }); S.whoosh(.2);
+    // ② 胶带从咪的下巴那里弹出来（先很小，冲过头一点再落定）
+    await at(210);
+    an(tp, [{ opacity: 0 }, { opacity: 1 }], { duration: 90 }); an(inn, [{ transform: put(.12, -14) }, { transform: put(1.07, 3), offset: .62, easing: 'ease-out' }, { transform: put(.98, -1), offset: .82 }, { transform: put(1, 0) }], { duration: 300, easing: 'cubic-bezier(.3,.6,.4,1)' });
+    await at(210 + 186); if (!busy) return; S.slap(0); S.buzz(16); camKick(0);
+    // ③ 三节一节一节翻开（和第 3 版一样的翻法）
+    const t1 = Math.max(performance.now() - T0 + 40, 430), GAP = 230, DUR = 420, LAND = .54;
+    const sway = (amp, ms) => sw.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${amp}deg)`, offset: .22 }, { transform: `rotate(${-amp * .6}deg)`, offset: .5 }, { transform: `rotate(${amp * .28}deg)`, offset: .76 }, { transform: 'rotate(0deg)' }], { duration: ms, easing: 'ease-out' });
+    P.forEach((e, i) => { const from = !i ? -88 : i % 2 ? 176 : -176, sgn = i % 2 ? -1 : 1, a = REST[i] || 0;   // 第 1 节不从胶带上面翻下来（会盖住咪的脸一下），从侧立着的位置往下落
+      setTimeout(() => { if (!busy) return; e.style.visibility = 'visible'; S.whoosh(.1 + i * .03);
+        an(e, [{ transform: `rotateX(${from}deg)`, easing: 'cubic-bezier(.5,0,.85,.55)' }, { transform: `rotateX(${a + sgn * 22}deg)`, offset: LAND, easing: 'ease-out' }, { transform: `rotateX(${a - sgn * 9}deg)`, offset: .74, easing: 'ease-in-out' }, { transform: `rotateX(${a + sgn * 3}deg)`, offset: .9, easing: 'ease-in-out' }, { transform: `rotateX(${a}deg)` }], { duration: DUR, easing: 'linear' });
+        setTimeout(() => { if (!busy) return; S.slap(i + 1); S.buzz(i === P.length - 1 ? [22, 30, 30] : 18); camKick(i + 1); sway((i % 2 ? -1 : 1) * (1.1 + i * .5), 900);
+          const y0 = HS.slice(0, i).reduce((p, q) => p + q, 0); an(sh, [{ opacity: 1, height: y0 + 'px' }, { opacity: 1, height: y0 + HS[i] + 'px' }], { duration: 160, easing: 'ease-out' }) }, DUR * LAND) }, t1 + i * GAP - (performance.now() - T0)) });
+    await at(t1 + (P.length - 1) * GAP + DUR + 60); if (!busy) return; API.shown = Math.round(performance.now() - T0); if (d.list.length) S.chime(Math.min(3, P.length));
+    const idle = [sw.animate([{ transform: 'rotate(-.55deg)' }, { transform: 'rotate(.55deg)' }], { duration: 2600, delay: 700, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })];
+    P.forEach((e, i) => { if (i) idle.push(e.animate([{ transform: `rotateX(${REST[i]}deg)` }, { transform: `rotateX(${REST[i] * .55}deg)` }], { duration: 1700 + i * 380, delay: 500, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })) });
+    an(ht, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 150 });
+    const auto = +API.opt.auto || 0; let timer = 0;
+    await new Promise(res => { nxClose = res; if (auto) { bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: auto * 1000, easing: 'linear', fill: 'forwards' }); timer = setTimeout(res, auto * 1000) } });
+    clearTimeout(timer); nxClose = null; idle.forEach(a2 => a2.cancel());
+    // ④ 收：三节折回去，整条缩回咪的下巴那里，画面退回原来的位置，界面淡回来
+    an(ht, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 });
+    for (let i = P.length - 1; i >= 0; i--) { const e = P[i], to = !i ? -88 : i % 2 ? 176 : -176; S.tap(); if (i) S.buzz(8);
+      an(sh, [{ height: HS.slice(0, i + 1).reduce((p, q) => p + q, 0) + 'px' }, { height: HS.slice(0, i).reduce((p, q) => p + q, 0) + 'px' }], { duration: 120 });
+      await an(e, [{ transform: `rotateX(${REST[i] || 0}deg)` }, { transform: `rotateX(${to}deg)` }], { duration: i ? 120 : 150, easing: 'cubic-bezier(.5,0,.8,.6)' }); e.style.visibility = 'hidden' }
+    S.rip(1); an(sh, [{ opacity: 1 }, { opacity: 0 }], { duration: 100 });
+    an(inn, [{ transform: put(1, 0), opacity: 1 }, { transform: put(.1, -12), opacity: 0 }], { duration: 230, easing: 'cubic-bezier(.5,0,.8,.5)' });
+    an(dof, [{ opacity: 1 }, { opacity: 0 }], { duration: 360, delay: 120 }); an(dim, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 120 });
+    await wait(150); HT.classList.remove('sx-push'); HT.classList.add('sx-pop'); setTimeout(() => HT.classList.remove('sx-pop'), 420);
+    await Promise.all(Z.map(e => an(e, [{ transform: near }, { transform: far }], { duration: 440, easing: 'cubic-bezier(.4,0,.2,1)' })));
+    try { S.rest() } catch (e) {} ch.replaceChildren(); clear(dof, dim, cam, inn, sw, sh, tp, ht, bar, ...Z); Z.forEach(e => { e.style.transformOrigin = '' }); n5.classList.remove('on'); end('next', T0) }
+
   /* ---------- ③ 去专注 ---------- */
   const MINS = 25;
   async function playFocus() { if (busy) return; const c = cat(); if (!c) return; const T0 = begin('focus'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
@@ -483,6 +550,6 @@
     // 模拟碰一下玩偶：首页打开、视频能放了，自己放
     const nfc = Q.get('nfc'); if (nfc) { let n = 0; const go = () => { if ((c._vready || n > 60) && home()) { const [k, ...r] = nfc.split(':'); setTimeout(() => run(k, r.join(':') || undefined), 500) } else if (n++ < 80) setTimeout(go, 150) }; go() }
     return true }
-  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 4 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
+  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 5 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
   let tries = 0; (function tryBoot() { if (!boot() && tries++ < 200) setTimeout(tryBoot, 100) })();
 })();

@@ -109,11 +109,13 @@
    <div id="sxFx"></div>
    <div class="nx" id="sxNx"><div class="nx-in"><div class="nx-h"><div class="sx-k"></div><div class="nx-t"></div></div><div class="nx-e"></div>
     <div class="nx-l"><div class="nx-cat"></div><div class="nx-w">咪翻一下本子<i></i><i></i><i></i></div></div><button type="button" class="nx-ok"><i></i><span>知道啦</span></button></div></div>
+   <div class="n2" id="sxN2"><div class="n2-bg"></div><div class="n2-gl"></div><div class="n2-cam"><div class="n2-in"><div class="sx-k">最近任务</div>
+    <div class="n2-sw"><div class="n2-sh"></div><div class="n2-tp"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg><span></span></div><div class="n2-ch"></div></div><div class="n2-ht">点一下收起<u><i></i></u></div></div></div></div>
    <div class="fz" id="sxFz"><div class="fz-bk"></div><div class="fz-in"><div class="fz-h"><div class="sx-k">去专注</div><div class="fz-t">开始专注喽</div></div>
     <div class="fz-r"><svg viewBox="0 0 250 250"><circle class="a" cx="125" cy="125" r="118"/><circle class="b" cx="125" cy="125" r="118" stroke-dasharray="741.4" stroke-dashoffset="741.4"/></svg></div>
     <div class="fz-s">小咪陪着你</div></div><div class="fz-n"><span>25:00</span></div></div></div>`;
   const mask = $('.sx-bg', root), world = $('.sx-wd', root), grp = $('#sxGrp', root), hero = $('#sxHero', root), hcat = $('#sxCat', root), top_ = $('#sxTop', root), nm = $('#sxNm', root), dn = $('#sxDn', root), stp = $('#sxStp', root), fx = $('#sxFx', root);
-  const nx = $('#sxNx', root), fz = $('#sxFz', root);
+  const nx = $('#sxNx', root), fz = $('#sxFz', root), n2 = $('#sxN2', root);
   let W = 390, H = 848, CS, HX, HY, TY, NY, NF, DY, DW, DH, SW, busy = false;
   function size() { W = innerWidth; H = innerHeight; CS = Math.round(Math.min(W * .62, H * .34, 300)); NF = Math.round(Math.min(CS * .24, (W - 48) / 4.4, 64));
     const tot = 26 + CS * .98 + NF * 1.25 + NF * 1.7, y0 = Math.round(H * .47 - tot / 2);
@@ -122,7 +124,8 @@
     Object.assign(dn.style, { left: HX - DW / 2 + 'px', top: DY - DH / 2 + 'px', width: DW + 'px', height: DH + 'px' });
     Object.assign(stp.style, { left: HX + DW * .3 - SW / 2 + 'px', top: DY - SW * 1.14 + 'px', width: SW + 'px', height: SW * 1.32 + 'px' });
     grp.style.transformOrigin = HX + 'px ' + HY + 'px';
-    const s = Math.min(1, W / 390, (H - 36) / 640); nx.style.setProperty('--s', s.toFixed(3)); nx.style.paddingTop = Math.round(Math.max(18, (H - 600 * s) * .46)) + 'px'; fz.style.setProperty('--s', Math.min(1, W / 390, (H - 36) / 560).toFixed(3)) }
+    const s = Math.min(1, W / 390, (H - 36) / 640); nx.style.setProperty('--s', s.toFixed(3)); nx.style.paddingTop = Math.round(Math.max(18, (H - 600 * s) * .46)) + 'px';
+    const s2 = Math.min(1.06, W / 390, (H - 30) / 540); n2.style.setProperty('--s', s2.toFixed(3)); $('.n2-cam', n2).style.paddingTop = Math.round(Math.max(16, (H - 500 * s2) * .46)) + 'px'; fz.style.setProperty('--s', Math.min(1, W / 390, (H - 36) / 560).toFixed(3)) }
   function inkPrint() { const w = 560, h = 155, R = (a, b) => a + Math.random() * (b - a); let dots = '';
     for (let i = 0; i < 340; i++) dots += `<circle cx="${R(0, w).toFixed(1)}" cy="${R(0, h).toFixed(1)}" r="${R(.5, 2.2).toFixed(2)}" opacity="${R(.5, 1).toFixed(2)}"/>`;
     for (let i = 0; i < 10; i++) dots += `<ellipse cx="${R(0, w).toFixed(1)}" cy="${R(0, h).toFixed(1)}" rx="${R(8, 26).toFixed(1)}" ry="${R(3, 7).toFixed(1)}" opacity=".22"/>`;
@@ -151,7 +154,7 @@
   const hop = el => el && el.animate([{ transform: 'none' }, { transform: 'translateY(-7px) scale(1.16)', offset: .35 }, { transform: 'translateY(1px) scale(.96)', offset: .7 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
 
   function begin(name) { busy = true; API.now = name; size(); wake(); root.classList.add('on'); clear(mask, world); return performance.now() }
-  function end(name, T0) { cancelAnimationFrame(raf); root.classList.remove('on'); nx.classList.remove('on'); fz.classList.remove('on'); clear(mask, world); mask.style.opacity = 0; busy = false; API.now = '';
+  function end(name, T0) { cancelAnimationFrame(raf); root.classList.remove('on'); nx.classList.remove('on'); n2.classList.remove('on'); fz.classList.remove('on'); clear(mask, world); mask.style.opacity = 0; busy = false; API.now = '';
     API.last = { name, ms: Math.round(performance.now() - T0) }; API.done[name] = (API.done[name] || 0) + 1 }
 
   /* ---------- ① 习惯打卡（4.5 秒左右，按一张总时间表走） ---------- */
@@ -208,7 +211,8 @@
       t: !n ? '接下来没有安排' : (oneDay ? DAYN[list[0].day] || '接下来' : '接下来') + '<b>' + n + '</b>件事',
       e: !n ? '想到什么，跟咪说一句就记上' : '' } }
   let nxClose = null;
-  async function playNext(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
+  const playNext = state => (+API.opt.nextV === 1 ? playNextV1 : playNextV2)(state);
+  async function playNextV1(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0)));
     const head = $('.nx-h', nx), kick = $('.sx-k', nx), ttl = $('.nx-t', nx), emp = $('.nx-e', nx), L = $('.nx-l', nx), ok = $('.nx-ok', nx), okBar = $('i', ok), cw = $('.nx-cat', nx), wt = $('.nx-w', nx);
     L.querySelectorAll('.nx-c').forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); head.style.opacity = 0; emp.style.opacity = 0; ok.style.opacity = 0; cw.style.opacity = 0; wt.classList.remove('on');
     kick.textContent = '最近任务'; ttl.innerHTML = '接下来…'; emp.textContent = ''; nx.classList.remove('empty'); nx.classList.add('on');
@@ -249,6 +253,61 @@
     an(mask, [{ opacity: 1 }, { opacity: 0 }], { duration: 480, delay: 160, easing: 'ease-in-out' }); if (cards.length) setTimeout(() => hop(bk.el), 380 + (cards.length - 1) * 70);
     await wait(680 + Math.max(0, cards.length - 1) * 70); cards.forEach(e => e.remove()); clear(head, emp, ok, okBar, cw); end('next', T0) }
   root.addEventListener('click', e => { if (nxClose && (e.target.closest('.nx-ok') || !e.target.closest('.nx-c'))) nxClose() });
+
+  /* ---------- ② 最近任务 · 第 2 版：胶带「啪」贴上，折着的便签一节一节往下翻开 ---------- */
+  // 声音直接用首页里任务拆解那一套（带一点房间回声的「啪 + 咚 + 噔」，一下比一下高），听起来是一家的
+  const GS = () => { const none = { wake() {}, rest() {}, whoosh() {}, slap() {}, tap() {}, chime() {}, rip() {}, buzz() {} }; if (API.opt.mute) return Object.assign({}, none, { buzz: vib }); try { return cat().gSnd() || none } catch (e) { return none } };
+  async function playNextV2(state) { if (busy) return; const T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0))), S = GS();
+    const bg = $('.n2-bg', n2), gl = $('.n2-gl', n2), cam = $('.n2-cam', n2), kick = $('.n2-in>.sx-k', n2), sw = $('.n2-sw', n2), sh = $('.n2-sh', n2), tp = $('.n2-tp', n2), ttl = $('.n2-tp span', n2), ch = $('.n2-ch', n2), ht = $('.n2-ht', n2), bar = $('.n2-ht i', n2);
+    clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); [bg, kick, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px'; kick.textContent = '最近任务'; ttl.innerHTML = '接下来<i></i><i></i><i></i>'; n2.classList.add('on');
+    const lag = Math.max(0, +API.opt.lag || 0), data = wait(lag).then(() => pickNext(state || API.opt.now || 'auto'));
+    try { S.wake() } catch (e) {}
+    const camKick = k => cam.animate([{ transform: 'none' }, { transform: `translate(${k % 2 ? 2 : -2}px,4px) scale(1.012)`, offset: .25 }, { transform: `translate(${k % 2 ? -1 : 1}px,-2px)`, offset: .6 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    const ripple = y => { const u = document.createElement('u'); u.className = 'n2-rp'; u.style.left = W / 2 + 'px'; u.style.top = y + 'px'; n2.appendChild(u); u.animate([{ opacity: .7, transform: 'scale(.62)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 440, easing: 'ease-out' }).onfinish = () => u.remove() };
+    // ① 焦点拉到玻璃上：房间变虚、压暗一点（不是全黑，还看得见咪），玻璃上扫过一道反光
+    an(bg, [{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: 'ease' }); gl.animate([{ opacity: 0, transform: 'translateX(-60%)' }, { opacity: 1, offset: .3 }, { opacity: 0, transform: 'translateX(60%)' }], { duration: 1100, delay: 60, easing: 'ease-out' });
+    S.whoosh(.16);
+    // ② 一条粉色胶带从右上方甩过来，「啪」贴在玻璃上，上面写着标题
+    await at(110);
+    an(tp, [{ opacity: 0, transform: 'translate(120px,-90px) rotate(16deg) scale(1.7)' }, { opacity: 1, transform: 'translate(0,4px) rotate(-4deg) scale(.96)', offset: .62, easing: 'cubic-bezier(.5,0,.9,.5)' }, { opacity: 1, transform: 'rotate(-1.5deg) scale(1.03)', offset: .82 }, { opacity: 1, transform: 'rotate(-2.5deg)' }], { duration: 300, easing: 'linear' });
+    an(kick, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 160, easing: 'ease-out' });
+    await at(110 + 186); S.slap(0); S.buzz(16); camKick(0); ripple(tp.getBoundingClientRect().top + 30);
+    // ③ 数据到了：把便签做出来（先全都折在胶带后面），再一节一节翻开
+    const d = await data; API.next = d; kick.textContent = d.k; ttl.innerHTML = d.t;
+    if (lag > 300) tp.animate([{ transform: 'rotate(-2.5deg) scale(1)' }, { transform: 'rotate(-1deg) scale(1.06)', offset: .4 }, { transform: 'rotate(-2.5deg) scale(1)' }], { duration: 260, easing: 'ease-out' });
+    const rows = d.list.length ? d.list : [{ msg: d.e }], HS = rows.map((x, i) => x.msg ? 96 : i ? 102 : 158), REST = [3, -8, 8], P = [];
+    let par = ch; rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
+      e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : i ? '' : ' big'); e.style.setProperty('--h', HS[i] + 'px');
+      e.innerHTML = '<div class="n2-b"></div><div class="n2-f">' + (x.msg ? esc(x.msg) : `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div><div class="n2-n${len > (i ? 7.6 : 10) ? ' sm' : ''}">${esc(x.n)}</div>`) + '</div>';
+      par.appendChild(e); par = e; P.push(e) });
+    const TOT = HS.reduce((a, b) => a + b, 0); n2.style.setProperty('--y', 20 + 12 + 62 - 16 + TOT + 'px'); $('.n2-ht', n2).style.setProperty('--y', 20 + 12 + 62 - 16 + TOT + 'px');
+    // 每一节：从折着的那一面翻下来（单数节从后面翻、双数节朝着人翻，真的折页就是这样一正一反），冲过头一点再弹回去。落定的那一下：声音、震动、镜头晃、整串跟着荡
+    const t1 = Math.max(performance.now() - T0 + 40, 330), GAP = 250, DUR = 430, LAND = .54; let swing = 0;
+    const sway = (amp, ms) => { swing++; sw.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${amp}deg)`, offset: .22 }, { transform: `rotate(${-amp * .6}deg)`, offset: .5 }, { transform: `rotate(${amp * .28}deg)`, offset: .76 }, { transform: 'rotate(0deg)' }], { duration: ms, easing: 'ease-out' }) };
+    P.forEach((e, i) => { const from = i % 2 ? 176 : -176, sgn = i % 2 ? -1 : 1, a = REST[i] || 0;
+      setTimeout(() => { if (!busy) return; e.style.visibility = 'visible'; S.whoosh(.1 + i * .03);
+        an(e, [{ transform: `rotateX(${from}deg)`, easing: 'cubic-bezier(.5,0,.85,.55)' }, { transform: `rotateX(${a + sgn * 22}deg)`, offset: LAND, easing: 'ease-out' }, { transform: `rotateX(${a - sgn * 9}deg)`, offset: .74, easing: 'ease-in-out' }, { transform: `rotateX(${a + sgn * 3}deg)`, offset: .9, easing: 'ease-in-out' }, { transform: `rotateX(${a}deg)` }], { duration: DUR, easing: 'linear' });
+        setTimeout(() => { if (!busy) return; S.slap(i + 1); S.buzz(i === P.length - 1 ? [22, 30, 30] : 18); camKick(i + 1); sway((i % 2 ? -1 : 1) * (1.1 + i * .5), 900);
+          const r = ch.getBoundingClientRect(), k = +n2.style.getPropertyValue('--s') || 1, y0 = HS.slice(0, i).reduce((p, q) => p + q, 0); ripple(r.top + (y0 + HS[i] / 2) * k);
+          an(sh, [{ opacity: 1, height: y0 + 'px' }, { opacity: 1, height: y0 + HS[i] + 'px' }], { duration: 160, easing: 'ease-out' }) }, DUR * LAND) }, t1 + i * GAP - (performance.now() - T0)) });
+    await at(t1 + (P.length - 1) * GAP + DUR + 60); API.shown = Math.round(performance.now() - T0); if (d.list.length) S.chime(Math.min(3, P.length));
+    // 翻完以后：整串很轻地一直晃，折角跟着一张一合地呼吸；底下一行小字「点一下收起」
+    const idle = [sw.animate([{ transform: 'rotate(-.55deg)' }, { transform: 'rotate(.55deg)' }], { duration: 2600, delay: 700, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })];
+    P.forEach((e, i) => { if (i) idle.push(e.animate([{ transform: `rotateX(${REST[i]}deg)` }, { transform: `rotateX(${REST[i] * .55}deg)` }], { duration: 1700 + i * 380, delay: 500, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })) });
+    an(ht, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 150 });
+    const auto = +API.opt.auto || 0; let timer = 0;
+    await new Promise(res => { nxClose = res; if (auto) { bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: auto * 1000, easing: 'linear', fill: 'forwards' }); timer = setTimeout(res, auto * 1000) } });
+    clearTimeout(timer); nxClose = null; idle.forEach(a2 => a2.cancel());
+    // ④ 收：从最下面一节开始「嗒、嗒、嗒」折回去，剩下胶带和一小沓，一起缩回导航栏的「日程」里；焦点回到房间
+    an(ht, [{ opacity: 1 }, { opacity: 0 }], { duration: 160 });
+    for (let i = P.length - 1; i >= 0; i--) { const e = P[i], to = i % 2 ? 176 : -176; S.tap(); if (i) S.buzz(8);
+      an(sh, [{ height: HS.slice(0, i + 1).reduce((p, q) => p + q, 0) + 'px' }, { height: HS.slice(0, i).reduce((p, q) => p + q, 0) + 'px' }], { duration: 130 });
+      await an(e, [{ transform: `rotateX(${REST[i] || 0}deg)` }, { transform: `rotateX(${to}deg)` }], { duration: i ? 130 : 170, easing: 'cubic-bezier(.5,0,.8,.6)' }); e.style.visibility = 'hidden' }
+    const bk = bookAt(), r = tp.getBoundingClientRect(), x = bk.x - (r.left + r.width / 2), y = bk.y - (r.top + r.height / 2); S.rip(1);
+    an(kick, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }); an(sh, [{ opacity: 1 }, { opacity: 0 }], { duration: 120 });
+    an(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 120, easing: 'ease-in-out' }); setTimeout(() => hop(bk.el), 400);
+    await an(sw, [{ transform: 'none', opacity: 1 }, { transform: `translate(${x * .45}px,${y * .3 - 18}px) scale(.5) rotate(-8deg)`, opacity: 1, offset: .5 }, { transform: `translate(${x}px,${y}px) scale(.05) rotate(6deg)`, opacity: 0 }], { duration: 470, easing: 'cubic-bezier(.5,0,.3,1)' });
+    await wait(190); try { S.rest() } catch (e) {} ch.replaceChildren(); clear(bg, gl, cam, kick, sw, sh, tp, ht, bar); end('next', T0) }
 
   /* ---------- ③ 去专注 ---------- */
   const MINS = 25;
@@ -330,6 +389,6 @@
     // 模拟碰一下玩偶：首页打开、视频能放了，自己放
     const nfc = Q.get('nfc'); if (nfc) { let n = 0; const go = () => { if ((c._vready || n > 60) && home()) { const [k, ...r] = nfc.split(':'); setTimeout(() => run(k, r.join(':') || undefined), 500) } else if (n++ < 80) setTimeout(go, 150) }; go() }
     return true }
-  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
+  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 2 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
   let tries = 0; (function tryBoot() { if (!boot() && tries++ < 200) setTimeout(tryBoot, 100) })();
 })();

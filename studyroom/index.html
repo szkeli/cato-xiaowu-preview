@@ -40,10 +40,10 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 #floor{position:absolute;left:0;top:380px;width:540px;height:580px;pointer-events:none}
 #seats{position:absolute;left:0;top:0;width:540px;height:960px;pointer-events:none}
 .seat{position:absolute;width:100px;height:100px;margin-left:-50px;transform-origin:50% 100%}
-.seat .tag{position:absolute;left:50%;top:-4px;transform:translateX(-50%);max-width:86px;display:flex;align-items:center;gap:3px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.9);color:#4a3f52;font-size:10px;line-height:14px;white-space:nowrap;box-shadow:0 1px 3px rgba(60,30,20,.22);z-index:2}
-.seat .tag i{flex:none;width:14px;height:14px;border-radius:50%;background:#c9b3d6;color:#fff;font-style:normal;font-size:9px;line-height:14px;text-align:center;background-size:cover}
+.seat .tag{position:absolute;left:50%;top:-7px;transform:translateX(-50%);max-width:82px;display:flex;align-items:center;gap:3px;padding:2px 6px 2px 2px;border-radius:11px;background:rgba(255,255,255,.9);color:#4a3f52;font-size:11.5px;line-height:15px;white-space:nowrap;box-shadow:0 1px 3px rgba(60,30,20,.22);z-index:2}
+.seat .tag i{flex:none;width:15px;height:15px;border-radius:50%;background:#c9b3d6;color:#fff;font-style:normal;font-size:10px;line-height:15px;text-align:center;background-size:cover}
 .seat .tag b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
-.seat .left{position:absolute;left:50%;top:74px;transform:translateX(-50%);padding:0 4px;border-radius:4px;background:rgba(70,48,40,.34);color:rgba(255,255,255,.96);font-size:8px;line-height:11px;white-space:nowrap;z-index:2}
+.seat .left{position:absolute;left:50%;top:74px;transform:translateX(-50%);padding:0 4px;border-radius:4px;background:rgba(70,48,40,.34);color:rgba(255,255,255,.96);font-size:9.5px;line-height:13px;white-space:nowrap;z-index:2}
 .seat .bub{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);max-width:120px;padding:3px 8px;border-radius:9px;background:#fff;color:#4a3f52;font-size:11px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(60,30,20,.25);z-index:3;animation:bub .3s ease-out both}
 .seat .bub::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#fff}
 .seat .tag,.seat .left{animation:fadein .5s ease-out both}
@@ -52,26 +52,30 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 @keyframes bub{0%{opacity:0;transform:translate(-50%,6px)}100%{opacity:1;transform:translate(-50%,0)}}
 /* 窗户上的两张小卡：左边互动口令（不用点），右边猫猫小屋 */
 .card{position:absolute;border-radius:12px;background:rgba(252,248,244,.94);color:#4a3f52;box-shadow:0 2px 10px rgba(60,30,20,.18)}
-#left{position:absolute;left:8px;top:112px;width:132px;display:flex;flex-direction:column;gap:5px}
+#left{position:absolute;left:58px;top:112px;width:92px;display:flex;flex-direction:column;gap:5px}   /* 第 18 轮：手机比 9:16 长，小红书铺满屏会把左右各裁掉约 9%；所有卡片、座位都收在 x 58~482 里 */
 #left .card{position:relative;box-sizing:border-box}
-#sit{padding:6px 0;text-align:center;font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+#sit{padding:6px 0;text-align:center;font-size:10.5px;line-height:17px;font-weight:600;letter-spacing:0;white-space:nowrap}
 #fan{padding:5px 0;text-align:center;font-size:10px;line-height:14px;font-weight:600;color:#c4688c;white-space:nowrap}
-#guide{padding:7px 10px 7px}
-#guide h2{white-space:nowrap;margin:0 0 3px;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.03em}
+#guide{padding:7px 9px 7px}
+#guide h2{white-space:nowrap;margin:0 0 4px;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.03em}
 #guide ol{margin:0;padding:0;list-style:none}
 #guide li{font-size:10px;line-height:15px;color:#5b4f63;white-space:nowrap}
 #guide li i{display:inline-block;width:12px;color:#b9a9c2;font-style:normal;font-variant-numeric:tabular-nums}
-#right{position:absolute;right:8px;top:112px;width:132px;display:flex;flex-direction:column;gap:5px}
+#right{position:absolute;right:58px;top:112px;width:92px;display:flex;flex-direction:column;gap:5px}
 #right .card{position:relative}
-#house{padding:6px 7px 6px}
+#house{padding:6px 6px 6px}
 #house .pics{display:flex;gap:4px}
-#house .pics img{width:56px;height:56px;border-radius:8px;display:block}
-#house b{display:block;margin-top:4px;font-size:10.5px;line-height:13px;font-weight:600;letter-spacing:.02em}
+#house .pics img{width:38px;height:38px;border-radius:7px;display:block}
+#house b{display:block;margin-top:4px;font-size:10px;line-height:13px;font-weight:600;letter-spacing:.02em}
 #house em{display:block;margin-top:1px;font-style:normal;font-size:9px;line-height:13px;font-weight:600;letter-spacing:.02em;color:#c4688c}
-#house small{display:block;margin-top:1px;font-size:9px;line-height:12px;color:#8a7d92}
-#queue{display:none;padding:4px 6px;text-align:center;font-size:10px;white-space:nowrap}
-#toast{position:absolute;left:50%;top:372px;transform:translate(-50%,-6px);padding:5px 14px;border-radius:14px;background:rgba(74,52,44,.8);color:#fff;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;z-index:45}
+#house small{display:block;margin-top:2px;font-size:8.5px;line-height:12px;color:#8a7d92;white-space:nowrap}
+#queue{display:none;padding:4px 6px;text-align:center;font-size:10px;line-height:14px;white-space:nowrap}
+#toast{position:absolute;left:50%;top:372px;transform:translate(-50%,-6px);max-width:392px;overflow:hidden;text-overflow:ellipsis;padding:5px 14px;border-radius:14px;background:rgba(74,52,44,.8);color:#fff;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;z-index:45}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#safe{display:none;position:absolute;inset:0;pointer-events:none;z-index:70}
+#safe i{position:absolute;top:0;bottom:0;width:49.4px;background:rgba(20,10,30,.55);border:0 solid #ff5fa2}#safe i:nth-child(1){left:0;border-right-width:1px}#safe i:nth-child(2){right:0;border-left-width:1px}
+#safe u{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #ffd24a}#safe u:nth-child(3){left:54px}#safe u:nth-child(4){right:54px}
+#safe b{position:absolute;left:50%;top:4px;transform:translateX(-50%);padding:1px 8px;border-radius:8px;background:rgba(20,10,30,.7);color:#fff;font-size:9px;font-weight:500;white-space:nowrap}
 /* 模拟小红书直播间左下角的评论区（只在预览里有；真直播时小红书自己会显示评论） */
 #feed{position:absolute;left:10px;bottom:16px;width:300px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none;z-index:50}
 #feed div{max-width:290px;padding:4px 9px;border-radius:12px;background:rgba(30,22,28,.42);color:#fff;font-size:12px;line-height:17px;animation:fin .3s ease-out both;transition:opacity .6s}
@@ -124,17 +128,18 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div id="seats"></div>
   <div id="left">
     <div class="card" id="sit">评论「自习」入座</div>
-    <div class="card" id="guide"><h2>评论口令，和小咪互动</h2><ol id="guideList"></ol></div>
-    <div class="card" id="fan">♥ 关注小咪，优先入座</div>
+    <div class="card" id="guide"><h2>评论口令<br>和小咪互动</h2><ol id="guideList"></ol></div>
+    <div class="card" id="fan">♥ 关注小咪<br>优先入座</div>
   </div>
   <div id="right">
-    <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋正在建设中</b><small>让小咪陪你规划日程</small><em>新版本 1 月上线</em></div>
-    <div class="card" id="likebar">♥ <b id="lkN">0</b> / <span id="lkG">2000</span> 解锁彩蛋<i><u id="lkB"></u></i></div>
-    <div class="card" id="queue">排队中 <b id="qn">0</b> 人 · 粉丝优先</div>
+    <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋<br>正在建设中</b><small>让小咪陪你规划日程</small><em>新版本 1 月上线</em></div>
+    <div class="card" id="likebar">♥ <b id="lkN">0</b> / <span id="lkG">2000</span> <br>解锁彩蛋<i><u id="lkB"></u></i></div>
+    <div class="card" id="queue">排队中 <b id="qn">0</b> 人<br>粉丝优先</div>
   </div>
   <div id="say"></div>
   <div id="toast"></div>
   <div id="feed"></div>
+  <div id="safe"><i></i><i></i><u></u><u></u><b>手机上看得到的范围（实线 iPhone 9:19.5，虚线 9:20）</b></div>
   <div id="tap">🔈 轻点一下，打开声音</div>
 </div>
 <div id="sim">
@@ -177,9 +182,10 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <h3>⑥ 点赞彩蛋 <small>今天每满 <span id="eggG">2000</span> 赞播一次</small></h3>
   <div class="row"><button id="simLike1">+100 赞</button><button id="simLike5">+500 赞</button><button id="simEgg" class="p">直接播彩蛋</button></div>
   <div class="log" id="eggLog">　</div>
+  <div class="row"><label><input type="checkbox" id="safeOn">显示手机裁切线（手机比电脑预览窄，两边各少约 9%）</label></div>
   <div class="row"><label><input type="checkbox" id="likeBarOn">画面右上角显示点赞进度（默认不显示）</label></div>
 
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v14/" style="color:#e98bb0">v14</a> · <a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -366,8 +372,8 @@ function onComment(replied,name){if(replied){cmtCount=0;cmtGoal=5+Math.floor(Mat
 // 同学全部画在一块 canvas 上（每帧按前后排画，走路的小猫画在它那一排后面 → 挡住同一排的同学，又被前一排挡住）
 // 名字牌、剩余时间、气泡还是 DOM（.seat 只是个定位用的空盒子）
 const wrap=$('seats'),cells=[],GEO=[]
-const FLOOR_TOP=392,FLOOR_BOTTOM=952,FL_Y0=380,FL_H=580
-for(let r=0;r<ROWS;r++){const t=r/(ROWS-1),size=84+16*t,rowW=468+60*t,base=FLOOR_TOP+90+r*((FLOOR_BOTTOM-FLOOR_TOP-90)/(ROWS-1))
+const FLOOR_TOP=392,FLOOR_BOTTOM=952,FL_Y0=380,FL_H=580,SF=.84,BASE0=470,BASE1=896   // SF：座位整体缩小到手机安全区；BASE0/BASE1：第一排、最后一排桌脚的位置（下面留给小红书的输入栏）
+for(let r=0;r<ROWS;r++){const t=r/(ROWS-1),size=(84+16*t)*SF,rowW=(468+60*t)*SF,base=BASE0+r*((BASE1-BASE0)/(ROWS-1))
   for(let c=0;c<COLS;c++){const d=document.createElement('div');d.className='seat';const cx=270-rowW/2+rowW*(c+.5)/COLS
     d.style.left=cx+'px';d.style.top=(base-100)+'px';d.style.transform=`scale(${size/100})`;d.style.zIndex=r
     wrap.appendChild(d);cells.push(d);GEO.push({cx,base,size,row:r,x:cx-size/2,y:base-size,col:DESKS[(c*3+r*5)%DESKS.length]})}}   // 每张桌子本来就有颜色，左右前后都不同色
@@ -547,6 +553,7 @@ $('simLike1').onclick=()=>like(100);$('simLike5').onclick=()=>like(500);$('simEg
 $('eggG').textContent=$('lkG').textContent=EGG_N
 const likeBar=on=>{$('likebar').style.display=on?'block':'none';$('likeBarOn').checked=on;try{localStorage.setItem('cato-sr-likebar',on?'1':'0')}catch(e){}}
 $('likeBarOn').onchange=e=>likeBar(e.target.checked)
+const safeUI=on=>{$('safe').style.display=on?'block':'none';$('safeOn').checked=on};$('safeOn').onchange=e=>safeUI(e.target.checked);safeUI(Q.get('safe')==='1')
 likeBar(Q.get('likebar')!==null?Q.get('likebar')==='1':(!LIVE&&localStorage.getItem('cato-sr-likebar')==='1'));likeUI()
 $('simFwd').onclick=()=>{S.seats.forEach((u,i)=>{if(!u)return;u.since-=300000;u.until-=300000;left(i)});save();slog('快进了 5 分钟（坐满 25 分钟的同学会离开）')}
 $('simSeat5').onclick=()=>{for(let k=0;k<5;k++)setTimeout(()=>$('simSeat').onclick(),k*350)}

@@ -190,7 +190,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="row"><label><input type="checkbox" id="safeOn">显示手机裁切线（手机比电脑预览窄，两边各少约 9%）</label></div>
   <div class="row"><label><input type="checkbox" id="likeBarOn">画面右边显示「咪大厨送餐彩蛋」进度卡（默认显示）</label></div>
 
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v19/" style="color:#e98bb0">v19</a> · <a href="v18/" style="color:#e98bb0">v18</a> · <a href="v17/" style="color:#e98bb0">v17</a> · <a href="v16/" style="color:#e98bb0">v16</a> · <a href="v15/" style="color:#e98bb0">v15</a> · <a href="v14/" style="color:#e98bb0">v14</a> · <a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v20/" style="color:#e98bb0">v20</a> · <a href="v19/" style="color:#e98bb0">v19</a> · <a href="v18/" style="color:#e98bb0">v18</a> · <a href="v17/" style="color:#e98bb0">v17</a> · <a href="v16/" style="color:#e98bb0">v16</a> · <a href="v15/" style="color:#e98bb0">v15</a> · <a href="v14/" style="color:#e98bb0">v14</a> · <a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -293,7 +293,9 @@ function react(k,text,auto){if(!rvURL[k]){if(text)say(text);return true}if(busy)
   RV.ontimeupdate=()=>{if(RV.duration&&RV.currentTime>RV.duration-.32&&RV.classList.contains('on')){RV.classList.remove('on');try{room.currentTime=0}catch(e){}
     setTimeout(()=>{RV.pause();busy=false;const n=rq.shift();if(n)setTimeout(()=>react(n.k,n.text),600)},320)}}
   RV.onended=()=>{if(RV.classList.contains('on')){RV.classList.remove('on');try{room.currentTime=0}catch(e){}}setTimeout(()=>{if(!busy)return;busy=false;const n=rq.shift();if(n)setTimeout(()=>react(n.k,n.text),600)},320)}}
-let sayT,lastSay=0;function say(t){lastSay=Date.now();const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove("on"),6000)}
+// 第 35 轮：公屏最近说了什么（同学评论 + 小咪的话），发给大模型当上下文，免得它不知道别人在说谁
+const ROOM=[];function roomAdd(w,x){x=String(x||'').replace(/\s+/g,' ').trim();if(!x)return;const l=ROOM[ROOM.length-1];if(l&&l.w===w&&l.t===x)return;ROOM.push({w,t:x.slice(0,40),at:Date.now()});if(ROOM.length>30)ROOM.shift()}
+let sayT,lastSay=0;function say(t){lastSay=Date.now();roomAdd('咪',t);const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove("on"),6000)}
 // ———— 点赞彩蛋：厨师咪从讲台左边端面包上来 → 老师咪拿起来吃 → 厨师咪走回去（18 秒，首尾都是教室第 0 帧）————
 const EGG_N=Math.max(1,qn('egg',1000)),EV=$('egg');let eggURL=null,eggOn=false,eggSaid=false
 fetch('assets/egg/bread.mp4').then(r=>r.ok?r.blob():null).then(b=>{if(b)eggURL=URL.createObjectURL(b)}).catch(()=>{})
@@ -370,7 +372,8 @@ function brainPing(){if(!BRAIN_ON){brainUI();return}fetch(BRAIN_URL+'/status').t
 function brainUI(){const e=$('brainLog');if(!e)return;const j=brainInfo;e.textContent=!BRAIN_ON?'没开（网址加 ?brain=1 打开；直播时默认开）':!j?'小助手没连上：现在用固定台词':!j.key?'小助手已连上，还没填密钥：现在用固定台词':`已接通 ${j.model}：今天回了 ${j.okN} 句，记得 ${j.users} 位同学${j.lastErr?'；最近一次出错：'+j.lastErr:''}`}
 function brainEv(type,u,x){if(!BRAIN_ON||!u||!u.uid)return;try{fetch(BRAIN_URL+'/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,uid:u.uid,name:nick(u.name),...x}),keepalive:true}).catch(()=>{})}catch(e){}}
 function brainCtx(uid){const i=seatOf(uid),p=pomo(),d=new Date();return {hhmm:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),seats:S.seats.filter(Boolean).length,queue:S.queue.length,
-  pomo:`这一轮${p.focus?'专注':'休息'}还剩 ${Math.max(1,Math.ceil(p.left/60))} 分钟`,seated:i>=0,mins:i>=0?Math.floor(studied(S.seats[i])/60000):0}}
+  pomo:`这一轮${p.focus?'专注':'休息'}还剩 ${Math.max(1,Math.ceil(p.left/60))} 分钟`,seated:i>=0,mins:i>=0?Math.floor(studied(S.seats[i])/60000):0,
+  room:ROOM.filter(x=>Date.now()-x.at<15*60000).slice(-12).map(x=>({w:x.w,t:x.t})),names:S.seats.filter(Boolean).map(u=>u.name).slice(0,20)}}   // 这次这句如果在最后，小助手会去掉
 function brainAsk(kind,u,text,ms){if(!BRAIN_ON||!brainUp||!u||!u.uid)return Promise.resolve(null);const ac=new AbortController(),T=setTimeout(()=>ac.abort(),ms||7000)
   return fetch(BRAIN_URL+'/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,uid:u.uid,name:nick(u.name),text,ctx:brainCtx(u.uid)})})
     .then(r=>r.json()).then(j=>j&&j.ok&&j.reply&&slen(j.reply)<=MAXSAY?j:null).catch(()=>null).finally(()=>clearTimeout(T))}
@@ -552,7 +555,7 @@ function relayLike(n){if(Date.now()-totalAt>20000)like(n)}
 function likeUI(){const r=S.likes%EGG_N;$('lkT').innerHTML=eggOn?'咪大厨送餐中':'还差 <s>'+(EGG_N-r)+'</s> 赞';$('lkB').style.width=(eggOn?100:r/EGG_N*100)+'%';const e=$('eggLog');if(e)e.textContent='今天 '+S.likes+' 赞，已播 '+S.eggs+' 次彩蛋，再 '+(EGG_N-r)+' 赞播下一次'}
 function gift(){}     // 第 7 轮：直播不开通送礼物，礼物消息一律不处理
 // 评论入口：所有评论都从这里进来（接口、WebSocket、模拟器、演示都一样）
-function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
+function comment(c){const t=String(c.text||'');feed(c.name,t,c.me);roomAdd(nick(c.name),t)
   if(KW.some(k=>t.includes(k))){join(c);return}
   const i=seatOf(c.uid),a=actFor(t)
   if(i>=0){bubble(i,t);doAct(i,a&&a.k==='伸懒腰'?'stretch':'star')}   // 坐着的同学自己发消息：星星眼（说困 / 伸懒腰就伸懒腰）
@@ -564,7 +567,7 @@ function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={numCmd,comment,join,leave,follow,hello,named,brain:()=>({on:BRAIN_ON,up:brainUp,info:brainInfo}),brainPing,presence,reenter,presenceState:()=>({at:presAt,n:presN,gone:GONE_MS}),like,likeTotal,relayLike,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
+window.cato={numCmd,brainCtx,comment,join,leave,follow,hello,named,brain:()=>({on:BRAIN_ON,up:brainUp,info:brainInfo}),brainPing,presence,reenter,presenceState:()=>({at:presAt,n:presN,gone:GONE_MS}),like,likeTotal,relayLike,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
 
 S.seats.forEach((u,i)=>{if(u&&MAXMIN<=0)u.until=0;if(u&&u.until&&u.until<=Date.now())S.seats[i]=null;else if(u){u.away=0;showTag(i);if(META)AN[i]=seated(u)}});S.queue.forEach(u=>{u.away=0});queueUI();count()
 const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now();

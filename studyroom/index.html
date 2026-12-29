@@ -52,24 +52,28 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 @keyframes bub{0%{opacity:0;transform:translate(-50%,6px)}100%{opacity:1;transform:translate(-50%,0)}}
 /* 窗户上的两张小卡：左边互动口令（不用点），右边猫猫小屋 */
 .card{position:absolute;border-radius:12px;background:rgba(252,248,244,.94);color:#4a3f52;box-shadow:0 2px 10px rgba(60,30,20,.18)}
-#left{position:absolute;left:58px;top:146px;width:92px;display:flex;flex-direction:column;gap:5px}   /* 第 18 轮：手机比 9:16 长，小红书铺满屏会把左右各裁掉约 9%；所有卡片、座位都收在 x 58~482 里 */
-#left .card{position:relative;box-sizing:border-box}
-#sit{padding:6px 0;text-align:center;font-size:11px;line-height:17px;font-weight:700;letter-spacing:0;white-space:nowrap}
-#fan{padding:5px 0;text-align:center;font-size:11px;line-height:15px;font-weight:700;color:#b9527c;white-space:nowrap}
-#guide{padding:7px 9px 7px}
-#guide h2{white-space:nowrap;margin:0 0 4px;font-size:11px;line-height:15px;font-weight:700;letter-spacing:.03em}
+#left{position:absolute;left:58px;top:146px;width:92px;display:flex;flex-direction:column;gap:6px}   /* 第 18 轮：手机比 9:16 长，小红书铺满屏会把左右各裁掉约 9%；所有卡片、座位都收在 x 58~482 里 */
+/* 第 23 轮：两列卡片统一一套间距——卡宽 92，内边距左右 9（内容宽 74），上下 8，卡间距 6；标题 11/15 粗，正文 11/16，小字 8.8~9.5 */
+#left .card,#right .card{position:relative;box-sizing:border-box}
+#guide{padding:8px 9px 7px}
+#guide h2{white-space:nowrap;margin:0 0 4px;font-size:11px;line-height:15px;font-weight:700;letter-spacing:.02em}
 #guide ol{margin:0;padding:0;list-style:none}
 #guide li{font-size:11px;line-height:16px;font-weight:500;color:#4a3f52;white-space:nowrap}
-#guide li i{display:inline-block;width:12px;color:#b9a9c2;font-style:normal;font-variant-numeric:tabular-nums}
-#right{position:absolute;right:58px;top:146px;width:92px;display:flex;flex-direction:column;gap:5px}
-#right .card{position:relative}
-#house{padding:6px 6px 6px}
+#guide li i{display:inline-block;width:13px;color:#b9a9c2;font-style:normal;font-variant-numeric:tabular-nums}
+/* 入座这句是一行 8 个全角字，原来顶到卡片两边；「」两个括号各自带半个字的空白，收掉之后字宽 ≈ 7.2 个字，两边能留出和别的卡一样的边距 */
+#sit{padding:8px 0;text-align:center;font-size:10.4px;line-height:15px;font-weight:700;letter-spacing:0;white-space:nowrap}
+#sit .q1{margin-left:-.42em}#sit .q2{margin-right:-.42em}
+#right{position:absolute;right:58px;top:146px;width:92px;display:flex;flex-direction:column;gap:6px}
+#house{padding:9px 9px 8px}
 #house .pics{display:flex;gap:4px}
-#house .pics img{width:38px;height:38px;border-radius:7px;display:block}
-#house b{display:block;margin-top:4px;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.02em}
-#house em{display:block;margin-top:1px;font-style:normal;font-size:9.5px;line-height:13px;font-weight:700;letter-spacing:0;color:#b9527c}
-#house small{display:block;margin-top:2px;font-size:8.8px;line-height:12px;font-weight:500;color:#6f6378;white-space:nowrap}
-#queue{display:none;padding:4px 6px;text-align:center;font-size:10px;line-height:14px;white-space:nowrap}
+#house .pics img{width:35px;height:35px;border-radius:7px;display:block}
+#house b{display:block;margin-top:6px;font-size:11px;line-height:15px;font-weight:700;letter-spacing:.02em}
+#house em{display:block;margin-top:2px;font-style:normal;font-size:9.5px;line-height:13px;font-weight:700;letter-spacing:0;color:#b9527c;white-space:nowrap}
+#adopt{padding:8px 9px 8px}
+#adopt b{display:block;font-size:11px;line-height:15px;font-weight:700;letter-spacing:.02em}
+#adopt small{display:block;margin-top:4px;font-size:8.8px;line-height:12.5px;font-weight:500;color:#6f6378;white-space:nowrap}
+#adopt small u{text-decoration:none;margin-right:-.5em}
+#queue{display:none;padding:6px 9px;text-align:center;font-size:10px;line-height:14px;white-space:nowrap}
 #toast{position:absolute;left:50%;top:372px;transform:translate(-50%,-6px);max-width:392px;overflow:hidden;text-overflow:ellipsis;padding:5px 14px;border-radius:14px;background:rgba(74,52,44,.8);color:#fff;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;z-index:45}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #safe{display:none;position:absolute;inset:0;pointer-events:none;z-index:70}
@@ -128,10 +132,11 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div id="seats"></div>
   <div id="left">
     <div class="card" id="guide"><h2>评论口令<br>和小咪互动</h2><ol id="guideList"></ol></div>
-    <div class="card" id="sit">评论「自习」入座</div>
+    <div class="card" id="sit">评论<span class="q1">「</span>自习<span class="q2">」</span>入座</div>
   </div>
   <div id="right">
-    <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋<br>正在建设中</b><small>让小咪陪你规划日程</small><em>新版本 1 月上线</em></div>
+    <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋<br>正在建设中</b><em>新版本 1 月上线</em></div>
+    <div class="card" id="adopt"><b>主页认养<br>你的小咪</b><small>让咪帮你规划日程<u>，</u><br>提醒事项</small></div>
     <div class="card" id="likebar">♥ <b id="lkN">0</b> / <span id="lkG">2000</span> <br>解锁彩蛋<i><u id="lkB"></u></i></div>
     <div class="card" id="queue">排队中 <b id="qn">0</b> 人<br>粉丝优先</div>
   </div>
@@ -185,7 +190,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="row"><label><input type="checkbox" id="safeOn">显示手机裁切线（手机比电脑预览窄，两边各少约 9%）</label></div>
   <div class="row"><label><input type="checkbox" id="likeBarOn">画面右上角显示点赞进度（默认不显示）</label></div>
 
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v15/" style="color:#e98bb0">v15</a> · <a href="v14/" style="color:#e98bb0">v14</a> · <a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v16/" style="color:#e98bb0">v16</a> · <a href="v15/" style="color:#e98bb0">v15</a> · <a href="v14/" style="color:#e98bb0">v14</a> · <a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)

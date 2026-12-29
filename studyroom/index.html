@@ -192,9 +192,9 @@ const POMO=[+(Q.get('focus')||25),+(Q.get('rest')||5)]
 const DEMO=LIVE?false:Q.get('demo')==='1'
 const SIM=!LIVE&&Q.get('sim')!=='0'
 const VOL=Q.get('vol')!==null?+Q.get('vol'):1
-// 声音（第 10 轮）：9 套「音乐 + 环境声」可选（?snd=guitar|musicbox|harp|kalimba|vibes|duo|house|housep|piano），方向 = 冬日、暖和、慵懒、空灵；第 17 轮起默认 harp（竖琴 + 壁炉小雨），音乐 20%、环境声 10%，写字声、入座小铃默认关
+// 声音（第 10 轮）：9 套「音乐 + 环境声」可选（?snd=guitar|musicbox|harp|kalimba|vibes|duo|house|housep|piano），方向 = 冬日、暖和、慵懒、空灵；第 17 轮起默认 harp（竖琴 + 壁炉小雨），音乐 20%、环境声 5%，写字声、入座小铃默认关
 const qn=(k,d)=>Q.get(k)!==null&&Q.get(k)!==''?+Q.get(k):d
-const MIX={bgm:qn('bgm',.2),pen:qn('pen',0),amb:qn('amb',.1)}
+const MIX={bgm:qn('bgm',.2),pen:qn('pen',0),amb:qn('amb',.05)}
 const DEF='harp'
 const SCHEMES={
   guitar:  {n:'木吉他',d:'指弹尼龙弦吉他（44 秒）＋ 壁炉柴火 · 翻书',bgm:'snd/m-guitar',amb:'snd/a-fire'},
@@ -565,7 +565,7 @@ function schemeUI(){$('schemes').querySelectorAll('button').forEach(b=>b.classLi
 $('schemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!soundOn)userStart();setScheme(b.dataset.k);schemeUI();slog('声音方案：'+SCHEMES[SCHEME].n)});schemeUI()
 const SND=[['bgm','背景音乐',''],['amb','环境声',''],['pen','写字声',''],['chime','入座小铃','']]
 $('vol').innerHTML=SND.map(([k,n])=>`<button data-k="${k}">${n}</button><input type="range" min="0" max="1.5" step="0.05" data-k="${k}"><span data-k="${k}"></span>`).join('')
-const getV=k=>k==='chime'?CHIME:MIX[k],lastV={bgm:.2,pen:.3,amb:.1,chime:1}
+const getV=k=>k==='chime'?CHIME:MIX[k],lastV={bgm:.2,pen:.3,amb:.05,chime:1}
 function setV(k,x){if(k==='chime')CHIME=x;else setMix(k,x);if(x>0)lastV[k]=x;volUI()}
 function volUI(){SND.forEach(([k])=>{const v=getV(k),q=s=>$('vol').querySelector(s+'[data-k="'+k+'"]');q('button').classList.toggle('on',v>0);q('input').value=v;q('span').textContent=Math.round(v*100)+'%'})
   $('sndAll').textContent=soundOn?'🔇 全部静音':'🔈 打开声音'}

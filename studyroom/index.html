@@ -480,7 +480,7 @@ function empty(i){const c=cells[i];c.className='seat';c.querySelectorAll('.tag,.
 function bubble(i,t){t=clean(t,10);if(!t)return;const c=cells[i];c.querySelectorAll('.bub').forEach(e=>e.remove());const b=document.createElement('div');b.className='bub';b.textContent=t;c.appendChild(b);setTimeout(()=>b.remove(),3800)}
 const KEY='cato-studyroom-v3'
 let S={seats:Array(N).fill(null),queue:[],likes:0,minutes:{},total:{},fans:{},day:new Date().toDateString()}
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.seats&&o.seats.length===N)S=o;if(S.day!==new Date().toDateString()){S.minutes={};S.total={};S.likes=0;S.eggs=0;S.day=new Date().toDateString()}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.seats&&o.seats.length===N)S=o;if(S.day!==new Date().toDateString()){S.minutes={};S.total={};S.likes=0;S.eggs=0;S.roomLast=null;S.day=new Date().toDateString()}}catch(e){}
 S.total=S.total||{};S.fans=S.fans||{};if(S.eggs==null)S.eggs=Math.floor((S.likes||0)/Math.max(1,(+new URLSearchParams(location.search).get('egg'))||1000))   // total：每个人今天累计自习了多久（毫秒，只做记录；第 24 轮起座位上显示的时长每次入座都从 0 开始，不接着上次算）；fans：关注了主播的人（不按天清）
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -537,6 +537,15 @@ function queueUI(){$('queue').style.display=S.queue.length?'block':'none';$('qn'
 let tt;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 // 点赞：只计数；今天每满 EGG_N 个赞播一次彩蛋（一次涨过好几档也只播一次）
 function like(n){S.likes+=n;const k=Math.floor(S.likes/EGG_N);if(k>S.eggs){S.eggs=k;playEgg(k*EGG_N)}save();likeUI()}
+// 房间总赞数（第 30 轮）：小红书的点赞消息是「某某为你点赞了」，一个人连点很多下也只来一条，不能拿来数数。
+// 真正的总数在「房间统计」消息里（约 3 秒一条，praise_count = 这场直播累计赞数），由小助手 presence.js 转进来，以它为准。
+// 第一次拿到、或换了一场直播（总数变小）时只对齐、不补播彩蛋；之后每跨过一个 EGG_N 播一次。
+let totalAt=0
+function likeTotal(n){n=Math.floor(+n);if(!isFinite(n)||n<0)return;totalAt=Date.now()
+  if(S.roomLast==null||n<S.roomLast)S.eggs=Math.floor(n/EGG_N)
+  const same=n===S.likes&&S.roomLast===n;S.roomLast=n;if(same)return;S.likes=n;const k=Math.floor(n/EGG_N);if(k>S.eggs){S.eggs=k;playEgg(k*EGG_N)}save();likeUI()}
+// 弹幕姬转来的点赞通知：总赞数在送（20 秒内来过）就不用它数，免得重复；总数没在送时才按条数凑合数
+function relayLike(n){if(Date.now()-totalAt>20000)like(n)}
 function likeUI(){const r=S.likes%EGG_N;$('lkT').innerHTML=eggOn?'咪大厨送餐中':'还差 <s>'+(EGG_N-r)+'</s> 赞';$('lkB').style.width=(eggOn?100:r/EGG_N*100)+'%';const e=$('eggLog');if(e)e.textContent='今天 '+S.likes+' 赞，已播 '+S.eggs+' 次彩蛋，再 '+(EGG_N-r)+' 赞播下一次'}
 function gift(){}     // 第 7 轮：直播不开通送礼物，礼物消息一律不处理
 // 评论入口：所有评论都从这里进来（接口、WebSocket、模拟器、演示都一样）
@@ -552,7 +561,7 @@ function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={comment,join,leave,follow,hello,named,brain:()=>({on:BRAIN_ON,up:brainUp,info:brainInfo}),brainPing,presence,reenter,presenceState:()=>({at:presAt,n:presN,gone:GONE_MS}),like,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
+window.cato={comment,join,leave,follow,hello,named,brain:()=>({on:BRAIN_ON,up:brainUp,info:brainInfo}),brainPing,presence,reenter,presenceState:()=>({at:presAt,n:presN,gone:GONE_MS}),like,likeTotal,relayLike,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
 
 S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else if(u){u.away=0;showTag(i);if(META)AN[i]=seated(u)}});S.queue.forEach(u=>{u.away=0});queueUI();count()
 const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now();
@@ -568,7 +577,7 @@ function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){return}
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
     if(m&&m.type==='event'&&m.data){const d=m.data,u=d.user||{},b={uid:'xhs:'+(u.id||u.name),name:u.name||'匿名',avatar:u.avatar||''}
       if(!HOST_OK&&(u.id==='self'||(d.raw&&d.raw.self)))return   // 主播号（小咪官方号）自己发的话不算：不入座、小咪不回应（?self=1 测试时放开）
-      if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')like(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});else if(d.kind==='enter'){reenter(b.uid);feed(b.name,'',0,'in');brainEv('enter',b);hello('enter',b.name,b.uid)}else if(d.kind==='follow')follow(b);return}
+      if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')relayLike(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});else if(d.kind==='enter'){reenter(b.uid);feed(b.name,'',0,'in');brainEv('enter',b);hello('enter',b.name,b.uid)}else if(d.kind==='follow')follow(b);return}
     (Array.isArray(m)?m:[m]).forEach(x=>{if(x.type==='comment')comment(x);else if(x.type==='like')like(+x.count||1);else if(x.type==='gift')gift(x);else if(x.type==='join')join(x);else if(x.type==='follow')follow(x);else if(x.type==='leave')leave(x.uid)})}}
 brainPing();setInterval(brainPing,15000)
 const XHS=Q.get('xhs')||(LIVE?'1':'');if(XHS)connect('ws://127.0.0.1:'+(/^\d{4,5}$/.test(XHS)?XHS:'8787')+'/ws');else if(Q.get('ws'))connect(Q.get('ws'))

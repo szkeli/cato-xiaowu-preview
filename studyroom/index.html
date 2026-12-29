@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 @keyframes bub{0%{opacity:0;transform:translate(-50%,6px)}100%{opacity:1;transform:translate(-50%,0)}}
 /* 窗户上的两张小卡：左边互动口令（不用点），右边猫猫小屋 */
 .card{position:absolute;border-radius:12px;background:rgba(252,248,244,.94);color:#4a3f52;box-shadow:0 2px 10px rgba(60,30,20,.18)}
-#left{position:absolute;left:58px;top:112px;width:92px;display:flex;flex-direction:column;gap:5px}   /* 第 18 轮：手机比 9:16 长，小红书铺满屏会把左右各裁掉约 9%；所有卡片、座位都收在 x 58~482 里 */
+#left{position:absolute;left:58px;top:146px;width:92px;display:flex;flex-direction:column;gap:5px}   /* 第 18 轮：手机比 9:16 长，小红书铺满屏会把左右各裁掉约 9%；所有卡片、座位都收在 x 58~482 里 */
 #left .card{position:relative;box-sizing:border-box}
 #sit{padding:6px 0;text-align:center;font-size:11px;line-height:17px;font-weight:700;letter-spacing:0;white-space:nowrap}
 #fan{padding:5px 0;text-align:center;font-size:11px;line-height:15px;font-weight:700;color:#b9527c;white-space:nowrap}
@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 #guide ol{margin:0;padding:0;list-style:none}
 #guide li{font-size:11px;line-height:16px;font-weight:500;color:#4a3f52;white-space:nowrap}
 #guide li i{display:inline-block;width:12px;color:#b9a9c2;font-style:normal;font-variant-numeric:tabular-nums}
-#right{position:absolute;right:58px;top:112px;width:92px;display:flex;flex-direction:column;gap:5px}
+#right{position:absolute;right:58px;top:146px;width:92px;display:flex;flex-direction:column;gap:5px}
 #right .card{position:relative}
 #house{padding:6px 6px 6px}
 #house .pics{display:flex;gap:4px}
@@ -127,9 +127,8 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <canvas id="floor"></canvas>
   <div id="seats"></div>
   <div id="left">
-    <div class="card" id="sit">评论「自习」入座</div>
     <div class="card" id="guide"><h2>评论口令<br>和小咪互动</h2><ol id="guideList"></ol></div>
-    <div class="card" id="fan">♥ 关注小咪<br>优先入座</div>
+    <div class="card" id="sit">评论「自习」入座</div>
   </div>
   <div id="right">
     <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋<br>正在建设中</b><small>让小咪陪你规划日程</small><em>新版本 1 月上线</em></div>
@@ -178,14 +177,15 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="vol" id="vol"></div>
   <div class="row"><button id="sndAll">🔈 打开声音</button></div>
 
-  <div class="note">讲台小咪只在有人发消息时动：「敲桌子」认真盯你催你写、「看时间」拿闹钟报时、「求夸夸」夸你、「喝水」捧杯喝水、「伸懒腰」陪你伸懒腰（旧说法「催促 / 写完了 / 好困」也还认）；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间、入座时叫名字打招呼；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟，桌下的小字是今天累计自习了多久（走了再来接着算）；30 桌坐满就排队，关注了主播的粉丝排在前面；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
+  <div class="note">讲台小咪：有人入座（开始自习）就抬头星星眼欢迎并叫名字，最多每分钟一次；3 分钟没做过动作会自己伸懒腰 / 喝水 / 星星眼；有人发口令时：「敲桌子」认真盯你催你写、「看时间」拿闹钟报时、「求夸夸」夸你、「喝水」捧杯喝水、「伸懒腰」陪你伸懒腰（旧说法「催促 / 写完了 / 好困」也还认）；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间时叫名字打招呼（只说话）；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟，桌下的小字是今天累计自习了多久（走了再来接着算）；30 桌坐满就排队，关注了主播的粉丝排在前面；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
   <h3>⑥ 点赞彩蛋 <small>今天每满 <span id="eggG">2000</span> 赞播一次</small></h3>
   <div class="row"><button id="simLike1">+100 赞</button><button id="simLike5">+500 赞</button><button id="simEgg" class="p">直接播彩蛋</button></div>
+  <div class="row"><button id="simIdle">讲台空闲动作（平时 3 分钟没动静自己做）</button></div>
   <div class="log" id="eggLog">　</div>
   <div class="row"><label><input type="checkbox" id="safeOn">显示手机裁切线（手机比电脑预览窄，两边各少约 9%）</label></div>
   <div class="row"><label><input type="checkbox" id="likeBarOn">画面右上角显示点赞进度（默认不显示）</label></div>
 
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v14/" style="color:#e98bb0">v14</a> · <a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v15/" style="color:#e98bb0">v15</a> · <a href="v14/" style="color:#e98bb0">v14</a> · <a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -352,11 +352,19 @@ const cool={};const pick=a=>a[Math.floor(Math.random()*a.length)]
 const named=(line,name)=>line.replace(/\{n\}/g,nick(name))
 function catReply(t,name){for(const [re,k,lines] of REPLIES){if(re.test(t)){const id=re.source;if(!NOCOOL&&Date.now()-(cool[id]||0)<20000)return false;cool[id]=Date.now()
   const line=named(pick(lines),name);if(k)react(k,line);else say(line);return true}}return false}
-// 进直播间 / 入座时，小咪叫名字打招呼（只说一句，不做动作；讲台正在做动作或刚说过话就不打扰）
+// 进直播间时，小咪叫名字打招呼（只说一句，不做动作；讲台正在做动作或刚说过话就不打扰）
 const HELLO={enter:['欢迎{n}进直播间！发「自习」就能入座喵','{n}来啦～ 发「自习」和大家一起写作业喵','欢迎{n}，今天也来陪我学习呀喵'],
   seat:['{n}坐好啦，我们开始写作业喵','欢迎{n}！我觉得你今天效率一定超高喵','{n}，又见面啦，今天学什么呀喵','{n}来自习啦，25 分钟后我叫你休息喵']}
 const helloCool={enter:0,seat:0}
-function hello(kind,name){if(busy||Date.now()-lastSay<5000)return;if(!NOCOOL&&Date.now()-helloCool[kind]<(kind==='enter'?25000:12000))return;helloCool[kind]=Date.now();say(named(pick(HELLO[kind]),name))}
+// 第 22 轮：有人入座（开始自习）时，小咪抬头星星眼欢迎并叫名字，最多每 WELCOME 秒一次（默认 60）；冷却里的入座还是只说一句
+// 3 分钟没做过任何动作（没人发口令）就自己动一下：伸懒腰 / 喝水 / 星星眼，轮着来。?welcome= ?idle= 可改秒数，idle=0 关掉
+const WELCOME_MS=qn('welcome',60)*1000,IDLE_MS=qn('idle',180)*1000;let lastWelcome=0
+function hello(kind,name){
+  if(kind==='seat'&&!busy&&rvURL.star&&(NOCOOL||Date.now()-lastWelcome>=WELCOME_MS)){lastWelcome=helloCool.seat=Date.now();if(react('star',named(pick(HELLO.seat),name),true))return}
+  if(busy||Date.now()-lastSay<5000)return;if(!NOCOOL&&Date.now()-helloCool[kind]<(kind==='enter'?25000:12000))return;helloCool[kind]=Date.now();say(named(pick(HELLO[kind]),name))}
+const TIDLE=[['stretch',['写了好一会儿，伸个懒腰喵','坐久了，大家也动一动喵','伸——继续陪你们写喵']],['drink',['喝口水，大家也记得喝水喵','补点水，再接着写喵']],['star',['大家都好认真呀喵','有你们陪着，写作业都不累喵','今天的自习室好安静，真好喵']]];let idleLast=-1
+function idleAct(){if(busy)return false;const ok=TIDLE.map((x,i)=>i).filter(i=>i!==idleLast&&rvURL[TIDLE[i][0]]);if(!ok.length)return false;idleLast=pick(ok);const [k,l]=TIDLE[idleLast];return react(k,pick(l),true)}
+if(IDLE_MS>0)setInterval(()=>{if(!busy&&Date.now()-lastReact>=IDLE_MS)idleAct()},5000)
 // 每 5~10 条普通评论：讲台小猫抬头看一眼弹幕，随机说一句通用的话；大约一半会叫刚发弹幕那个人的名字（不引用原话）
 const GEN={star:['看到大家的弹幕啦～','弹幕好热闹，开心喵','谢谢大家陪我写作业喵','今天的教室好热闹喵','大家都好认真，我也要加油喵','写累了就抬头看看我喵','有你们在，写作业都不困了喵','一起安安静静写一会儿喵','今天也是努力的一天喵','慢慢来，一页一页写喵',
     '{n}，我觉得你以后一定能去想去的公司打工喵','{n}，今天也来自习啦，真棒喵','{n}，写完这页奖励你摸摸我喵','{n}，你认真的样子好帅喵','{n}，坚持下去，想去的学校在等你喵','{n}，我记住你啦，明天也要来喵','{n}，你今天的进度超棒喵','{n}，等考完试我们一起庆祝喵','{n}，我觉得你一定会上岸的喵','{n}，再坚持一会儿就休息喵'],
@@ -543,6 +551,7 @@ $('simText').addEventListener('keydown',e=>{if(e.key==='Enter'){send($('simText'
 document.querySelectorAll('#sim .chips button[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t
   if(t==='*')send(pick(IDLE));else if(t==='*5'){for(let k=0;k<5;k++)setTimeout(()=>{const u=Math.random()<.5?fake():who();comment({...u,text:pick(IDLE)})},k*450);slog('连发 5 条闲聊')}else send(t)})
 $('noCool').onchange=e=>{NOCOOL=e.target.checked};NOCOOL=SIM&&$('noCool').checked
+$('simIdle').onclick=()=>{slog(idleAct()?'空闲动作：'+TIDLE[idleLast][0]:'讲台正忙，没做')}
 $('simEnter').onclick=()=>{const u=fake();feed(u.name,'',0,'in');hello('enter',u.name);slog(u.name+' 进了直播间')}
 $('simSeat').onclick=()=>{const u=fake();comment({...u,text:'自习'})}
 // 坐满：空桌直接坐上人（不走进场动画），自习时长随机，方便看排队

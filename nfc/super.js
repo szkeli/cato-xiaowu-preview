@@ -410,12 +410,16 @@
   /* ---------- ② 最近任务 · 第 5 版（试验）：不用专门的视频。把首页正在放的那条画面朝咪推近（代码放大），咪的脸停在上面，便签从它下巴那里弹出来、往下翻开 ----------
      所有场景通用：只要知道咪的脸在画面哪里（CATS：脸的中心 x、y 和头有多宽，都是占画面的比例）。没量过的场景用场景表里的位置和一个大概的宽度。
      咪照常放它的待机，不做专门的动作；咪不在画面里的时候（离开了）放第 3 版。 */
+  // 第 8 版：每件事旁边贴一张小猫贴纸。名字里认得出是什么事就配对应的（写东西、打电话、出门…），认不出就从几张通用的里挑；同一屏不重复
+  const STK = [[/跑|运动|健身|瑜伽|锻炼/, 'run'], [/喝水/, 'drink'], [/药/, 'pill'], [/睡|午休/, 'sleep'], [/洗|澡|护肤/, 'bath'], [/收拾|打扫|整理房|家务|洗衣/, 'tidy'], [/起床/, 'wake'], [/读|看书|阅读/, 'read'], [/画|设计/, 'paint'], [/学|背|考|课/, 'study'],
+    [/一对一|聊|沟通|电话|面试|面谈|对齐/, 'talk'], [/会|纪要|汇报|报告|写|文档|方案|邮件|周报|复盘/, 'write'], [/超市|买|取|快递|出门|接|送|去/, 'go']], STK_ANY = ['cheer', 'idea', 'cool', 'stretch', 'pray'];
+  const stkFor = (name, i, used) => { let k = (STK.find(r => r[0].test(name || '')) || [])[1]; if (!k || used[k]) { let h = i; for (const ch2 of String(name || '')) h = (h * 31 + ch2.charCodeAt(0)) >>> 0; for (let j = 0; j < STK_ANY.length; j++) { k = STK_ANY[(h + j) % STK_ANY.length]; if (!used[k]) break } } used[k] = 1; return k };
   const CATS = { desk: { x: .55, y: .473, w: .295 }, loft: { x: .51, y: .40, w: .14 }, kitchen: { x: .54, y: .42, w: .24 }, bath: { x: .50, y: .40, w: .23 }, chef: { x: .47, y: .375, w: .23 }, office: { x: .565, y: .41, w: .24 }, read: { x: .50, y: .44, w: .24 }, crib: { x: .45, y: .46, w: .155 } };
   async function playNextV5(arg) { if (busy) return; const c = cat(), hv = c && c.clipEl && c.clipEl(c.cur()), box = document.querySelector('.h2-vids'), post = document.querySelector('.pg-home>.h2-poster');
     if (!hv || !box || c._away) return playNextV2(arg);
     const state = String(arg || API.opt.now || 'auto').split(':')[0], T0 = begin('next'), at = ms => wait(Math.max(0, ms - (performance.now() - T0))), S = GS(), HT = document.documentElement;
     const dof = $('.n5-dof', n5), dim = $('.n5-dim', n5), cam = $('.n5-cam', n5), inn = $('.n5-in', n5), sw = $('.n2-sw', n5), sh = $('.n2-sh', n5), tp = $('.n2-tp', n5), ttl = $('.n2-tp span', n5), ch = $('.n2-ch', n5), ht = $('.n2-ht', n5), htT = $('.n2-ht span', n5), bar = $('.n2-ht i', n5);
-    const fine = +API.opt.nextV >= 6; n5.classList.toggle('n6', fine); const Z = [box, post].filter(Boolean); clear(dof, dim, cam, inn, sw, sh, tp, ht, bar, ...Z); [dof, dim, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px';
+    const fine = +API.opt.nextV >= 6, v7 = +API.opt.nextV >= 7, stk = +API.opt.nextV >= 8; n5.classList.toggle('n6', fine); n5.classList.toggle('n7', v7); n5.classList.toggle('n8', stk); const Z = [box, post].filter(Boolean); clear(dof, dim, cam, inn, sw, sh, tp, ht, bar, ...Z); [dof, dim, sh, tp, ht].forEach(e => { e.style.opacity = 0 }); ch.replaceChildren(); sh.style.height = '0px';
     // 咪的脸现在在屏幕上哪里、多大；要放大多少倍、挪多少，脸才正好停在屏幕上方正中
     const sc = (c.scenes && c.scenes()[window.__desk]) || {}, C = CATS[window.__desk] || { x: sc.x || .52, y: (sc.y || .44) - .02, w: .24 };
     const vr = hv.getBoundingClientRect(), br = box.getBoundingClientRect(), k0 = br.width / (box.offsetWidth || br.width) || 1;      // k0：整页被缩放过的话（演示外壳里），屏幕上的 1 格等于页面里的几格
@@ -423,13 +427,14 @@
     const org = ((fx - br.left) / k0).toFixed(1) + 'px ' + ((fy - br.top) / k0).toFixed(1) + 'px', far = 'translate(0,0) scale(1)', near = `translate(${((tx - fx) / k0).toFixed(1)}px,${((ty - fy) / k0).toFixed(1)}px) scale(${ZM.toFixed(3)})`;
     Z.forEach(e => { e.style.transformOrigin = org });
     // 便签：和第 3 版一个样子（胶带 + 三节），上边挂在咪的下巴那里
-    const d = pickNext(state); API.next = Object.assign({ view: 'brief', v: fine ? 6 : 5 }, d); ttl.innerHTML = d.t;
-    const rows = d.list.length ? d.list : [{ msg: d.e }], HS = [], P = [], REST = [3, -8, 8]; let par = ch;
+    const d = pickNext(state); API.next = Object.assign({ view: 'brief', v: stk ? 8 : v7 ? 7 : fine ? 6 : 5 }, d); ttl.innerHTML = d.t;
+    const rows = d.list.length ? d.list : [{ msg: d.e }], HS = [], P = [], REST = v7 ? [-6, 14, -15] : [3, -8, 8], used = {}; let par = ch;
     rows.forEach((x, i) => { const e = document.createElement('div'), len = [...(x.n || '')].reduce((a, c2) => a + (c2.charCodeAt(0) > 255 ? 1 : .56), 0);
       e.className = 'n2-p' + (i ? '' : ' top') + (i === rows.length - 1 ? ' end' : '') + (i % 2 ? ' alt' : '') + (x.msg ? ' msg' : i ? '' : ' big');
-      const tm = x.msg ? '' : `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel ? '<small>' + esc(x.rel) + '</small>' : ''}</div>`;
+      const tm = x.msg ? '' : `<div class="n2-tm"><span>${esc(x.t)}</span>${x.rel && !v7 ? '<small>' + esc(x.rel) + '</small>' : ''}</div>`;
       const body = x.msg ? esc(x.msg) : `<i class="n2-no">${i + 1}</i><div class="n2-r">${tm}<div class="n2-n${len > (i ? 11 : 8.4) ? ' sm' : ''}">${esc(x.n)}</div></div>`;
-      e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n2-c' + (x.msg ? '' : ' u' + (i ? '' : ' first')) + '">' + body + '</div></div>'; par.appendChild(e); par = e; P.push(e);
+      e.innerHTML = '<div class="n2-b"></div><div class="n2-f"><div class="n2-c' + (x.msg ? '' : ' u' + (i ? '' : ' first')) + '">' + body + '</div></div>'; if (stk && !x.msg) { const im = new Image(); im.className = 'n7-st'; im.alt = ''; im.decoding = 'async'; im.src = 'stk/' + stkFor(x.n, i, used) + '.png?v=1'; e.querySelector('.n2-f').appendChild(im) }
+      par.appendChild(e); par = e; P.push(e);
       const cH = e.querySelector('.n2-c').offsetHeight; HS[i] = x.msg ? 96 : i ? Math.max(94, cH + 30) : Math.max(136, cH + 30 + 20); e.style.setProperty('--h', HS[i] + 'px') });
     const TOT = HS.reduce((a, b) => a + b, 0), FULL = 12 + 58 - 16 + TOT, Y0 = Math.round(ty + hw * (fine ? .34 : .3)), K = Math.min(fine ? .97 : 1.04, W / 390 * (fine ? .97 : 1), (H - Y0 - 62) / FULL);
     const put = (k, r) => `translate(0,${Y0}px) scale(${(K * k).toFixed(4)}) rotate(${r}deg)`; inn.style.transform = put(1, 0);
@@ -452,6 +457,7 @@
       setTimeout(() => { if (!busy) return; e.style.visibility = 'visible'; S.whoosh(.1 + i * .03);
         an(e, [{ transform: `rotateX(${from}deg)`, easing: 'cubic-bezier(.5,0,.85,.55)' }, { transform: `rotateX(${a + sgn * 22}deg)`, offset: LAND, easing: 'ease-out' }, { transform: `rotateX(${a - sgn * 9}deg)`, offset: .74, easing: 'ease-in-out' }, { transform: `rotateX(${a + sgn * 3}deg)`, offset: .9, easing: 'ease-in-out' }, { transform: `rotateX(${a}deg)` }], { duration: DUR, easing: 'linear' });
         setTimeout(() => { if (!busy) return; S.slap(i + 1); S.buzz(i === P.length - 1 ? [22, 30, 30] : 18); camKick(i + 1); sway((i % 2 ? -1 : 1) * (1.1 + i * .5), 900);
+          const st = e.querySelector('.n7-st'), sr = i % 2 ? -6 : 6; if (st) an(st, [{ opacity: 0, transform: `scale(1.8) rotate(${sr + 16}deg)` }, { opacity: 1, transform: `scale(.93) rotate(${sr - 2}deg)`, offset: .68 }, { opacity: 1, transform: `scale(1) rotate(${sr}deg)` }], { duration: 250, delay: 110, easing: 'cubic-bezier(.3,.7,.3,1)' });
           const y0 = HS.slice(0, i).reduce((p, q) => p + q, 0); an(sh, [{ opacity: 1, height: y0 + 'px' }, { opacity: 1, height: y0 + HS[i] + 'px' }], { duration: 160, easing: 'ease-out' }) }, DUR * LAND) }, t1 + i * GAP - (performance.now() - T0)) });
     await at(t1 + (P.length - 1) * GAP + DUR + 60); if (!busy) return; API.shown = Math.round(performance.now() - T0); if (d.list.length) S.chime(Math.min(3, P.length));
     const idle = [sw.animate([{ transform: 'rotate(-.55deg)' }, { transform: 'rotate(.55deg)' }], { duration: 2600, delay: 700, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })];
@@ -550,6 +556,6 @@
     // 模拟碰一下玩偶：首页打开、视频能放了，自己放
     const nfc = Q.get('nfc'); if (nfc) { let n = 0; const go = () => { if ((c._vready || n > 60) && home()) { const [k, ...r] = nfc.split(':'); setTimeout(() => run(k, r.join(':') || undefined), 500) } else if (n++ < 80) setTimeout(go, 150) }; go() }
     return true }
-  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 6 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
+  const API = window.__sx = { run, hit, KW, GEN, DEF, FIXED, opt: { auto: 8, lag: 0, now: 'auto', mute: false, nextV: 8 }, done: {}, last: null, now: '', ready: false, busy: () => busy, close: () => nxClose && nxClose() };
   let tries = 0; (function tryBoot() { if (!boot() && tries++ < 200) setTimeout(tryBoot, 100) })();
 })();

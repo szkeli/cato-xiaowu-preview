@@ -268,3 +268,22 @@ html.sx-pop .pg-home>*:not(.h2-poster):not(.h2-vids):not(.h2-dusk-t):not(.h2-dus
 .n2.n5.n6 .n2-c.u:not(.first)>.n2-r>.n2-n{margin-top:0;font-size:20px;line-height:27px;font-weight:600;color:#55424F}
 .n2.n5.n6 .n2-ht{font-size:12px;letter-spacing:.22em;color:rgba(255,255,255,.55)}
 .n2.n5.n6 .n2-ht u{width:36px;height:2px;margin-top:9px}
+
+/* ---------- 最近任务 · 第 7 版（.n7）：便签像「任务拆解」那张一样有明显的折痕和悬空的影子；胶带后面不再有一团黑；不显示「还有几分钟」 ---------- */
+/* 透视拉近：折起来的每一节上窄下宽 / 上宽下窄看得出来 */
+.n2.n5.n7 .n2-sw{perspective:600px;perspective-origin:50% 8%}
+/* 胶带：只留贴在纸上的一点点薄影（和拆解便签的小胶带一样） */
+.n2.n5.n7 .n2-tp{filter:drop-shadow(0 1px 1.2px rgba(60,20,40,.24))}
+/* 纸的影子：从胶带下面才开始，落在纸的下方和两边，看得出纸是离开玻璃悬着的 */
+.n2.n5.n7 .n2-sh{left:14px;right:14px;top:62px;border-radius:14px;background:rgba(8,4,14,.5);filter:blur(15px);transform:translateY(18px);box-shadow:none}
+/* 三节的明暗：朝上翘的一节受光（亮），朝下扣的一节背光（暗，上沿折痕处最深） */
+.n2.n5.n7 .n2-p.alt>.n2-f{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .32 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+ linear-gradient(118deg,rgba(255,238,214,.34) 0,rgba(255,238,214,0) 46%,rgba(196,170,214,0) 62%,rgba(196,170,214,.22) 100%),linear-gradient(180deg,#D6C9C4 0%,#E6DCD6 30%,#EFE7E0 78%,#F3ECE5 100%)}
+.n2.n5.n7 .n2-p.end:not(.alt)>.n2-f{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .32 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+ linear-gradient(118deg,rgba(255,238,214,.5) 0,rgba(255,238,214,0) 46%,rgba(196,170,214,0) 62%,rgba(196,170,214,.2) 100%),linear-gradient(180deg,#FFFCF6 0%,#FBF5EC 55%,#EDE3DC 100%)}
+/* 折痕：上面一道暗线（凹进去的那一侧），紧挨着一道亮线 */
+.n2.n5.n7 .n2-p:not(.top)>.n2-f::before{height:3px;background:linear-gradient(180deg,rgba(70,44,58,.26) 0,rgba(70,44,58,.1) 34%,rgba(255,255,255,.5) 67%,rgba(255,255,255,0) 100%)}
+/* ---------- 第 8 版（.n8）：每一节右上角贴一张小猫贴纸（白边模切），稍微探出纸边，落定时「啪」地贴上 ---------- */
+.n7-st{position:absolute;z-index:2;right:-11px;top:12px;width:auto;height:auto;max-width:80px;max-height:66px;transform:rotate(6deg);transform-origin:50% 60%;filter:drop-shadow(0 2px 2.5px rgba(50,20,40,.3));opacity:0;pointer-events:none}
+.n2-p.top>.n2-f>.n7-st{max-width:98px;max-height:78px;top:9px;right:-13px}
+.n2-p.alt>.n2-f>.n7-st{transform:rotate(-6deg)}

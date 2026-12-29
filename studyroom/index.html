@@ -54,8 +54,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 .card{position:absolute;border-radius:12px;background:rgba(252,248,244,.94);color:#4a3f52;box-shadow:0 2px 10px rgba(60,30,20,.18)}
 #left{position:absolute;left:8px;top:112px;width:132px;display:flex;flex-direction:column;gap:5px}
 #left .card{position:relative;box-sizing:border-box}
-#sit{padding:7px 0;text-align:center;font-size:14.5px;line-height:21px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
-#sit b{display:inline-block;margin:0 4px;padding:0 8px;border-radius:11px;background:#d97a9e;color:#fff;font-weight:600;letter-spacing:.08em}
+#sit{padding:6px 0;text-align:center;font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
 #fan{padding:5px 0;text-align:center;font-size:10px;line-height:14px;font-weight:600;color:#c4688c;white-space:nowrap}
 #guide{padding:7px 10px 7px}
 #guide h2{white-space:nowrap;margin:0 0 3px;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.03em}
@@ -124,9 +123,9 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <canvas id="floor"></canvas>
   <div id="seats"></div>
   <div id="left">
-    <div class="card" id="sit">评论<b>自习</b>入座</div>
+    <div class="card" id="sit">评论「自习」入座</div>
     <div class="card" id="guide"><h2>评论口令，和小咪互动</h2><ol id="guideList"></ol></div>
-    <div class="card" id="fan">♥ 关注主播，优先入座</div>
+    <div class="card" id="fan">♥ 关注小咪，优先入座</div>
   </div>
   <div id="right">
     <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋正在建设中</b><small>让小咪陪你规划日程</small><em>新版本 1 月上线</em></div>
@@ -180,7 +179,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="log" id="eggLog">　</div>
   <div class="row"><label><input type="checkbox" id="likeBarOn">画面右上角显示点赞进度（默认不显示）</label></div>
 
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v13/" style="color:#e98bb0">v13</a> · <a href="v12/" style="color:#e98bb0">v12</a> · <a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -193,10 +192,10 @@ const POMO=[+(Q.get('focus')||25),+(Q.get('rest')||5)]
 const DEMO=LIVE?false:Q.get('demo')==='1'
 const SIM=!LIVE&&Q.get('sim')!=='0'
 const VOL=Q.get('vol')!==null?+Q.get('vol'):1
-// 声音（第 10 轮）：9 套「音乐 + 环境声」可选（?snd=guitar|musicbox|harp|kalimba|vibes|duo|house|housep|piano），方向 = 冬日、暖和、慵懒、空灵；默认 guitar（木吉他 + 壁炉）；写字声默认关
+// 声音（第 10 轮）：9 套「音乐 + 环境声」可选（?snd=guitar|musicbox|harp|kalimba|vibes|duo|house|housep|piano），方向 = 冬日、暖和、慵懒、空灵；第 17 轮起默认 harp（竖琴 + 壁炉小雨），音乐 20%、环境声 10%，写字声、入座小铃默认关
 const qn=(k,d)=>Q.get(k)!==null&&Q.get(k)!==''?+Q.get(k):d
-const MIX={bgm:qn('bgm',.7),pen:qn('pen',0),amb:qn('amb',.35)}
-const DEF='guitar'
+const MIX={bgm:qn('bgm',.2),pen:qn('pen',0),amb:qn('amb',.1)}
+const DEF='harp'
 const SCHEMES={
   guitar:  {n:'木吉他',d:'指弹尼龙弦吉他（44 秒）＋ 壁炉柴火 · 翻书',bgm:'snd/m-guitar',amb:'snd/a-fire'},
   musicbox:{n:'八音盒',d:'八音盒摇篮曲（59 秒）＋ 午后窗外鸟鸣 · 翻书 · 小猫小声喵',bgm:'snd/m-musicbox',amb:'snd/a-birds'},
@@ -209,7 +208,7 @@ const SCHEMES={
   piano:   {n:'钢琴',d:'很慢的软钢琴（48 秒）＋ 窗外小雨 · 翻书',bgm:'snd/m-piano',amb:'snd/a-rain'}}
 let SCHEME=Q.get('snd')||(!LIVE&&localStorage.getItem('cato-sr-snd2'))||DEF;if(!SCHEMES[SCHEME])SCHEME=DEF
 const FILE={bgm:SCHEMES[SCHEME].bgm,amb:SCHEMES[SCHEME].amb,pen:'pen'}
-let CHIME=qn('chime',1)
+let CHIME=qn('chime',0)
 const DESKS=['white','pink','mint','blue','yellow','lavender','wood']
 const COLS=6,ROWS=5,N=COLS*ROWS
 
@@ -475,8 +474,8 @@ const isFan=uid=>!!S.fans[uid]
 const fanEnd=()=>{let k=0;while(k<S.queue.length&&isFan(S.queue[k].uid))k++;return k}
 function follow(u){if(!u||!u.uid)return;const was=isFan(u.uid);S.fans[u.uid]=1;const n=nick(u.name)
   const q=S.queue.findIndex(x=>x.uid===u.uid)
-  if(q>=0&&!was){const [x]=S.queue.splice(q,1),k=fanEnd();S.queue.splice(k,0,x);queueUI();toast(`${n} 关注了主播，排到前面啦（前面 ${k} 人）`)}
-  else if(!was&&seatOf(u.uid)<0)toast(`${n} 关注了主播，入座优先`)
+  if(q>=0&&!was){const [x]=S.queue.splice(q,1),k=fanEnd();S.queue.splice(k,0,x);queueUI();toast(`${n} 关注了小咪，排到前面啦（前面 ${k} 人）`)}
+  else if(!was&&seatOf(u.uid)<0)toast(`${n} 关注了小咪，入座优先`)
   save()}
 // 时间到：小猫淡出，桌子空出来，排队的人补上
 function leave(uid){const i=seatOf(uid);if(i<0){S.queue=S.queue.filter(q=>q.uid!==uid);queueUI();return}
@@ -566,7 +565,7 @@ function schemeUI(){$('schemes').querySelectorAll('button').forEach(b=>b.classLi
 $('schemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!soundOn)userStart();setScheme(b.dataset.k);schemeUI();slog('声音方案：'+SCHEMES[SCHEME].n)});schemeUI()
 const SND=[['bgm','背景音乐',''],['amb','环境声',''],['pen','写字声',''],['chime','入座小铃','']]
 $('vol').innerHTML=SND.map(([k,n])=>`<button data-k="${k}">${n}</button><input type="range" min="0" max="1.5" step="0.05" data-k="${k}"><span data-k="${k}"></span>`).join('')
-const getV=k=>k==='chime'?CHIME:MIX[k],lastV={bgm:.7,pen:.3,amb:.35,chime:1}
+const getV=k=>k==='chime'?CHIME:MIX[k],lastV={bgm:.2,pen:.3,amb:.1,chime:1}
 function setV(k,x){if(k==='chime')CHIME=x;else setMix(k,x);if(x>0)lastV[k]=x;volUI()}
 function volUI(){SND.forEach(([k])=>{const v=getV(k),q=s=>$('vol').querySelector(s+'[data-k="'+k+'"]');q('button').classList.toggle('on',v>0);q('input').value=v;q('span').textContent=Math.round(v*100)+'%'})
   $('sndAll').textContent=soundOn?'🔇 全部静音':'🔈 打开声音'}

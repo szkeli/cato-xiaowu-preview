@@ -183,6 +183,8 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="row"><button id="simGone">随机一位在座同学离开直播间（约 20 秒后离座）</button></div>
   <div class="row"><button id="simIdle">讲台空闲动作（平时 3 分钟没动静自己做）</button></div>
   <div class="log" id="eggLog">　</div>
+  <h3>⑦ 自由对话 <small>大模型 + 记住同学，每句最多 20 字</small></h3>
+  <div class="log" id="brainLog">　</div>
   <div class="row"><label><input type="checkbox" id="safeOn">显示手机裁切线（手机比电脑预览窄，两边各少约 9%）</label></div>
   <div class="row"><label><input type="checkbox" id="likeBarOn">画面右上角显示点赞进度（默认不显示）</label></div>
 
@@ -339,9 +341,9 @@ const REPLIES=[
   [/小咪|咪咪|猫猫|老师|在吗/,'star',['我在呢～ 好好写作业喵','在的在的！陪你一起学喵','{n}，我在呢！今天也一起写喵','{n}叫我啦？我一直在讲台上陪你喵']],
   [/可爱|好萌|喜欢|爱了/,'star',['嘿嘿，谢谢喵～','被夸了，开心喵','{n}也很可爱喵～','谢谢{n}，被你夸得尾巴都翘起来了喵']],
   [/摸鱼|玩手机|刷手机|偷懒/,'serious',['不许摸鱼！专心写作业喵','手机放下，我看着你呢喵','{n}，抓到你摸鱼了！快回去写喵']],
-  [/工作|实习|面试|offer|公司|找工作|打工|上班/i,'star',['{n}，我觉得你一定能去到想去的公司打工喵','{n}，面试加油，offer 在路上了喵','{n}，以后去大公司上班，也要回来看我喵']],
+  [/工作|实习|面试|offer|公司|找工作|打工|上班/i,'star',['{n}，想去的公司一定在等你喵','{n}，面试加油，offer 在路上了喵','{n}，上班以后也要回来看我喵']],
   [/考试|考研|期末|高考|中考|四六级|上岸|考公|雅思|托福|复习/,'star',['{n}，我觉得你这次一定能上岸喵','{n}，考试加油，我给你打气喵','复习辛苦啦，{n}你一定可以的喵']],
-  [/第一次|新来|新人|刚来|怎么玩|怎么坐/,'star',['欢迎{n}！发「自习」就能找个座位坐下喵','{n}第一次来呀，发「自习」一起写 25 分钟喵']],
+  [/第一次|新来|新人|刚来|怎么玩|怎么坐/,'star',['欢迎{n}！发「自习」就能入座喵','{n}第一次来呀，发「自习」入座喵']],
   [/早上好|早安|早呀|中午好|下午好|晚上好|大家好|你好/,'star',['{n}好呀！今天也一起学习喵','嗨{n}，你来啦，快找个位置坐喵']],
   [/谢谢|感谢|多谢/,'star',['不客气喵～','{n}客气啦，一起加油喵']],
   [/无聊|不想学|学不进去|好烦|烦死/,'serious',['{n}，先写五分钟，写着写着就进去了喵','不想学的时候，就陪我写一页喵']],
@@ -350,25 +352,43 @@ const REPLIES=[
   [/背单词|单词|英语/,null,['{n}，今天多背十个单词喵','背单词好棒，我陪你一起背喵']],
   [/哈哈|笑死|hhh/i,null,['什么事这么开心，也告诉我喵','{n}笑得我也想笑了喵']]]
 const cool={};const pick=a=>a[Math.floor(Math.random()*a.length)]
-const named=(line,name)=>line.replace(/\{n\}/g,nick(name))
+// 小咪一句话最多 MAXSAY 个字（默认 20，含标点和名字）：带上名字超了，就不带名字
+const MAXSAY=qn('maxsay',20),slen=t=>[...String(t).replace(/\s+/g,'')].length
+const named=(line,name)=>{const l=line.replace(/\{n\}/g,nick(name));return slen(l)<=MAXSAY?l:line.replace(/\{n\}[，,]?/g,'').replace(/^[！!，,\s]+/,'')}
 function catReply(t,name){for(const [re,k,lines] of REPLIES){if(re.test(t)){const id=re.source;if(!NOCOOL&&Date.now()-(cool[id]||0)<20000)return false;cool[id]=Date.now()
   const line=named(pick(lines),name);if(k)react(k,line);else say(line);return true}}return false}
 // 进直播间时，小咪叫名字打招呼（只说一句，不做动作；讲台正在做动作或刚说过话就不打扰）
-const HELLO={enter:['欢迎{n}进直播间！发「自习」就能入座喵','{n}来啦～ 发「自习」和大家一起写作业喵','欢迎{n}，今天也来陪我学习呀喵'],
+// ———— 小咪的脑子（第 28 轮）：本机小助手 brain.js（127.0.0.1:8846）接大模型自由对话，并记住来过直播间的同学 ————
+// 直播（?live=1）默认开，?brain=0 关；平时 ?brain=1 开。小助手没开 / 没填密钥 / 太慢 / 出错：自动用下面的固定台词。口令（敲桌子等）和「自习」入座不走大模型。
+const BRAIN_ON=Q.get('brain')?Q.get('brain')!=='0':LIVE,BRAIN_URL=Q.get('brainUrl')||'http://127.0.0.1:8846';let brainUp=false,brainInfo=null
+function brainPing(){if(!BRAIN_ON){brainUI();return}fetch(BRAIN_URL+'/status').then(r=>r.json()).then(j=>{brainInfo=j;brainUp=!!(j&&j.ok&&j.key);brainUI()}).catch(()=>{brainInfo=null;brainUp=false;brainUI()})}
+function brainUI(){const e=$('brainLog');if(!e)return;const j=brainInfo;e.textContent=!BRAIN_ON?'没开（网址加 ?brain=1 打开；直播时默认开）':!j?'小助手没连上：现在用固定台词':!j.key?'小助手已连上，还没填密钥：现在用固定台词':`已接通 ${j.model}：今天回了 ${j.okN} 句，记得 ${j.users} 位同学${j.lastErr?'；最近一次出错：'+j.lastErr:''}`}
+function brainEv(type,u,x){if(!BRAIN_ON||!u||!u.uid)return;try{fetch(BRAIN_URL+'/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,uid:u.uid,name:nick(u.name),...x}),keepalive:true}).catch(()=>{})}catch(e){}}
+function brainCtx(uid){const i=seatOf(uid),p=pomo(),d=new Date();return {hhmm:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),seats:S.seats.filter(Boolean).length,queue:S.queue.length,
+  pomo:`这一轮${p.focus?'专注':'休息'}还剩 ${Math.max(1,Math.ceil(p.left/60))} 分钟`,seated:i>=0,mins:i>=0?Math.floor(studied(S.seats[i])/60000):0}}
+function brainAsk(kind,u,text,ms){if(!BRAIN_ON||!brainUp||!u||!u.uid)return Promise.resolve(null);const ac=new AbortController(),T=setTimeout(()=>ac.abort(),ms||7000)
+  return fetch(BRAIN_URL+'/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,uid:u.uid,name:nick(u.name),text,ctx:brainCtx(u.uid)})})
+    .then(r=>r.json()).then(j=>j&&j.ok&&j.reply&&slen(j.reply)<=MAXSAY?j:null).catch(()=>null).finally(()=>clearTimeout(T))}
+// 大模型回的话：20 秒内没做过动作就配一个抬头动作（开心 = 星星眼，催促 = 认真盯），否则只换气泡里的字
+function brainSay(j){if(j.mood&&rvURL[j.mood]&&!busy&&Date.now()-lastReact>20000){react(j.mood,j.reply,true);if(busy)return}say(j.reply)}
+const HELLO={enter:['欢迎{n}，发「自习」一起写喵','{n}来啦～ 发「自习」一起写作业喵','欢迎{n}，今天也来陪我学习呀喵'],
   seat:['{n}坐好啦，我们开始写作业喵','欢迎{n}！我觉得你今天效率一定超高喵','{n}，又见面啦，今天学什么呀喵','{n}来自习啦，25 分钟后我叫你休息喵']}
 const helloCool={enter:0,seat:0}
 // 第 22 轮：有人入座（开始自习）时，小咪抬头星星眼欢迎并叫名字，最多每 WELCOME 秒一次（默认 60）；冷却里的入座还是只说一句
 // 3 分钟没做过任何动作（没人发口令）就自己动一下：伸懒腰 / 喝水 / 星星眼，轮着来。?welcome= ?idle= 可改秒数，idle=0 关掉
 const WELCOME_MS=qn('welcome',60)*1000,IDLE_MS=qn('idle',180)*1000;let lastWelcome=0
-function hello(kind,name){
-  if(kind==='seat'&&!busy&&rvURL.star&&(NOCOOL||Date.now()-lastWelcome>=WELCOME_MS)){lastWelcome=helloCool.seat=Date.now();if(react('star',named(pick(HELLO.seat),name),true))return}
-  if(busy||Date.now()-lastSay<5000)return;if(!NOCOOL&&Date.now()-helloCool[kind]<(kind==='enter'?25000:12000))return;helloCool[kind]=Date.now();say(named(pick(HELLO[kind]),name))}
+function hello(kind,name,uid){
+  const wel=kind==='seat'&&!busy&&rvURL.star&&(NOCOOL||Date.now()-lastWelcome>=WELCOME_MS)
+  if(!wel){if(busy||Date.now()-lastSay<5000)return;if(!NOCOOL&&Date.now()-helloCool[kind]<(kind==='enter'?25000:12000))return}
+  if(wel)lastWelcome=Date.now();helloCool[kind]=Date.now()
+  const go=j=>{const line=j?j.reply:named(pick(HELLO[kind]),name);if(wel&&!busy)react('star',line,true);if(busy||(j&&Date.now()-lastSay<3000))return;say(line)}
+  if(uid&&brainUp)brainAsk(kind,{uid,name},'',3500).then(go);else go(null)}   // 接了大模型：招呼按这位同学的记忆来说（3.5 秒内没回来就用固定台词）
 const TIDLE=[['stretch',['写了好一会儿，伸个懒腰喵','坐久了，大家也动一动喵','伸——继续陪你们写喵']],['drink',['喝口水，大家也记得喝水喵','补点水，再接着写喵']],['star',['大家都好认真呀喵','有你们陪着，写作业都不累喵','今天的自习室好安静，真好喵']]];let idleLast=-1
 function idleAct(){if(busy)return false;const ok=TIDLE.map((x,i)=>i).filter(i=>i!==idleLast&&rvURL[TIDLE[i][0]]);if(!ok.length)return false;idleLast=pick(ok);const [k,l]=TIDLE[idleLast];return react(k,pick(l),true)}
 if(IDLE_MS>0)setInterval(()=>{if(!busy&&Date.now()-lastReact>=IDLE_MS)idleAct()},5000)
 // 每 5~10 条普通评论：讲台小猫抬头看一眼弹幕，随机说一句通用的话；大约一半会叫刚发弹幕那个人的名字（不引用原话）
 const GEN={star:['看到大家的弹幕啦～','弹幕好热闹，开心喵','谢谢大家陪我写作业喵','今天的教室好热闹喵','大家都好认真，我也要加油喵','写累了就抬头看看我喵','有你们在，写作业都不困了喵','一起安安静静写一会儿喵','今天也是努力的一天喵','慢慢来，一页一页写喵',
-    '{n}，我觉得你以后一定能去想去的公司打工喵','{n}，今天也来自习啦，真棒喵','{n}，写完这页奖励你摸摸我喵','{n}，你认真的样子好帅喵','{n}，坚持下去，想去的学校在等你喵','{n}，我记住你啦，明天也要来喵','{n}，你今天的进度超棒喵','{n}，等考完试我们一起庆祝喵','{n}，我觉得你一定会上岸的喵','{n}，再坚持一会儿就休息喵'],
+    '{n}，你以后一定能去想去的公司喵','{n}，今天也来自习啦，真棒喵','{n}，写完这页奖励你摸摸我喵','{n}，你认真的样子好帅喵','{n}，坚持下去，想去的学校在等你喵','{n}，我记住你啦，明天也要来喵','{n}，你今天的进度超棒喵','{n}，等考完试我们一起庆祝喵','{n}，我觉得你一定会上岸的喵','{n}，再坚持一会儿就休息喵'],
   serious:['聊完记得回去写作业喵','弹幕好热闹，大家别忘了专心喵','好啦好啦，先把这一页写完喵','聊天可以，作业也要写喵','我数到三，大家回去学习喵',
     '{n}，聊完这句就回去写作业喵','{n}，我盯着你哦，别摸鱼喵','{n}，作业写到第几页啦？喵']}
 let cmtCount=0,cmtGoal=5+Math.floor(Math.random()*6)
@@ -483,18 +503,18 @@ function join(u){if(!u||!u.uid)return;u.name=nick(u.name);if(u.fan)S.fans[u.uid]
     toast(f?`${u.name} 是粉丝，优先排队，前面 ${k} 人`:`${u.name} 排上队了，前面 ${k} 人`);save();return}
   i=pick(free)
   S.seats[i]={uid:u.uid,name:u.name,avatar:u.avatar||'',since:Date.now(),base:0,until:Date.now()+Math.min(MAXMIN,u.mins||MAXMIN)*60000}
-  spawn(i,u);count();chime();toast(`${u.name} 来自习啦，去 ${i+1} 号桌`);hello('seat',u.name);save()}
+  spawn(i,u);count();chime();toast(`${u.name} 来自习啦，去 ${i+1} 号桌`);brainEv('seat',u);hello('seat',u.name,u.uid);save()}
 // 粉丝优先：直播时有人点关注（弹幕姬会发 follow 事件）就记成粉丝，以后排队都排在非粉丝前面；正在排队时点关注，当场往前挪
 const isFan=uid=>!!S.fans[uid]
 const fanEnd=()=>{let k=0;while(k<S.queue.length&&isFan(S.queue[k].uid))k++;return k}
-function follow(u){if(!u||!u.uid)return;const was=isFan(u.uid);S.fans[u.uid]=1;const n=nick(u.name)
+function follow(u){if(!u||!u.uid)return;brainEv('follow',u);const was=isFan(u.uid);S.fans[u.uid]=1;const n=nick(u.name)
   const q=S.queue.findIndex(x=>x.uid===u.uid)
   if(q>=0&&!was){const [x]=S.queue.splice(q,1),k=fanEnd();S.queue.splice(k,0,x);queueUI();toast(`${n} 关注了小咪，排到前面啦（前面 ${k} 人）`)}
   else if(!was&&seatOf(u.uid)<0)toast(`${n} 关注了小咪，入座优先`)
   save()}
 // 时间到：小猫淡出，桌子空出来，排队的人补上
 function leave(uid){const i=seatOf(uid);if(i<0){S.queue=S.queue.filter(q=>q.uid!==uid);queueUI();return}
-  const u=S.seats[i];S.minutes[u.name]=(S.minutes[u.name]||0)+Math.round((Date.now()-u.since)/60000);S.total[u.uid]=studied(u)
+  const u=S.seats[i];brainEv('leave',u,{mins:Math.round(studied(u)/60000)});S.minutes[u.name]=(S.minutes[u.name]||0)+Math.round((Date.now()-u.since)/60000);S.total[u.uid]=studied(u)
   S.seats[i]=null;cells[i].classList.add('leaving');save();count()
   if(AN[i]&&AN[i].a!=='wait')AN[i].fade=performance.now();else AN[i]=null
   setTimeout(()=>{empty(i);if(AN[i]&&AN[i].fade)AN[i]=null;const nx=S.queue.shift();queueUI();if(nx)join(nx);save()},850)}
@@ -522,13 +542,15 @@ function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
   if(KW.some(k=>t.includes(k))){join(c);return}
   const i=seatOf(c.uid),a=actFor(t)
   if(i>=0){bubble(i,t);doAct(i,a&&a.k==='伸懒腰'?'stretch':'star')}   // 坐着的同学自己发消息：星星眼（说困 / 伸懒腰就伸懒腰）
+  if(a)brainEv('cmd',c,{key:a.k})
   if(a&&act(a,false,c.name)){onComment(true);return}
+  if(brainUp&&!a){brainAsk('chat',c,t).then(j=>{if(j){brainSay(j);onComment(true)}else onComment(catReply(t,c.name),c.name)});return}   // 自由对话；没回来就走固定台词
   onComment(catReply(t,c.name),c.name)}
 // 模拟评论区
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={comment,join,leave,follow,presence,reenter,presenceState:()=>({at:presAt,n:presN,gone:GONE_MS}),like,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
+window.cato={comment,join,leave,follow,hello,named,brain:()=>({on:BRAIN_ON,up:brainUp,info:brainInfo}),brainPing,presence,reenter,presenceState:()=>({at:presAt,n:presN,gone:GONE_MS}),like,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
 
 S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else if(u){u.away=0;showTag(i);if(META)AN[i]=seated(u)}});S.queue.forEach(u=>{u.away=0});queueUI();count()
 const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now();
@@ -544,8 +566,9 @@ function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){return}
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
     if(m&&m.type==='event'&&m.data){const d=m.data,u=d.user||{},b={uid:'xhs:'+(u.id||u.name),name:u.name||'匿名',avatar:u.avatar||''}
       if(!HOST_OK&&(u.id==='self'||(d.raw&&d.raw.self)))return   // 主播号（小咪官方号）自己发的话不算：不入座、小咪不回应（?self=1 测试时放开）
-      if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')like(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});else if(d.kind==='enter'){reenter(b.uid);feed(b.name,'',0,'in');hello('enter',b.name)}else if(d.kind==='follow')follow(b);return}
+      if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')like(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});else if(d.kind==='enter'){reenter(b.uid);feed(b.name,'',0,'in');brainEv('enter',b);hello('enter',b.name,b.uid)}else if(d.kind==='follow')follow(b);return}
     (Array.isArray(m)?m:[m]).forEach(x=>{if(x.type==='comment')comment(x);else if(x.type==='like')like(+x.count||1);else if(x.type==='gift')gift(x);else if(x.type==='join')join(x);else if(x.type==='follow')follow(x);else if(x.type==='leave')leave(x.uid)})}}
+brainPing();setInterval(brainPing,15000)
 const XHS=Q.get('xhs')||(LIVE?'1':'');if(XHS)connect('ws://127.0.0.1:'+(/^\d{4,5}$/.test(XHS)?XHS:'8787')+'/ws');else if(Q.get('ws'))connect(Q.get('ws'))
 
 // ———— 测试台 ————
@@ -570,7 +593,7 @@ $('simGone').onclick=()=>{const on=S.seats.filter(Boolean);if(!on.length){slog('
   presence({ids:ids(),names:[]});slog(g.name+' 离开了直播间，约 '+Math.round(GONE_MS/1000)+' 秒后离座');let k=0
   const t=setInterval(()=>{presence({ids:ids().filter(x=>x!==g.uid),names:[]});if(seatOf(g.uid)<0){clearInterval(t);slog(g.name+' 已离座，桌子空出来了')}else if(++k>12)clearInterval(t)},5000)}
 $('simIdle').onclick=()=>{slog(idleAct()?'空闲动作：'+TIDLE[idleLast][0]:'讲台正忙，没做')}
-$('simEnter').onclick=()=>{const u=fake();feed(u.name,'',0,'in');hello('enter',u.name);slog(u.name+' 进了直播间')}
+$('simEnter').onclick=()=>{const u=fake();feed(u.name,'',0,'in');brainEv('enter',u);hello('enter',u.name,u.uid);slog(u.name+' 进了直播间')}
 $('simSeat').onclick=()=>{const u=fake();comment({...u,text:'自习'})}
 // 坐满：空桌直接坐上人（不走进场动画），自习时长随机，方便看排队
 $('simFill').onclick=()=>{let n=0;S.seats.forEach((x,i)=>{if(x||AN[i])return;let u=fake();while(seatOf(u.uid)>=0)u=fake();const ago=Math.floor(Math.random()*20)*60000

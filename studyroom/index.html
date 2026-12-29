@@ -458,7 +458,7 @@ function bubble(i,t){t=clean(t,10);if(!t)return;const c=cells[i];c.querySelector
 const KEY='cato-studyroom-v3'
 let S={seats:Array(N).fill(null),queue:[],likes:0,minutes:{},total:{},fans:{},day:new Date().toDateString()}
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.seats&&o.seats.length===N)S=o;if(S.day!==new Date().toDateString()){S.minutes={};S.total={};S.likes=0;S.eggs=0;S.day=new Date().toDateString()}}catch(e){}
-S.total=S.total||{};S.fans=S.fans||{};if(S.eggs==null)S.eggs=Math.floor((S.likes||0)/Math.max(1,(+new URLSearchParams(location.search).get('egg'))||2000))   // total：每个人今天累计自习了多久（毫秒，离开再回来接着算）；fans：关注了主播的人（不按天清）
+S.total=S.total||{};S.fans=S.fans||{};if(S.eggs==null)S.eggs=Math.floor((S.likes||0)/Math.max(1,(+new URLSearchParams(location.search).get('egg'))||2000))   // total：每个人今天累计自习了多久（毫秒，只做记录；第 24 轮起座位上显示的时长每次入座都从 0 开始，不接着上次算）；fans：关注了主播的人（不按天清）
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 // 名字牌 + 自习时长（小猫坐好以后才出现）
@@ -481,7 +481,7 @@ function join(u){if(!u||!u.uid)return;u.name=nick(u.name);if(u.fan)S.fans[u.uid]
   if(!free.length){const f=isFan(u.uid),k=f?fanEnd():S.queue.length;S.queue.splice(k,0,u);queueUI()   // 坐满了就排队：粉丝排在所有非粉丝前面（粉丝之间先来后到）
     toast(f?`${u.name} 是粉丝，优先排队，前面 ${k} 人`:`${u.name} 排上队了，前面 ${k} 人`);save();return}
   i=pick(free)
-  S.seats[i]={uid:u.uid,name:u.name,avatar:u.avatar||'',since:Date.now(),base:S.total[u.uid]||0,until:Date.now()+Math.min(MAXMIN,u.mins||MAXMIN)*60000}
+  S.seats[i]={uid:u.uid,name:u.name,avatar:u.avatar||'',since:Date.now(),base:0,until:Date.now()+Math.min(MAXMIN,u.mins||MAXMIN)*60000}
   spawn(i,u);count();chime();toast(`${u.name} 来自习啦，去 ${i+1} 号桌`);hello('seat',u.name);save()}
 // 粉丝优先：直播时有人点关注（弹幕姬会发 follow 事件）就记成粉丝，以后排队都排在非粉丝前面；正在排队时点关注，当场往前挪
 const isFan=uid=>!!S.fans[uid]

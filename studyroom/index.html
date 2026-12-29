@@ -516,10 +516,12 @@ setInterval(()=>{S.seats.forEach((u,i)=>{if(!u)return;if(u.until<=Date.now())lea
   $('pomoLabel').textContent=(f?'专注':'休息')+' · 第 '+n+' 轮'},1000)
 
 // ———— 接评论工具：?xhs=1（小红书弹幕姬）或 ?ws=ws://… ————
+const HOST_OK=Q.get('self')==='1'
 function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){return}
   ws.onclose=()=>setTimeout(()=>connect(url),3000)
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
     if(m&&m.type==='event'&&m.data){const d=m.data,u=d.user||{},b={uid:'xhs:'+(u.id||u.name),name:u.name||'匿名',avatar:u.avatar||''}
+      if(!HOST_OK&&(u.id==='self'||(d.raw&&d.raw.self)))return   // 主播号（小咪官方号）自己发的话不算：不入座、小咪不回应（?self=1 测试时放开）
       if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')like(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});else if(d.kind==='enter'){feed(b.name,'',0,'in');hello('enter',b.name)}else if(d.kind==='follow')follow(b);return}
     (Array.isArray(m)?m:[m]).forEach(x=>{if(x.type==='comment')comment(x);else if(x.type==='like')like(+x.count||1);else if(x.type==='gift')gift(x);else if(x.type==='join')join(x);else if(x.type==='follow')follow(x);else if(x.type==='leave')leave(x.uid)})}}
 const XHS=Q.get('xhs')||(LIVE?'1':'');if(XHS)connect('ws://127.0.0.1:'+(/^\d{4,5}$/.test(XHS)?XHS:'8787')+'/ws');else if(Q.get('ws'))connect(Q.get('ws'))

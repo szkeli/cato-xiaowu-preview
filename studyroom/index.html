@@ -177,9 +177,10 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="vol" id="vol"></div>
   <div class="row"><button id="sndAll">🔈 打开声音</button></div>
 
-  <div class="note">讲台小咪：有人入座（开始自习）就抬头星星眼欢迎并叫名字，最多每分钟一次；3 分钟没做过动作会自己伸懒腰 / 喝水 / 星星眼；有人发口令时：「敲桌子」认真盯你催你写、「看时间」拿闹钟报时、「求夸夸」夸你、「喝水」捧杯喝水、「伸懒腰」陪你伸懒腰（旧说法「催促 / 写完了 / 好困」也还认）；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间时叫名字打招呼（只说话）；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟，桌下的小字是今天累计自习了多久（走了再来接着算）；30 桌坐满就排队，关注了主播的粉丝排在前面；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
+  <div class="note">讲台小咪：有人入座（开始自习）就抬头星星眼欢迎并叫名字，最多每分钟一次；3 分钟没做过动作会自己伸懒腰 / 喝水 / 星星眼；有人发口令时：「敲桌子」认真盯你催你写、「看时间」拿闹钟报时、「求夸夸」夸你、「喝水」捧杯喝水、「伸懒腰」陪你伸懒腰（旧说法「催促 / 写完了 / 好困」也还认）；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间时叫名字打招呼（只说话）；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟，桌下的小字是这次入座自习了多久（每次入座从 0 算）；离开直播间约 20 秒后自动离座；30 桌坐满就排队，关注了主播的粉丝排在前面；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
   <h3>⑥ 点赞彩蛋 <small>今天每满 <span id="eggG">2000</span> 赞播一次</small></h3>
   <div class="row"><button id="simLike1">+100 赞</button><button id="simLike5">+500 赞</button><button id="simEgg" class="p">直接播彩蛋</button></div>
+  <div class="row"><button id="simGone">随机一位在座同学离开直播间（约 20 秒后离座）</button></div>
   <div class="row"><button id="simIdle">讲台空闲动作（平时 3 分钟没动静自己做）</button></div>
   <div class="log" id="eggLog">　</div>
   <div class="row"><label><input type="checkbox" id="safeOn">显示手机裁切线（手机比电脑预览窄，两边各少约 9%）</label></div>
@@ -497,6 +498,19 @@ function leave(uid){const i=seatOf(uid);if(i<0){S.queue=S.queue.filter(q=>q.uid!
   S.seats[i]=null;cells[i].classList.add('leaving');save();count()
   if(AN[i]&&AN[i].a!=='wait')AN[i].fade=performance.now();else AN[i]=null
   setTimeout(()=>{empty(i);if(AN[i]&&AN[i].fade)AN[i]=null;const nx=S.queue.shift();queueUI();if(nx)join(nx);save()},850)}
+// 离开直播间 = 离座：直播助手每 5 秒拉一次在线观众名单，小助手（presence.js）转给这里。
+// 只对「在名单里见到过」的同学生效：之后连续 GONE_MS（?gone=20 秒，0 关）不在名单里 → 离座、自习时间结束，排队的人补上。名单满一页（人太多看不全）时不判。
+const GONE_MS=qn('gone',20)*1000;let presAt=0,presN=-1
+function presence(p){if(!p||!Array.isArray(p.ids)||GONE_MS<=0)return;const now=Date.now(),ids=new Set(),names=new Set((p.names||[]).map(n=>nick(n)))
+  p.ids.forEach(x=>{ids.add(String(x));ids.add('xhs:'+x)})
+  if(now-presAt>15000)S.seats.concat(S.queue).forEach(u=>{if(u)u.away=0})   // 名单断过一阵：重新计时，不拿旧的缺席时间算
+  presAt=now;presN=p.ids.length
+  const gone=u=>{if(ids.has(String(u.uid))||names.has(u.name)){u.seen=now;u.away=0;return false}
+    if(!u.seen||p.capped)return false;if(!u.away){u.away=now;return false}return now-u.away>=GONE_MS}
+  S.seats.filter(Boolean).filter(gone).forEach(u=>leave(u.uid))
+  const q=S.queue.filter(gone);if(q.length){S.queue=S.queue.filter(u=>!q.includes(u));queueUI();save()}}
+// 名单没在送（小助手没开）或这位同学正被记为不在时，又收到他的「进场」= 他离开过又回来了 → 离座，要再评论「自习」才入座
+function reenter(uid){const i=seatOf(uid);if(i<0)return;const u=S.seats[i];if(Date.now()-u.since<15000)return;if(GONE_MS>0&&(Date.now()-presAt>30000||u.away))leave(uid)}
 function queueUI(){$('queue').style.display=S.queue.length?'block':'none';$('qn').textContent=S.queue.length}
 let tt;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 // 点赞：只计数；今天每满 EGG_N 个赞播一次彩蛋（一次涨过好几档也只播一次）
@@ -514,9 +528,9 @@ function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={comment,join,leave,follow,like,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
+window.cato={comment,join,leave,follow,presence,reenter,presenceState:()=>({at:presAt,n:presN,gone:GONE_MS}),like,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
 
-S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else if(u){showTag(i);if(META)AN[i]=seated(u)}});queueUI();count()
+S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else if(u){u.away=0;showTag(i);if(META)AN[i]=seated(u)}});S.queue.forEach(u=>{u.away=0});queueUI();count()
 const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now();
 function pomo(){const cyc=(POMO[0]+POMO[1])*60000,e=(Date.now()-t0)%cyc,f=e<POMO[0]*60000;return {focus:f,left:Math.ceil(((f?POMO[0]*60000:cyc)-e)/1000),n:Math.floor((Date.now()-t0)/cyc)%99+1}}
 setInterval(()=>{S.seats.forEach((u,i)=>{if(!u)return;if(u.until<=Date.now())leave(u.uid,'时间到');else left(i)})
@@ -530,7 +544,7 @@ function connect(url){let ws;try{ws=new WebSocket(url)}catch(e){return}
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
     if(m&&m.type==='event'&&m.data){const d=m.data,u=d.user||{},b={uid:'xhs:'+(u.id||u.name),name:u.name||'匿名',avatar:u.avatar||''}
       if(!HOST_OK&&(u.id==='self'||(d.raw&&d.raw.self)))return   // 主播号（小咪官方号）自己发的话不算：不入座、小咪不回应（?self=1 测试时放开）
-      if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')like(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});else if(d.kind==='enter'){feed(b.name,'',0,'in');hello('enter',b.name)}else if(d.kind==='follow')follow(b);return}
+      if(d.kind==='comment')comment({...b,text:d.text});else if(d.kind==='like')like(+d.count||1);else if(d.kind==='gift')gift({...b,gift:(d.gift||{}).name,count:(d.gift||{}).count||1});else if(d.kind==='enter'){reenter(b.uid);feed(b.name,'',0,'in');hello('enter',b.name)}else if(d.kind==='follow')follow(b);return}
     (Array.isArray(m)?m:[m]).forEach(x=>{if(x.type==='comment')comment(x);else if(x.type==='like')like(+x.count||1);else if(x.type==='gift')gift(x);else if(x.type==='join')join(x);else if(x.type==='follow')follow(x);else if(x.type==='leave')leave(x.uid)})}}
 const XHS=Q.get('xhs')||(LIVE?'1':'');if(XHS)connect('ws://127.0.0.1:'+(/^\d{4,5}$/.test(XHS)?XHS:'8787')+'/ws');else if(Q.get('ws'))connect(Q.get('ws'))
 
@@ -551,6 +565,10 @@ $('simText').addEventListener('keydown',e=>{if(e.key==='Enter'){send($('simText'
 document.querySelectorAll('#sim .chips button[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t
   if(t==='*')send(pick(IDLE));else if(t==='*5'){for(let k=0;k<5;k++)setTimeout(()=>{const u=Math.random()<.5?fake():who();comment({...u,text:pick(IDLE)})},k*450);slog('连发 5 条闲聊')}else send(t)})
 $('noCool').onchange=e=>{NOCOOL=e.target.checked};NOCOOL=SIM&&$('noCool').checked
+// 模拟「离开直播间」：先送一份包含所有人的名单，再每 5 秒送一份少了这位同学的名单，直到他离座
+$('simGone').onclick=()=>{const on=S.seats.filter(Boolean);if(!on.length){slog('没有人在座');return};const g=pick(on),ids=()=>S.seats.filter(Boolean).map(u=>u.uid)
+  presence({ids:ids(),names:[]});slog(g.name+' 离开了直播间，约 '+Math.round(GONE_MS/1000)+' 秒后离座');let k=0
+  const t=setInterval(()=>{presence({ids:ids().filter(x=>x!==g.uid),names:[]});if(seatOf(g.uid)<0){clearInterval(t);slog(g.name+' 已离座，桌子空出来了')}else if(++k>12)clearInterval(t)},5000)}
 $('simIdle').onclick=()=>{slog(idleAct()?'空闲动作：'+TIDLE[idleLast][0]:'讲台正忙，没做')}
 $('simEnter').onclick=()=>{const u=fake();feed(u.name,'',0,'in');hello('enter',u.name);slog(u.name+' 进了直播间')}
 $('simSeat').onclick=()=>{const u=fake();comment({...u,text:'自习'})}

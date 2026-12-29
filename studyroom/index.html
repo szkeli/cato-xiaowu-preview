@@ -19,15 +19,15 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 #egg{position:absolute;left:0;top:116px;width:540px;height:304px;opacity:0;transition:opacity .28s;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent)}
 #egg.on{opacity:1}
-#guide{transition:opacity .45s}
-#stage.egging #guide{opacity:0}   /* 厨师咪从左边走上讲台，口令卡先让一下 */
+#left{transition:opacity .45s}
+#stage.egging #left{opacity:0}   /* 厨师咪从左边走上讲台，口令卡先让一下 */
 #likebar{display:none;padding:4px 6px;text-align:center;font-size:9.5px;line-height:13px;color:#8a7d92;white-space:nowrap}
 #likebar b{color:#c4688c;font-weight:600;font-variant-numeric:tabular-nums}
 #likebar i{display:block;height:3px;margin-top:3px;border-radius:2px;background:#efe4ea;overflow:hidden}
 #likebar i u{display:block;height:100%;width:0;background:#e9a3bf;transition:width .4s}
 /* 黑板上的粉笔字 */
 #board{position:absolute;left:160px;top:108px;width:220px;height:122px;pointer-events:none;color:rgba(250,248,240,.9);text-shadow:0 0 1px rgba(255,255,255,.5),0 0 6px rgba(255,255,255,.12)}
-#board h1{position:absolute;left:0;right:0;top:8px;margin:0;text-align:center;font-size:19px;line-height:22px;font-weight:600;letter-spacing:.22em;transform:rotate(-1.2deg)}
+#board h1{position:absolute;left:0;right:0;top:9px;margin:0;text-align:center;font-size:19px;line-height:22px;font-weight:600;letter-spacing:.22em;transform:rotate(-1.2deg)}
 #board h1 small{display:block;margin-top:1px;font-size:10px;line-height:13px;font-weight:500;letter-spacing:.06em;opacity:.9}
 #board .l,#board .r{position:absolute;top:48px;width:66px;font-size:9px;line-height:12px;text-align:center;opacity:.9}
 #board .l{left:2px}#board .r{right:2px}
@@ -52,12 +52,16 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 @keyframes bub{0%{opacity:0;transform:translate(-50%,6px)}100%{opacity:1;transform:translate(-50%,0)}}
 /* 窗户上的两张小卡：左边互动口令（不用点），右边猫猫小屋 */
 .card{position:absolute;border-radius:12px;background:rgba(252,248,244,.94);color:#4a3f52;box-shadow:0 2px 10px rgba(60,30,20,.18)}
-#guide{left:8px;top:112px;box-sizing:border-box;padding:7px 10px 6px}
-#guide h2{margin:0 0 3px;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.03em}
+#left{position:absolute;left:8px;top:112px;width:132px;display:flex;flex-direction:column;gap:5px}
+#left .card{position:relative;box-sizing:border-box}
+#sit{padding:7px 0;text-align:center;font-size:14.5px;line-height:21px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+#sit b{display:inline-block;margin:0 4px;padding:0 8px;border-radius:11px;background:#d97a9e;color:#fff;font-weight:600;letter-spacing:.08em}
+#fan{padding:5px 0;text-align:center;font-size:10px;line-height:14px;font-weight:600;color:#c4688c;white-space:nowrap}
+#guide{padding:7px 10px 7px}
+#guide h2{white-space:nowrap;margin:0 0 3px;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.03em}
 #guide ol{margin:0;padding:0;list-style:none}
 #guide li{font-size:10px;line-height:15px;color:#5b4f63;white-space:nowrap}
 #guide li i{display:inline-block;width:12px;color:#b9a9c2;font-style:normal;font-variant-numeric:tabular-nums}
-#guide p{margin:4px 0 0;padding-top:4px;border-top:1px dashed #e6d9e0;font-size:9px;line-height:12px;color:#c4688c;white-space:nowrap}
 #right{position:absolute;right:8px;top:112px;width:132px;display:flex;flex-direction:column;gap:5px}
 #right .card{position:relative}
 #house{padding:6px 7px 6px}
@@ -113,15 +117,19 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <video id="rv" muted playsinline webkit-playsinline preload="auto"></video>
   <video id="egg" muted playsinline webkit-playsinline preload="auto"></video>
   <div id="board">
-    <h1>猫猫自习室<small>（评论「自习」入座）</small></h1>
+    <h1>猫猫自习室</h1>
     <div class="l"><span id="pomoLabel">番茄钟 · 专注</span><b id="pomoT">25:00</b></div>
     <div class="r">正在自习<b><span id="cnt">0</span> 人</b></div>
   </div>
   <canvas id="floor"></canvas>
   <div id="seats"></div>
-  <div class="card" id="guide"><h2>评论口令，和小咪互动</h2><ol id="guideList"></ol><p>♥ 关注主播，优先入座</p></div>
+  <div id="left">
+    <div class="card" id="sit">评论<b>自习</b>入座</div>
+    <div class="card" id="guide"><h2>评论口令，和小咪互动</h2><ol id="guideList"></ol></div>
+    <div class="card" id="fan">♥ 关注主播，优先入座</div>
+  </div>
   <div id="right">
-    <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋正在建设中</b><em>新版本 2027 年 1 月上线</em><small>让小咪陪你<br>规划日程、提醒事项</small></div>
+    <div class="card" id="house"><div class="pics"><img src="assets/house/chef.webp" alt=""><img src="assets/house/white.webp" alt=""></div><b>猫猫小屋正在建设中</b><small>让小咪陪你规划日程</small><em>新版本 1 月上线</em></div>
     <div class="card" id="likebar">♥ <b id="lkN">0</b> / <span id="lkG">2000</span> 解锁彩蛋<i><u id="lkB"></u></i></div>
     <div class="card" id="queue">排队中 <b id="qn">0</b> 人 · 粉丝优先</div>
   </div>
@@ -148,7 +156,7 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
 
   <h3>③ 讲台小咪 <small>弹幕口令</small></h3>
   <div class="chips">
-    <button data-t="自习">自习</button><button data-t="催促任务"><i>1</i>催促任务</button><button data-t="看时间"><i>2</i>看时间</button><button data-t="写完了"><i>3</i>写完了</button><button data-t="喝水"><i>4</i>喝水</button><button data-t="好困啊"><i>5</i>好困</button>
+    <button data-t="自习">自习</button><button data-t="催促"><i>1</i>催促</button><button data-t="看时间"><i>2</i>看时间</button><button data-t="写完了"><i>3</i>写完了</button><button data-t="喝水"><i>4</i>喝水</button><button data-t="好困啊"><i>5</i>好困</button>
   </div>
   <div class="chips">
     <button data-t="这题好难">好难</button><button data-t="小咪在吗">小咪在吗</button><button data-t="好可爱">好可爱</button><button data-t="摸鱼中">摸鱼</button><button data-t="加油！">加油</button><button data-t="明天要面试了">面试</button><button data-t="期末考试好慌">考试</button><button data-t="第一次来">第一次来</button><button data-t="早上好">早上好</button><button data-t="拜拜">拜拜</button><button data-t="*">随便聊一句</button><button data-t="*5">连发 5 条闲聊</button>
@@ -166,13 +174,13 @@ html,body{margin:0;height:100%;background:#2b2530;overflow:hidden;font-family:-a
   <div class="vol" id="vol"></div>
   <div class="row"><button id="sndAll">🔈 打开声音</button></div>
 
-  <div class="note">讲台小咪只在有人发消息时动：「催促任务」认真盯你、「看时间」拿闹钟报时、「写完了」夸你、「喝水」捧杯喝水、「好困」伸懒腰；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间、入座时叫名字打招呼；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟，桌下的小字是今天累计自习了多久（走了再来接着算）；30 桌坐满就排队，关注了主播的粉丝排在前面；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
+  <div class="note">讲台小咪只在有人发消息时动：「催促」认真盯你、「看时间」拿闹钟报时、「写完了」夸你、「喝水」捧杯喝水、「好困」伸懒腰；「小咪 / 可爱 / 摸鱼 / 面试·工作 / 考试 / 第一次来 / 早上好 / 谢谢 / 无聊 / 加油 / 好饿 / 背单词 / 哈哈 / 拜拜 / 好难」回一句（很多句会叫发弹幕的人的名字）；有人进直播间、入座时叫名字打招呼；其它闲聊每 5~10 条抬头回应一次（<b id="cn">再 5 条</b>），约一半叫名字。动作会等教室画面对上再开始（最多 4.5 秒）。同学：发「自习」→ 抱着本子从左边走进来，随机找空桌坐下写 25 分钟，桌下的小字是今天累计自习了多久（走了再来接着算）；30 桌坐满就排队，关注了主播的粉丝排在前面；坐着写字循环，偶尔星星眼 / 打瞌睡 / 伸懒腰，自己发弹幕会星星眼（说困就伸懒腰）。</div>
   <h3>⑥ 点赞彩蛋 <small>今天每满 <span id="eggG">2000</span> 赞播一次</small></h3>
   <div class="row"><button id="simLike1">+100 赞</button><button id="simLike5">+500 赞</button><button id="simEgg" class="p">直接播彩蛋</button></div>
   <div class="log" id="eggLog">　</div>
   <div class="row"><label><input type="checkbox" id="likeBarOn">画面右上角显示点赞进度（默认不显示）</label></div>
 
-  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
+  <div class="note">所有猫的神情：<a href="faces.html" style="color:#e98bb0">表情一览</a>。旧版：<a href="v11/" style="color:#e98bb0">v11</a> · <a href="v10/" style="color:#e98bb0">v10</a> · <a href="v9/" style="color:#e98bb0">v9</a> · <a href="v8/" style="color:#e98bb0">v8</a> · <a href="v7/" style="color:#e98bb0">v7</a> · <a href="v61/" style="color:#e98bb0">v6.1</a> · <a href="v6/" style="color:#e98bb0">v6</a> · <a href="v5/" style="color:#e98bb0">v5</a> · <a href="v4/" style="color:#e98bb0">v4</a> · <a href="v3/" style="color:#e98bb0">v3</a> · <a href="v2/" style="color:#e98bb0">v2 教室</a> · <a href="v1/" style="color:#e98bb0">v1 白桌</a></div>
 </div>
 <script>
 const Q=new URLSearchParams(location.search)
@@ -259,7 +267,7 @@ function chime(){if(!AC||!soundOn||!CHIME||AC.state!=='running')return;const t=A
 const R=window.CATO_R||{x:190,y:130,w:180,h:180}
 const RV=$('rv');Object.assign(RV.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px'})
 // 第 7 轮（assets/r7/）：每段第一帧和最后一帧都是讲台写字的同一帧（首尾帧衔接）；慢慢闭眼的过程全换成约 0.2 秒的快速眨眼（两道粉色短横）
-// star 星星眼、serious 认真盯你（= 催促任务）、clock 拿出闹钟、done 写完了满足、drink 从桌子底下拿出杯子喝水再放回去、stretch 伸懒腰（第 3 轮的旧版）
+// star 星星眼、serious 认真盯你（= 催促）、clock 拿出闹钟、done 写完了满足、drink 从桌子底下拿出杯子喝水再放回去、stretch 伸懒腰（第 3 轮的旧版）
 const REACT={star:{f:'star'},serious:{f:'serious'},clock:{f:'clock'},done:{f:'done'},drink:{f:'drink'},stretch:{f:'stretch'}}
 const rvURL={};let busy=false,lastReact=Date.now();const rq=[]
 // 先把几段反应整段下载进内存，切换时不等网络
@@ -303,7 +311,7 @@ function clean(t,max){t=String(t||'').replace(/\s+/g,'');if(!t||t.length>max||BA
 function nick(n){return clean(n,10)||'同学'}
 // ———— 评论关键词 → 讲台老师咪做对应的动作（动作和台词照线上白桌版本） ————
 const ACTS=[
-  {k:'催促任务',re:/催促|催我|催一下|催催|监督|督促|盯着/,r:'serious',line:['快去写作业！我盯着你喵','任务还没做完哦，快去喵','{n}，我盯着你呢，快去写喵']},
+  {k:'催促',re:/催促|催我|催一下|催催|监督|督促|盯着/,r:'serious',line:['快去写作业！我盯着你喵','任务还没做完哦，快去喵','{n}，我盯着你呢，快去写喵']},
   {k:'看时间',re:/几点|时间|闹钟|看时间|多久/,r:'clock',line:()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),p=pomo()
      return `现在 ${hm}，这一轮${p.focus?'专注':'休息'}还剩 ${Math.max(1,Math.ceil(p.left/60))} 分钟喵`}},
   {k:'写完了',re:/写完|完成|搞定|做完|学完|背完/,r:'done',line:['任务完成！今天真能干喵','搞定啦，又少一件事喵','哇，也太厉害了喵','{n}写完啦！给你点个大大的赞喵','{n}，照这个速度，想去的学校稳了喵']},
@@ -317,7 +325,7 @@ let NOCOOL=false
 function act(a,force,name){if(!a)return false;if(!force&&!NOCOOL&&Date.now()-(actCool[a.k]||0)<12000)return false;actCool[a.k]=Date.now()
   const line=typeof a.line==='function'?a.line():named(pick(a.line),name);if(a.r&&!react(a.r,line)){actCool[a.k]=0;return false}if(!a.r)say(line);return true}
 // ———— 左上角：互动口令，按序号罗列，不带说明、不用点（「自习」入座写在黑板标题后面） ————
-const GUIDE=['催促任务','看时间','写完了','喝水','好困']
+const GUIDE=['催促','看时间','写完了','喝水','好困']
 $('guideList').innerHTML=GUIDE.map((k,n)=>`<li><i>${n+1}</i>${k}</li>`).join('')
 // 其它关键词 → 讲台小猫回一句（同一类 20 秒内只回一次）
 // 台词里的 {n} = 发弹幕的人的昵称（先过安全过滤，过滤掉或太长就叫「同学」）；不引用观众原话
@@ -493,7 +501,7 @@ function comment(c){const t=String(c.text||'');feed(c.name,t,c.me)
 function feed(name,t,me,cls){if(!SIM)return;const f=$('feed'),d=document.createElement('div');if(me)d.className='me';if(cls)d.className=cls
   d.innerHTML=cls==='in'?esc(name)+' 来了':`<b>${esc(name)}</b>${esc(t)}`;f.appendChild(d);while(f.children.length>6)f.firstChild.remove()
   ;[...f.children].forEach((e,k,a)=>{e.style.opacity=k<a.length-5?.35:1})}
-window.cato={comment,join,leave,follow,like,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('guide')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
+window.cato={comment,join,leave,follow,like,gift,react,say,egg:playEgg,eggState:()=>({on:EV.classList.contains('on'),t:EV.currentTime,dur:EV.duration||0,wait:eggOn,loaded:!!eggURL,every:EGG_N,likes:S.likes,eggs:S.eggs,guide:getComputedStyle($('left')).opacity}),act:k=>act(ACTS.find(a=>a.k===k),true),doAct,anim:()=>AN.map(s=>s&&s.a),walkers:()=>walkers.length,meta:()=>!!META,state:()=>S,sound:()=>({ctx:AC&&AC.state,on:soundOn,scheme:SCHEME,loaded:Object.keys(bufs),playing:Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,t.f+(t.s?'':'(loading)')]))}),setScheme,reacts:()=>Object.keys(rvURL)}
 
 S.seats.forEach((u,i)=>{if(u&&u.until<=Date.now())S.seats[i]=null;else if(u){showTag(i);if(META)AN[i]=seated(u)}});queueUI();count()
 const t0=Q.get('pomo0')?+Q.get('pomo0'):Date.now();
@@ -515,7 +523,7 @@ const XHS=Q.get('xhs')||(LIVE?'1':'');if(XHS)connect('ws://127.0.0.1:'+(/^\d{4,5
 const NICK=['十勤','失温','小猫不吃鱼','NN','寒江雪','怜','xxx.J','罐装','ゆう','逍遥','如初','啊，','雾烬','泣褶','迟眠','本想','炙熵','可汽','冰块猫','Lia狸','雾凇','肆意','褪色雨','奶糖','过年啦','月狸','澳門','日夕','云舒','林宝','哈林','山茶ula','嗯','给我一杯','CH','麦芽糖','早睡早起','考研上岸','背单词中','画图的鱼']
 const fake=()=>{const n=pick(NICK)+(Math.random()<.3?Math.floor(Math.random()*90+10):'');return {uid:'demo:'+n,name:n}}
 const me=()=>{const n=($('simName').value||'我').trim().slice(0,12);return {uid:'me:'+n,name:n,me:1}}
-const CHAT=['好可爱','加油加油','今天也要学习','好困啊','小咪在吗','摸鱼中…','背完一章了','冲冲冲','打卡学习','猫猫老师好','催促任务','现在几点了','写完一页了','去喝口水','这题好难','哈哈哈']
+const CHAT=['好可爱','加油加油','今天也要学习','好困啊','小咪在吗','摸鱼中…','背完一章了','冲冲冲','打卡学习','猫猫老师好','催促','现在几点了','写完一页了','去喝口水','这题好难','哈哈哈']
 const IDLE=['哈哈哈','今天好冷','有人一起吗','第一次来','好安静','背单词中','明天考试','刚下课','好治愈','这个bgm好听','几点下播','求关注','打卡第3天','好想睡觉']
 let WHO='me'
 function slog(t){$('simLog').textContent=t}

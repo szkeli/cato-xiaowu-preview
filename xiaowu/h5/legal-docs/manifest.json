@@ -1,0 +1,21 @@
+{
+  "docs": [
+    {
+      "key": "user-agreement",
+      "title": "用户协议"
+    },
+    {
+      "key": "privacy-policy",
+      "title": "隐私政策"
+    },
+    {
+      "key": "ai-service",
+      "title": "AI 服务说明",
+      "externalUrl": "https://mp.weixin.qq.com/s/iQ7Fs4eW4p7foCguutxSkg"
+    },
+    {
+      "key": "model-filing",
+      "title": "备案说明"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+import{j as d}from"./index-MOWKJTPt.js";function u({text:o,keyword:c}){const n=c.trim();if(!n)return o;const i=o.toLowerCase(),l=n.toLowerCase(),s=[];let r=0,e=i.indexOf(l);for(;e>=0;){e>r&&s.push(o.slice(r,e));const t=e+n.length;s.push(d.jsx("mark",{children:o.slice(e,t)},e)),r=t,e=i.indexOf(l,r)}return r<o.length&&s.push(o.slice(r)),s}export{u as H};

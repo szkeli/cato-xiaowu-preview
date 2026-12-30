@@ -1,0 +1,1 @@
+import{a9 as e}from"./index-MOWKJTPt.js";async function o(a){const t=await e(a,{credentials:"include"});if(!t.ok){const n=await t.json().catch(()=>({}));throw new Error(n.error||"加载失败")}return(await t.json()).data}function c(a,t){const r=Number(t||0);return{items:a.slice(r,r+20),nextCursor:r+20<a.length?String(r+20):null}}export{o as f,c as m};

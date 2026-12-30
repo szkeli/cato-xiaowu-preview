@@ -1,0 +1,1 @@
+import{b as s}from"./react-7KxyoBHi.js";import{b as d,C as o}from"./changelog-edIdNOkT.js";function l(t=!0){const[u,a]=s.useState({hasUnread:!1,latestId:null});return s.useEffect(()=>{if(!t)return;let n=!1;d().then(e=>{n||a(e)}).catch(()=>{});function r(e){a(e.detail)}return window.addEventListener(o,r),()=>{n=!0,window.removeEventListener(o,r)}},[t]),u}export{l as u};

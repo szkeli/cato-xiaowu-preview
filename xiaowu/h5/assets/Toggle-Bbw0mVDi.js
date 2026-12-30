@@ -1,0 +1,1 @@
+import{j as s}from"./index-MOWKJTPt.js";function n({checked:t,disabled:e,label:o,onChange:a}){return s.jsx("button",{type:"button",disabled:e,role:"switch","aria-label":o,"aria-checked":t,className:`settings-toggle${t?" is-checked":""}`,onClick:()=>a(!t),children:s.jsx("span",{})})}export{n as T};

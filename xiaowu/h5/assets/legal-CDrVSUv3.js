@@ -1,0 +1,1 @@
+async function e(o){const t=await fetch(`/legal-docs/${encodeURIComponent(o)}.json`);if(!t.ok)throw t.status===404?new Error("协议文档不存在"):new Error("协议内容暂时无法加载，请稍后重试");return await t.json()}function n(o){return`/legal/${o}`}export{e as f,n as l};

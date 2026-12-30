@@ -1,0 +1,76 @@
+<svg viewBox="0 0 35 28.2145" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="35.000000" height="28.214478" fill="none" customFrame="#000000">
+	<defs>
+		<linearGradient id="paint_linear_7" x1="17.500061" x2="17.500061" y1="20.1348267" y2="28.2145157" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(211,210,210)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(227,226,226)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_8" x1="6.14972687" x2="6.14972687" y1="18.2367554" y2="25.949646" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(211,210,210)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(227,226,226)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_9" x1="28.8503056" x2="28.8503056" y1="18.2367554" y2="25.9511452" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(211,210,210)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(227,226,226)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_10" x1="27.5541039" x2="7.44775581" y1="6.86120653" y2="6.86120653" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(42,40,40)" offset="0.0042194128" stop-opacity="1" />
+			<stop stop-color="rgb(154,154,154)" offset="0.282700419" stop-opacity="1" />
+			<stop stop-color="rgb(239,239,239)" offset="0.649848878" stop-opacity="1" />
+			<stop stop-color="rgb(145,144,144)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_11" x1="17.5" x2="17.5" y1="10.1069946" y2="22.0012093" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(51,49,49)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(149,149,149)" offset="0.38578099" stop-opacity="1" />
+			<stop stop-color="rgb(215,215,215)" offset="0.763713062" stop-opacity="1" />
+		</linearGradient>
+		<g id="pixso_custom_effect_1">
+			<effect x="0.000000" y="0.000000" visibility="visible" fill="rgb(255,255,255)" fill-opacity="1" effectType="dropShadow" stdDeviation="2" radius="0" />
+		</g>
+		<filter id="filter_1" width="7.588867" height="7.588989" x="13.705566" y="14.554901" filterUnits="userSpaceOnUse" customEffect="url(#pixso_custom_effect_1)" color-interpolation-filters="sRGB">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feOffset dx="0.000000" dy="0.000000" in="SourceAlpha" />
+			<feGaussianBlur stdDeviation="0.666666687" />
+			<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 " />
+			<feBlend result="effect_dropShadow_1" in2="BackgroundImageFix" mode="normal" />
+			<feBlend result="shape" in="SourceGraphic" in2="effect_dropShadow_1" mode="normal" />
+		</filter>
+		<g id="pixso_custom_effect_2">
+			<effect x="0.000000" y="0.000000" visibility="visible" fill="rgb(255,255,255)" fill-opacity="1" effectType="dropShadow" stdDeviation="2" radius="0" />
+		</g>
+		<filter id="filter_2" width="7.588867" height="7.588989" x="4.551758" y="13.036011" filterUnits="userSpaceOnUse" customEffect="url(#pixso_custom_effect_2)" color-interpolation-filters="sRGB">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feOffset dx="0.000000" dy="0.000000" in="SourceAlpha" />
+			<feGaussianBlur stdDeviation="0.666666687" />
+			<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 " />
+			<feBlend result="effect_dropShadow_1" in2="BackgroundImageFix" mode="normal" />
+			<feBlend result="shape" in="SourceGraphic" in2="effect_dropShadow_1" mode="normal" />
+		</filter>
+		<g id="pixso_custom_effect_3">
+			<effect x="0.000000" y="0.000000" visibility="visible" fill="rgb(255,255,255)" fill-opacity="1" effectType="dropShadow" stdDeviation="2" radius="0" />
+		</g>
+		<filter id="filter_3" width="7.588867" height="7.588989" x="22.859131" y="13.036011" filterUnits="userSpaceOnUse" customEffect="url(#pixso_custom_effect_3)" color-interpolation-filters="sRGB">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feOffset dx="0.000000" dy="0.000000" in="SourceAlpha" />
+			<feGaussianBlur stdDeviation="0.666666687" />
+			<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 " />
+			<feBlend result="effect_dropShadow_1" in2="BackgroundImageFix" mode="normal" />
+			<feBlend result="shape" in="SourceGraphic" in2="effect_dropShadow_1" mode="normal" />
+		</filter>
+	</defs>
+	<g id="组合 1193">
+		<path id="矢量 2345" d="M17.5001 20.1348C16.5774 20.1348 15.8269 20.8853 15.8269 21.808L15.8269 26.5414C15.8269 27.4641 16.5774 28.2145 17.5001 28.2145C18.4228 28.2145 19.1732 27.4641 19.1732 26.5414L19.1732 21.808C19.1732 20.8853 18.4228 20.1348 17.5001 20.1348Z" fill="url(#paint_linear_7)" fill-rule="nonzero" />
+		<path id="矢量 2346" d="M7.7053 18.3658C6.85449 18.0108 5.87336 18.4137 5.51836 19.2645L3.69541 23.6339C3.34041 24.4847 3.74335 25.4658 4.59415 25.8208C4.80086 25.9077 5.01806 25.9496 5.23526 25.9496C5.45245 25.9496 5.66665 25.9077 5.87336 25.8223C6.28678 25.6516 6.61033 25.3325 6.78109 24.9206L8.60404 20.5512C8.95904 19.7004 8.55611 18.7193 7.7053 18.3643L7.7053 18.3658Z" fill="url(#paint_linear_8)" fill-rule="nonzero" />
+		<path id="矢量 2347" d="M31.3046 23.6339L29.4817 19.2645C29.1267 18.4137 28.1455 18.0108 27.2947 18.3658C26.4439 18.7208 26.0395 19.7019 26.396 20.5527L28.2189 24.9221C28.4871 25.5632 29.1102 25.9511 29.7648 25.9511C29.979 25.9511 30.1962 25.9092 30.4059 25.8223C31.2567 25.4673 31.6611 24.4862 31.3046 23.6354L31.3046 23.6339Z" fill="url(#paint_linear_9)" fill-rule="nonzero" />
+		<path id="矢量 2348" d="M27.5526 9.50426C27.5526 9.38892 27.5391 9.27508 27.5137 9.16273C27.4253 8.14416 27.1856 7.17052 26.8156 6.26279C25.3192 2.58994 21.7123 6.10352e-05 17.5002 6.10352e-05C13.2881 6.10352e-05 9.68113 2.58994 8.18472 6.26279C7.81324 7.17502 7.57208 8.15315 7.4852 9.17622C7.46273 9.28407 7.44925 9.39341 7.44925 9.50426C7.44775 9.51474 7.44775 9.52373 7.44775 9.53421C7.44775 9.58215 7.44925 9.63008 7.45375 9.67652C7.63349 11.9234 12.0613 13.7224 17.5002 13.7224C22.9391 13.7224 27.3549 11.9294 27.5466 9.687C27.5526 9.63607 27.5541 9.58514 27.5541 9.53421C27.5541 9.52373 27.5541 9.51474 27.5526 9.50426L27.5526 9.50426Z" fill="url(#paint_linear_10)" fill-rule="nonzero" />
+		<path id="矢量 2349" d="M28.7627 9.86969C28.6639 10.8763 28.1201 11.7406 27.2633 12.4626C25.2037 14.1941 21.3361 15.0884 17.5 15.0884C13.6639 15.0884 9.79629 14.1941 7.73667 12.4626C6.87987 11.7406 6.33613 10.8763 6.23727 9.86969C2.42361 11.1294 0 13.0183 0 15.1288C0 18.9245 7.83553 22.0012 17.5 22.0012C27.1645 22.0012 35 18.9245 35 15.1288C35 13.0183 32.5764 11.1294 28.7627 9.86969Z" fill="url(#paint_linear_11)" fill-rule="nonzero" />
+		<g filter="url(#filter_1)">
+			<path id="矢量 2350" d="M17.5001 16.5547C16.5114 16.5547 15.7056 17.3591 15.7056 18.3492C15.7056 19.3394 16.5099 20.1437 17.5001 20.1437C18.4902 20.1437 19.2945 19.3394 19.2945 18.3492C19.2945 17.3591 18.4902 16.5548 17.5001 16.5548L17.5001 16.5547Z" fill="rgb(255,255,255)" fill-rule="nonzero" />
+		</g>
+		<g filter="url(#filter_2)">
+			<path id="矢量 2351" d="M8.34625 15.0359C7.35763 15.0359 6.55176 15.8403 6.55176 16.8304C6.55176 17.8206 7.35613 18.6249 8.34625 18.6249C9.33636 18.6249 10.1407 17.8206 10.1407 16.8304C10.1407 15.8403 9.33636 15.036 8.34624 15.036L8.34625 15.0359Z" fill="rgb(255,255,255)" fill-rule="nonzero" />
+		</g>
+		<g filter="url(#filter_3)">
+			<path id="矢量 2352" d="M26.6536 15.0359C25.665 15.0359 24.8591 15.8403 24.8591 16.8304C24.8591 17.8206 25.6635 18.6249 26.6536 18.6249C27.6437 18.6249 28.4481 17.8206 28.4481 16.8304C28.4481 15.8403 27.6437 15.036 26.6536 15.036L26.6536 15.0359Z" fill="rgb(255,255,255)" fill-rule="nonzero" />
+		</g>
+	</g>
+</svg>

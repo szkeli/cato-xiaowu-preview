@@ -1,0 +1,53 @@
+<svg viewBox="0 0 165 94.6" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="165.000000" height="94.600006" fill="none" clip-path="url(#clipPath_4)" customFrame="url(#clipPath_4)">
+	<defs>
+		<clipPath id="clipPath_4">
+			<rect width="165.000000" height="94.600006" x="0.000000" y="0.000000" rx="16.000000" fill="rgb(255,255,255)" />
+		</clipPath>
+		<g id="pixso_custom_effect_109">
+			<effect visibility="visible" effectType="gaussianBlur" stdDeviation="33.4399986" />
+		</g>
+		<filter id="filter_109" width="201.960938" height="148.279999" x="-18.480469" y="-26.839996" filterUnits="userSpaceOnUse" customEffect="url(#pixso_custom_effect_109)" color-interpolation-filters="sRGB">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feBlend result="shape" in="SourceGraphic" in2="BackgroundImageFix" mode="normal" />
+			<feGaussianBlur stdDeviation="11.1466665" result="effect_layerBlur_1" />
+		</filter>
+	</defs>
+	<rect id="容器 828" width="165.000000" height="94.600006" x="0.000000" y="0.000000" rx="16.000000" fill="rgb(129,215,255)" />
+	<g filter="url(#filter_109)">
+		<ellipse id="椭圆 533" rx="67.540001" ry="40.700001" cx="82.4999619" cy="47.3000069" fill="rgb(204,237,253)" />
+	</g>
+	<g id="组合 982">
+		<circle id="椭圆 513" cx="-14.5735073" cy="47.5763321" r="12.7067661" fill="rgb(255,255,255)" />
+		<circle id="椭圆 517" cx="-4.89288235" cy="62.5092773" r="8.74676609" fill="rgb(255,255,255)" />
+		<circle id="椭圆 516" cx="2.14621925" cy="46.6692581" r="12.7067661" fill="rgb(255,255,255)" />
+		<circle id="椭圆 514" cx="-0.0529994965" cy="51.8667679" r="12.7067661" fill="rgb(255,255,255)" />
+		<ellipse id="椭圆 515" rx="12.706766" ry="9.860450" cx="-5.22096825" cy="33.6204605" fill="rgb(255,255,255)" />
+	</g>
+	<g id="组合 1094" opacity="0.560000002">
+		<ellipse id="椭圆 527" rx="19.800001" ry="20.460001" cx="19.8000011" cy="20.460001" fill="rgb(255,255,255)" transform="matrix(-0.891413,0.453192,0.453192,0.891413,14.1797,-20.7864)" />
+		<ellipse id="椭圆 528" rx="15.840001" ry="14.960001" cx="15.8400011" cy="14.960001" fill="rgb(255,255,255)" transform="matrix(-0.891413,0.453192,0.453192,0.891413,32.6797,-20.3199)" />
+		<ellipse id="椭圆 531" rx="8.580000" ry="8.139999" cx="8.57999992" cy="8.13999939" fill="rgb(255,255,255)" transform="matrix(-0.66619,-0.745782,-0.745782,0.66619,53.3438,-1.39825)" />
+		<ellipse id="椭圆 529" rx="9.436368" ry="8.453412" cx="9.43636799" cy="8.45341206" fill="rgb(255,255,255)" transform="matrix(-0.891413,0.453192,0.453192,0.891413,56.8633,-14.9597)" />
+		<ellipse id="椭圆 530" rx="12.401803" ry="9.555489" cx="12.401803" cy="9.55548859" fill="rgb(255,255,255)" transform="matrix(-0.993624,-0.112743,-0.112743,0.993624,75.8623,-8.06326)" />
+		<ellipse id="椭圆 532" rx="9.817238" ry="7.564102" cx="9.81723785" cy="7.5641017" fill="rgb(255,255,255)" transform="matrix(-0.999905,-0.0138183,-0.0138183,0.999905,82.3213,-7.64838)" />
+	</g>
+	<g id="组合 980">
+		<g id="组合 1095">
+			<ellipse id="椭圆 527" rx="19.799999" ry="20.459999" cx="168.080276" cy="84.2599869" fill="rgb(255,255,255)" />
+			<ellipse id="椭圆 528" rx="15.840000" ry="14.959999" cx="147.839996" cy="87.5600052" fill="rgb(255,255,255)" />
+			<ellipse id="椭圆 531" rx="8.579999" ry="8.139999" cx="8.57999897" cy="8.13999939" fill="rgb(255,255,255)" transform="matrix(0.255868,-0.966712,0.966712,0.255868,122.155,98.8315)" />
+		</g>
+		<g id="组合 1096" opacity="0.800000012">
+			<ellipse id="椭圆 529" rx="10.559999" ry="9.460000" cx="10.5599995" cy="9.46000004" fill="rgb(255,255,255)" transform="matrix(0.991107,0.133064,-0.133064,0.991107,106.98,81.6324)" />
+			<ellipse id="椭圆 530" rx="12.401803" ry="9.555488" cx="12.401803" cy="9.55548763" fill="rgb(255,255,255)" transform="matrix(0.991107,0.133064,-0.133064,0.991107,97.583,88.8057)" />
+		</g>
+	</g>
+	<g id="组合 981">
+		<ellipse id="椭圆 511" rx="12.706766" ry="12.706767" cx="12.7067661" cy="12.7067671" fill="rgb(255,255,255)" transform="matrix(0.998262,-0.0589398,0.0589397,0.998262,151.079,15.028)" />
+		<ellipse id="椭圆 512" rx="12.706767" ry="12.706769" cx="12.7067671" cy="12.706769" fill="rgb(255,255,255)" transform="matrix(0.998262,-0.0589398,0.0589397,0.998262,156.64,19.9781)" />
+		<g id="组合 1097" opacity="0.790000021">
+			<ellipse id="椭圆 510" rx="4.037408" ry="4.023890" cx="4.03740835" cy="4.02389002" fill="rgb(255,255,255)" transform="matrix(0.980433,-0.196853,0.196853,0.980433,151.801,12.1493)" />
+			<ellipse id="椭圆 517" rx="13.519999" ry="13.520000" cx="13.5199986" cy="13.5199995" fill="rgb(255,255,255)" transform="matrix(0.998262,-0.0589397,0.0589397,0.998262,145.788,-10.2617)" />
+		</g>
+	</g>
+</svg>

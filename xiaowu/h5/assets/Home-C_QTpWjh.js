@@ -1,0 +1,1 @@
+import{b as e}from"./react-7KxyoBHi.js";const o="https://neg0fcex79.feishu.cn/docx/Tva4d1xreoiZMRxzZ0cc5JapnDe";function c(){return e.useEffect(()=>{window.location.replace(o)},[]),null}export{c as default};

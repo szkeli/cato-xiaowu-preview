@@ -1,0 +1,1 @@
+import{j as n}from"./index-MOWKJTPt.js";function o({loading:i,error:t,onRetry:e}){return!i&&!t?null:n.jsx("div",{className:"infinite-scroll-footer",role:t?"alert":"status",children:t?n.jsx("button",{type:"button",onClick:e,children:"加载失败，点击重试"}):n.jsx("span",{children:"加载中..."})})}export{o as I};

@@ -1,0 +1,42 @@
+<svg viewBox="0 0 20.5 23.0629" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20.500000" height="23.062866" fill="none" customFrame="#000000">
+	<defs>
+		<g id="pixso_custom_effect_33">
+			<effect x="0.000000" y="0.000000" visibility="visible" fill="rgb(255,162,4)" fill-opacity="1" effectType="innerShadow" stdDeviation="3.41666627" radius="0" />
+		</g>
+		<filter id="filter_33" width="20.500000" height="20.500000" x="0.000000" y="0.854492" filterUnits="userSpaceOnUse" customEffect="url(#pixso_custom_effect_33)" color-interpolation-filters="sRGB">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feBlend result="shape" in="SourceGraphic" in2="BackgroundImageFix" mode="normal" />
+			<feOffset dx="0.000000" dy="0.000000" in="SourceAlpha" />
+			<feGaussianBlur stdDeviation="1.13888872" />
+			<feComposite k2="-1" k3="1" in2="SourceAlpha" operator="arithmetic" />
+			<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.635294 0 0 0 0 0.0156863 0 0 0 1 0 " />
+			<feBlend result="effect_innerShadow_1" in2="shape" mode="normal" />
+		</filter>
+		<linearGradient id="paint_linear_13" x1="10.25" x2="10.25" y1="0.854553223" y2="21.3545513" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(255,227,113)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(255,255,255)" offset="0.334388196" stop-opacity="1" />
+			<stop stop-color="rgb(255,245,190)" offset="0.5" stop-opacity="1" />
+			<stop stop-color="rgb(255,133,32)" offset="0.844530642" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_14" x1="10.25" x2="10.25" y1="16.2295532" y2="23.0628853" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(255,217,148)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(255,167,25)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_15" x1="2.56249976" x2="2.56249976" y1="0" y2="6.83333302" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(255,207,70)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(255,233,159)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_16" x1="2.56249976" x2="2.56249976" y1="0" y2="6.83333302" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(255,207,70)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(255,233,159)" offset="1" stop-opacity="1" />
+		</linearGradient>
+	</defs>
+	<g id="组合 1194">
+		<g filter="url(#filter_33)">
+			<path id="星形 18" d="M12.549 7.13013C12.6683 7.45585 12.9728 7.67705 13.3195 7.68989L17.6683 7.85088C18.4635 7.88031 18.79 8.88526 18.164 9.37645L14.7403 12.0629C14.4674 12.277 14.3511 12.6349 14.4461 12.9686L15.6368 17.1544C15.8545 17.9197 14.9997 18.5408 14.3391 18.0972L10.7262 15.6713C10.4382 15.4779 10.0618 15.4779 9.77384 15.6713L6.16091 18.0972C5.50032 18.5408 4.64546 17.9197 4.86318 17.1544L6.05394 12.9686C6.14886 12.6349 6.03256 12.277 5.75966 12.0629L2.33598 9.37645C1.71 8.88526 2.03653 7.88031 2.83167 7.85087L7.18054 7.68989C7.52719 7.67705 7.83165 7.45585 7.95098 7.13013L9.44796 3.04386C9.72166 2.29673 10.7783 2.29673 11.052 3.04386L12.549 7.13013Z" fill="url(#paint_linear_13)" fill-rule="evenodd" />
+		</g>
+		<path id="多边形 15" d="M11.9524 20.161C12.1966 20.725 11.7831 21.3546 11.1685 21.3546L9.33148 21.3546C8.71689 21.3546 8.30343 20.725 8.54764 20.161L9.46616 18.0397C9.76336 17.3534 10.7366 17.3534 11.0338 18.0397L11.9524 20.161Z" fill="url(#paint_linear_14)" fill-rule="evenodd" />
+		<path id="多边形 16" d="M4.26486 3.93142C4.50907 4.49541 4.09561 5.125 3.48102 5.125L1.64398 5.125C1.02939 5.125 0.615929 4.49541 0.860144 3.93142L1.77866 1.81019C2.07586 1.12385 3.04914 1.12385 3.34634 1.81019L4.26486 3.93142Z" fill="url(#paint_linear_15)" fill-rule="evenodd" transform="matrix(-0.809017,0.587785,-0.587785,-0.809017,9.01758,5.52826)" />
+		<path id="多边形 17" d="M4.26486 3.93142C4.50907 4.49541 4.09561 5.125 3.48102 5.125L1.64398 5.125C1.02939 5.125 0.615929 4.49541 0.860144 3.93142L1.77866 1.81019C2.07586 1.12385 3.04914 1.12385 3.34634 1.81019L4.26486 3.93142Z" fill="url(#paint_linear_16)" fill-rule="evenodd" transform="matrix(0.809017,0.587785,0.587785,-0.809017,11.958,5.52826)" />
+	</g>
+</svg>

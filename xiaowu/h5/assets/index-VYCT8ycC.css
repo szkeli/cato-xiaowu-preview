@@ -1,0 +1,1 @@
+.review-archived-page{width:100%;max-width:var(--h5-page-max-width);min-height:100%;margin:0 auto;background:#f8f8f8;color:#2a2828}.review-archived-page__content{padding:8px 16px calc(24px + env(safe-area-inset-bottom))}.review-archived-page__state{padding:48px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#969696;font-size:14px}

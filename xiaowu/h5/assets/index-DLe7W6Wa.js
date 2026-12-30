@@ -1,0 +1,1 @@
+import{j as e}from"./index-MOWKJTPt.js";function n(){return e.jsx("span",{className:"changelog-new-badge",children:e.jsx("span",{className:"changelog-new-badge__text",children:"new"})})}export{n as C};

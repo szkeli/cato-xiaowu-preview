@@ -1,0 +1,100 @@
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24.000000" height="24.000000" fill="none">
+	<defs>
+		<linearGradient id="paint_linear_42" x1="1.49662852" x2="1.49662852" y1="-1" y2="1" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(118,118,118)" offset="0.0632911325" stop-opacity="1" />
+			<stop stop-color="rgb(96,96,96)" offset="0.299841166" stop-opacity="1" />
+			<stop stop-color="rgb(107,107,107)" offset="0.474140286" stop-opacity="1" />
+			<stop stop-color="rgb(194,193,193)" offset="0.685730696" stop-opacity="1" />
+			<stop stop-color="rgb(236,235,235)" offset="0.748621881" stop-opacity="1" />
+			<stop stop-color="rgb(146,146,146)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_43" x1="1.49662852" x2="1.49662852" y1="-1" y2="1" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(118,118,118)" offset="0.0632911325" stop-opacity="1" />
+			<stop stop-color="rgb(96,96,96)" offset="0.299841166" stop-opacity="1" />
+			<stop stop-color="rgb(107,107,107)" offset="0.474140286" stop-opacity="1" />
+			<stop stop-color="rgb(194,193,193)" offset="0.685730696" stop-opacity="1" />
+			<stop stop-color="rgb(236,235,235)" offset="0.748621881" stop-opacity="1" />
+			<stop stop-color="rgb(146,146,146)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_44" x1="1.496629" x2="1.496629" y1="-1" y2="1" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(118,118,118)" offset="0.0632911325" stop-opacity="1" />
+			<stop stop-color="rgb(65,65,65)" offset="0.299841166" stop-opacity="1" />
+			<stop stop-color="rgb(81,81,81)" offset="0.474140286" stop-opacity="1" />
+			<stop stop-color="rgb(194,193,193)" offset="0.685730696" stop-opacity="1" />
+			<stop stop-color="rgb(236,235,235)" offset="0.913178861" stop-opacity="1" />
+			<stop stop-color="rgb(146,146,146)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<linearGradient id="paint_linear_45" x1="1.496629" x2="1.496629" y1="-1" y2="1" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(118,118,118)" offset="0.0632911325" stop-opacity="1" />
+			<stop stop-color="rgb(65,65,65)" offset="0.299841166" stop-opacity="1" />
+			<stop stop-color="rgb(81,81,81)" offset="0.474140286" stop-opacity="1" />
+			<stop stop-color="rgb(194,193,193)" offset="0.685730696" stop-opacity="1" />
+			<stop stop-color="rgb(236,235,235)" offset="0.913178861" stop-opacity="1" />
+			<stop stop-color="rgb(146,146,146)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<radialGradient id="paint_radial_20" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(7.05518,0,0,7.05518,11.9937,12.2881)">
+			<stop stop-color="rgb(255,255,255)" offset="0.218818203" stop-opacity="1" />
+			<stop stop-color="rgb(247,247,247)" offset="0.80757755" stop-opacity="1" />
+			<stop stop-color="rgb(234,234,234)" offset="0.93360275" stop-opacity="1" />
+		</radialGradient>
+		<radialGradient id="paint_radial_21" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(10.5828,0,0,10.5828,11.9937,12.2881)">
+			<stop stop-color="rgb(255,119,119)" offset="0.670819819" stop-opacity="1" />
+			<stop stop-color="rgb(251,71,73)" offset="0.711893976" stop-opacity="1" />
+			<stop stop-color="rgb(251,82,86)" offset="0.784862697" stop-opacity="1" />
+			<stop stop-color="rgb(255,128,139)" offset="0.850321472" stop-opacity="1" />
+			<stop stop-color="rgb(255,98,99)" offset="0.894567311" stop-opacity="1" />
+		</radialGradient>
+		<radialGradient id="paint_radial_22" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(3.52759,0,0,1.46983,3.52759,1.46983)">
+			<stop stop-color="rgb(255,107,109)" offset="0.266049683" stop-opacity="1" />
+			<stop stop-color="rgb(251,76,79)" offset="0.783280671" stop-opacity="1" />
+			<stop stop-color="rgb(255,55,59)" offset="1" stop-opacity="1" />
+		</radialGradient>
+		<radialGradient id="paint_radial_23" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(3.52759,0,0,1.46983,3.52759,1.46983)">
+			<stop stop-color="rgb(255,107,109)" offset="0.266049683" stop-opacity="1" />
+			<stop stop-color="rgb(251,76,79)" offset="0.783280671" stop-opacity="1" />
+			<stop stop-color="rgb(255,55,59)" offset="1" stop-opacity="1" />
+		</radialGradient>
+		<g id="use_4">
+			<path id="直线 269" d="M0 0L2.11655 0" stroke="url(#paint_linear_46)" stroke-linecap="round" stroke-width="0.352759" transform="matrix(0,1,-1,0,11.9937,5.93848)" />
+		</g>
+		<linearGradient id="paint_linear_46" x1="2.38112187" x2="-0.264569044" y1="-0.5" y2="-0.5" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(251,71,73)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(253,110,118)" offset="1" stop-opacity="0.800000012" />
+		</linearGradient>
+		<linearGradient id="paint_linear_47" x1="0.00555981696" x2="3.2857511" y1="0.460331589" y2="1.3812536" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(42,40,40)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(42,40,40)" offset="1" stop-opacity="0.800000012" />
+		</linearGradient>
+		<linearGradient id="paint_linear_48" x1="0.0505811572" x2="2.66588449" y1="0.404631197" y2="3.20476222" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(42,40,40)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(42,40,40)" offset="1" stop-opacity="0.800000012" />
+		</linearGradient>
+	</defs>
+	<rect id="容器 1243" width="24.000000" height="24.000000" x="0.000000" y="0.000000" />
+	<g id="组合 1511">
+		<path id="直线 265" d="M0 0L2.99326 0" stroke="url(#paint_linear_42)" stroke-linecap="round" stroke-width="1.411035" transform="matrix(-0.707107,0.707107,-0.707107,-0.707107,6.34961,19.3433)" />
+		<path id="直线 267" d="M0 0L2.99326 0" stroke="url(#paint_linear_43)" stroke-linecap="round" stroke-width="1.411035" transform="matrix(-0.707107,0.707107,-0.707107,-0.707107,20.46,4.52744)" />
+		<path id="直线 266" d="M0 0L2.99326 0" stroke="url(#paint_linear_44)" stroke-linecap="round" stroke-width="1.411035" transform="matrix(0.707107,0.707107,-0.707107,0.707107,17.6379,19.3433)" />
+		<path id="直线 268" d="M0 0L2.99326 0" stroke="url(#paint_linear_45)" stroke-linecap="round" stroke-width="1.411035" transform="matrix(0.707107,0.707107,-0.707107,0.707107,3.52759,4.52744)" />
+		<circle id="椭圆 987" cx="11.9936523" cy="12.2881165" r="7.05517626" fill="url(#paint_radial_20)" />
+		<circle id="椭圆 987" cx="11.9936523" cy="12.2881165" r="8.28983212" stroke="url(#paint_radial_21)" stroke-width="2.469312" />
+		<path id="椭圆 988" d="M3.52759 0C1.72212 0 0.233457 1.1303 0.0249682 2.58808C-0.00261439 2.78094 0.157936 2.93966 0.352759 2.93966L6.70242 2.93966C6.89724 2.93966 7.05779 2.78094 7.03021 2.58808C6.82172 1.1303 5.33305 0 3.52759 0Z" fill="url(#paint_radial_22)" fill-rule="evenodd" transform="matrix(0.707107,-0.707107,0.707107,0.707107,0,5.98877)" />
+		<path id="椭圆 990" d="M3.52759 0C1.72213 0 0.233457 1.1303 0.0249682 2.58808C-0.00261443 2.78094 0.157936 2.93966 0.352759 2.93966L6.70242 2.93966C6.89724 2.93966 7.05779 2.78094 7.03021 2.58808C6.82172 1.1303 5.33305 0 3.52759 0Z" fill="url(#paint_radial_23)" fill-rule="evenodd" transform="matrix(-0.707107,-0.707107,-0.707107,0.707107,24,5.98877)" />
+		<g id="重复对象 11" radialModifier="offset:500.000000% 0.000000%;count:12;">
+			<use xlink:href="#use_4" />
+			<use transform="matrix(0.866025,0.5,-0.5,0.866025,3.7254,-2.02642)" xlink:href="#use_4" />
+			<use transform="matrix(0.5,0.866025,-0.866025,0.5,7.96489,-1.91865)" xlink:href="#use_4" />
+			<use transform="matrix(-2.58096e-08,1,-1,-2.58096e-08,11.5825,0.294434)" xlink:href="#use_4" />
+			<use transform="matrix(-0.5,0.866025,-0.866025,-0.5,13.6089,4.01983)" xlink:href="#use_4" />
+			<use transform="matrix(-0.866025,0.5,-0.5,-0.866025,13.5012,8.25933)" xlink:href="#use_4" />
+			<use transform="matrix(-1,-4.76264e-08,4.76264e-08,-1,11.2881,11.877)" xlink:href="#use_4" />
+			<use transform="matrix(-0.866025,-0.5,0.5,-0.866025,7.56269,13.9034)" xlink:href="#use_4" />
+			<use transform="matrix(-0.5,-0.866025,0.866025,-0.5,3.32319,13.7956)" xlink:href="#use_4" />
+			<use transform="matrix(7.34359e-08,-1,1,7.34359e-08,-0.294435,11.5825)" xlink:href="#use_4" />
+			<use transform="matrix(0.5,-0.866025,0.866025,0.5,-2.32085,7.85712)" xlink:href="#use_4" />
+			<use transform="matrix(0.866025,-0.5,0.5,0.866025,-2.21308,3.61763)" xlink:href="#use_4" />
+		</g>
+		<path id="直线 263" d="M0 0L3.52759 0" stroke="url(#paint_linear_47)" stroke-linecap="round" stroke-width="1.411035" transform="matrix(-0.8,-0.6,0.6,-0.8,11.9937,12.2881)" />
+		<path id="直线 264" d="M0 0L5.51027 0" stroke="url(#paint_linear_48)" stroke-linecap="round" stroke-width="1.411035" transform="matrix(0.768221,-0.640184,0.640184,0.768221,11.9937,12.2881)" />
+	</g>
+</svg>

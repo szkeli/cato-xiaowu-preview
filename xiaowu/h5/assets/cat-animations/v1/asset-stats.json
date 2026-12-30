@@ -1,0 +1,101 @@
+[
+  {
+    "name": "creating",
+    "images": 9,
+    "originalBytes": 154486,
+    "optimizedBytes": 143084,
+    "originalRgbaMiB": 25.535,
+    "optimizedRgbaMiB": 2.356,
+    "pixelReductionPercent": 90.77
+  },
+  {
+    "name": "eating",
+    "images": 11,
+    "originalBytes": 182144,
+    "optimizedBytes": 118269,
+    "originalRgbaMiB": 11.477,
+    "optimizedRgbaMiB": 1.839,
+    "pixelReductionPercent": 83.97
+  },
+  {
+    "name": "fitness",
+    "images": 15,
+    "originalBytes": 381189,
+    "optimizedBytes": 318275,
+    "originalRgbaMiB": 59.899,
+    "optimizedRgbaMiB": 6.134,
+    "pixelReductionPercent": 89.76
+  },
+  {
+    "name": "gaming",
+    "images": 12,
+    "originalBytes": 227722,
+    "optimizedBytes": 151472,
+    "originalRgbaMiB": 16.341,
+    "optimizedRgbaMiB": 2.625,
+    "pixelReductionPercent": 83.94
+  },
+  {
+    "name": "painting",
+    "images": 6,
+    "originalBytes": 206958,
+    "optimizedBytes": 133077,
+    "originalRgbaMiB": 11.89,
+    "optimizedRgbaMiB": 2.985,
+    "pixelReductionPercent": 74.89
+  },
+  {
+    "name": "slacking",
+    "images": 15,
+    "originalBytes": 908093,
+    "optimizedBytes": 821108,
+    "originalRgbaMiB": 190.826,
+    "optimizedRgbaMiB": 15.459,
+    "pixelReductionPercent": 91.9
+  },
+  {
+    "name": "studying",
+    "images": 10,
+    "originalBytes": 139888,
+    "optimizedBytes": 151318,
+    "originalRgbaMiB": 31.448,
+    "optimizedRgbaMiB": 2.238,
+    "pixelReductionPercent": 92.88
+  },
+  {
+    "name": "tidying",
+    "images": 12,
+    "originalBytes": 208781,
+    "optimizedBytes": 152184,
+    "originalRgbaMiB": 13.151,
+    "optimizedRgbaMiB": 3.411,
+    "pixelReductionPercent": 74.06
+  },
+  {
+    "name": "wellness",
+    "images": 24,
+    "originalBytes": 355292,
+    "optimizedBytes": 209787,
+    "originalRgbaMiB": 16.08,
+    "optimizedRgbaMiB": 2.575,
+    "pixelReductionPercent": 83.98
+  },
+  {
+    "name": "working",
+    "images": 10,
+    "originalBytes": 165543,
+    "optimizedBytes": 146915,
+    "originalRgbaMiB": 28.052,
+    "optimizedRgbaMiB": 2.508,
+    "pixelReductionPercent": 91.06
+  },
+  {
+    "name": "walking",
+    "images": 26,
+    "originalBytes": 200712,
+    "optimizedBytes": 184124,
+    "originalRgbaMiB": 14.151,
+    "optimizedRgbaMiB": 2.981,
+    "pixelReductionPercent": 78.93
+  }
+]

@@ -1,0 +1,1 @@
+import{j as e}from"./index-MOWKJTPt.js";import"./react-7KxyoBHi.js";import"./motion-By5cjLQW.js";const t=""+new URL("open-in-wechat-CLlHKfxO.svg",import.meta.url).href;function i(){return e.jsx("main",{className:"desktop-wechat-guide",children:e.jsx("img",{className:"desktop-wechat-guide__icon",src:t,alt:"请在微信内打开喵"})})}export{i as default};

@@ -1,0 +1,1 @@
+.list-page-footer{flex:0 0 auto;min-height:1px;display:flex;justify-content:center;align-items:center;gap:8px;color:#969696;font-size:14px}.list-page-footer:empty{display:none}.list-page-footer:not(:empty){padding:12px 0}.list-page-footer button{border:0;background:transparent;color:inherit;cursor:pointer}

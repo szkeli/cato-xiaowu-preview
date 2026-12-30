@@ -1,0 +1,257 @@
+{
+ "version": 1,
+ "note": "临时：悦琳演示的原始视频，只有待机",
+ "scenes": [
+  {
+   "key": "desk",
+   "video": "scenes/av1/desk.mp4",
+   "poster": "scenes/desk-poster.webp",
+   "cover": "scenes/desk-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 224326,
+   "focus": {
+    "x": 0.55,
+    "y": 0.455
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 5.16
+    }
+   }
+  },
+  {
+   "key": "loft",
+   "video": "scenes/av1/loft.mp4",
+   "poster": "scenes/loft-poster.webp",
+   "cover": "scenes/loft-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 331263,
+   "focus": {
+    "x": 0.53,
+    "y": 0.4
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 9.96
+    }
+   }
+  },
+  {
+   "key": "bath",
+   "video": "scenes/av1/bath.mp4",
+   "poster": "scenes/bath-poster.webp",
+   "cover": "scenes/bath-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 617006,
+   "focus": {
+    "x": 0.535,
+    "y": 0.41
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 9.96
+    }
+   }
+  },
+  {
+   "key": "office",
+   "video": "scenes/av1/office.mp4",
+   "poster": "scenes/office-poster.webp",
+   "cover": "scenes/office-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 593579,
+   "focus": {
+    "x": 0.59,
+    "y": 0.42
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 9.96
+    }
+   }
+  },
+  {
+   "key": "chef",
+   "video": "scenes/av1/chef.mp4",
+   "poster": "scenes/chef-poster.webp",
+   "cover": "scenes/chef-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 567533,
+   "focus": {
+    "x": 0.515,
+    "y": 0.36
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 8.84
+    }
+   }
+  },
+  {
+   "key": "read",
+   "video": "scenes/av1/read.mp4",
+   "poster": "scenes/read-poster.webp",
+   "cover": "scenes/read-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 352763,
+   "focus": {
+    "x": 0.505,
+    "y": 0.456
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 8.48
+    }
+   }
+  },
+  {
+   "key": "crib",
+   "video": "scenes/av1/crib.mp4",
+   "poster": "scenes/crib-poster.webp",
+   "cover": "scenes/crib-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 712281,
+   "focus": {
+    "x": 0.514,
+    "y": 0.545
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 9.96
+    }
+   }
+  },
+  {
+   "key": "kitchen",
+   "video": "scenes/av1/kitchen.mp4",
+   "poster": "scenes/kitchen-poster.webp",
+   "cover": "scenes/kitchen-cover.webp",
+   "music": "scenes/music.m4a",
+   "bytes": 524849,
+   "focus": {
+    "x": 0.52,
+    "y": 0.42
+   },
+   "clips": {
+    "idle": {
+     "start": 0,
+     "end": 9.96
+    }
+   }
+  }
+ ],
+ "focusScenes": [
+  {
+   "key": "city",
+   "name": "城市",
+   "video": "../../assets/focusloop/f_city.mp4",
+   "poster": "focus/city-poster.jpg",
+   "cover": "focus/city-cover.jpg",
+   "music": "../../assets/focusloop/city.m4a",
+   "bytes": 4407106
+  },
+  {
+   "key": "dusk",
+   "name": "黄昏",
+   "video": "../../assets/focusloop/f_dusk.mp4",
+   "poster": "focus/dusk-poster.jpg",
+   "cover": "focus/dusk-cover.jpg",
+   "music": "../../assets/focusloop/dusk.m4a",
+   "bytes": 4707439
+  },
+  {
+   "key": "forest",
+   "name": "森林",
+   "video": "../../assets/focusloop/f_forest.mp4",
+   "poster": "focus/forest-poster.jpg",
+   "cover": "focus/forest-cover.jpg",
+   "music": "../../assets/focusloop/forest.m4a",
+   "bytes": 9407818
+  },
+  {
+   "key": "sea",
+   "name": "海边",
+   "video": "../../assets/focusloop/f_sea.mp4",
+   "poster": "focus/sea-poster.jpg",
+   "cover": "focus/sea-cover.jpg",
+   "music": "../../assets/focusloop/sea.m4a",
+   "bytes": 6109261
+  },
+  {
+   "key": "snow",
+   "name": "雪夜",
+   "video": "../../assets/focusloop/f_snow.mp4",
+   "poster": "focus/snow-poster.jpg",
+   "cover": "focus/snow-cover.jpg",
+   "music": "../../assets/focusloop/snow.m4a",
+   "bytes": 5378993
+  },
+  {
+   "key": "ny_chef",
+   "name": "年夜饭的厨房",
+   "video": "../../assets/focusloop/f_ny_chef.mp4",
+   "poster": "focus/ny_chef-poster.jpg",
+   "cover": "focus/ny_chef-cover.jpg",
+   "music": "../../assets/focusloop/ny_chef.m4a",
+   "bytes": 5849171
+  },
+  {
+   "key": "ny_sleep",
+   "name": "阁楼的雪夜",
+   "video": "../../assets/focusloop/f_ny_sleep.mp4",
+   "poster": "focus/ny_sleep-poster.jpg",
+   "cover": "focus/ny_sleep-cover.jpg",
+   "music": "../../assets/focusloop/ny_sleep.m4a",
+   "bytes": 5437371
+  },
+  {
+   "key": "ny_bath",
+   "name": "雪山汤池",
+   "video": "../../assets/focusloop/f_ny_bath.mp4",
+   "poster": "focus/ny_bath-poster.jpg",
+   "cover": "focus/ny_bath-cover.jpg",
+   "music": "../../assets/focusloop/ny_bath.m4a",
+   "bytes": 5702510
+  },
+  {
+   "key": "ny_baby",
+   "name": "院子里的雪",
+   "video": "../../assets/focusloop/f_ny_baby.mp4",
+   "poster": "focus/ny_baby-poster.jpg",
+   "cover": "focus/ny_baby-cover.jpg",
+   "music": "../../assets/focusloop/ny_baby.m4a",
+   "bytes": 5397962
+  }
+ ],
+ "checkIn": {
+  "medicine": [
+   "checkin/medicine.gif"
+  ],
+  "water": [
+   "checkin/water.gif"
+  ],
+  "words": [
+   "checkin/words.gif"
+  ],
+  "sport": [
+   "checkin/sport.gif"
+  ],
+  "reading": [
+   "checkin/reading.gif"
+  ],
+  "common": [
+   "checkin/common.gif"
+  ]
+ },
+ "activate": {
+  "portraits": {},
+  "moveIn": {}
+ }
+}

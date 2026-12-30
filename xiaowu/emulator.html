@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>猫猫小屋 2.0 · 网页预览</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="client/shell.css">
+</head>
+<body>
+<aside id="side"><h1>小程序预览</h1><nav id="pages"></nav><p id="hint"></p></aside>
+<div id="phone">
+  <div id="frames"></div>
+  <div id="tabbar" hidden></div>
+  <div id="navbar" hidden>
+    <button id="nav-back" hidden aria-label="返回"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <i id="nav-loading" class="spin" hidden></i><span id="nav-title"></span>
+  </div>
+  <div id="statusbar">
+    <span id="clock">9:41</span><i id="island"></i>
+    <svg width="68" height="14" viewBox="0 0 68 14" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3.5" width="3" height="9.5" rx="1"/><rect x="15" y="1" width="3" height="12" rx="1"/><path d="M32 3c2.6 0 5 1 6.8 2.7l-1.4 1.5A8 8 0 0 0 32 5a8 8 0 0 0-5.4 2.2l-1.4-1.5A9.9 9.9 0 0 1 32 3Zm0 4c1.5 0 2.9.600 4 1.5L32 13l-4-4.5A6 6 0 0 1 32 7Z"/><rect x="43.5" y="1.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="45" y="3" width="17" height="8" rx="1.8"/><rect x="65" y="5" width="1.6" height="4" rx=".8" opacity=".5"/></svg>
+  </div>
+  <div id="capsule"><svg width="87" height="32" viewBox="0 0 87 32" fill="currentColor"><circle cx="16.5" cy="16" r="1.8"/><circle cx="22.5" cy="16" r="3"/><circle cx="28.5" cy="16" r="1.8"/><rect x="43.25" y="7" width=".5" height="18" opacity=".3"/><circle cx="65" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="65" cy="16" r="3"/></svg></div>
+  <div id="overlay"></div>
+  <div id="toast"></div>
+  <div id="keyboard"></div>
+  <div id="home-indicator"></div>
+</div>
+<script>
+globalThis.__B = new URL('.', location.href).href
+globalThis.__CABIN_ASSETS__ = __B + 'assets'
+</script>
+<script type="module" src="client/main.js"></script>
+</body>
+</html>

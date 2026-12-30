@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>猫猫小屋 2.0 · 网页预览</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#ecebe8;color:#2a2828;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;padding:20px}
+#phone{flex:none;width:393px;height:852px;border-radius:38px;overflow:hidden;background:#000;box-shadow:0 24px 60px -12px rgba(42,40,40,.28),0 0 0 9px #1c1b1b;transform-origin:center}
+#phone iframe{display:block;width:100%;height:100%;border:0}
+#panel{flex:none;width:280px;max-height:100%;overflow:auto}
+#panel h1{margin:0 0 6px;font-size:20px;font-weight:600}
+#panel p{margin:0 0 20px;font-size:12px;line-height:1.6;color:#6e6c6c}
+.row{margin-bottom:16px}
+.row>span{display:block;margin-bottom:6px;font-size:12px;color:#6e6c6c}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{height:34px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#2a2828;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:#2a2828;color:#f7f7f4;font-weight:600}
+select{width:100%;height:44px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#2a2828;font:inherit;font-size:14px}
+#again{width:100%;height:44px;border:0;border-radius:999px;background:#2a2828;color:#f7f7f4;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#foot{margin-top:18px;font-size:12px;line-height:1.6;color:#969696}
+#more{display:none}
+/* 手机上：小屋铺满屏幕，选项收进右上角的小按钮 */
+body.small #stage{padding:0;gap:0}
+body.small #phone{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none!important}
+body.small #panel{display:none;position:fixed;z-index:9;inset:auto 0 0 0;width:auto;max-height:76%;padding:20px 20px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#f8f8f8;box-shadow:0 -12px 28px -4px rgba(42,40,40,.2)}
+body.small.open #panel{display:block}
+body.small #more{display:block;position:fixed;z-index:8;right:10px;top:calc(8px + env(safe-area-inset-top));height:30px;padding:0 12px;border:0;border-radius:999px;background:rgba(20,23,30,.32);color:#fff;font:inherit;font-size:12px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="phone"><iframe id="app" allow="autoplay; microphone" title="猫猫小屋"></iframe></div>
+  <aside id="panel">
+    <h1>猫猫小屋 2.0 · 网页预览</h1>
+    <p>小程序 <b>feat/cabin-2.0</b> 分支的代码原样搬到网页里，数据是示例。在这里改的东西不会影响小程序。</p>
+    <div class="row"><span>进哪一页</span><div class="seg" id="page"></div></div>
+    <div class="row"><span>首页场景</span><select id="home"></select></div>
+    <div class="row"><span>「最近任务」里有几件事</span><select id="tasks"></select></div>
+    <button id="again">从头再来</button>
+    <div id="foot">咪的视频用的是悦琳演示里的原片，目前只有待机动作。</div>
+  </aside>
+</div>
+<button id="more">选项</button>
+<script>
+const PAGES = [['小屋', 'pages/cabin/index'], ['日程', 'pages/cabin-timeline/index'], ['记录', 'pages/cabin-records/index'], ['专注', 'pages/focus/index'], ['指令管理', 'pages/cabin-shortcuts/index']]
+const HOMES = [['desk', '书桌'], ['loft', '阁楼'], ['bath', '浴室'], ['office', '深夜工位'], ['chef', '清晨面包房'], ['read', '飘窗夜读'], ['crib', '摇篮'], ['kitchen', '晨光厨房']]
+const TASKS = [['3', '3 件，都在今天'], ['1', '1 件'], ['0', '没有安排'], ['tomorrow', '今天的做完了，只剩明天的'], ['mixed', '今天 1 件，明天 2 件']]
+const $ = (id) => document.getElementById(id)
+const state = { page: PAGES[0][1], home: 'desk', tasks: '3' }
+const saved = new URLSearchParams(location.hash.slice(1))
+for (const key of Object.keys(state)) if (saved.get(key)) state[key] = saved.get(key)
+
+function fill(select, options, key) {
+  select.innerHTML = options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')
+  select.value = state[key]
+  select.onchange = () => { state[key] = select.value; load() }
+}
+fill($('home'), HOMES, 'home')
+fill($('tasks'), TASKS, 'tasks')
+$('page').innerHTML = PAGES.map(([label, path]) => `<button data-path="${path}">${label}</button>`).join('')
+$('page').onclick = (event) => { const path = event.target.dataset.path; if (path) { state.page = path; load() } }
+$('again').onclick = () => load()
+$('more').onclick = () => document.body.classList.toggle('open')
+$('stage').addEventListener('click', (event) => { if (event.target.id === 'stage') document.body.classList.remove('open') })
+
+const small = () => innerWidth < 700
+function fit() {
+  document.body.classList.toggle('small', small())
+  if (!small()) $('phone').style.transform = `scale(${Math.min(1, (innerHeight - 40) / 852, (innerWidth - 360) / 393)})`
+}
+function load() {
+  fit()
+  document.body.classList.remove('open')
+  for (const button of $('page').children) button.classList.toggle('on', button.dataset.path === state.page)
+  history.replaceState(null, '', '#' + new URLSearchParams(state))
+  const size = small() ? `${innerWidth}x${innerHeight}` : '393x852'
+  const chrome = small() ? '&chrome=0&statusBar=44&safeBottom=20' : ''
+  $('app').src = `emulator.html?size=${size}${chrome}&home=${state.home}&tasks=${state.tasks}&t=${Date.now()}#/${state.page}`
+}
+addEventListener('resize', fit)
+load()
+</script>
+</body>
+</html>

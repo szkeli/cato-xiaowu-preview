@@ -26,18 +26,13 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #dim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(14,13,13,.62) 0,rgba(14,13,13,.5) 24%,rgba(14,13,13,.14) 52%,rgba(14,13,13,.08) 100%);opacity:0;transition:opacity .5s ease-in}
 #sheet.on.done #scrim{opacity:0;transition:opacity .7s ease-out}
 #sheet.on.done #dim{opacity:1;transition:opacity .7s ease-out}
-/* 聚光灯：位置不动（雀 12-30）。一束从上往下的柔光 + 脚下一摊光；灯里的动向有几种，底部第一排切 */
+/* 聚光灯：位置不动（雀 12-30）。一束从上往下的柔光 + 脚下一摊光；灯里是慢慢游的浮尘（雀 12-30 定：用原来的飘浮那版，颗粒左右、上下摆匀） */
 #fx{position:absolute;left:50%;top:var(--cy);width:0;height:0;opacity:0;transition:opacity .2s ease-in;pointer-events:none}
 #sheet.on #fx{opacity:1;transition:opacity .5s ease-out .04s}
 #sheet.on.done #fx{opacity:0;transition:opacity .5s ease-in}
 #cone{position:absolute;left:-190px;top:calc(-1*var(--cy));width:380px;height:calc(var(--cy) + 100px);filter:blur(9px)}
 #cone i{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,250,236,.02) 0,rgba(255,250,236,.09) 50%,rgba(255,250,236,.2) 100%);-webkit-clip-path:polygon(44% 0,56% 0,92% 100%,8% 100%);clip-path:polygon(44% 0,56% 0,92% 100%,8% 100%)}
 #pool{position:absolute;left:-156px;top:72px;width:312px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,236,.62) 0,rgba(255,250,236,.24) 55%,rgba(255,250,236,0) 100%)}
-.mv{display:none}
-.m-twf .v-twf,.m-up .v-up,.m-float .v-float,.m-fall .v-fall,.m-tw .v-tw,.m-seq .v-seq,.m-ring .v-ring{display:block}
-/* 上飘：小光点慢慢往上冒（上一版就是这个） */
-.mote{position:absolute;border-radius:50%;background:#FFFCF0;opacity:0;animation:mote var(--t,7s) linear var(--d,0s) infinite}
-@keyframes mote{0%{transform:translateY(0);opacity:0}15%{opacity:var(--o,.7)}80%{opacity:var(--o,.7)}100%{transform:translateY(-110px);opacity:0}}
 /* 飘浮：光柱里的浮尘，不往哪边走，各自慢慢游、明暗一点 */
 .fl{position:absolute;animation:dx var(--t) ease-in-out var(--d) infinite alternate}
 .fl b{display:block;animation:dy var(--t2) ease-in-out var(--d2) infinite alternate}
@@ -45,27 +40,6 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 @keyframes dx{from{transform:translateX(calc(var(--x)*-1))}to{transform:translateX(var(--x))}}
 @keyframes dy{from{transform:translateY(calc(var(--y)*-1))}to{transform:translateY(var(--y))}}
 @keyframes glim{from{opacity:calc(var(--o)*.2)}to{opacity:var(--o)}}
-/* 下落：细的光尘从灯口慢慢落下来，左右轻轻摆 */
-.fa{position:absolute;opacity:0;animation:fall var(--t) linear var(--d) infinite}
-.fa i{display:block;border-radius:50%;background:#FFFCF0;animation:dx var(--t2) ease-in-out var(--d2) infinite alternate}
-@keyframes fall{0%{transform:translateY(0);opacity:0}14%{opacity:var(--o)}82%{opacity:var(--o)}100%{transform:translateY(150px);opacity:0}}
-/* 闪烁飘浮（默认，雀 12-30：用闪烁，结合飘浮，淡入淡出；纯飘浮那版的颗粒太像头皮屑）：
-   每颗是一小团柔光（中间亮、边上化开，不是实心白点），慢慢淡入、亮一下、再淡出，隐掉一阵；亮着的时候顺着光柱轻轻游一点。数量少，同一时刻只亮着几颗 */
-.tf{position:absolute;animation:dx var(--t) ease-in-out var(--d) infinite alternate}
-.tf b{display:block;animation:dy var(--t2) ease-in-out var(--d2) infinite alternate}
-.tf i{display:block;border-radius:50%;background:radial-gradient(circle,#FFFDF4 0,rgba(255,253,244,.92) 22%,rgba(255,244,206,.34) 46%,rgba(255,244,206,0) 70%);opacity:0;animation:twf var(--t3) ease-in-out var(--d3) infinite}
-@keyframes twf{0%{opacity:0;transform:scale(.45)}34%{opacity:var(--o);transform:scale(1)}46%{opacity:var(--o);transform:scale(1)}78%,100%{opacity:0;transform:scale(.6)}}
-/* 原闪烁：光点不动，原地一亮一灭 */
-.tw{position:absolute;border-radius:50%;background:#FFFDF4;box-shadow:0 0 6px 1px rgba(255,244,204,.75);opacity:0;animation:twk var(--t) ease-in-out var(--d) infinite}
-@keyframes twk{0%,62%,100%{opacity:0;transform:scale(.3)}30%{opacity:var(--o);transform:scale(1)}}
-/* 亮片：粉和白的小亮片翻着面往下飘 */
-.sq{position:absolute;opacity:0;animation:fall2 var(--t) linear var(--d) infinite}
-.sq i{display:block;background:var(--c);animation:flip var(--t2) linear var(--d2) infinite}
-@keyframes fall2{0%{transform:translate(0,0);opacity:0}12%{opacity:var(--o)}84%{opacity:var(--o)}100%{transform:translate(var(--x),170px);opacity:0}}
-@keyframes flip{from{transform:rotate(var(--r)) rotateX(0)}to{transform:rotate(var(--r)) rotateX(360deg)}}
-/* 光圈：脚下那摊光一圈一圈往外荡 */
-.rg{position:absolute;left:-150px;top:73px;width:300px;height:42px;box-sizing:border-box;border-radius:50%;border:1.3px solid rgba(255,250,236,.95);opacity:0;animation:ring 3.9s cubic-bezier(.2,.6,.3,1) var(--d) infinite}
-@keyframes ring{0%{transform:scale(.3);opacity:0}16%{opacity:.62}100%{transform:scale(1.1);opacity:0}}
 /* 小咪：七只的图都裁进了同一个画框（1300×1400，原图比例不变），画框的中线就是身体的中线（眼睛中点 / 发条 / 嘴），脚落在同一条线上。
    所以这里只把画框放在屏幕正中，手里的东西往哪边伸都不影响 */
 #cat{position:absolute;left:50%;top:var(--cy);height:var(--ch,200px);aspect-ratio:743/800;transform:translate(-50%,-50%) scale(.6);opacity:0;
@@ -109,20 +83,17 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #tip.on{opacity:1}
 #hint{position:absolute;left:50%;bottom:calc(var(--h,848px)*.2);z-index:3;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
 #hint.on{opacity:1}
-#sw,#sc,#sb,#sa,#se{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
-#sw a,#sc a,#sb a,#sa a,#se a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#sw a.on,#sc a.on,#sb a.on,#sa a.on,#se a.on{background:#6B5A66;color:#FAF7FC}
+#sw,#sa,#se{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
+#sw a,#sa a,#se a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sw a.on,#sa a.on,#se a.on{background:#6B5A66;color:#FAF7FC}
 #sw a.re{border-left:1px solid rgba(107,90,102,.25);border-radius:0 11px 11px 0;margin-left:2px}
-#sc{bottom:35px}
-#sb{bottom:65px}
-#sb a{padding:6px 7px}
-#sa{bottom:95px}
-#se{bottom:125px;display:none}
+#sa{bottom:35px}
+#se{bottom:65px;display:none}
 #se.on{display:flex}
 #sa a{padding:6px 7px}
 #sa a.nf::after{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;margin-left:3px;vertical-align:2px;background:currentColor;opacity:.45}
-#sw span,#sc span,#sb span,#sa span,#se span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
-#sw span.gap,#sc span.gap{border-left:1px solid rgba(107,90,102,.25);margin-left:4px}
+#sw span,#sa span,#se span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
+#sw span.gap{border-left:1px solid rgba(107,90,102,.25);margin-left:4px}
 </style>
 </head>
 <body>
@@ -135,9 +106,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
     <div id="dim"></div>
     <div id="fx">
       <div id="cone"><i></i></div><div id="pool"></div>
-      <div class="mv v-twf" id="m_twf"></div><div class="mv v-up" id="m_up"></div><div class="mv v-float" id="m_float"></div><div class="mv v-fall" id="m_fall"></div>
-      <div class="mv v-tw" id="m_tw"></div><div class="mv v-seq" id="m_seq"></div>
-      <div class="mv v-ring"><div class="rg" style="--d:0s"></div><div class="rg" style="--d:-1.3s"></div><div class="rg" style="--d:-2.6s"></div></div>
+      <div id="m_float"></div>
     </div>
     <img id="cat" alt="">
     <button id="x" class="fade" type="button" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
@@ -153,9 +122,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 </div>
 <nav id="se"><span>厨师咪的图</span><a data-g="new">新版 PNG</a><a data-g="old">之前那版</a></nav>
 <nav id="sa"><span>小咪</span><a data-c="chef">厨师</a><a data-c="office">上班</a><a data-c="sleep">睡觉</a><a data-c="study">学习</a><a data-c="water">喝水</a><a data-c="bath">洗澡</a><a data-c="baby">宝宝</a></nav>
-<nav id="sb"><span>灯里</span><a data-m="twf">闪烁飘浮</a><a data-m="tw">原闪烁</a><a data-m="float">原飘浮</a><a data-m="up">上飘</a><a data-m="fall">下落</a><a data-m="seq">亮片</a><a data-m="ring">光圈</a></nav>
-<nav id="sc"><span>咪名</span><a data-f="a">字形 A</a><a data-f="b">字形 B</a><span class="gap">大小</span><a data-s="26">小</a><a data-s="30">中</a><a data-s="34">大</a></nav>
-<nav id="sw"><a id="fl">▶ 从头播放</a><span class="gap">直接看</span><a data-v="claim">领养黑幕</a><a data-v="buy">购买版</a><a class="re" href="v8.html">上一版</a></nav>
+<nav id="sw"><a id="fl">▶ 从头播放</a><span class="gap">直接看</span><a data-v="claim">领养黑幕</a><a data-v="buy">购买版</a><a class="re" href="v12.html">上一版</a></nav>
 <script>
 const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id)
 /* 七只咪（雀 12-30 发的新版透明正视图）。scene = 悦琳小家里这只咪的场景；at = 那个场景里小咪的脸在画面的哪里（取自她的 scenes.js），
@@ -180,44 +147,36 @@ function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h;H=fill?Math.max(
   wrap.style.setProperty('--h',H+'px');wrap.style.transform=`translate(${(w-390*s)/2}px,${fill?0:(h-H*s)/2}px) scale(${s})`
   wrap.style.setProperty('--ch',Math.round(Math.min(200,H*.237))+'px')}
 fit();addEventListener('resize',fit)
-/* 咪名：颜色定了浅粉（雀 12-30）。字形还没定，底部第二排切：a = 手写感细字，b = 照现版细线字做的；大小也放了三档 */
-const NC={p:'#FFD0E2',o:'#FFDEBA',w:'#FFFFFF'}, NS=['26','30','34']
-let nf=Q.get('nf')==='a'?'a':'b', nc=NC[Q.get('nc')]?Q.get('nc'):'p', ns=NS.includes(Q.get('ns'))?Q.get('ns'):'30'
+/* 咪名：浅粉、字形 B、30px 高（雀 12-30 定；字是 AI 写的草稿，等设计出正式字形） */
+const NC='#FFD0E2'
 /* 两个版本：claim = 碰一碰之后（欢迎视频 → 黑幕「领养小咪」→ 领养成功）；buy = 还没有这只咪（咪名 + 两行说明 + 领券购买） */
 let ver=Q.get('ver')==='buy'?'buy':'claim', state='home'
-/* 灯里的动向。位置都是固定的一组数，全部落在光柱里面：光柱在高度 y（以小咪中心为 0）处的半宽 = 23 + 137 ×（y + cy）÷（cy + 100） */
-const MS=['twf','up','float','fall','tw','seq','ring']
-let mk=MS.includes(Q.get('m'))?Q.get('m'):'twf'
+/* 灯里的浮尘：16 颗，位置是固定的一组数（同一个种子每次算出来一样）。摆法：
+   · 全部落在光柱里面：光柱在高度 y（以小咪中心为 0）处的半宽 = 23 + 137 ×（y + cy）÷（cy + 100），再收 20% 的边；
+   · 左右各 8 颗，轮流放；每放一颗，在候选里挑离已有颗粒最远的那个，所以不会扎堆，也不会空一块；
+   · 被小咪挡住的那一块（椭圆）不放，不然看得见的颗粒数左右就不一样了；
+   · 左右两边用同一组大小和亮度（顺序打乱），两边的分量一样 */
 ;(()=>{let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,f=(v,n=1)=>v.toFixed(n)
-  const cy=H*.39,hw=y=>(23+137*(y+cy)/(cy+100))*.8,at=(y0,y1)=>{const y=y0+r()*(y1-y0);return[(r()*2-1)*hw(y),y]}
+  const cy=H*.39,hw=y=>(23+137*(y+cy)/(cy+100))*.8,y0=-cy*.78,y1=90,hid=(x,y)=>(x/88)**2+((y+2)/110)**2<1
+  const P=[],mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  for(let i=0;i<16;i++){const s=i%2?1:-1;let best=null,bd=-1
+    for(let j=0;j<400;j++){const y=y0+r()*(y1-y0),w=hw(y);if(r()*hw(y1)>w)continue
+      const x=s*(4+r()*(w-4));if(hid(x,y))continue
+      let d=Math.min(2*(w-Math.abs(x))+14,2*Math.abs(x)+8);for(const q of P)d=Math.min(d,Math.hypot(x-q[0],y-q[1]))
+      if(d>bd){bd=d;best=[x,y]}}
+    P.push(best)}
+  const Z=[1.3,1.6,1.9,2.2,2.5,2.8,3.1,3.4],O=[.4,.47,.54,.61,.68,.75,.82,.88],zs=[mix(Z),mix(Z)],os=[mix(O),mix(O)]
   let h=''
-  for(let i=0;i<11;i++){const z=1.6+r()*2.2;h+=`<div class="mote" style="left:${f(-105+r()*210,0)}px;top:${f(-60+r()*150,0)}px;width:${f(z)}px;height:${f(z)}px;--t:${f(5+r()*5)}s;--d:${f(-r()*9)}s;--o:${f(.35+r()*.5,2)}"></div>`}
-  $('m_up').innerHTML=h;h=''
-  for(let i=0;i<20;i++){const[x,y]=at(-cy*.78,92),z=1.2+r()*2.4
-    h+=`<div class="fl" style="left:${f(x,0)}px;top:${f(y,0)}px;--x:${f(5+r()*11,0)}px;--t:${f(5+r()*6)}s;--d:${f(-r()*10)}s"><b style="--y:${f(4+r()*10,0)}px;--t2:${f(4+r()*5)}s;--d2:${f(-r()*8)}s"><i style="width:${f(z)}px;height:${f(z)}px;--o:${f(.35+r()*.55,2)};--t3:${f(2.2+r()*3)}s${z>3?';filter:blur(.8px)':''}"></i></b></div>`}
-  $('m_float').innerHTML=h;h=''
-  for(let i=0;i<16;i++){const[x,y]=at(-cy*.82,-52),z=1.3+r()*2
-    h+=`<div class="fa" style="left:${f(x,0)}px;top:${f(y,0)}px;--t:${f(7+r()*6)}s;--d:${f(-r()*13)}s;--o:${f(.4+r()*.5,2)}"><i style="width:${f(z)}px;height:${f(z)}px;--x:${f(3+r()*7,0)}px;--t2:${f(2.4+r()*2)}s;--d2:${f(-r()*4)}s"></i></div>`}
-  $('m_fall').innerHTML=h;h=''
-  for(let i=0;i<18;i++){const[x,y]=at(-cy*.74,90),z=2+r()*2.6
-    h+=`<div class="tw" style="left:${f(x,0)}px;top:${f(y,0)}px;width:${f(z)}px;height:${f(z)}px;--t:${f(2.6+r()*2.6)}s;--d:${f(-r()*5)}s;--o:${f(.6+r()*.4,2)}"></div>`}
-  $('m_tw').innerHTML=h;h=''
-  const C=['#EF5485','#FFD0E2','#FFFCF2','#FFD0E2','#FFFCF2']
-  for(let i=0;i<14;i++){const[x,y]=at(-cy*.82,-72),z=4.5+r()*3,round=r()<.4
-    h+=`<div class="sq" style="left:${f(x,0)}px;top:${f(y,0)}px;--x:${f(r()*28-14,0)}px;--t:${f(6+r()*5)}s;--d:${f(-r()*11)}s;--o:${f(.7+r()*.3,2)}"><i style="width:${f(z)}px;height:${f(round?z:z*.58)}px;border-radius:${round?'50%':'1.2px'};--c:${C[i%5]};--r:${f(r()*180,0)}deg;--t2:${f(1.3+r()*1.4)}s;--d2:${f(-r()*2)}s"></i></div>`}
-  $('m_seq').innerHTML=h;h=''
-  for(let i=0;i<17;i++){const[x,y]=at(-cy*.72,84),z=8+r()*7
-    h+=`<div class="tf" style="left:${f(x-z/2,0)}px;top:${f(y-z/2,0)}px;--x:${f(5+r()*9,0)}px;--t:${f(6+r()*5)}s;--d:${f(-r()*10)}s"><b style="--y:${f(4+r()*8,0)}px;--t2:${f(5+r()*5)}s;--d2:${f(-r()*9)}s"><i style="width:${f(z)}px;height:${f(z)}px;--o:${f(.62+r()*.38,2)};--t3:${f(3.8+r()*3.2)}s;--d3:${f(-r()*7)}s"></i></b></div>`}
-  $('m_twf').innerHTML=h})()
-function setM(m){mk=m;sheet.classList.remove(...MS.map(x=>'m-'+x));sheet.classList.add('m-'+m);for(const a of document.querySelectorAll('#sb a'))a.classList.toggle('on',a.dataset.m===m)}
-function url(){history.replaceState(null,'','?cat='+ck+(cv==='old'?'&cv=old':'')+'&ver='+ver+'&m='+mk+'&nf='+nf+'&ns='+ns)}
-function paint(){nm.style.setProperty('--nm',`url(img/n_${ck}_${nf}.webp?v=9)`);nm.style.setProperty('--nc',NC[nc]);nm.style.setProperty('--nh',ns+'px')
+  P.forEach(([x,y],i)=>{const z=zs[i%2][i>>1],o=os[i%2][i>>1]
+    h+=`<div class="fl" style="left:${f(x-z/2)}px;top:${f(y-z/2)}px;--x:${f(5+r()*9,0)}px;--t:${f(5+r()*6)}s;--d:${f(-r()*10)}s"><b style="--y:${f(4+r()*9,0)}px;--t2:${f(4+r()*5)}s;--d2:${f(-r()*8)}s"><i style="width:${f(z)}px;height:${f(z)}px;--o:${f(o,2)};--t3:${f(2.2+r()*3)}s${z>3?';filter:blur(.8px)':''}"></i></b></div>`})
+  $('m_float').innerHTML=h})()
+function url(){history.replaceState(null,'','?cat='+ck+(cv==='old'?'&cv=old':'')+'&ver='+ver)}
+function paint(){nm.style.setProperty('--nm',`url(img/n_${ck}_b.webp?v=12)`);nm.style.setProperty('--nc',NC)
   for(const a of document.querySelectorAll('#sa a'))a.classList.toggle('on',a.dataset.c===ck)
   $('se').classList.toggle('on',ck==='chef');for(const a of document.querySelectorAll('#se a'))a.classList.toggle('on',a.dataset.g===cv)
-  for(const a of document.querySelectorAll('#sc a'))a.classList.toggle('on',a.dataset.f===nf||a.dataset.s===ns)
   for(const a of document.querySelectorAll('#sw a[data-v]'))a.classList.toggle('on',a.dataset.v===ver);url()}
 function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);paint()}
-setM(mk);setVer(ver)
+setVer(ver)
 /* 换一只咪：图、咪名、说明、小家场景、欢迎视频一起换 */
 function setCat(c){ck=c;const o=CATS[c];cat.src=catImg(c);cat.alt=o.n;nm.setAttribute('aria-label',o.n)
   $('d').innerHTML=o.d+'<br>带它回家，碰一碰手机，它就来陪你认真生活'
@@ -239,10 +198,8 @@ function adopt(){if(state!=='sheet'||ver!=='claim')return;state='done';tip.class
   setTimeout(()=>{k.textContent='领养成功';sheet.classList.add('done');sheet.classList.remove('swap')},170)
   doneT=setTimeout(close,2900)}
 function say(t){tip.textContent=t;tip.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>tip.classList.remove('on'),1800)}
-/* 底部三排（演示用）：切灯里的动向、咪名、版本。小家状态下点哪个都直接展开黑幕（不放视频），方便来回比 */
+/* 底部几排（演示用）：换咪、换版本。小家状态下点哪个都直接展开黑幕（不放视频），方便来回比 */
 function show(){if(state==='film'){endFilm(false);return}if(state==='done'){clearTimeout(doneT);sheet.classList.remove('done');k.textContent='恭喜领养';state='sheet';return}if(state==='home')open()}
-for(const a of document.querySelectorAll('#sb a'))a.addEventListener('click',()=>{setM(a.dataset.m);url();show()})
-for(const a of document.querySelectorAll('#sc a'))a.addEventListener('click',()=>{if(a.dataset.f)nf=a.dataset.f;else ns=a.dataset.s;paint();show()})
 for(const a of document.querySelectorAll('#sw a[data-v]'))a.addEventListener('click',()=>{const v=a.dataset.v
   if(state==='sheet'&&v!==ver){sheet.classList.add('swap');setTimeout(()=>{setVer(v);sheet.classList.remove('swap')},170);return}
   if(state==='home'||state==='film')setVer(v);show()})
@@ -270,7 +227,7 @@ $('dim').addEventListener('click',close)
 $('b1').addEventListener('click',()=>say('演示：这里跳去领券购买'))
 $('b3').addEventListener('click',adopt)
 /* 进来先看到小家和一句提示；?show=1 直接展开黑幕（截图、比效果用）。其余六只的图过两秒在后台先载好 */
-setTimeout(()=>{for(const c in CATS)for(const u of [`img/c_${c}.webp?v=9`,`img/n_${c}_${nf}.webp?v=9`])new Image().src=u;new Image().src='img/c_chef0.webp?v=10'},2500)
+setTimeout(()=>{for(const c in CATS)for(const u of [`img/c_${c}.webp?v=9`,`img/n_${c}_b.webp?v=12`])new Image().src=u;new Image().src='img/c_chef0.webp?v=10'},2500)
 setCat(ck)
 for(const a of document.querySelectorAll('#se a'))a.addEventListener('click',()=>{if(a.dataset.g===cv){show();return}
   cv=a.dataset.g;const go=()=>{cat.src=catImg('chef');paint();return cat.decode?cat.decode().catch(()=>{}):Promise.resolve()}

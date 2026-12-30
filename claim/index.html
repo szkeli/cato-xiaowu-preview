@@ -30,7 +30,28 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 .st{position:absolute;fill:#FFFEF8;filter:drop-shadow(0 0 4px rgba(255,246,196,.95)) drop-shadow(0 0 11px rgba(255,238,160,.55));animation:tw 2.8s ease-in-out infinite alternate}
 .st:nth-child(4){animation-delay:-.9s}.st:nth-child(5){animation-delay:-1.7s}.st:nth-child(6){animation-delay:-2.3s}
 @keyframes tw{0%{opacity:.86;transform:scale(.92)}100%{opacity:1;transform:scale(1.04)}}
-#cat{position:absolute;left:50%;top:var(--cy);height:var(--ch,228px);transform:translate(-50%,-50%) scale(.6);opacity:0;
+/* 猫背后的表现，几种做法（演示用，底部第三排切）。每种都只用暖白，彩屑多一种粉：
+   lace 蕾丝环（包装卡上的蕾丝花边）/ dial 发条刻度环 / spot 聚光灯 / conf 彩屑 / rays 原来的放射光加星星 */
+.bg{display:none}
+.k-lace .b-lace,.k-dial .b-dial,.k-spot .b-spot,.k-conf .b-conf,.k-rays .b-rays{display:block}
+.core2{position:absolute;left:-140px;top:-140px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,236,.3) 0,rgba(255,250,236,.15) 46%,rgba(255,250,236,0) 100%)}
+.ring{position:absolute;left:-160px;top:-160px;width:320px;height:320px;overflow:visible;fill:none;stroke:#FFFCF2;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(255,244,200,.5))}
+#lace{animation:spin 90s linear infinite}
+#dial .r1{transform-origin:0 0;animation:spin 60s linear infinite}
+#dial .r2{transform-origin:0 0;animation:spin 44s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cone{position:absolute;left:-190px;top:calc(-1*var(--cy));width:380px;height:calc(var(--cy) + 100px);filter:blur(9px)}
+#cone i{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,250,236,.02) 0,rgba(255,250,236,.09) 50%,rgba(255,250,236,.2) 100%);-webkit-clip-path:polygon(44% 0,56% 0,92% 100%,8% 100%);clip-path:polygon(44% 0,56% 0,92% 100%,8% 100%)}
+#pool{position:absolute;left:-160px;top:70px;width:320px;height:60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,236,.62) 0,rgba(255,250,236,.24) 55%,rgba(255,250,236,0) 100%)}
+.mote{position:absolute;border-radius:50%;background:#FFFCF0;opacity:0;animation:mote var(--t,7s) linear var(--d,0s) infinite}
+@keyframes mote{0%{transform:translateY(0);opacity:0}15%{opacity:var(--o,.7)}80%{opacity:var(--o,.7)}100%{transform:translateY(-110px);opacity:0}}
+.cf{position:absolute;left:0;top:0;width:0;height:0}
+.cf i{position:absolute;display:block;left:calc(var(--s)*-.5);top:calc(var(--s)*-.5);width:var(--s);height:var(--s);background:var(--c);opacity:0}
+#sheet.on .cf{animation:bob var(--bt,3s) ease-in-out .9s infinite alternate}
+#sheet.on .cf i{animation:burst .85s cubic-bezier(.14,.78,.26,1) .08s both}
+@keyframes burst{0%{transform:translate(0,0) rotate(0) scale(.2);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:var(--o,1)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(8px)}}
+#cat{position:absolute;left:50%;top:var(--cy);height:var(--ch,200px);transform:translate(-50%,-50%) scale(.6);opacity:0;
   transition:transform .26s ease-in,opacity .22s ease-in;pointer-events:none;-webkit-user-drag:none;will-change:transform,opacity}
 #sheet.on #cat{transform:translate(-50%,-50%);opacity:1;transition:transform .4s cubic-bezier(.2,.82,.24,1),opacity .26s ease-out}
 .fade{opacity:0;transition:opacity .18s ease-in}
@@ -40,7 +61,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #x{position:absolute;left:332px;top:57px;width:40px;height:40px;border-radius:50%;padding:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 #x:active{background:rgba(255,255,255,.26)}
 /* 文字两样：一行小字「恭喜领养」和咪名。咪名是细的单色字，没有描边，不大 */
-#txt{position:absolute;left:0;right:0;top:calc(var(--cy) + var(--ch,228px)*.5 + 26px);text-align:center}
+#txt{position:absolute;left:0;right:0;top:calc(var(--cy) + 152px);text-align:center}
 #k{font-size:13px;line-height:18px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,255,255,.78);margin-bottom:9px}
 .buy #k{display:none}
 #nm{display:block;margin:0 auto;height:26px;background:var(--nc,#FFD0E2);-webkit-mask:var(--nm) center/contain no-repeat;mask:var(--nm) center/contain no-repeat}
@@ -62,12 +83,13 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #tip.on{opacity:1}
 #hint{position:absolute;left:50%;bottom:calc(var(--h,848px)*.2);z-index:3;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
 #hint.on{opacity:1}
-#sw,#sc{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
-#sw a,#sc a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#sw a.on,#sc a.on{background:#6B5A66;color:#FAF7FC}
+#sw,#sc,#sb{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
+#sw a,#sc a,#sb a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sw a.on,#sc a.on,#sb a.on{background:#6B5A66;color:#FAF7FC}
 #sw a.re,#sc a.re{border-left:1px solid rgba(107,90,102,.25);border-radius:0 11px 11px 0;margin-left:2px}
 #sc{bottom:35px}
-#sc span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
+#sb{bottom:65px}
+#sc span,#sb span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -77,11 +99,17 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
   <div id="hint">点屏幕任意处，再展开一次</div>
   <div id="sheet" class="claim" role="dialog" aria-modal="true">
     <div id="scrim"></div>
-    <div id="fx"><div id="rays"></div><div id="core"></div>
+    <div id="fx">
+      <div class="bg b-lace"><div class="core2"></div><svg class="ring" id="lace" viewBox="-160 -160 320 320"></svg></div>
+      <div class="bg b-dial"><div class="core2"></div><svg class="ring" id="dial" viewBox="-160 -160 320 320"><g class="r1"></g><g class="r2"></g></svg></div>
+      <div class="bg b-spot"><div id="cone"><i></i></div><div id="pool"></div><div id="motes"></div></div>
+      <div class="bg b-conf" id="conf"></div>
+      <div class="bg b-rays"><div id="rays"></div><div id="core"></div>
       <svg class="st" viewBox="-1 -1 2 2" style="left:104px;top:-76px;width:50px;height:58px"><path d="M0-1C.1-.3.3-.1 1 0 .3.1.1.3 0 1-.1.3-.3.1-1 0-.3-.1-.1-.3 0-1Z"/></svg>
       <svg class="st" viewBox="-1 -1 2 2" style="left:-150px;top:42px;width:34px;height:34px"><path d="M0-1C.1-.3.3-.1 1 0 .3.1.1.3 0 1-.1.3-.3.1-1 0-.3-.1-.1-.3 0-1Z"/></svg>
       <svg class="st" viewBox="-1 -1 2 2" style="left:78px;top:70px;width:36px;height:40px"><path d="M0-1C.1-.3.3-.1 1 0 .3.1.1.3 0 1-.1.3-.3.1-1 0-.3-.1-.1-.3 0-1Z"/></svg>
       <svg class="st" viewBox="-1 -1 2 2" style="left:-108px;top:-104px;width:17px;height:17px"><path d="M0-1C.1-.3.3-.1 1 0 .3.1.1.3 0 1-.1.3-.3.1-1 0-.3-.1-.1-.3 0-1Z"/></svg>
+      </div>
     </div>
     <img id="cat" alt="厨师咪" src="img/chef4.webp?v=5">
     <button id="x" class="fade" type="button" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
@@ -95,6 +123,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
   </div>
   <div id="film"><video id="fv" playsinline webkit-playsinline preload="none"></video></div>
 </div>
+<nav id="sb"><span>背景</span><a data-k="lace">蕾丝环</a><a data-k="dial">刻度环</a><a data-k="spot">聚光灯</a><a data-k="conf">彩屑</a><a data-k="rays">原来</a></nav>
 <nav id="sc"><span>咪名</span><a data-f="a">字形 A</a><a data-f="b">字形 B</a></nav>
 <nav id="sw"><a data-v="buy">版本一 购买</a><a data-v="claim">版本二 领取</a><a class="re" id="fl">欢迎视频</a><a class="re" href="v4.html">上一版</a></nav>
 <script>
@@ -105,7 +134,7 @@ const touch=matchMedia('(pointer:coarse)').matches
 let H=848
 function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h;H=fill?Math.max(560,h/w*390):848;const s=fill?w/390:Math.min(w/390,h/H)
   wrap.style.setProperty('--h',H+'px');wrap.style.transform=`translate(${(w-390*s)/2}px,${fill?0:(h-H*s)/2}px) scale(${s})`
-  wrap.style.setProperty('--ch',Math.round(Math.min(228,H*.27))+'px')}
+  wrap.style.setProperty('--ch',Math.round(Math.min(200,H*.237))+'px')}
 fit();addEventListener('resize',fit)
 home.src=HOME
 /* 放射光：20 道，宽窄、间隔、亮度都不一样（固定的一组数，每次打开都一样），边缘是软的 */
@@ -118,15 +147,40 @@ const NC={p:'#FFD0E2',o:'#FFDEBA',w:'#FFFFFF'}
 let nf=Q.get('nf')==='a'?'a':'b', nc=NC[Q.get('nc')]?Q.get('nc'):'p'
 /* 两个版本：buy = 还没有这只咪（领券购买 / 已购买，去激活）；claim = 碰一碰之后领取（恭喜领养 + 领取小咪） */
 let ver=Q.get('ver')==='buy'?'buy':'claim', state='home'
-function url(){history.replaceState(null,'','?ver='+ver+'&nf='+nf+'&nc='+nc)}
-function paint(){nm.style.setProperty('--nm',`url(img/name2_${nf}.webp?v=7)`);nm.style.setProperty('--nc',NC[nc]);nm.style.width=(nf==='a'?NW.a:NW.b)+'px'
+/* 背景的几种做法 */
+const KS=['lace','dial','spot','conf','rays']
+let bk=KS.includes(Q.get('bg'))?Q.get('bg'):'lace'
+;(()=>{const P=(r,a)=>[(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)]
+  // 蕾丝环：外沿一圈小半圆花边，里面一圈小孔、两道细线，中间的带子淡淡地填一点白
+  const R=122,n=30,d=Math.PI*2/n,rr=(R*Math.sin(d/2)).toFixed(2);let sc='M'+P(R,0).join(' '),holes=''
+  for(let i=1;i<=n;i++)sc+=`A${rr} ${rr} 0 0 1 ${P(R,i*d).join(' ')}`
+  for(let i=0;i<n;i++){const[x,y]=P(R-10,(i+.5)*d);holes+=`<circle cx="${x}" cy="${y}" r="1.7"/>`}
+  $('lace').innerHTML=`<path d="${sc}Z" fill="rgba(255,252,242,.07)" stroke-width="1.5"/><circle r="${R-3}" stroke-width=".8" opacity=".7"/><g stroke-width=".9" opacity=".85">${holes}</g><circle r="${R-18}" stroke-width="1.1"/><circle r="${R-22}" stroke-width=".6" opacity=".55" fill="rgba(14,13,13,.0)"/>`
+  // 发条刻度环：一圈刻度（每五格一长），外面一圈反着转的小点
+  let t='';for(let i=0;i<60;i++){const a=i*Math.PI/30,L=i%5===0,[x1,y1]=P(L?108:114,a),[x2,y2]=P(124,a);t+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${L?1.6:1}" opacity="${L?.95:.5}"/>`}
+  $('dial').querySelector('.r1').innerHTML=t
+  let o='';for(let i=0;i<24;i++){const[x,y]=P(137,i*Math.PI/12);o+=`<circle cx="${x}" cy="${y}" r="${i%6===0?2.6:1.2}" fill="#FFFCF2" stroke="none" opacity="${i%6===0?.95:.55}"/>`}
+  $('dial').querySelector('.r2').innerHTML=o
+  // 聚光灯里往上飘的小光点、彩屑：位置都是固定的一组数
+  let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;let m=''
+  for(let i=0;i<11;i++){const z=1.6+r()*2.2;m+=`<div class="mote" style="left:${(-105+r()*210).toFixed(0)}px;top:${(-60+r()*150).toFixed(0)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--t:${(5+r()*5).toFixed(1)}s;--d:${(-r()*9).toFixed(1)}s;--o:${(.35+r()*.5).toFixed(2)}"></div>`}
+  $('motes').innerHTML=m
+  const C=['#EF5485','#FFD0E2','#FFFCF2','#FFD0E2','#FFFCF2'];let c=''
+  for(let i=0;i<34;i++){const a=-Math.PI/2+(r()-.5)*Math.PI*1.9,dist=96+r()*74,z=5.5+r()*5.5,round=r()<.4
+    c+=`<span class="cf" style="--bt:${(2.4+r()*1.8).toFixed(1)}s"><i style="--s:${z.toFixed(1)}px;--c:${C[i%5]};--dx:${(Math.cos(a)*dist).toFixed(0)}px;--dy:${(Math.sin(a)*dist*.92-6).toFixed(0)}px;--r:${(r()*540-270).toFixed(0)}deg;--o:${(.75+r()*.25).toFixed(2)};border-radius:${round?'50%':'1.5px'};${round?'':'height:'+(z*.55).toFixed(1)+'px'}"></i></span>`}
+  $('conf').innerHTML=c})()
+function setBg(k){bk=k;sheet.classList.remove(...KS.map(x=>'k-'+x));sheet.classList.add('k-'+k);for(const a of document.querySelectorAll('#sb a'))a.classList.toggle('on',a.dataset.k===k)}
+for(const a of document.querySelectorAll('#sb a'))a.addEventListener('click',()=>{if(state==='film')return;setBg(a.dataset.k);url()
+  if(state==='sheet'){sheet.classList.remove('on');state='home';setTimeout(open,320)}else if(state==='home')open()})
+function url(){history.replaceState(null,'','?ver='+ver+'&bg='+bk+'&nf='+nf)}
+function paint(){nm.style.setProperty('--nm',`url(img/name2_${nf}.webp?v=8)`);nm.style.setProperty('--nc',NC[nc]);nm.style.width=(nf==='a'?NW.a:NW.b)+'px'
   for(const a of document.querySelectorAll('#sc a'))a.classList.toggle('on',a.dataset.f===nf||a.dataset.c===nc)
   for(const a of document.querySelectorAll('#sw a[data-v]'))a.classList.toggle('on',a.dataset.v===ver);url()}
 const NW={a:84,b:84}
 function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);paint()}
-setVer(ver)
+setBg(bk);setVer(ver)
 // 咪名图的宽高比 → 显示宽度（高固定 26）
-for(const f of ['a','b']){const i=new Image();i.onload=()=>{NW[f]=Math.round(26*i.naturalWidth/i.naturalHeight);paint()};i.src=`img/name2_${f}.webp?v=7`}
+for(const f of ['a','b']){const i=new Image();i.onload=()=>{NW[f]=Math.round(26*i.naturalWidth/i.naturalHeight);paint()};i.src=`img/name2_${f}.webp?v=8`}
 for(const a of document.querySelectorAll('#sc a'))a.addEventListener('click',()=>{if(state==='film')return;if(a.dataset.f)nf=a.dataset.f;else nc=a.dataset.c;paint();if(state==='home')open()})
 function open(){if(state!=='home')return;state='sheet';$('hint').classList.remove('on');sheet.classList.add('on');preFilm()}
 function close(){if(state!=='sheet')return;state='home';sheet.classList.remove('on');tip.classList.remove('on');setTimeout(()=>{if(state==='home')$('hint').classList.add('on')},500)}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>领养小咪 · 领取画面</title>
+<style>
+html,body{margin:0;height:100%;height:100dvh;background:#3A3140;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+/* 和小屋一样：390 宽的画面，手机竖屏时宽度撑满，其他情况按比例放进去 */
+#wrap{position:absolute;left:0;top:0;width:390px;height:var(--h,848px);transform-origin:0 0;overflow:hidden;background:#3A3140}
+#home{position:absolute;inset:0;width:100%;height:100%;border:0;background:#3A3140}
+/* 小屋上面盖一层透明的，接住「碰一下」 */
+#catch{position:absolute;inset:0;z-index:2}
+/* 领取画面：黑幕遮底，底下还能隐约看到这只咪自己的小家 */
+#claim{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .45s ease}
+#claim.on{opacity:1;pointer-events:auto}
+#scrim{position:absolute;inset:0;background:rgba(12,10,16,.74);-webkit-backdrop-filter:blur(2.5px) saturate(.9);backdrop-filter:blur(2.5px) saturate(.9)}
+#x{position:absolute;right:18px;top:58px;width:40px;height:40px;border:0;padding:0;background:none;color:rgba(255,255,255,.82);-webkit-tap-highlight-color:transparent}
+#top{position:absolute;left:0;right:0;top:calc(var(--h,848px)*.155);text-align:center;color:#fff}
+#top .s{font-size:14px;letter-spacing:.14em;opacity:.78}
+#top .n{margin-top:10px;font-size:30px;font-weight:600;letter-spacing:.2em;text-indent:.2em}
+/* 中间悬浮的咪：先弹出来，再慢慢上下浮 */
+#stage{position:absolute;left:0;right:0;top:calc(var(--h,848px)*.275);height:calc(var(--h,848px)*.40)}
+#glow{position:absolute;left:50%;top:50%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,206,196,.30) 0,rgba(255,170,190,.14) 45%,rgba(255,170,190,0) 100%)}
+#pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:translateY(46px) scale(.55);opacity:0}
+#claim.on #pop{animation:pop .75s cubic-bezier(.2,1.25,.35,1) .12s forwards}
+@keyframes pop{0%{transform:translateY(46px) scale(.55);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+#cat{height:100%;max-width:92%;object-fit:contain;animation:bob 3.6s ease-in-out infinite;-webkit-user-drag:none;pointer-events:none}
+@keyframes bob{0%,100%{transform:translateY(-7px) rotate(-1.2deg)}50%{transform:translateY(7px) rotate(1.2deg)}}
+#shadow{position:absolute;left:50%;bottom:-20px;width:150px;height:18px;margin-left:-75px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));animation:sh 3.6s ease-in-out infinite}
+@keyframes sh{0%,100%{transform:scale(.86);opacity:.55}50%{transform:scale(1);opacity:.9}}
+#desc{position:absolute;left:0;right:0;top:calc(var(--h,848px)*.715);text-align:center;color:rgba(255,255,255,.86);font-size:14px;line-height:1.9;letter-spacing:.1em}
+#ok{position:absolute;left:50%;top:calc(var(--h,848px)*.815);transform:translateX(-50%);min-width:176px;height:48px;padding:0 30px;border-radius:24px;border:1px solid rgba(255,255,255,.42);
+  background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 16px/1 inherit;letter-spacing:.2em;text-indent:.2em;-webkit-tap-highlight-color:transparent}
+#ok:active{background:rgba(255,255,255,.32)}
+#top,#desc,#ok{opacity:0;transition:opacity .5s ease .5s}
+#claim.on #top,#claim.on #desc,#claim.on #ok{opacity:1}
+/* 确认领取以后：咪往小家里落，黑幕退掉 */
+#claim.go{opacity:0;transition:opacity .6s ease .15s}
+#claim.go #pop{animation:drop .7s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes drop{0%{transform:none;opacity:1}100%{transform:translateY(120px) scale(.28);opacity:0}}
+/* 欢迎视频这一层（做好以后接在确认领取后面）：整屏放，放完淡到小家 */
+#film{position:absolute;inset:0;z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity .4s linear}
+#film.on{opacity:1;pointer-events:auto}
+#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hint{position:absolute;left:50%;bottom:calc(var(--h,848px)*.27);z-index:3;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
+#hint.on{opacity:1}
+/* 底部切换：三只咪 + 再碰一次（只是演示用的控件，不是产品界面） */
+#sw{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
+#sw a{display:block;padding:6px 11px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent}
+#sw a.on{background:#6B5A66;color:#FAF7FC}
+#sw a.re{border-left:1px solid rgba(107,90,102,.25);border-radius:0;margin-left:2px;cursor:pointer}
+#sw a{padding-left:9px!important;padding-right:9px!important}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="home" title="猫猫小屋" allow="autoplay; fullscreen"></iframe>
+  <div id="catch"></div>
+  <div id="hint">把玩偶碰一下手机（这里轻点屏幕代替）</div>
+  <div id="claim" role="dialog" aria-modal="true">
+    <div id="scrim"></div>
+    <button id="x" type="button" aria-label="关闭"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"/></svg></button>
+    <div id="top"><div class="s">恭喜你领养到</div><div class="n" id="name"></div></div>
+    <div id="stage"><div id="glow"></div><div id="pop"><img id="cat" alt=""><div id="shadow"></div></div></div>
+    <div id="desc"></div>
+    <button id="ok" type="button">确认领取</button>
+  </div>
+  <div id="film"><video id="fv" playsinline webkit-playsinline preload="none"></video></div>
+</div>
+<nav id="sw"><a data-c="chef">厨师咪</a><a data-c="read">读书咪</a><a data-c="office">上班咪</a><a class="re" id="re">再碰一次</a><a class="re" id="fl">欢迎视频</a></nav>
+<script>
+const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id)
+/* 三只咪：名字、底下接的小家（黄悦琳线上的猫猫小屋，按 scene 切）、一句话、欢迎视频（做好以后填文件名前缀） */
+const CATS={
+  chef:  {name:'厨师咪',scene:'chef',  desc:['一只爱揉面团的发条小猫','面包房的炉子已经热好了'],film:'welcome-chef'},
+  read:  {name:'读书咪',scene:'read',  desc:['一只爱看书的发条小猫','窗边的位置给你留好了'],film:'welcome-read'},
+  office:{name:'上班咪',scene:'office',desc:['一只认真上班的发条小猫','旁边的座位给你留好了'],film:'welcome-office'}
+}
+const KEY=CATS[Q.get('cat')]?Q.get('cat'):'chef', C=CATS[KEY]
+const HOME=Q.get('home')||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?scene='+C.scene
+const wrap=$('wrap'),home=$('home'),claim=$('claim'),hint=$('hint'),film=$('film'),fv=$('fv')
+const touch=matchMedia('(pointer:coarse)').matches
+function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h,H=fill?Math.max(560,h/w*390):848,s=fill?w/390:Math.min(w/390,h/H)
+  wrap.style.setProperty('--h',H+'px');wrap.style.transform=`translate(${(w-390*s)/2}px,${fill?0:(h-H*s)/2}px) scale(${s})`}
+fit();addEventListener('resize',fit)
+document.title='领养'+C.name+' · 领取画面'
+$('name').textContent=C.name
+$('desc').innerHTML=C.desc.join('<br>')
+$('cat').src='img/'+KEY+'.webp?v=1'
+for(const a of document.querySelectorAll('#sw a[data-c]')){const q=new URLSearchParams(location.search);q.set('cat',a.dataset.c);a.href='?'+q;if(a.dataset.c===KEY)a.className='on'}
+home.src=HOME
+/* 流程：先看到这只咪的小家 → 玩偶碰一下（演示里：小家载入后 1.6 秒自动弹，或者轻点屏幕）→ 黑幕 + 悬浮的咪 + 确认领取 → 领取后回到小家（有欢迎视频就先放欢迎视频） */
+let state='home',auto=Q.get('auto')!=='0'
+const AV1=fv.canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'
+const FILM=C.film?'v/'+C.film+'-'+(Q.get('codec')||(AV1?'av1':'hevc'))+'.mp4?v=1':''
+if(C.film)fv.poster='v/'+C.film+'-poster.webp'
+let filmLoaded=false
+function preFilm(){if(!FILM||filmLoaded)return;filmLoaded=true;fv.preload='auto';fv.src=FILM;fv.load()}
+function open(){if(state!=='home')return;state='claim';hint.classList.remove('on');claim.classList.remove('go');void claim.offsetWidth;claim.classList.add('on');preFilm()}
+function close(){if(state!=='claim')return;claim.classList.remove('on');state='home';setTimeout(()=>hint.classList.add('on'),500)}
+function backHome(){state='home';hint.classList.add('on')}
+function confirm(){if(state!=='claim')return;state='done';claim.classList.add('go');claim.classList.remove('on')
+  if(FILM)setTimeout(playFilm,350);else setTimeout(backHome,900)}
+/* 欢迎视频：整屏放，放完淡回这只咪的小家。点「确认领取」时带声音放；浏览器不让出声就静音放 */
+function playFilm(){preFilm();state='film';hint.classList.remove('on');film.classList.add('on');fv.muted=false
+  try{fv.currentTime=0}catch(e){}
+  let done=false
+  const end=()=>{if(done)return;done=true;film.classList.remove('on');setTimeout(()=>{try{fv.pause()}catch(e){};backHome()},450)}
+  fv.onended=end;fv.onerror=()=>{if(!/hevc/.test(fv.src)&&C.film){fv.src='v/'+C.film+'-hevc.mp4?v=1';fv.play().catch(end)}else end()}
+  fv.play().catch(()=>{fv.muted=true;fv.play().catch(end)})}
+$('catch').addEventListener('click',open)
+$('x').addEventListener('click',close)
+$('ok').addEventListener('click',confirm)
+$('re').addEventListener('click',e=>{e.preventDefault();if(state==='film'){fv.pause();film.classList.remove('on');state='home';setTimeout(open,450)}else if(state==='claim'){claim.classList.remove('on');state='home';setTimeout(open,420)}else if(state==='home')open()})
+$('fl').addEventListener('click',e=>{e.preventDefault();if(state==='film'){try{fv.currentTime=0;fv.play()}catch(e){};return}claim.classList.remove('on');state='home';playFilm()})
+let fired=false
+function first(){if(fired)return;fired=true;if(auto)open();else hint.classList.add('on')}
+home.addEventListener('load',()=>setTimeout(first,1600),{once:true})
+setTimeout(first,6000)
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<view wx:if="{{receipt}}" class="receipt"><text class="receipt__text">{{receipt}}</text></view>
+
+<view wx:if="{{question}}" class="ask" catchtouchmove="hold">
+  <view class="ask__mask" bindtap="dismissQuestion" />
+  <view class="ask__panel" aria-role="dialog">
+    <view class="ask__title">{{question.title}}</view>
+    <view class="ask__body">{{question.body}}</view>
+    <view class="ask__btns">
+      <view class="ask__btn ask__btn--soft" bindtap="answerLeft">{{question.left}}</view>
+      <view class="ask__btn {{question.danger ? 'ask__btn--danger' : ''}}" bindtap="answerRight">{{question.right}}</view>
+    </view>
+  </view>
+</view>

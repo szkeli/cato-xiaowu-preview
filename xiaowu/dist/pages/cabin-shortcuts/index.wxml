@@ -1,0 +1,90 @@
+<view class="page">
+  <view class="nav" style="top: {{capsuleTop}}px; height: {{capsuleHeight}}px">
+    <view class="nav__back" bindtap="back" aria-role="button" aria-label="返回"><image class="nav__icon" src="/assets/cabin/back.svg" /></view>
+  </view>
+
+  <view wx:if="{{state !== 'ready'}}" class="blank">
+    <text>{{state === 'loading' ? '加载中…' : '没读到指令，看看网络'}}</text>
+    <view wx:if="{{state === 'failed'}}" class="blank__btn" bindtap="retry">重试</view>
+  </view>
+
+  <scroll-view wx:else class="body" style="top: {{capsuleBottom + 12}}px" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="body__in">
+      <view class="caption">展示指令</view>
+      <view class="show" bindtap="toggleVisible" aria-role="switch" aria-checked="{{visible}}" aria-label="在首页展示">
+        <text>在首页展示</text>
+        <view class="toggle {{visible ? 'toggle--on' : ''}}"><view class="toggle__thumb" /></view>
+      </view>
+      <view class="hint">关闭不影响 NFC 触发</view>
+
+      <view class="caption caption--second"><text>快捷指令</text><text class="caption__count">{{cards.length}}/{{limit}}</text></view>
+      <view wx:if="{{!cards.length}}" class="empty">暂无指令，点右下角加号新增</view>
+      <view wx:for="{{cards}}" wx:key="id" class="card">
+        <view class="card__edit" hover-class="is-pressed" data-id="{{item.id}}" bindtap="editOne" aria-role="button" aria-label="编辑{{item.text}}">
+          <view class="card__copy">
+            <view class="card__title">{{item.text}}</view>
+            <view class="card__meta">
+              <text>{{item.kindName}}</text>
+              <text wx:if="{{item.problem}}" class="{{item.problem.broken ? 'card__broken' : 'card__paused'}}">{{item.problem.text}}</text>
+            </view>
+          </view>
+          <image class="card__pen" src="/assets/cabin/edit-soft.svg" />
+        </view>
+        <view class="card__link" hover-class="is-pressed" data-id="{{item.id}}" bindtap="openLink" aria-role="button" aria-label="{{item.text}}的关联产品">
+          <text>关联产品</text>
+          <view class="card__tail">
+            <view wx:if="{{item.faces.length}}" class="faces">
+              <view wx:for="{{item.faces}}" wx:for-item="face" wx:key="id" class="face face--small">
+                <image wx:if="{{face.cover}}" class="face__cover" src="{{face.cover}}" mode="aspectFill" />
+                <image wx:else class="face__paw" src="/assets/cabin/paw-pink.svg" />
+              </view>
+              <text wx:if="{{item.more}}" class="faces__more">+{{item.more}}</text>
+            </view>
+            <text wx:elif="{{plushState === 'ready'}}">未关联</text>
+            <text wx:elif="{{plushState === 'failed'}}">加载失败</text>
+            <image class="card__arrow" src="/assets/cabin/arrow-solid.svg" />
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{state === 'ready' && !full}}" class="add" bindtap="createOne" aria-role="button" aria-label="新增指令">
+    <image class="add__plus" src="/assets/cabin/plus-bold.svg" />
+  </view>
+
+  <cabin-sheet wx:if="{{linking}}" title="关联产品" bind:close="closeLink">
+    <view wx:if="{{plushState !== 'ready' || !linkRows.length}}" class="products products--blank">
+      <text>{{plushState === 'loading' ? '加载中…' : plushState === 'failed' ? '产品加载失败' : '还没有绑定产品'}}</text>
+    </view>
+    <scroll-view wx:else scroll-y class="products">
+      <view
+        wx:for="{{linkRows}}"
+        wx:key="id"
+        class="product"
+        data-index="{{index}}"
+        bindtap="togglePlush"
+        aria-role="checkbox"
+        aria-checked="{{item.checked}}"
+      >
+        <view class="face">
+          <image wx:if="{{linkCovers[index]}}" class="face__cover" src="{{linkCovers[index]}}" mode="aspectFill" />
+          <image wx:else class="face__paw" src="/assets/cabin/paw-pink.svg" />
+        </view>
+        <view class="product__info">
+          <view class="product__name"><text class="product__cut">{{item.name}}</text><text class="product__tail">{{item.tail}}</text></view>
+          <view class="product__status {{item.replacing ? 'product__status--strong' : ''}}">
+            <text>{{item.lead}}</text><text class="product__cut">{{item.target}}</text><text>{{item.end}}</text>
+          </view>
+        </view>
+        <view class="check {{item.checked ? 'check--on' : ''}}"><image wx:if="{{item.checked}}" class="check__icon" src="/assets/cabin/check.svg" /></view>
+      </view>
+    </scroll-view>
+    <view class="problem">{{linkProblem}}</view>
+    <view wx:if="{{plushState === 'failed'}}" class="apply" bindtap="reloadPlushes">重试</view>
+    <view wx:elif="{{linkRows.length}}" class="apply {{canLink ? '' : 'apply--off'}}" bindtap="saveLink">{{linkAction}}</view>
+    <view wx:else class="apply-space" />
+  </cabin-sheet>
+
+  <include src="overlays.wxml" />
+</view>

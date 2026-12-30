@@ -1,0 +1,175 @@
+<view class="nfc nfc--{{phase}} {{entering ? 'nfc--entering' : ''}}">
+  <!-- 识别中 -->
+  <view wx:if="{{phase === 'loading'}}" class="loading {{slow ? 'loading--slow' : ''}}">
+    <view class="loading__ring" />
+    <text class="loading__text">咪在闻一闻是谁</text>
+  </view>
+
+  <!-- 激活、撕袋子、揭晓共用一个舞台，切换时袋子不会跳 -->
+  <view wx:if="{{phase === 'claim' || phase === 'bag' || phase === 'cat'}}" class="stage stage--{{phase}}">
+    <view class="stage__dark" />
+    <view class="stage__sun" />
+    <view class="stage__rays" />
+    <view class="stage__glow" />
+    <!-- 撕袋时就先放好（看不见），撕开才不会空着等图 -->
+    <view wx:if="{{phase !== 'claim' && portrait}}" class="cat">
+      <image class="cat__image" src="{{portrait}}" webp="{{true}}" mode="aspectFit" bindload="settlePortrait" binderror="onPortraitError" />
+    </view>
+    <image wx:if="{{phase === 'claim' && product === 'omamori'}}" class="omamori" src="/assets/nfc/omamori.png" mode="aspectFit" />
+    <view
+      wx:else
+      class="bag {{tearing ? 'bag--auto' : ''}}"
+      style="--p: {{tear}}"
+      bindtouchstart="onBagTouchStart"
+      catchtouchmove="onBagTouchMove"
+      bindtouchend="onBagTouchEnd"
+    >
+      <view class="bag__slit" />
+      <image class="bag__body" src="/assets/nfc/bag-body.png" />
+      <view class="bag__head">
+        <image class="bag__strip bag__strip--whole" src="/assets/nfc/bag-head.png" />
+        <image class="bag__strip bag__strip--torn" src="/assets/nfc/bag-head.png" />
+      </view>
+      <view wx:if="{{phase === 'bag' && !tearing && tear === 0}}" class="bag__hand" />
+    </view>
+    <view wx:if="{{phase === 'cat'}}" class="stage__flash" />
+    <view wx:if="{{phase === 'cat'}}" class="title title--cat">
+      <text class="title__kicker">领养成功</text>
+      <text class="title__name {{reveal.name.length > 5 ? 'title__name--long' : ''}}">{{reveal.name}}</text>
+    </view>
+  </view>
+
+  <block wx:if="{{phase === 'claim'}}">
+    <view class="title">
+      <text class="title__kicker">{{claimCopy.kicker}}</text>
+      <text class="title__heading">{{claimCopy.heading}}</text>
+      <text class="title__sub">{{claimCopy.sub}}</text>
+    </view>
+    <view class="bottom">
+      <view class="gift">
+        <text class="gift__title">{{gift.title}}</text>
+        <text wx:if="{{notice}}" class="gift__notice">{{notice}}</text>
+        <text wx:else class="gift__note">{{gift.note}}</text>
+      </view>
+      <button class="btn {{claiming ? 'btn--busy' : ''}}" hover-class="btn--press" bindtap="claim">{{claimButton}}</button>
+      <text class="bottom__fine">领养后，它会绑定到你的微信</text>
+    </view>
+  </block>
+
+  <text wx:if="{{phase === 'bag'}}" class="hint">按住袋口，向右撕开</text>
+  <view wx:if="{{phase === 'bag' || phase === 'cat'}}" class="skip" style="top: {{capsuleTop}}px" bindtap="skipReveal">跳过</view>
+
+  <!-- 场景卡 -->
+  <view wx:if="{{phase === 'scene'}}" class="scene">
+    <view class="scene__sun" />
+    <view class="scene__head">
+      <text class="title__kicker">{{reveal.product === 'omamori' ? '领养成功' : reveal.name + ' · 住进小屋'}}</text>
+      <text class="title__name title__name--scene">{{reveal.sceneName || reveal.name}}</text>
+      <text class="title__sub">{{reveal.sceneNote}}</text>
+    </view>
+    <image wx:if="{{reveal.product === 'omamori'}}" class="omamori omamori--in" src="/assets/nfc/omamori.png" mode="aspectFit" />
+    <view wx:else class="card">
+      <image wx:if="{{poster}}" class="card__image" src="{{poster}}" mode="aspectFill" binderror="onPosterError" />
+      <image wx:elif="{{portrait}}" class="card__portrait" src="{{portrait}}" webp="{{true}}" mode="aspectFit" binderror="onPortraitError" />
+      <view class="card__frame">
+        <text class="card__star card__star--1">✦</text>
+        <text class="card__star card__star--2">✦</text>
+        <text class="card__star card__star--3">✦</text>
+      </view>
+    </view>
+    <view class="bottom">
+      <view class="facts">
+        <view class="facts__item">
+          <text class="facts__label">赠送会员</text>
+          <text class="facts__value">{{reveal.gift}}</text>
+        </view>
+        <view wx:if="{{reveal.expiry}}" class="facts__item">
+          <text class="facts__label">会员到期</text>
+          <text class="facts__value">{{reveal.expiry}}</text>
+        </view>
+      </view>
+      <button class="btn" hover-class="btn--press" bindtap="enterNewHome">进小屋</button>
+    </view>
+  </view>
+
+  <!-- 入住片 -->
+  <view wx:if="{{phase === 'movein'}}" class="movein">
+    <video
+      class="movein__video"
+      src="{{moveInVideo}}"
+      autoplay
+      muted="{{muted}}"
+      controls="{{false}}"
+      show-center-play-btn="{{false}}"
+      enable-progress-gesture="{{false}}"
+      object-fit="cover"
+      bindended="finishMoveIn"
+      binderror="finishMoveIn"
+    />
+    <view class="skip" style="top: {{capsuleTop}}px" bindtap="finishMoveIn">跳过</view>
+  </view>
+
+  <!-- 用不了、断网 -->
+  <view wx:if="{{phase === 'blocked' || phase === 'error'}}" class="message">
+    <image class="message__cat" src="/assets/images/cato-flower.gif" mode="aspectFit" />
+    <text class="message__title">{{problem.title}}</text>
+    <text class="message__desc">{{problem.description}}</text>
+    <text wx:if="{{phase === 'blocked'}}" class="message__code">编号尾号 {{maskedCode}}</text>
+    <view class="bottom">
+      <button wx:if="{{phase === 'error'}}" class="btn" hover-class="btn--press" bindtap="retry">再试一次</button>
+      <block wx:else>
+        <text class="bottom__fine bottom__fine--top">进服务号发送「人工」，把编号尾号告诉客服</text>
+        <button class="btn" hover-class="btn--press" bindtap="contactSupport">联系客服</button>
+      </block>
+      <button class="btn btn--quiet" hover-class="btn--press" bindtap="openCatoHome">进入 CATO</button>
+    </view>
+  </view>
+
+  <!-- 使用说明 -->
+  <view wx:if="{{phase === 'guide'}}" class="guide">
+    <scroll-view class="guide__scroll" scroll-y enhanced show-scrollbar="{{false}}">
+      <view class="guide__inner" style="padding-top: {{capsuleTop + 56}}px">
+        <view class="guide__avatar" bindtap="handleAvatarTap">
+          <image class="guide__cat" src="/assets/images/cato-flower.gif" mode="aspectFit" />
+        </view>
+        <text class="guide__title">{{guide.title}}</text>
+        <text class="guide__desc">{{guide.description}}</text>
+
+        <view class="tips">
+          <view class="tips__item">
+            <text class="tips__index">1</text>
+            <view class="tips__content">
+              <text class="tips__title">轻贴快捷打开</text>
+              <text class="tips__sub">解锁手机后将 NFC 感应区贴近实体周边，按系统提示打开 CATO</text>
+            </view>
+          </view>
+          <view class="tips__item">
+            <text class="tips__index">2</text>
+            <view class="tips__content">
+              <text class="tips__title">感应位置提示</text>
+              <text class="tips__sub">不同手机的 NFC 感应位置略有差异，请以设备系统提示为准</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{detailVisible}}" class="detail">
+          <view class="detail__header">
+            <text>连接详情</text>
+            <text class="detail__close" bindtap="closeDetailPanel">收起</text>
+          </view>
+          <text class="detail__line">运行环境 {{detailInfo.envVersion}} · {{detailInfo.platform}} · P#{{detailInfo.pageSeq}} · scene={{detailInfo.scene}}</text>
+          <text class="detail__line">最终采用 {{detailInfo.resolvedSummary}}</text>
+          <text class="detail__line">onLoad {{detailInfo.onLoadSummary}}</text>
+          <text class="detail__line">enter {{detailInfo.enterSummary}}</text>
+          <text class="detail__line">launch {{detailInfo.launchSummary}}</text>
+          <text class="detail__line">顶层透传 {{detailInfo.topLevelSummary}}</text>
+          <text wx:for="{{detailInfo.events}}" wx:key="seq" class="detail__line">#{{item.seq}} {{item.time}} {{item.event}} | {{item.summary}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="bottom">
+      <button class="btn" hover-class="btn--press" bindtap="openCatoHome">{{guideButton}}</button>
+      <text class="bottom__link" bindtap="contactSupport">碰了没反应？联系客服</text>
+    </view>
+  </view>
+</view>

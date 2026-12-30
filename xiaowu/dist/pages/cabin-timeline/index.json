@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "CATO 提醒猫",
+  "navigationBarBackgroundColor": "#f8f8f8",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f8f8f8",
+  "backgroundColorTop": "#f8f8f8",
+  "backgroundColorBottom": "#f8f8f8",
+  "disableScroll": true,
+  "usingComponents": {
+    "cabin-tab-bar": "/components/cabin-tab-bar/index"
+  }
+}

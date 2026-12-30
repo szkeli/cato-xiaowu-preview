@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "cabin-sheet": "/components/cabin-sheet/index"
+  }
+}

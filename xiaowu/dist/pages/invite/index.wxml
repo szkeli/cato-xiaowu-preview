@@ -1,0 +1,24 @@
+<view class="invite-page">
+  <image class="invite-page__brand" src="/assets/images/invite-claim-brand.svg" mode="widthFix" />
+  <view class="invite-page__hero">
+    <image class="invite-page__art" src="/assets/images/invite-claim-art.svg" mode="aspectFit" />
+  </view>
+
+  <view class="invite-page__footer">
+    <button
+      wx:if="{{state === 'share'}}"
+      class="invite-page__button"
+      open-type="share"
+    >{{buttonText}}</button>
+    <button
+      wx:elif="{{buttonDisabled}}"
+      class="invite-page__button invite-page__button--disabled"
+      bindtap="handleDisabledTap"
+    >{{buttonText}}</button>
+    <button
+      wx:else
+      class="invite-page__button"
+      bindtap="handleAction"
+    >{{buttonText}}</button>
+  </view>
+</view>

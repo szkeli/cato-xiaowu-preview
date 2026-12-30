@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "black",
+  "backgroundColorTop": "#f8f8f8",
+  "backgroundColorBottom": "#f8f8f8",
+  "disableScroll": true,
+  "usingComponents": {
+    "cabin-sheet": "/components/cabin-sheet/index"
+  }
+}

@@ -1,0 +1,32 @@
+<cabin-sheet title="{{title}}" bind:close="close">
+  <view wx:if="{{state === 'loading'}}" class="blank">加载中…</view>
+  <block wx:elif="{{state === 'failed'}}">
+    <view class="blank">没读到习惯列表</view>
+    <view class="btn" bindtap="load">重试</view>
+  </block>
+  <block wx:elif="{{!habits.length}}">
+    <view class="blank">暂无可选目标
+跟咪说一句“每天喝 8 杯水”就建好了</view>
+    <view class="btn" bindtap="create">去跟咪说</view>
+  </block>
+  <scroll-view wx:else scroll-y class="list">
+    <view
+      wx:for="{{habits}}"
+      wx:key="recordId"
+      class="row"
+      hover-class="row--press"
+      data-index="{{index}}"
+      bindtap="pick"
+      aria-role="radio"
+      aria-checked="{{selected === item.recordId}}"
+    >
+      <view class="row__main">
+        <view class="row__title">{{item.title}}</view>
+        <view class="row__meta">{{item.meta}}</view>
+      </view>
+      <view class="check {{selected === item.recordId ? 'check--on' : ''}}">
+        <image wx:if="{{selected === item.recordId}}" class="check__icon" src="/assets/cabin/check.svg" />
+      </view>
+    </view>
+  </scroll-view>
+</cabin-sheet>

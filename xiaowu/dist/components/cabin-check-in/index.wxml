@@ -1,0 +1,26 @@
+<view class="show {{leaving ? 'show--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
+  <view class="show__mask" />
+  <view class="show__group">
+    <view class="show__shake" style="transform: scale({{scale}})">
+      <view class="show__kicker">{{kicker}}</view>
+      <view class="show__hero">
+        <view class="show__glow" />
+        <view class="show__shadow" />
+        <image class="show__cat" src="{{image}}" mode="aspectFit" />
+      </view>
+      <view class="show__name" style="font-size: {{nameSize}}px">{{title}}</view>
+      <view class="show__press">
+        <view class="show__ring" />
+        <view class="show__stamp"><view class="show__stamp-in">{{stamp}}</view></view>
+        <image class="show__handle" src="/assets/cabin/stamp.svg" />
+      </view>
+      <view wx:if="{{count}}" class="show__progress">
+        <view class="show__count"><text class="show__count-num">{{count}}</text><text wx:if="{{unit}}" class="show__count-unit">{{unit}}</text></view>
+        <view wx:if="{{pips.length}}" class="show__pips">
+          <view wx:for="{{pips}}" wx:key="index" class="show__pip {{item ? 'show__pip--on' : ''}}" />
+        </view>
+        <view wx:else class="show__bar"><view class="show__bar-in" style="width: {{percent}}%" /></view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,11 @@
+<view class="voice {{cancelling ? 'voice--cancel' : ''}}">
+  <view class="voice__scrim" />
+  <view class="voice__guide">
+    <text wx:if="{{draft && !cancelling}}" class="voice__draft">{{draft}}</text>
+    <view class="voice__timer"><view class="voice__dot" /><text>{{time}}</text></view>
+    <text class="voice__hint">{{hint}}</text>
+  </view>
+  <view class="voice__wave">
+    <view wx:for="{{bars}}" wx:key="index" class="voice__bar" style="height: {{item.height}}px; animation-delay: -{{item.delay}}ms" />
+  </view>
+</view>

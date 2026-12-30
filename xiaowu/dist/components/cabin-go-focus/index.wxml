@@ -1,0 +1,14 @@
+<view class="go" catchtap="hold" catchtouchmove="hold">
+  <view class="go__center">
+    <view class="go__zoom" style="transform: scale({{scale}})">
+      <view class="go__kicker">去专注</view>
+      <view class="go__title">开始专注喽</view>
+      <view class="go__ring">
+        <view class="go__half go__half--right"><view class="go__arc go__arc--right" /></view>
+        <view class="go__half go__half--left"><view class="go__arc go__arc--left" /></view>
+        <image class="go__paw" src="/assets/cabin/paw-pink.svg" />
+      </view>
+      <view class="go__sub">小咪陪着你</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "CATO 提醒猫",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#332b40",
+  "backgroundColorTop": "#40374d",
+  "backgroundColorBottom": "#211b2b",
+  "disableScroll": true
+}

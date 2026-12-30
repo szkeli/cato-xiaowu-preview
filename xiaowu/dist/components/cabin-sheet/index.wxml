@@ -1,0 +1,12 @@
+<view class="sheet">
+  <view class="sheet__mask" bindtap="close" catchtouchmove="hold" />
+  <view class="sheet__panel" style="bottom: {{lift}}px">
+    <view class="sheet__head">
+      <text class="sheet__title">{{title}}</text>
+      <view class="sheet__close" bindtap="close" aria-role="button" aria-label="关闭">
+        <image class="sheet__x" src="/assets/cabin/close-ink.svg" />
+      </view>
+    </view>
+    <slot />
+  </view>
+</view>

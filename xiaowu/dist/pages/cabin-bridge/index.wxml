@@ -1,0 +1,5 @@
+<view wx:if="{{error}}" class="bridge-error">
+  <text class="bridge-error__text">{{error}}</text>
+  <button class="bridge-error__button" bindtap="goBack">返回</button>
+</view>
+<web-view wx:else src="{{url}}" binderror="handleError" />

@@ -1,0 +1,38 @@
+<view class="note {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
+  <view class="note__mask" />
+  <view class="note__glare" />
+  <view class="note__center">
+    <view class="note__zoom" style="transform: scale({{scale}})">
+      <view class="note__kicker">{{note.kicker}}</view>
+      <view class="note__string">
+        <view class="note__tape">
+          <view class="note__tape-in">
+            <image class="note__paw" src="/assets/cabin/paw-white.svg" />
+            <text>{{note.before}}</text>
+            <text wx:if="{{note.count}}" class="note__num">{{note.count}}</text>
+            <text wx:if="{{note.count}}">{{note.after}}</text>
+          </view>
+        </view>
+        <view class="note__paper">
+          <view
+            wx:for="{{note.rows}}"
+            wx:key="recordId"
+            class="fold {{index % 2 ? 'fold--alt' : ''}} {{index === 0 ? 'fold--first' : ''}} {{index === note.rows.length - 1 ? 'fold--last' : ''}}"
+            style="animation-delay: {{leaving ? (note.rows.length - 1 - index) * 110 : 330 + index * 250}}ms"
+          >
+            <view class="fold__no">{{index + 1}}</view>
+            <view class="fold__body">
+              <view class="fold__time"><text>{{item.time}}</text><text wx:if="{{item.note}}" class="fold__left">{{item.note}}</text></view>
+              <view class="fold__title {{item.long ? 'fold__title--long' : ''}}">{{item.title}}</view>
+            </view>
+          </view>
+          <view wx:if="{{!note.count}}" class="fold fold--first fold--last fold--empty" style="animation-delay: {{leaving ? 0 : 330}}ms">想到什么，跟咪说一句就记上</view>
+        </view>
+      </view>
+      <view class="note__tip" style="animation-delay: {{opened}}ms">
+        <text>点一下收起</text>
+        <view class="note__bar"><view class="note__bar-in" style="animation-duration: {{autoClose}}ms; animation-delay: {{opened}}ms" /></view>
+      </view>
+    </view>
+  </view>
+</view>

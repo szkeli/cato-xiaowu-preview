@@ -1,0 +1,1 @@
+.bridge-error{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:0 64rpx;box-sizing:border-box;background:#f8f8f8}.bridge-error__text{color:#5f5a52;font-size:28rpx;line-height:1.6}.bridge-error__button{margin-top:32rpx;height:88rpx;border-radius:999rpx;background:#2a2828;color:#fff;font-size:30rpx;line-height:88rpx}

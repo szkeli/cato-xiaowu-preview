@@ -1,0 +1,17 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white",
+  "backgroundColorTop": "#201d26",
+  "backgroundColorBottom": "#201d26",
+  "disableScroll": true,
+  "usingComponents": {
+    "cabin-tab-bar": "/components/cabin-tab-bar/index",
+    "cabin-sheet": "/components/cabin-sheet/index",
+    "cabin-habit-picker": "/components/cabin-habit-picker/index",
+    "cabin-voice-panel": "/components/cabin-voice-panel/index",
+    "cabin-check-in": "/components/cabin-check-in/index",
+    "cabin-recent-tasks": "/components/cabin-recent-tasks/index",
+    "cabin-go-focus": "/components/cabin-go-focus/index",
+    "cabin-wardrobe": "/components/cabin-wardrobe/index"
+  }
+}

@@ -1,0 +1,14 @@
+<view class="tabs {{paper ? 'tabs--paper' : ''}}">
+  <view
+    wx:for="{{tabs}}"
+    wx:key="key"
+    class="tabs__item {{item.key === active ? 'tabs__item--active' : ''}}"
+    data-key="{{item.key}}"
+    aria-role="tab"
+    aria-label="{{item.label}}"
+    bindtap="onTap"
+  >
+    <image class="tabs__icon" src="/assets/cabin/nav-{{item.key}}{{paper ? '-ink' : ''}}.svg" style="width: {{item.size}}px; height: {{item.size}}px" />
+    <view class="tabs__dot" />
+  </view>
+</view>

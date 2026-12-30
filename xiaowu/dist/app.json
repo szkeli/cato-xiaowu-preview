@@ -1,0 +1,49 @@
+{
+  "pages": [
+    "pages/webview/webview",
+    "pages/guide/guide",
+    "pages/invite/index",
+    "pages/nfc-entry/index",
+    "pages/cabin/index",
+    "pages/cabin-shortcuts/index",
+    "pages/cabin-shortcuts/edit",
+    "pages/focus/index",
+    "pages/cabin-timeline/index",
+    "pages/cabin-records/index",
+    "pages/cabin-web/index",
+    "pages/cabin-bridge/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "CATO 提醒猫",
+    "navigationBarTextStyle": "black"
+  },
+  "usingComponents": {},
+  "tabBar": {
+    "custom": true,
+    "color": "#2a2828",
+    "selectedColor": "#2a2828",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/cabin/index",
+        "text": "小屋"
+      },
+      {
+        "pagePath": "pages/cabin-timeline/index",
+        "text": "日程"
+      },
+      {
+        "pagePath": "pages/cabin-records/index",
+        "text": "记录"
+      },
+      {
+        "pagePath": "pages/focus/index",
+        "text": "专注"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

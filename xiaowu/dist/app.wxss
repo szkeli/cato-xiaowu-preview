@@ -1,0 +1,1 @@
+page{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Open Sans","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;color:#333}page,view,text,button,input,textarea,image,scroll-view,swiper,navigator,picker,picker-view,cover-view,cover-image{box-sizing:border-box}.container{padding:40rpx}

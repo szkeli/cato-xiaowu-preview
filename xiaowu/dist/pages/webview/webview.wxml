@@ -1,0 +1,60 @@
+<view wx:if="{{loading}}" class="webview-auth webview-auth--center">
+  <image src="/assets/images/cato-walking.gif" class="webview-auth__loading-image" mode="aspectFit" />
+  <text class="webview-auth__text">{{loadingText}}</text>
+</view>
+
+<view wx:elif="{{error}}" class="webview-auth webview-auth--center">
+  <view class="webview-auth__panel">
+    <text class="webview-auth__title">加载失败</text>
+    <text class="webview-auth__message">{{error}}</text>
+    <button class="webview-auth__button" bindtap="retry">重试</button>
+  </view>
+</view>
+
+<view wx:elif="{{productIntroVisible}}" class="product-intro-page">
+  <view wx:if="{{productIntroLoading}}" class="product-intro-page__state">
+    <image src="/assets/images/cato-flower.gif" class="product-intro-page__loading-image" mode="aspectFit" />
+    <text class="product-intro-page__state-text">产品介绍加载中...</text>
+  </view>
+  <view
+    wx:elif="{{productIntroError && productIntroImages.length === 0}}"
+    class="product-intro-page__state"
+  >
+    <text class="product-intro-page__state-text">{{productIntroError}}</text>
+    <button class="product-intro-page__retry" bindtap="retryProductIntro">重新加载</button>
+  </view>
+  <view wx:else class="product-intro-page__images">
+    <image
+      wx:for="{{productIntroImages}}"
+      wx:key="*this"
+      src="{{item}}"
+      class="product-intro-page__image"
+      mode="widthFix"
+      lazy-load="{{true}}"
+      binderror="handleProductIntroImageError"
+    />
+  </view>
+  <view class="product-intro-subscribe">
+    <button
+      class="product-intro-subscribe__button"
+      bindtap="openOfficialAccountProfile"
+    >
+      关注服务号开通CATO
+    </button>
+  </view>
+</view>
+
+<web-view
+  wx:elif="{{webviewUrl}}"
+  src="{{webviewUrl}}"
+  bindload="handleWebviewLoad"
+  binderror="handleWebviewError"
+/>
+
+<view wx:else class="webview-auth webview-auth--center">
+  <view class="webview-auth__panel">
+    <text class="webview-auth__title">页面未打开</text>
+    <text class="webview-auth__message">没有拿到页面地址，请重试</text>
+    <button class="webview-auth__button" bindtap="retry">重试</button>
+  </view>
+</view>

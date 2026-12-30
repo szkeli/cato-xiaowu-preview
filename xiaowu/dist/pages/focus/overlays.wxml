@@ -1,0 +1,92 @@
+<!-- 选景 -->
+<view wx:if="{{pickerOpen}}" class="picker">
+  <view class="picker__mask" bindtap="closePicker" catchtouchmove="noop" />
+  <view class="picker__panel" style="top: {{panelTop}}px">
+    <view class="picker__handle" />
+    <view class="picker__title">专注场景</view>
+    <view class="picker__sound" aria-role="button" aria-label="{{soundOn ? '关闭声音' : '打开声音'}}" bindtap="toggleSound">
+      <image src="/assets/focus/sound-{{soundOn ? 'on' : 'off'}}.svg" />
+    </view>
+    <view class="picker__close" aria-role="button" aria-label="关闭" bindtap="closePicker"><image src="/assets/focus/close-light.svg" /></view>
+    <scroll-view class="picker__scroll" scroll-y enhanced show-scrollbar="{{false}}">
+      <view class="picker__grid {{pickerChanged ? 'picker__grid--saving' : ''}}">
+        <view class="scene-card scene-card--random {{pickedKey === 'random' ? 'is-picked' : ''}}" data-key="random" aria-role="button" aria-label="随机场景" bindtap="onPick">
+          <block wx:if="{{pickedKey === 'random' && preview}}">
+            <image class="scene-card__fill" src="{{preview.scene.cover}}" mode="aspectFill" />
+            <video wx:if="{{preview.video}}" class="scene-card__fill scene-card__video {{previewReady ? 'is-shown' : ''}}" src="{{preview.video}}" bindtimeupdate="onPreviewTime" autoplay loop muted controls="{{false}}" show-center-play-btn="{{false}}" enable-progress-gesture="{{false}}" object-fit="cover" />
+            <view class="scene-card__shade" />
+          </block>
+          <image wx:else class="scene-card__mobius" src="/assets/focus/mobius.svg" />
+          <text class="scene-card__name">{{pickedKey === 'random' && preview ? '随机 · ' + preview.scene.name : '随机'}}</text>
+        </view>
+        <view wx:for="{{scenes}}" wx:key="key" class="scene-card {{pickedKey === item.key ? 'is-picked' : ''}}" data-key="{{item.key}}" aria-role="button" aria-label="{{item.name}}" bindtap="onPick">
+          <image class="scene-card__fill" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          <video wx:if="{{pickedKey === item.key && preview.video}}" class="scene-card__fill scene-card__video {{previewReady ? 'is-shown' : ''}}" bindtimeupdate="onPreviewTime" src="{{preview.video}}" autoplay loop muted controls="{{false}}" show-center-play-btn="{{false}}" enable-progress-gesture="{{false}}" object-fit="cover" />
+          <view class="scene-card__shade" />
+          <text class="scene-card__name">{{item.name}}</text>
+        </view>
+      </view>
+      <view wx:if="{{scenes.length === 0}}" class="picker__empty">
+        <block wx:if="{{scenesFailed}}">场景没加载出来<view class="picker__retry" aria-role="button" bindtap="loadScenes">重试</view></block>
+        <block wx:else>正在加载场景</block>
+      </view>
+    </scroll-view>
+    <view wx:if="{{pickerChanged}}" class="picker__save {{savingScene ? 'is-busy' : ''}}" aria-role="button" bindtap="savePicker">{{savingScene ? '保存中' : '保存'}}</view>
+  </view>
+</view>
+
+<!-- 标签、关联打卡、冲突提醒 -->
+<view wx:if="{{sheet}}" class="sheet">
+  <view class="sheet__mask" bindtap="closeSheet" catchtouchmove="noop" />
+  <view class="sheet__panel">
+    <view class="sheet__close" aria-role="button" aria-label="关闭" bindtap="closeSheet"><image src="/assets/focus/close.svg" /></view>
+
+    <block wx:if="{{sheet === 'conflicts'}}">
+      <view class="sheet__title">冲突提醒</view>
+      <view class="sheet__subtitle">开启专注可能会错过以下提醒，别忘了喵</view>
+      <scroll-view class="sheet__scroll" scroll-y>
+        <view wx:for="{{conflictRows}}" wx:key="id" class="record-row"><text class="record-row__title">{{item.title}}</text><text class="record-row__when">{{item.when}}</text></view>
+      </scroll-view>
+      <view class="sheet__actions">
+        <view class="sheet__cancel" aria-role="button" bindtap="closeSheet">取消</view>
+        <view class="sheet__confirm" aria-role="button" bindtap="confirmConflicts">我知道了</view>
+      </view>
+    </block>
+    <block wx:else>
+      <block wx:if="{{sheet !== 'records'}}">
+        <view class="sheet__title">专注标签</view>
+        <view class="labels {{busy ? 'is-busy' : ''}}">
+          <view wx:for="{{labels}}" wx:key="name" class="labels__item {{item.name === selectedLabel ? 'labels__item--selected' : ''}}" data-index="{{index}}" aria-role="button" bindtap="chooseLabel">{{item.name}}</view>
+        </view>
+        <view wx:if="{{labelsFailed}}" class="sheet__state">你自己的标签没加载出来<text class="sheet__retry" bindtap="loadLabels">重试</text></view>
+      </block>
+      <block wx:if="{{sheet !== 'labels'}}">
+        <view class="sheet__title">关联打卡</view>
+        <view class="sheet__subtitle">专注完成后，关联事项自动完成</view>
+        <scroll-view class="sheet__scroll {{busy ? 'is-busy' : ''}}" scroll-y>
+          <view class="record-row {{selectedRecord ? '' : 'record-row--selected'}}" aria-role="button" bindtap="chooseRecord"><text class="record-row__title">不关联</text></view>
+          <view wx:if="{{candidatesState === 'loading'}}" class="sheet__state">正在加载</view>
+          <view wx:elif="{{candidatesState === 'error'}}" class="sheet__state">没加载出来<text class="sheet__retry" bindtap="reloadRecords">重试</text></view>
+          <block wx:else>
+            <view wx:if="{{candidateRows.length === 0}}" class="sheet__state">今天没有可以关联的事项</view>
+            <view wx:for="{{candidateRows}}" wx:key="id" class="record-row {{item.recordId === selectedRecord ? 'record-row--selected' : ''}}" data-id="{{item.recordId}}" data-title="{{item.title}}" aria-role="button" bindtap="chooseRecord">
+              <text class="record-row__title">{{item.title}}</text><text class="record-row__when">{{item.when}}</text>
+            </view>
+          </block>
+        </scroll-view>
+      </block>
+    </block>
+  </view>
+</view>
+
+<!-- 确认弹窗 -->
+<view wx:if="{{dialog}}" class="dialog" catchtouchmove="noop">
+  <view class="dialog__card">
+    <view class="dialog__title">{{dialog.title}}</view>
+    <view wx:if="{{dialog.text}}" class="dialog__text">{{dialog.text}}</view>
+    <view class="dialog__actions">
+      <view class="dialog__button" aria-role="button" bindtap="onDialogLeft">{{dialog.left}}</view>
+      <view class="dialog__button dialog__button--primary" aria-role="button" bindtap="onDialogRight">{{dialog.right}}</view>
+    </view>
+  </view>
+</view>

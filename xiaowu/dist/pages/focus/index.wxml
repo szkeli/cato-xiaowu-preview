@@ -1,0 +1,153 @@
+<view class="focus">
+  <!-- 场景：封面垫底，视频出画面后再盖上去 -->
+  <view class="stage">
+    <image
+      wx:for="{{covers}}"
+      wx:key="id"
+      class="stage__layer stage__cover {{item.loaded ? 'is-shown' : ''}}"
+      src="{{item.src}}"
+      mode="aspectFill"
+      data-id="{{item.id}}"
+      bindload="onCoverLoad"
+    />
+    <video
+      wx:if="{{videoSrc}}"
+      id="focus-video"
+      class="stage__layer {{videoReady ? 'is-shown' : ''}}"
+      src="{{videoSrc}}"
+      autoplay="{{videoPlaying}}"
+      loop
+      muted
+      controls="{{false}}"
+      show-center-play-btn="{{false}}"
+      enable-progress-gesture="{{false}}"
+      object-fit="cover"
+      bindtimeupdate="onVideoTime"
+      binderror="onVideoError"
+    />
+  </view>
+
+  <block wx:if="{{overlay}}">
+    <view class="blur blur--light" />
+    <view class="blur blur--heavy" />
+    <view class="scrim" />
+  </block>
+  <view wx:else class="veil {{screen === 'draft' || screen === 'loading' || screen === 'error' ? 'veil--draft' : 'veil--timer'}}" />
+  <view class="veil veil--top" />
+
+  <view class="gesture" bindtouchstart="onStageTouchStart" bindtouchend="onStageTouchEnd" />
+
+  <view wx:if="{{!overlay && !pickerOpen}}" class="topbar" style="top: {{navTop}}px; height: {{navHeight}}px">
+    <view wx:if="{{scene}}" class="topbar__scene" aria-role="button" aria-label="更换专注场景，当前{{scene.name}}" bindtap="openPicker">{{scene.name}}</view>
+    <view wx:elif="{{scenesFailed && screen !== 'error'}}" class="topbar__scene" aria-role="button" bindtap="loadScenes">重新加载场景</view>
+    <view class="topbar__icon" aria-role="button" aria-label="{{soundOn ? '关闭声音' : '打开声音'}}" bindtap="toggleSound">
+      <image src="/assets/focus/sound-{{soundOn ? 'on' : 'off'}}.svg" />
+    </view>
+    <view wx:if="{{screen === 'draft'}}" class="topbar__icon topbar__icon--stats" aria-role="button" aria-label="专注统计" bindtap="openStats">
+      <image src="/assets/focus/stats.svg" />
+    </view>
+  </view>
+
+  <!-- 准备 -->
+  <block wx:if="{{screen === 'draft'}}">
+    <view class="pill" aria-role="button" aria-label="专注设置" bindtap="openSettings">
+      <image class="pill__tomato" src="/assets/cabin/nav-focus.svg" />
+      <text class="{{draftPill.isStopwatch ? 'pill__label' : 'pill__time'}}">{{draftPill.time}}</text>
+      <text class="pill__label">{{draftPill.label}}</text>
+      <image class="pill__arrow" src="/assets/focus/chevron-light.svg" />
+    </view>
+    <view class="start {{busy ? 'is-busy' : ''}}" aria-role="button" aria-label="开始专注" bindtap="onStart">
+      <image src="/assets/focus/play.svg" />
+    </view>
+  </block>
+
+  <!-- 专注、休息 -->
+  <view wx:elif="{{screen === 'running' || screen === 'starting'}}" class="clock clock--running">{{clock}}</view>
+  <block wx:elif="{{screen === 'resting'}}">
+    <view class="clock clock--resting">{{clock}}</view>
+    <view class="hint hint--resting">休息时间，放松一下喵</view>
+  </block>
+
+  <!-- 暂停 -->
+  <block wx:elif="{{screen === 'paused'}}">
+    <view class="clock clock--paused">{{pauseClock}}</view>
+    <view class="hint hint--paused">暂停中，咪等你回来喵</view>
+    <view class="resume {{busy ? 'is-busy' : ''}}" aria-role="button" aria-label="继续专注" bindtap="resume">
+      <image src="/assets/focus/play.svg" />
+    </view>
+  </block>
+  <block wx:elif="{{screen === 'timeout'}}">
+    <view class="title title--timeout">暂停太久了，要继续专注吗？</view>
+    <view class="stats">
+      <view class="stats__card">
+        <view class="stats__name"><image class="stats__pause" src="/assets/focus/pause.svg" />暂停已达</view>
+        <view class="stats__value">{{timeoutClock}}</view>
+      </view>
+      <view class="stats__card">
+        <view class="stats__name"><image class="stats__tomato" src="/assets/cabin/nav-focus.svg" />本轮专注</view>
+        <view class="stats__value">{{focusClock}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 休息结束、完成 -->
+  <block wx:elif="{{screen === 'restFinished'}}">
+    <view class="clock clock--rest-finished">{{clock}}</view>
+    <view class="hint hint--rest-finished">休息结束喵，继续专注吧</view>
+  </block>
+  <block wx:elif="{{completion}}">
+    <view class="title title--completed">专注完成！咪夸夸你～</view>
+    <view class="result">
+      <view class="result__card">
+        <text class="result__name">累计专注</text>
+        <view class="result__time">
+          <block wx:if="{{completion.hours}}">{{completion.hours}}<text>h</text></block>
+          <block wx:if="{{completion.minutes || !completion.hours}}">{{completion.minutes}}<text>m</text></block>
+        </view>
+      </view>
+      <view wx:if="{{completion.title}}" class="result__card" aria-role="button" aria-label="{{completion.checked ? '取消完成' : '标记完成'}} {{completion.title}}" bindtap="toggleSeal">
+        <text class="result__name result__name--task">{{completion.title}}</text>
+        <image wx:if="{{completion.checked}}" class="result__seal" src="/assets/icons/seal.png" />
+        <view wx:else class="result__unsealed" />
+      </view>
+    </view>
+  </block>
+
+  <!-- 加载、失败 -->
+  <view wx:elif="{{screen === 'loading'}}" class="loading"><view /><view /><view /></view>
+  <view wx:elif="{{screen === 'error'}}" class="failure">
+    <view class="failure__title">{{error.needsAccount ? '还没有开通 CATO' : '专注没加载出来'}}</view>
+    <view class="failure__text">{{error.needsAccount ? '先去小屋完成开通，再来专注喵' : error.message}}</view>
+    <view class="button button--primary failure__button" aria-role="button" bindtap="onRetry">{{error.needsAccount ? '去小屋' : '重试'}}</view>
+  </view>
+
+  <view
+    wx:if="{{screen === 'running' || screen === 'starting' || screen === 'resting' || screen === 'restFinished'}}"
+    class="pill pill--running"
+    aria-role="button"
+    aria-label="修改标签和关联打卡"
+    bindtap="{{screen === 'starting' ? 'noop' : 'openDetails'}}"
+  >
+    <text wx:if="{{pill.task}}" class="pill__task">{{pill.task}}</text>
+    <text class="pill__label">{{pill.label}}</text>
+    <image class="pill__arrow" src="/assets/focus/chevron-light.svg" />
+  </view>
+
+  <view wx:if="{{screen === 'running'}}" class="controls">
+    <view class="controls__pause" aria-role="button" aria-label="暂停" bindtap="pause"><image src="/assets/focus/pause.svg" /></view>
+    <view class="controls__stop" aria-role="button" aria-label="结束" bindtap="requestEnd"><image src="/assets/focus/stop.svg" /></view>
+  </view>
+  <view wx:elif="{{screen === 'completed'}}" class="actions {{busy ? 'is-busy' : ''}}">
+    <view class="button" aria-role="button" bindtap="onRepeat">再来一轮</view>
+    <view class="button button--primary" aria-role="button" bindtap="finish">完成</view>
+  </view>
+  <view wx:elif="{{screen === 'resting' || screen === 'restFinished' || screen === 'timeout'}}" class="actions {{screen === 'timeout' ? 'actions--timeout' : ''}} {{busy ? 'is-busy' : ''}}">
+    <view class="button" aria-role="button" bindtap="requestEnd">结束</view>
+    <view class="button button--primary" aria-role="button" bindtap="onContinue">继续专注</view>
+  </view>
+
+  <view wx:if="{{tabsVisible}}" class="tabs {{screen === 'timeout' ? 'tabs--timeout' : ''}}"><cabin-tab-bar active="focus" /></view>
+
+  <include src="settings.wxml" />
+  <include src="overlays.wxml" />
+</view>

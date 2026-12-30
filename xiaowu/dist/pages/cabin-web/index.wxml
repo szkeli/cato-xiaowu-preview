@@ -1,0 +1,14 @@
+<web-view wx:if="{{url}}" src="{{url}}" binderror="onWebError" />
+
+<view wx:else class="web">
+  <view wx:if="{{failure}}" class="web__failure">
+    <text class="web__title">{{failure.title}}</text>
+    <text class="web__message">{{failure.message}}</text>
+    <view class="web__button" role="button" bindtap="onRetry">{{failure.button}}</view>
+  </view>
+  <view wx:else class="web__loading">
+    <image class="web__cat" src="/assets/images/cato-walking.gif" mode="aspectFit" />
+    <text class="web__text">咪正在准备</text>
+  </view>
+  <view wx:if="{{activeTab}}" class="web__tabs"><cabin-tab-bar paper active="{{activeTab}}" /></view>
+</view>

@@ -1,0 +1,44 @@
+<view class="wardrobe">
+  <view class="wardrobe__above" bindtap="close" catchtouchmove="hold" aria-role="button" aria-label="关闭衣柜" />
+  <view class="wardrobe__panel">
+    <view class="wardrobe__title">衣柜</view>
+    <view class="wardrobe__close" bindtap="close" aria-role="button" aria-label="关闭">
+      <view class="wardrobe__circle"><image class="wardrobe__x" src="/assets/cabin/close-white.svg" /></view>
+    </view>
+
+    <block wx:if="{{status === 'ready'}}">
+      <scroll-view class="wardrobe__rail" scroll-x enable-flex enhanced show-scrollbar="{{false}}" scroll-into-view="{{landing && 'card-' + landing}}">
+        <view class="wardrobe__track">
+          <view
+            wx:for="{{items}}"
+            wx:key="key"
+            id="card-{{item.key}}"
+            class="card {{item.key === selected ? 'card--on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="pick"
+            aria-role="button"
+            aria-label="{{item.sceneName}}"
+          >
+            <view class="card__pic">
+              <image wx:if="{{item.cover}}" class="card__img" src="{{item.cover}}" mode="aspectFill" />
+              <image wx:else class="card__paw" src="/assets/cabin/paw-white.svg" />
+              <block wx:if="{{item.state === 'locked'}}">
+                <view class="card__shade" />
+                <view class="card__lock"><image class="card__lock-icon" src="/assets/cabin/lock.svg" /></view>
+              </block>
+              <view class="card__rim" />
+            </view>
+            <view class="card__name">{{item.sceneName}}</view>
+          </view>
+        </view>
+      </scroll-view>
+      <view wx:if="{{footer.problem}}" class="wardrobe__problem">{{footer.problem}}</view>
+      <view wx:if="{{footer.how}}" class="wardrobe__how">{{footer.how}}</view>
+      <view wx:else class="wardrobe__btn {{footer.disabled ? 'wardrobe__btn--off' : ''}}" bindtap="save" aria-role="button">{{footer.label}}</view>
+    </block>
+    <block wx:else>
+      <view class="wardrobe__state">{{status === 'failed' ? '场景加载失败' : '加载中…'}}</view>
+      <view wx:if="{{status === 'failed'}}" class="wardrobe__btn" bindtap="retry" aria-role="button">重试</view>
+    </block>
+  </view>
+</view>

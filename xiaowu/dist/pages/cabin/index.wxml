@@ -1,0 +1,121 @@
+<view class="page {{quickShown ? '' : 'page--bare'}}" style="--face-x: {{face.x}}; --face-y: {{face.y}}">
+  <view class="scene">
+    <video
+      wx:if="{{videoSrc}}"
+      id="cat-video"
+      class="scene__media"
+      src="{{videoSrc}}"
+      data-generation="{{generation}}"
+      initial-time="{{initialTime}}"
+      autoplay
+      muted
+      controls="{{false}}"
+      show-center-play-btn="{{false}}"
+      show-play-btn="{{false}}"
+      show-fullscreen-btn="{{false}}"
+      show-progress="{{false}}"
+      show-loading="{{false}}"
+      enable-progress-gesture="{{false}}"
+      show-background-playback-button="{{false}}"
+      object-fit="cover"
+      bindtimeupdate="onTimeUpdate"
+      bindplay="onVideoPlay"
+      bindended="onVideoEnded"
+      bindwaiting="onVideoWaiting"
+      binderror="onVideoError"
+    />
+    <image wx:if="{{poster}}" class="scene__media scene__poster {{moving ? 'scene__poster--off' : ''}}" src="{{poster}}" mode="aspectFill" />
+  </view>
+  <view class="cat" bindtap="tapCat" aria-role="button" aria-label="摸摸咪" />
+
+  <view class="veil veil--top" />
+  <view class="veil veil--bottom" />
+
+  <view wx:for="{{said}}" wx:key="id" class="say">{{item.text}}</view>
+
+  <view wx:if="{{!wardrobeOpen}}" class="bar" style="top: {{capsuleTop}}px; height: {{capsuleHeight}}px">
+    <view class="bar__btn" bindtap="openMe" aria-role="button" aria-label="我的"><image class="bar__me" src="/assets/cabin/me.svg" /></view>
+    <view class="bar__btn bar__btn--second" bindtap="openWardrobe" aria-role="button" aria-label="衣柜"><image class="bar__icon" src="/assets/cabin/wardrobe.svg" /></view>
+    <view class="bar__btn" bindtap="toggleSound" aria-role="switch" aria-label="声音"><image class="bar__icon" src="/assets/cabin/sound-{{soundOn ? 'on' : 'off'}}.svg" /></view>
+  </view>
+
+  <view wx:if="{{gate === 'ready'}}" class="dock {{voice.phase === 'recording' ? 'dock--off' : ''}}">
+    <view class="sent">
+      <view wx:for="{{bubbles}}" wx:key="id" class="sent__row" data-id="{{item.id}}" bindtap="tapBubble">
+        <view wx:if="{{item.state === 'sending'}}" class="sent__spin" />
+        <view wx:if="{{item.state === 'failed'}}" class="sent__fail">!</view>
+        <view class="sent__text">{{item.text}}</view>
+      </view>
+    </view>
+
+    <view wx:for="{{tipped}}" wx:key="id" class="tip">{{item.text}}</view>
+
+    <scroll-view wx:if="{{quickShown}}" class="quick" scroll-x enable-flex enhanced show-scrollbar="{{false}}">
+      <view class="quick__track">
+        <view wx:for="{{shortcuts}}" wx:key="id" class="quick__pill {{item.invalidReason ? 'quick__pill--off' : ''}}" data-index="{{index}}" bindtap="tapShortcut" bindlongpress="openShortcuts">
+          <image wx:if="{{item.kind !== 'text'}}" class="quick__star" src="/assets/cabin/star.svg" />
+          <text>{{item.text}}</text>
+          <text wx:if="{{item.progress && item.progress.target > 1}}" class="quick__count">{{item.progress.current}}/{{item.progress.target}}</text>
+        </view>
+        <view class="quick__edit" bindtap="openShortcuts" aria-role="button" aria-label="管理快捷指令"><image class="quick__pencil" src="/assets/cabin/edit.svg" /></view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{gate === 'loading' && !poster && !wardrobeOpen}}" class="gate gate--late"><view class="gate__body">咪在开门…</view></view>
+  <view wx:if="{{(gate === 'offline' || gate === 'auth') && !wardrobeOpen}}" class="gate">
+    <image wx:if="{{!poster}}" class="gate__cat" src="/assets/images/cato-flower.gif" />
+    <view class="gate__title">{{gate === 'offline' ? '网络没连上' : '没认出你来'}}</view>
+    <view class="gate__body">{{gateText}}</view>
+    <view class="gate__btn" bindtap="retry">再试一次</view>
+  </view>
+
+  <view class="tabs dock {{voice.phase === 'recording' ? 'dock--off' : ''}}"><cabin-tab-bar active="home" /></view>
+
+  <cabin-voice-panel wx:if="{{voice.phase === 'recording'}}" draft="{{voiceDraft}}" seconds="{{voice.seconds}}" cancelling="{{voice.cancelling}}" />
+  <view
+    wx:if="{{voiceEnabled && gate === 'ready'}}"
+    class="mic mic--{{voice.phase}}"
+    bindtouchstart="onVoiceStart"
+    catchtouchmove="onVoiceMove"
+    bindtouchend="onVoiceEnd"
+    bindtouchcancel="onVoiceCancel"
+    aria-role="button"
+    aria-label="按住说话"
+  >
+    <view wx:if="{{voice.phase === 'sending'}}" class="mic__spin" />
+    <image wx:else class="mic__icon" src="/assets/cabin/voice.svg" />
+  </view>
+
+  <view wx:for="{{placed}}" wx:key="id" class="hint hint--place {{bubbles.length ? 'hint--raised' : ''}}">{{item.text}}</view>
+
+  <block wx:if="{{wardrobeOpen}}">
+    <view wx:for="{{trials}}" wx:key="id" class="trial {{item.first ? 'trial--first' : ''}}" style="--face-x: {{item.focus.x}}; --face-y: {{item.focus.y}}">
+      <image wx:if="{{item.poster}}" class="trial__pic" src="{{item.poster}}" mode="aspectFill" />
+      <view wx:else class="trial__blank">
+        <image class="trial__paw" src="/assets/cabin/paw-white.svg" />
+      </view>
+      <view class="veil veil--top" />
+    </view>
+    <cabin-wardrobe status="{{wardrobeStatus}}" items="{{items}}" selected="{{selected}}" footer="{{footer}}" bind:try="tryScene" bind:save="saveScene" bind:retry="reload" bind:close="closeWardrobe" />
+  </block>
+  <cabin-habit-picker wx:if="{{picker}}" selected="{{picker.selected}}" bind:pick="pickHabit" bind:create="createHabit" bind:close="closePicker" />
+
+  <cabin-check-in
+    wx:if="{{stage && stage.kind === 'checkIn'}}"
+    kicker="{{stage.kicker}}"
+    title="{{stage.title}}"
+    image="{{stage.image}}"
+    progress="{{stage.progress}}"
+    bind:close="closeStage"
+  />
+  <cabin-recent-tasks wx:if="{{stage && stage.kind === 'recent'}}" tasks="{{stage.tasks}}" bind:close="closeStage" />
+  <cabin-go-focus wx:if="{{stage && stage.kind === 'focus'}}" bind:done="enterFocus" />
+
+  <cabin-sheet wx:if="{{notice}}" title="{{notice.title}}" bind:close="closeNotice">
+    <view class="notice__body">{{notice.body}}</view>
+    <view class="notice__btn" bindtap="confirmNotice">{{notice.action}}</view>
+  </cabin-sheet>
+
+  <view wx:for="{{hinted}}" wx:key="id" class="hint" style="top: {{capsuleBottom + 14}}px">{{item.text}}</view>
+</view>

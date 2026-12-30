@@ -1,0 +1,59 @@
+<view wx:if="{{settingsOpen}}" class="settings">
+  <view class="settings__bar" style="top: {{navTop}}px; height: {{navHeight}}px">
+    <view class="settings__back" aria-role="button" aria-label="返回" bindtap="closeSettings"><image src="/assets/focus/back.svg" /></view>
+    <text>专注设置</text>
+  </view>
+
+  <view class="settings__body" style="top: {{navTop + 56}}px">
+    <view class="settings__heading">专注时长</view>
+    <view class="ruler">
+      <scroll-view
+        class="ruler__scroll"
+        scroll-x
+        enhanced
+        bounces="{{false}}"
+        show-scrollbar="{{false}}"
+        scroll-with-animation
+        scroll-left="{{rulerLeft}}"
+        bindscroll="onRulerScroll"
+        bindtouchstart="onRulerTouchStart"
+        bindtouchend="onRulerTouchEnd"
+        bindtouchcancel="onRulerTouchEnd"
+      >
+        <view class="ruler__track">
+          <view class="ruler__numbers">
+            <view wx:for="{{rulerMinutes}}" wx:key="*this" class="ruler__number {{item === form.minutes ? 'ruler__number--current' : ''}}">{{item}}</view>
+          </view>
+          <view class="ruler__ticks" />
+        </view>
+      </scroll-view>
+      <view class="ruler__needle" />
+      <image class="ruler__pointer {{form.minutes === 0 ? 'ruler__pointer--raised' : ''}}" src="/assets/focus/ruler-pointer.svg" />
+      <view wx:if="{{form.minutes === 0}}" class="ruler__tip">正计时 · 满 5 分钟有效，上限 300 分钟</view>
+    </view>
+
+    <view wx:if="{{form.minutes > 0}}" class="settings__card settings__rest">
+      <text>休息时长</text>
+      <text class="settings__rest-value">{{form.restMinutes}}min</text>
+      <view class="stepper">
+        <view aria-role="button" aria-label="减少休息时长" bindtap="restDown"><view class="stepper__minus" /></view>
+        <view aria-role="button" aria-label="增加休息时长" bindtap="restUp"><view class="stepper__minus" /><view class="stepper__plus" /></view>
+      </view>
+    </view>
+
+    <view class="settings__card">
+      <view class="settings__row" aria-role="button" bindtap="openRecords">
+        <text>关联打卡</text>
+        <text class="settings__value">{{form.record ? form.record.title : '未关联'}}</text>
+        <image src="/assets/focus/chevron-muted.svg" />
+      </view>
+      <view class="settings__row settings__row--divided" aria-role="button" bindtap="openLabels">
+        <text>专注标签</text>
+        <text class="settings__value">{{form.label}}</text>
+        <image src="/assets/focus/chevron-muted.svg" />
+      </view>
+    </view>
+  </view>
+
+  <view class="settings__save {{settingsSaving ? 'is-busy' : ''}}" aria-role="button" bindtap="saveSettings">{{settingsSaving ? '保存中' : '保存'}}</view>
+</view>

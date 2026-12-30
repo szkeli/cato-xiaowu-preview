@@ -1,0 +1,116 @@
+<view class="page">
+  <view class="nav" style="top: {{capsuleTop}}px; height: {{capsuleHeight}}px">
+    <view class="nav__back" bindtap="back" aria-role="button" aria-label="返回"><image class="nav__icon" src="/assets/cabin/back.svg" /></view>
+    <text class="nav__title">{{id ? '编辑指令' : '新增指令'}}</text>
+  </view>
+
+  <scroll-view class="body {{keyboard ? 'body--typing' : ''}}" style="top: {{capsuleBottom + 12}}px; margin-bottom: {{keyboard}}px" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="form">
+      <view class="line" bindtap="openTypes" aria-role="button">
+        <text class="line__key">指令类型</text>
+        <text class="line__value">{{kindName}}</text>
+        <image class="line__arrow" src="/assets/cabin/arrow-solid.svg" />
+      </view>
+      <view wx:if="{{locked}}" class="tip">手上还没有御守，暂时用不了</view>
+
+      <view wx:if="{{draft.kind === 'text'}}" class="words">
+        <view class="field {{over ? 'field--over' : ''}}">
+          <textarea
+            class="field__area"
+            value="{{draft.text}}"
+            maxlength="-1"
+            placeholder="输入想对猫说的话"
+            placeholder-style="color: #aaa9a9"
+            adjust-position="{{false}}"
+            show-confirm-bar="{{false}}"
+            disable-default-padding
+            disabled="{{saving}}"
+            bindinput="onText"
+            bindkeyboardheightchange="onKeyboard"
+          />
+          <view class="field__count">{{count}}/{{textMax}}</view>
+        </view>
+        <view wx:if="{{over}}" class="tip">超出 {{over}} 个字，请删减后再保存</view>
+      </view>
+
+      <block wx:elif="{{draft.kind === 'habit'}}">
+        <view class="line line--divided" bindtap="openTargets" aria-role="button">
+          <text class="line__key">打卡目标</text>
+          <text wx:if="{{!draft.recordId}}" class="line__value line__value--blank">请选择</text>
+          <text wx:else class="line__value {{draft.targetProblem === 'broken' ? 'line__value--broken' : ''}}">{{draft.targetName}}{{draft.targetProblem === 'broken' ? ' · 已失效' : draft.targetProblem === 'paused' ? ' · 暂停中' : ''}}</text>
+          <image class="line__arrow" src="/assets/cabin/arrow-solid.svg" />
+        </view>
+        <view wx:if="{{draft.targetProblem === 'broken'}}" class="tip">请重新选择打卡目标，或切换指令类型。</view>
+      </block>
+
+      <block wx:elif="{{draft.kind === 'go_focus'}}">
+        <view wx:if="{{!preset}}" class="line line--divided">
+          <text class="line__key">专注设置</text>
+          <text wx:if="{{presetFailed}}" class="line__value" bindtap="reloadPreset">没读到，点这里重试</text>
+          <text wx:else class="line__value line__value--blank">加载中…</text>
+        </view>
+        <block wx:else>
+          <view class="line line--divided">
+            <text class="line__key">方式</text>
+            <view class="chips">
+              <view class="chip {{preset.mode === 'pomodoro' ? 'chip--on' : ''}}" data-mode="pomodoro" bindtap="setMode">番茄钟</view>
+              <view class="chip {{preset.mode === 'stopwatch' ? 'chip--on' : ''}}" data-mode="stopwatch" bindtap="setMode">正计时</view>
+            </view>
+          </view>
+          <block wx:if="{{preset.mode === 'pomodoro'}}">
+            <view class="line line--divided">
+              <text class="line__key">专注</text>
+              <view class="chips">
+                <view class="chip chip--step" data-by="-1" bindtap="stepFocus" aria-role="button" aria-label="减 5 分钟">−</view>
+                <text class="line__minutes">{{preset.focusMinutes}} 分钟</text>
+                <view class="chip chip--step" data-by="1" bindtap="stepFocus" aria-role="button" aria-label="加 5 分钟">＋</view>
+              </view>
+            </view>
+            <view class="line line--divided">
+              <text class="line__key">休息</text>
+              <view class="chips">
+                <view wx:for="{{restChoices}}" wx:key="*this" class="chip {{preset.restMinutes === item ? 'chip--on' : ''}}" data-minutes="{{item}}" bindtap="setRest">{{item}} 分</view>
+              </view>
+            </view>
+          </block>
+          <view class="line line--divided">
+            <text class="line__key">做什么</text>
+            <input class="line__input" value="{{preset.label}}" maxlength="40" adjust-position="{{false}}" bindinput="onLabel" bindkeyboardheightchange="onKeyboard" />
+          </view>
+        </block>
+      </block>
+    </view>
+    <view wx:if="{{draft.kind === 'go_focus' && preset}}" class="note">和专注页用的是同一份设置</view>
+    <view wx:if="{{effect}}" class="note">{{effect}}</view>
+  </scroll-view>
+
+  <view class="actions {{keyboard ? 'actions--typing' : ''}}" style="bottom: {{keyboard}}px">
+    <view class="actions__left {{id ? 'actions__left--danger' : ''}}" bindtap="leftAction">{{id ? '删除' : '取消'}}</view>
+    <view class="actions__save {{canSave ? '' : 'actions__save--off'}}" bindtap="save">{{saving ? '保存中…' : '保存'}}</view>
+  </view>
+
+  <cabin-sheet wx:if="{{panel === 'type'}}" title="指令类型" bind:close="closePanel">
+    <view class="types">
+      <view
+        wx:for="{{typeOptions}}"
+        wx:key="kind"
+        class="type {{item.blocked ? 'type--blocked' : ''}}"
+        data-kind="{{item.kind}}"
+        data-blocked="{{item.blocked}}"
+        bindtap="chooseType"
+        aria-role="radio"
+        aria-checked="{{draft.kind === item.kind}}"
+        aria-disabled="{{!!item.blocked}}"
+      >
+        <text>{{item.name}}</text>
+        <text wx:if="{{item.blocked}}" class="type__tag">{{item.blocked}}</text>
+        <view wx:else class="check {{draft.kind === item.kind ? 'check--on' : ''}}">
+          <image wx:if="{{draft.kind === item.kind}}" class="check__icon" src="/assets/cabin/check.svg" />
+        </view>
+      </view>
+    </view>
+  </cabin-sheet>
+  <cabin-habit-picker wx:if="{{panel === 'target'}}" title="打卡目标" selected="{{draft.recordId || ''}}" bind:pick="pickTarget" bind:create="createHabit" bind:close="closePanel" />
+
+  <include src="overlays.wxml" />
+</view>

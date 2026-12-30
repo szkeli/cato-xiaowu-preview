@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white",
+  "backgroundColorTop": "#201d26",
+  "backgroundColorBottom": "#201d26",
+  "disableScroll": true,
+  "usingComponents": {
+    "cabin-tab-bar": "/components/cabin-tab-bar/index"
+  }
+}

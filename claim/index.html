@@ -14,21 +14,15 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #home{position:absolute;inset:0;width:100%;height:100%;border:0;background:#3A3140}
 /* 小屋上面盖一层透明的：点任何地方都算点了小咪 */
 #catch{position:absolute;inset:0;z-index:2}
-/* 入口：左上角的小咪。展开的大图就是从这里放大出来、关闭时收回这里 */
-#chip{position:absolute;z-index:3;left:18px;top:54px;width:46px;height:46px;border-radius:50%;padding:0;border:1px solid rgba(255,255,255,.32);background:rgba(250,247,252,.34);
-  -webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);box-shadow:0 8px 20px rgba(30,26,48,.16)}
-#chip img{position:absolute;left:50%;top:50%;height:36px;transform:translate(-50%,-50%);pointer-events:none}
-#chip:active{transform:scale(.94)}
-
 /* ── 展开层。照秃秃两段录屏的逻辑：
    很实的黑幕；中间一个主体，背后一圈放射的亮光，旁边几颗四角星；下面是一个不粗的单色小名字、一行小字、一个和主体同色的按钮。
-   打开：主体从入口放大淡入，光和星星跟着放大；黑幕同时淡入；名字、按钮稍晚一点在原地淡入。关闭反过来。 ── */
+   打开：主体就在屏幕中间由小到大淡入，光和星星跟着出来；黑幕同时淡入；名字、按钮稍晚一点在原地淡入。关闭：原地淡出。 ── */
 #sheet{position:absolute;inset:0;z-index:5;pointer-events:none}
 #sheet.on{pointer-events:auto}
 #scrim{position:absolute;inset:0;background:rgba(14,13,13,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .24s ease-in}
 #sheet.on #scrim{opacity:1;transition:opacity .62s cubic-bezier(.12,.82,.26,1)}
 /* 光：一圈长短粗细不一的放射光 + 正中一团柔光，往外淡到没有。暖白色，不带别的颜色 */
-#fx{position:absolute;left:50%;top:var(--cy);width:0;height:0;opacity:0;transform:scale(.45);transition:opacity .2s ease-in,transform .26s ease-in;pointer-events:none}
+#fx{position:absolute;left:50%;top:var(--cy);width:0;height:0;opacity:0;transform:scale(.6);transition:opacity .2s ease-in,transform .26s ease-in;pointer-events:none}
 #sheet.on #fx{opacity:1;transform:none;transition:opacity .42s ease-out .06s,transform .5s cubic-bezier(.2,.82,.24,1) .04s}
 #rays{position:absolute;left:-205px;top:-205px;width:410px;height:410px;border-radius:50%;filter:blur(1.2px);
   -webkit-mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.86) 34%,rgba(0,0,0,.34) 66%,transparent 100%);mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.86) 34%,rgba(0,0,0,.34) 66%,transparent 100%)}
@@ -36,9 +30,9 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 .st{position:absolute;fill:#FFFEF8;filter:drop-shadow(0 0 4px rgba(255,246,196,.95)) drop-shadow(0 0 11px rgba(255,238,160,.55));animation:tw 2.8s ease-in-out infinite alternate}
 .st:nth-child(4){animation-delay:-.9s}.st:nth-child(5){animation-delay:-1.7s}.st:nth-child(6){animation-delay:-2.3s}
 @keyframes tw{0%{opacity:.86;transform:scale(.92)}100%{opacity:1;transform:scale(1.04)}}
-#cat{position:absolute;left:50%;top:var(--cy);height:var(--ch,228px);transform:var(--from,translate(-50%,-50%) scale(.2));opacity:0;
-  transition:transform .32s cubic-bezier(.45,0,.75,.6),opacity .26s ease-in .04s;pointer-events:none;-webkit-user-drag:none;will-change:transform,opacity}
-#sheet.on #cat{transform:translate(-50%,-50%);opacity:1;transition:transform .36s cubic-bezier(.2,.82,.24,1),opacity .24s ease-out}
+#cat{position:absolute;left:50%;top:var(--cy);height:var(--ch,228px);transform:translate(-50%,-50%) scale(.6);opacity:0;
+  transition:transform .26s ease-in,opacity .22s ease-in;pointer-events:none;-webkit-user-drag:none;will-change:transform,opacity}
+#sheet.on #cat{transform:translate(-50%,-50%);opacity:1;transition:transform .4s cubic-bezier(.2,.82,.24,1),opacity .26s ease-out}
 .fade{opacity:0;transition:opacity .18s ease-in}
 #sheet.on .fade{opacity:1;transition:opacity .34s ease-out .1s}
 #sheet.on #btns.fade{transition-delay:.17s}
@@ -66,6 +60,8 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 /* 演示用的提示和底部切换，不是产品界面 */
 #tip{position:absolute;left:50%;top:calc(var(--h,848px)*.738 + 62px);z-index:7;transform:translateX(-50%);padding:8px 16px;border-radius:15px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.82);font-size:12px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
 #tip.on{opacity:1}
+#hint{position:absolute;left:50%;bottom:calc(var(--h,848px)*.2);z-index:3;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
+#hint.on{opacity:1}
 #sw,#sc{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
 #sw a,#sc a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #sw a.on,#sc a.on{background:#6B5A66;color:#FAF7FC}
@@ -78,7 +74,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 <div id="wrap">
   <iframe id="home" title="猫猫小屋" allow="autoplay; fullscreen"></iframe>
   <div id="catch"></div>
-  <button id="chip" type="button" aria-label="厨师咪"><img alt="" src="img/chef4_s.webp?v=5"></button>
+  <div id="hint">点屏幕任意处，再展开一次</div>
   <div id="sheet" class="claim" role="dialog" aria-modal="true">
     <div id="scrim"></div>
     <div id="fx"><div id="rays"></div><div id="core"></div>
@@ -99,7 +95,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
   </div>
   <div id="film"><video id="fv" playsinline webkit-playsinline preload="none"></video></div>
 </div>
-<nav id="sc"><span>咪名</span><a data-f="a">字形 A</a><a data-f="b">字形 B</a><a class="re" data-c="p">浅粉</a><a data-c="o">浅橙</a><a data-c="w">白</a></nav>
+<nav id="sc"><span>咪名</span><a data-f="a">字形 A</a><a data-f="b">字形 B</a></nav>
 <nav id="sw"><a data-v="buy">版本一 购买</a><a data-v="claim">版本二 领取</a><a class="re" id="fl">欢迎视频</a><a class="re" href="v4.html">上一版</a></nav>
 <script>
 const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id)
@@ -107,11 +103,9 @@ const HOME=Q.get('home')||'https://yuelin-huang.github.io/cato-xiaowu-preview/hy
 const wrap=$('wrap'),home=$('home'),sheet=$('sheet'),cat=$('cat'),film=$('film'),fv=$('fv'),tip=$('tip'),nm=$('nm')
 const touch=matchMedia('(pointer:coarse)').matches
 let H=848
-// 大图在入口里的样子：中心在入口圆的中心，高 36。打开 / 关闭就是在「入口里的样子」和「屏幕中间」之间过渡
 function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h;H=fill?Math.max(560,h/w*390):848;const s=fill?w/390:Math.min(w/390,h/H)
   wrap.style.setProperty('--h',H+'px');wrap.style.transform=`translate(${(w-390*s)/2}px,${fill?0:(h-H*s)/2}px) scale(${s})`
-  const CH=Math.round(Math.min(228,H*.27));wrap.style.setProperty('--ch',CH+'px')
-  cat.style.setProperty('--from',`translate(calc(-50% + ${41-195}px),calc(-50% + ${77-H*.39}px)) scale(${36/CH})`)}
+  wrap.style.setProperty('--ch',Math.round(Math.min(228,H*.27))+'px')}
 fit();addEventListener('resize',fit)
 home.src=HOME
 /* 放射光：20 道，宽窄、间隔、亮度都不一样（固定的一组数，每次打开都一样），边缘是软的 */
@@ -119,23 +113,23 @@ home.src=HOME
   while(a<360){const gap=7+r()*9,wd=4+r()*8,al=(.2+r()*.24).toFixed(3),c='255,250,236';if(a+gap+wd+2.4>360)break
     st.push(`rgba(${c},0) ${a.toFixed(1)}deg`,`rgba(${c},0) ${(a+gap).toFixed(1)}deg`,`rgba(${c},${al}) ${(a+gap+1.2).toFixed(1)}deg`,`rgba(${c},${al}) ${(a+gap+1.2+wd).toFixed(1)}deg`,`rgba(${c},0) ${(a+gap+2.4+wd).toFixed(1)}deg`);a+=gap+2.4+wd}
   st.push('rgba(255,250,236,0) 360deg');$('rays').style.background='conic-gradient(from 8deg,'+st.join(',')+')'})()
-/* 咪名（演示用，底部第二排切）：字形 a = 手写感细字，b = 照现版细线字做的；颜色 p 浅粉 / o 浅橙 / w 白 */
+/* 咪名：颜色定了浅粉（雀 12-30）。字形还没定，底部第二排切：a = 手写感细字，b = 照现版细线字做的 */
 const NC={p:'#FFD0E2',o:'#FFDEBA',w:'#FFFFFF'}
 let nf=Q.get('nf')==='a'?'a':'b', nc=NC[Q.get('nc')]?Q.get('nc'):'p'
 /* 两个版本：buy = 还没有这只咪（领券购买 / 已购买，去激活）；claim = 碰一碰之后领取（恭喜领养 + 领取小咪） */
 let ver=Q.get('ver')==='buy'?'buy':'claim', state='home'
 function url(){history.replaceState(null,'','?ver='+ver+'&nf='+nf+'&nc='+nc)}
-function paint(){nm.style.setProperty('--nm',`url(img/name2_${nf}.webp?v=6)`);nm.style.setProperty('--nc',NC[nc]);nm.style.width=(nf==='a'?NW.a:NW.b)+'px'
+function paint(){nm.style.setProperty('--nm',`url(img/name2_${nf}.webp?v=7)`);nm.style.setProperty('--nc',NC[nc]);nm.style.width=(nf==='a'?NW.a:NW.b)+'px'
   for(const a of document.querySelectorAll('#sc a'))a.classList.toggle('on',a.dataset.f===nf||a.dataset.c===nc)
   for(const a of document.querySelectorAll('#sw a[data-v]'))a.classList.toggle('on',a.dataset.v===ver);url()}
 const NW={a:84,b:84}
 function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);paint()}
 setVer(ver)
 // 咪名图的宽高比 → 显示宽度（高固定 26）
-for(const f of ['a','b']){const i=new Image();i.onload=()=>{NW[f]=Math.round(26*i.naturalWidth/i.naturalHeight);paint()};i.src=`img/name2_${f}.webp?v=6`}
+for(const f of ['a','b']){const i=new Image();i.onload=()=>{NW[f]=Math.round(26*i.naturalWidth/i.naturalHeight);paint()};i.src=`img/name2_${f}.webp?v=7`}
 for(const a of document.querySelectorAll('#sc a'))a.addEventListener('click',()=>{if(state==='film')return;if(a.dataset.f)nf=a.dataset.f;else nc=a.dataset.c;paint();if(state==='home')open()})
-function open(){if(state!=='home')return;state='sheet';sheet.classList.add('on');preFilm()}
-function close(){if(state!=='sheet')return;state='home';sheet.classList.remove('on');tip.classList.remove('on')}
+function open(){if(state!=='home')return;state='sheet';$('hint').classList.remove('on');sheet.classList.add('on');preFilm()}
+function close(){if(state!=='sheet')return;state='home';sheet.classList.remove('on');tip.classList.remove('on');setTimeout(()=>{if(state==='home')$('hint').classList.add('on')},500)}
 function say(t){tip.textContent=t;tip.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>tip.classList.remove('on'),1800)}
 for(const a of document.querySelectorAll('#sw a[data-v]'))a.addEventListener('click',()=>{const v=a.dataset.v
   if(state==='film')stopFilm()
@@ -155,14 +149,13 @@ function playFilm(){preFilm();state='film';film.classList.add('on');fv.muted=fal
   fv.onended=end;fv.onerror=()=>{if(!/hevc/.test(fv.src)){fv.src='v/welcome-chef-hevc.mp4?v=1';fv.play().catch(end)}else end()}
   fv.play().catch(()=>{fv.muted=true;fv.play().catch(end)})}
 $('catch').addEventListener('click',open)
-$('chip').addEventListener('click',open)
 $('x').addEventListener('click',close)
 $('scrim').addEventListener('click',close)
 $('b1').addEventListener('click',()=>say('演示：这里跳去领券购买'))
 $('b2').addEventListener('click',()=>say('演示：这里接碰一碰激活'))
 $('b3').addEventListener('click',()=>{if(state!=='sheet')return;sheet.classList.remove('on');state='wait';setTimeout(playFilm,300)})
 $('fl').addEventListener('click',()=>{if(state==='film'){try{fv.currentTime=0;fv.play()}catch(e){};return}sheet.classList.remove('on');playFilm()})
-/* 进来先看到小家，1.2 秒后自动展开一次；之后点左上角的小咪（或屏幕任何地方）再展开 */
+/* 进来先看到小家，1.2 秒后自动展开一次；关掉以后点屏幕任何地方再展开 */
 let fired=false
 function first(){if(fired)return;fired=true;if(Q.get('auto')!=='0')open()}
 ;(cat.decode?cat.decode().catch(()=>{}):Promise.resolve()).then(()=>{home.addEventListener('load',()=>setTimeout(first,1200),{once:true});setTimeout(first,5000)})

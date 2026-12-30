@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>领养厨师咪 · 领取画面</title>
+<style>
+html,body{margin:0;height:100%;height:100dvh;background:#3A3140;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{font-family:-apple-system,"SF Pro Display","Helvetica Neue","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+/* 和小屋一样：390 宽的画面，手机竖屏时宽度撑满，其他情况按比例放进去 */
+#wrap{position:absolute;left:0;top:0;width:390px;height:var(--h,848px);transform-origin:0 0;overflow:hidden;background:#3A3140;
+  --cy:calc(var(--h,848px)*.39);--pink:#EF5485}
+#home{position:absolute;inset:0;width:100%;height:100%;border:0;background:#3A3140}
+/* 小屋上面盖一层透明的：点任何地方都算碰了一下小咪 */
+#catch{position:absolute;inset:0;z-index:2}
+/* ── 展开层。流程（雀 12-30）：先放欢迎视频 → 黑幕「领养小咪」→ 「领养成功」，这时背景就是这只咪的小家。
+   黑幕这一屏：很实的黑幕；小咪站在一束聚光灯里；下面一行小字、细的单色咪名、一个和小咪同色的按钮。
+   打开：小咪在屏幕正中由小到大淡入，灯同时亮起；名字、按钮稍晚一点在原地淡入。关闭：原地淡出。 ── */
+#sheet{position:absolute;inset:0;z-index:5;pointer-events:none}
+#sheet.on{pointer-events:auto}
+#scrim{position:absolute;inset:0;background:rgba(14,13,13,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .24s ease-in}
+#sheet.on #scrim{opacity:1;transition:opacity .62s cubic-bezier(.12,.82,.26,1)}
+/* 领养成功：黑幕退掉，小家露出来；只在上面留一层往下淡掉的暗，托住「领养成功」几个字。
+   毛绒小咪同时缩小淡出，原地露出小家里的那只咪 —— 像它住进去了 */
+#dim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(14,13,13,.62) 0,rgba(14,13,13,.5) 24%,rgba(14,13,13,.14) 52%,rgba(14,13,13,.08) 100%);opacity:0;transition:opacity .5s ease-in}
+#sheet.on.done #scrim{opacity:0;transition:opacity .7s ease-out}
+#sheet.on.done #dim{opacity:1;transition:opacity .7s ease-out}
+/* 聚光灯：位置不动（雀 12-30）。一束从上往下的柔光 + 脚下一摊光；灯里的动向有几种，底部第一排切 */
+#fx{position:absolute;left:50%;top:var(--cy);width:0;height:0;opacity:0;transition:opacity .2s ease-in;pointer-events:none}
+#sheet.on #fx{opacity:1;transition:opacity .5s ease-out .04s}
+#sheet.on.done #fx{opacity:0;transition:opacity .5s ease-in}
+#cone{position:absolute;left:-190px;top:calc(-1*var(--cy));width:380px;height:calc(var(--cy) + 100px);filter:blur(9px)}
+#cone i{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,250,236,.02) 0,rgba(255,250,236,.09) 50%,rgba(255,250,236,.2) 100%);-webkit-clip-path:polygon(44% 0,56% 0,92% 100%,8% 100%);clip-path:polygon(44% 0,56% 0,92% 100%,8% 100%)}
+#pool{position:absolute;left:-156px;top:72px;width:312px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,236,.62) 0,rgba(255,250,236,.24) 55%,rgba(255,250,236,0) 100%)}
+.mv{display:none}
+.m-up .v-up,.m-float .v-float,.m-fall .v-fall,.m-tw .v-tw,.m-seq .v-seq,.m-ring .v-ring{display:block}
+/* 上飘：小光点慢慢往上冒（上一版就是这个） */
+.mote{position:absolute;border-radius:50%;background:#FFFCF0;opacity:0;animation:mote var(--t,7s) linear var(--d,0s) infinite}
+@keyframes mote{0%{transform:translateY(0);opacity:0}15%{opacity:var(--o,.7)}80%{opacity:var(--o,.7)}100%{transform:translateY(-110px);opacity:0}}
+/* 飘浮：光柱里的浮尘，不往哪边走，各自慢慢游、明暗一点 */
+.fl{position:absolute;animation:dx var(--t) ease-in-out var(--d) infinite alternate}
+.fl b{display:block;animation:dy var(--t2) ease-in-out var(--d2) infinite alternate}
+.fl i{display:block;border-radius:50%;background:#FFFCF0;animation:glim var(--t3) ease-in-out var(--d) infinite alternate}
+@keyframes dx{from{transform:translateX(calc(var(--x)*-1))}to{transform:translateX(var(--x))}}
+@keyframes dy{from{transform:translateY(calc(var(--y)*-1))}to{transform:translateY(var(--y))}}
+@keyframes glim{from{opacity:calc(var(--o)*.2)}to{opacity:var(--o)}}
+/* 下落：细的光尘从灯口慢慢落下来，左右轻轻摆 */
+.fa{position:absolute;opacity:0;animation:fall var(--t) linear var(--d) infinite}
+.fa i{display:block;border-radius:50%;background:#FFFCF0;animation:dx var(--t2) ease-in-out var(--d2) infinite alternate}
+@keyframes fall{0%{transform:translateY(0);opacity:0}14%{opacity:var(--o)}82%{opacity:var(--o)}100%{transform:translateY(150px);opacity:0}}
+/* 闪烁：光点不动，原地一亮一灭 */
+.tw{position:absolute;border-radius:50%;background:#FFFDF4;box-shadow:0 0 6px 1px rgba(255,244,204,.75);opacity:0;animation:twk var(--t) ease-in-out var(--d) infinite}
+@keyframes twk{0%,62%,100%{opacity:0;transform:scale(.3)}30%{opacity:var(--o);transform:scale(1)}}
+/* 亮片：粉和白的小亮片翻着面往下飘 */
+.sq{position:absolute;opacity:0;animation:fall2 var(--t) linear var(--d) infinite}
+.sq i{display:block;background:var(--c);animation:flip var(--t2) linear var(--d2) infinite}
+@keyframes fall2{0%{transform:translate(0,0);opacity:0}12%{opacity:var(--o)}84%{opacity:var(--o)}100%{transform:translate(var(--x),170px);opacity:0}}
+@keyframes flip{from{transform:rotate(var(--r)) rotateX(0)}to{transform:rotate(var(--r)) rotateX(360deg)}}
+/* 光圈：脚下那摊光一圈一圈往外荡 */
+.rg{position:absolute;left:-150px;top:73px;width:300px;height:42px;box-sizing:border-box;border-radius:50%;border:1.3px solid rgba(255,250,236,.95);opacity:0;animation:ring 3.9s cubic-bezier(.2,.6,.3,1) var(--d) infinite}
+@keyframes ring{0%{transform:scale(.3);opacity:0}16%{opacity:.62}100%{transform:scale(1.1);opacity:0}}
+/* 小咪：图里铲子往左伸，身体的中线在图的中线右边 5.1%（按图高算），所以整张往左挪这么多，让身体站在正中 */
+#cat{position:absolute;left:50%;top:var(--cy);height:var(--ch,200px);margin-left:calc(var(--ch,200px)*-.051);transform:translate(-50%,-50%) scale(.6);opacity:0;
+  transition:transform .26s ease-in,opacity .22s ease-in;pointer-events:none;-webkit-user-drag:none;will-change:transform,opacity}
+#sheet.on #cat{transform:translate(-50%,-50%);opacity:1;transition:transform .4s cubic-bezier(.2,.82,.24,1),opacity .26s ease-out}
+.fade{opacity:0;transition:opacity .18s ease-in}
+#sheet.on .fade{opacity:1;transition:opacity .34s ease-out .1s}
+#sheet.on #btns.fade{transition-delay:.17s}
+#sheet.swap #txt,#sheet.swap #btns{opacity:0;transition:opacity .16s ease-in}
+#sheet.on.done #btns,#sheet.on.done #x{opacity:0;pointer-events:none;transition:opacity .2s ease-in}
+#sheet.on.done #cat{transform:translate(-50%,-50%) scale(.64);opacity:0;transition:transform .62s cubic-bezier(.5,0,.6,1),opacity .5s ease-in .1s}
+#x{position:absolute;left:332px;top:57px;width:40px;height:40px;border-radius:50%;padding:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+#x:active{background:rgba(255,255,255,.26)}
+/* 文字：一行小字 + 咪名（细的单色字，没有描边）；购买版没有小字，咪名下面多两行说明。离小咪近一点（雀 12-30） */
+#txt{position:absolute;left:0;right:0;top:calc(var(--cy) + 116px);text-align:center}
+.buy #txt{top:calc(var(--cy) + 124px)}
+#k{font-size:13px;line-height:18px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,255,255,.78);margin-bottom:8px}
+.buy #k{display:none}
+#nm{display:block;margin:0 auto;height:var(--nh,30px);background:var(--nc,#FFD0E2);-webkit-mask:var(--nm) center/contain no-repeat;mask:var(--nm) center/contain no-repeat}
+#d{margin-top:14px;font-size:13px;line-height:21px;letter-spacing:.04em;color:rgba(255,255,255,.72)}
+.claim #d{display:none}
+.done #txt{top:calc(var(--h,848px)*.142)}
+.done #k{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.done #nm{filter:drop-shadow(0 1px 6px rgba(0,0,0,.4))}
+/* 按钮：一个实色（取猫眼圈的粉），不发光；另一个只有细边 */
+#btns{position:absolute;left:0;right:0;top:calc(var(--h,848px)*.738);display:flex;justify-content:center;gap:14px}
+#btns button{height:46px;border-radius:23px;padding:0;font-size:16px;line-height:1;font-weight:600;letter-spacing:.06em;color:#fff}
+.pri{background:var(--pink);border:0}
+.pri:active{filter:brightness(.9)}
+.sec{background:none;border:1px solid rgba(255,255,255,.62)}
+.sec:active{background:rgba(255,255,255,.14)}
+.buy .b-claim,.claim .b-buy{display:none}
+.b-buy.pri{width:140px}.b-buy.sec{width:158px}.b-claim{width:198px}
+/* 欢迎视频这一层：整屏放，放完接黑幕 */
+#film{position:absolute;inset:0;z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity .4s linear}
+#film.on{opacity:1;pointer-events:auto}
+#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 演示用的提示、跳过和底部切换，不是产品界面 */
+#skip{position:absolute;right:16px;top:60px;padding:7px 13px;border-radius:14px;border:0;background:rgba(20,18,20,.42);color:rgba(255,255,255,.86);font-size:12px;letter-spacing:.06em}
+#tip{position:absolute;left:50%;top:calc(var(--h,848px)*.738 + 62px);z-index:7;transform:translateX(-50%);padding:8px 16px;border-radius:15px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.82);font-size:12px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+#tip.on{opacity:1}
+#hint{position:absolute;left:50%;bottom:calc(var(--h,848px)*.2);z-index:3;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
+#hint.on{opacity:1}
+#sw,#sc,#sb{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
+#sw a,#sc a,#sb a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sw a.on,#sc a.on,#sb a.on{background:#6B5A66;color:#FAF7FC}
+#sw a.re{border-left:1px solid rgba(107,90,102,.25);border-radius:0 11px 11px 0;margin-left:2px}
+#sc{bottom:35px}
+#sb{bottom:65px}
+#sw span,#sc span,#sb span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
+#sw span.gap,#sc span.gap{border-left:1px solid rgba(107,90,102,.25);margin-left:4px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="home" title="猫猫小屋" allow="autoplay; fullscreen"></iframe>
+  <div id="catch"></div>
+  <div id="hint">点屏幕任意处，从头播放</div>
+  <div id="sheet" class="claim" role="dialog" aria-modal="true">
+    <div id="scrim"></div>
+    <div id="dim"></div>
+    <div id="fx">
+      <div id="cone"><i></i></div><div id="pool"></div>
+      <div class="mv v-up" id="m_up"></div><div class="mv v-float" id="m_float"></div><div class="mv v-fall" id="m_fall"></div>
+      <div class="mv v-tw" id="m_tw"></div><div class="mv v-seq" id="m_seq"></div>
+      <div class="mv v-ring"><div class="rg" style="--d:0s"></div><div class="rg" style="--d:-1.3s"></div><div class="rg" style="--d:-2.6s"></div></div>
+    </div>
+    <img id="cat" alt="厨师咪" src="img/chef4.webp?v=5">
+    <button id="x" class="fade" type="button" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    <div id="txt" class="fade"><div id="k">恭喜领养</div><div id="nm" role="img" aria-label="厨师咪"></div>
+      <div id="d">住在面包房里的小咪，最拿手的是烤面包<br>带它回家，碰一碰手机，它就来陪你认真生活</div></div>
+    <div id="btns" class="fade">
+      <button type="button" class="pri b-buy" id="b1">领券购买</button>
+      <button type="button" class="sec b-buy" id="b2">已购买，去激活</button>
+      <button type="button" class="pri b-claim" id="b3">领养小咪</button>
+    </div>
+    <div id="tip"></div>
+  </div>
+  <div id="film"><video id="fv" playsinline webkit-playsinline preload="none"></video><button id="skip" type="button">跳过</button></div>
+</div>
+<nav id="sb"><span>灯里</span><a data-m="up">上飘</a><a data-m="float">飘浮</a><a data-m="fall">下落</a><a data-m="tw">闪烁</a><a data-m="seq">亮片</a><a data-m="ring">光圈</a></nav>
+<nav id="sc"><span>咪名</span><a data-f="a">字形 A</a><a data-f="b">字形 B</a><span class="gap">大小</span><a data-s="26">小</a><a data-s="30">中</a><a data-s="34">大</a></nav>
+<nav id="sw"><a id="fl">▶ 从头播放</a><span class="gap">直接看</span><a data-v="claim">领养黑幕</a><a data-v="buy">购买版</a><a class="re" href="v7.html">上一版</a></nav>
+<script>
+const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id)
+const HOME=Q.get('home')||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?scene=chef'
+const wrap=$('wrap'),home=$('home'),sheet=$('sheet'),cat=$('cat'),film=$('film'),fv=$('fv'),tip=$('tip'),nm=$('nm'),k=$('k')
+const touch=matchMedia('(pointer:coarse)').matches
+let H=848
+function fit(){const w=innerWidth,h=innerHeight,fill=touch&&w<h;H=fill?Math.max(560,h/w*390):848;const s=fill?w/390:Math.min(w/390,h/H)
+  wrap.style.setProperty('--h',H+'px');wrap.style.transform=`translate(${(w-390*s)/2}px,${fill?0:(h-H*s)/2}px) scale(${s})`
+  wrap.style.setProperty('--ch',Math.round(Math.min(200,H*.237))+'px')}
+fit();addEventListener('resize',fit)
+home.src=HOME
+/* 咪名：颜色定了浅粉（雀 12-30）。字形还没定，底部第二排切：a = 手写感细字，b = 照现版细线字做的；大小也放了三档 */
+const NC={p:'#FFD0E2',o:'#FFDEBA',w:'#FFFFFF'}, NS=['26','30','34']
+let nf=Q.get('nf')==='a'?'a':'b', nc=NC[Q.get('nc')]?Q.get('nc'):'p', ns=NS.includes(Q.get('ns'))?Q.get('ns'):'30'
+/* 两个版本：claim = 碰一碰之后（欢迎视频 → 黑幕「领养小咪」→ 领养成功）；buy = 还没有这只咪（咪名 + 两行说明 + 领券购买 / 已购买，去激活） */
+let ver=Q.get('ver')==='buy'?'buy':'claim', state='home'
+/* 灯里的动向。位置都是固定的一组数，全部落在光柱里面：光柱在高度 y（以小咪中心为 0）处的半宽 = 23 + 137 ×（y + cy）÷（cy + 100） */
+const MS=['up','float','fall','tw','seq','ring']
+let mk=MS.includes(Q.get('m'))?Q.get('m'):'up'
+;(()=>{let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,f=(v,n=1)=>v.toFixed(n)
+  const cy=H*.39,hw=y=>(23+137*(y+cy)/(cy+100))*.8,at=(y0,y1)=>{const y=y0+r()*(y1-y0);return[(r()*2-1)*hw(y),y]}
+  let h=''
+  for(let i=0;i<11;i++){const z=1.6+r()*2.2;h+=`<div class="mote" style="left:${f(-105+r()*210,0)}px;top:${f(-60+r()*150,0)}px;width:${f(z)}px;height:${f(z)}px;--t:${f(5+r()*5)}s;--d:${f(-r()*9)}s;--o:${f(.35+r()*.5,2)}"></div>`}
+  $('m_up').innerHTML=h;h=''
+  for(let i=0;i<20;i++){const[x,y]=at(-cy*.78,92),z=1.2+r()*2.4
+    h+=`<div class="fl" style="left:${f(x,0)}px;top:${f(y,0)}px;--x:${f(5+r()*11,0)}px;--t:${f(5+r()*6)}s;--d:${f(-r()*10)}s"><b style="--y:${f(4+r()*10,0)}px;--t2:${f(4+r()*5)}s;--d2:${f(-r()*8)}s"><i style="width:${f(z)}px;height:${f(z)}px;--o:${f(.35+r()*.55,2)};--t3:${f(2.2+r()*3)}s${z>3?';filter:blur(.8px)':''}"></i></b></div>`}
+  $('m_float').innerHTML=h;h=''
+  for(let i=0;i<16;i++){const[x,y]=at(-cy*.82,-52),z=1.3+r()*2
+    h+=`<div class="fa" style="left:${f(x,0)}px;top:${f(y,0)}px;--t:${f(7+r()*6)}s;--d:${f(-r()*13)}s;--o:${f(.4+r()*.5,2)}"><i style="width:${f(z)}px;height:${f(z)}px;--x:${f(3+r()*7,0)}px;--t2:${f(2.4+r()*2)}s;--d2:${f(-r()*4)}s"></i></div>`}
+  $('m_fall').innerHTML=h;h=''
+  for(let i=0;i<18;i++){const[x,y]=at(-cy*.74,90),z=2+r()*2.6
+    h+=`<div class="tw" style="left:${f(x,0)}px;top:${f(y,0)}px;width:${f(z)}px;height:${f(z)}px;--t:${f(2.6+r()*2.6)}s;--d:${f(-r()*5)}s;--o:${f(.6+r()*.4,2)}"></div>`}
+  $('m_tw').innerHTML=h;h=''
+  const C=['#EF5485','#FFD0E2','#FFFCF2','#FFD0E2','#FFFCF2']
+  for(let i=0;i<14;i++){const[x,y]=at(-cy*.82,-72),z=4.5+r()*3,round=r()<.4
+    h+=`<div class="sq" style="left:${f(x,0)}px;top:${f(y,0)}px;--x:${f(r()*28-14,0)}px;--t:${f(6+r()*5)}s;--d:${f(-r()*11)}s;--o:${f(.7+r()*.3,2)}"><i style="width:${f(z)}px;height:${f(round?z:z*.58)}px;border-radius:${round?'50%':'1.2px'};--c:${C[i%5]};--r:${f(r()*180,0)}deg;--t2:${f(1.3+r()*1.4)}s;--d2:${f(-r()*2)}s"></i></div>`}
+  $('m_seq').innerHTML=h})()
+function setM(m){mk=m;sheet.classList.remove(...MS.map(x=>'m-'+x));sheet.classList.add('m-'+m);for(const a of document.querySelectorAll('#sb a'))a.classList.toggle('on',a.dataset.m===m)}
+function url(){history.replaceState(null,'','?ver='+ver+'&m='+mk+'&nf='+nf+'&ns='+ns)}
+const NR={a:3.25,b:3.23}
+function paint(){nm.style.setProperty('--nm',`url(img/name2_${nf}.webp?v=8)`);nm.style.setProperty('--nc',NC[nc]);nm.style.setProperty('--nh',ns+'px');nm.style.width=Math.round(ns*NR[nf])+'px'
+  for(const a of document.querySelectorAll('#sc a'))a.classList.toggle('on',a.dataset.f===nf||a.dataset.s===ns)
+  for(const a of document.querySelectorAll('#sw a[data-v]'))a.classList.toggle('on',a.dataset.v===ver);url()}
+function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);paint()}
+setM(mk);setVer(ver)
+// 咪名图的宽高比 → 显示宽度
+for(const f of ['a','b']){const i=new Image();i.onload=()=>{NR[f]=i.naturalWidth/i.naturalHeight;paint()};i.src=`img/name2_${f}.webp?v=8`}
+let doneT=0
+function open(){if(state!=='home')return;state='sheet';$('hint').classList.remove('on');k.textContent='恭喜领养';sheet.classList.remove('done');sheet.classList.add('on');preFilm()}
+function close(){if(state!=='sheet'&&state!=='done')return;clearTimeout(doneT);state='home';sheet.classList.remove('on');tip.classList.remove('on')
+  setTimeout(()=>{if(state==='home'){sheet.classList.remove('done');$('hint').classList.add('on')}},520)}
+/* 领养成功：黑幕退掉，小家露出来，毛绒小咪缩进小家里那只咪的位置；「领养成功」和咪名换到上方，停两秒多淡掉，留下小家 */
+function adopt(){if(state!=='sheet'||ver!=='claim')return;state='done';tip.classList.remove('on');sheet.classList.add('swap')
+  setTimeout(()=>{k.textContent='领养成功';sheet.classList.add('done');sheet.classList.remove('swap')},170)
+  doneT=setTimeout(close,2900)}
+function say(t){tip.textContent=t;tip.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>tip.classList.remove('on'),1800)}
+/* 底部三排（演示用）：切灯里的动向、咪名、版本。小家状态下点哪个都直接展开黑幕（不放视频），方便来回比 */
+function show(){if(state==='film'){endFilm(false);return}if(state==='done'){clearTimeout(doneT);sheet.classList.remove('done');k.textContent='恭喜领养';state='sheet';return}if(state==='home')open()}
+for(const a of document.querySelectorAll('#sb a'))a.addEventListener('click',()=>{setM(a.dataset.m);url();show()})
+for(const a of document.querySelectorAll('#sc a'))a.addEventListener('click',()=>{if(a.dataset.f)nf=a.dataset.f;else ns=a.dataset.s;paint();show()})
+for(const a of document.querySelectorAll('#sw a[data-v]'))a.addEventListener('click',()=>{const v=a.dataset.v
+  if(state==='sheet'&&v!==ver){sheet.classList.add('swap');setTimeout(()=>{setVer(v);sheet.classList.remove('swap')},170);return}
+  if(state==='home'||state==='film')setVer(v);show()})
+/* 欢迎视频：碰一碰（点屏幕 / 点「从头播放」）先整屏放它，放完接黑幕「领养小咪」 */
+const AV1=fv.canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'
+const FILM='v/welcome-chef-'+(Q.get('codec')||(AV1?'av1':'hevc'))+'.mp4?v=1'
+fv.poster='v/welcome-chef-poster.webp'
+let filmLoaded=false
+function preFilm(){if(filmLoaded)return;filmLoaded=true;fv.preload='auto';fv.src=FILM;fv.load()}
+function endFilm(toHome){if(state!=='film')return;state='home';film.classList.remove('on');setTimeout(()=>{try{fv.pause()}catch(e){}},450)
+  if(toHome)$('hint').classList.add('on');else open()}
+function play(){if(state==='film'){try{fv.currentTime=0;fv.play()}catch(e){};return}
+  clearTimeout(doneT);sheet.classList.remove('on');tip.classList.remove('on');$('hint').classList.remove('on');setVer('claim')
+  preFilm();state='film';film.classList.add('on');fv.muted=false
+  try{fv.currentTime=0}catch(e){}
+  fv.onended=()=>endFilm(false);fv.onerror=()=>{if(!/hevc/.test(fv.src)){fv.src='v/welcome-chef-hevc.mp4?v=1';fv.play().catch(()=>endFilm(false))}else endFilm(false)}
+  fv.play().catch(()=>{fv.muted=true;fv.play().catch(()=>endFilm(false))})}
+$('catch').addEventListener('click',play)
+$('fl').addEventListener('click',play)
+$('skip').addEventListener('click',()=>endFilm(false))
+$('x').addEventListener('click',close)
+$('scrim').addEventListener('click',close)
+$('dim').addEventListener('click',close)
+$('b1').addEventListener('click',()=>say('演示：这里跳去领券购买'))
+$('b2').addEventListener('click',()=>say('演示：这里接碰一碰激活'))
+$('b3').addEventListener('click',adopt)
+/* 进来先看到小家和一句提示；?show=1 直接展开黑幕（截图、比效果用） */
+let fired=false
+function first(){if(fired)return;fired=true;if(Q.get('show')==='1')open();else $('hint').classList.add('on')}
+;(cat.decode?cat.decode().catch(()=>{}):Promise.resolve()).then(()=>{home.addEventListener('load',()=>setTimeout(first,900),{once:true});setTimeout(first,5000)})
+</script>
+</body>
+</html>

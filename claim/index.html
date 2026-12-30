@@ -84,7 +84,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 .done #txt{top:calc(var(--h,848px)*.142)}
 .done #k{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
 .done #nm{filter:drop-shadow(0 1px 6px rgba(0,0,0,.4))}
-/* 按钮：一个实色（取猫眼圈的粉），不发光；另一个只有细边 */
+/* 按钮：两个版本都只有一个实色按钮（取猫眼圈的粉），不发光；关掉点右上角的叉 */
 #btns{position:absolute;left:0;right:0;top:calc(var(--h,848px)*.738);display:flex;justify-content:center;gap:14px}
 #btns button{height:46px;border-radius:23px;padding:0;font-size:16px;line-height:1;font-weight:600;letter-spacing:.06em;color:#fff}
 .pri{background:var(--pink);border:0}
@@ -92,7 +92,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 .sec{background:none;border:1px solid rgba(255,255,255,.62)}
 .sec:active{background:rgba(255,255,255,.14)}
 .buy .b-claim,.claim .b-buy{display:none}
-.b-buy.pri{width:140px}.b-buy.sec{width:158px}.b-claim{width:198px}
+.b-buy,.b-claim{width:198px}
 /* 欢迎视频这一层：整屏放，放完接黑幕 */
 #film{position:absolute;inset:0;z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity .4s linear}
 #film.on{opacity:1;pointer-events:auto}
@@ -103,16 +103,18 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #tip.on{opacity:1}
 #hint{position:absolute;left:50%;bottom:calc(var(--h,848px)*.2);z-index:3;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
 #hint.on{opacity:1}
-#sw,#sc,#sb,#sa{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
-#sw a,#sc a,#sb a,#sa a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#sw a.on,#sc a.on,#sb a.on,#sa a.on{background:#6B5A66;color:#FAF7FC}
+#sw,#sc,#sb,#sa,#se{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
+#sw a,#sc a,#sb a,#sa a,#se a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sw a.on,#sc a.on,#sb a.on,#sa a.on,#se a.on{background:#6B5A66;color:#FAF7FC}
 #sw a.re{border-left:1px solid rgba(107,90,102,.25);border-radius:0 11px 11px 0;margin-left:2px}
 #sc{bottom:35px}
 #sb{bottom:65px}
 #sa{bottom:95px}
+#se{bottom:125px;display:none}
+#se.on{display:flex}
 #sa a{padding:6px 7px}
 #sa a.nf::after{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;margin-left:3px;vertical-align:2px;background:currentColor;opacity:.45}
-#sw span,#sc span,#sb span,#sa span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
+#sw span,#sc span,#sb span,#sa span,#se span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
 #sw span.gap,#sc span.gap{border-left:1px solid rgba(107,90,102,.25);margin-left:4px}
 </style>
 </head>
@@ -136,13 +138,13 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
       <div id="d"></div></div>
     <div id="btns" class="fade">
       <button type="button" class="pri b-buy" id="b1">领券购买</button>
-      <button type="button" class="sec b-buy" id="b2">已购买，去激活</button>
       <button type="button" class="pri b-claim" id="b3">领养小咪</button>
     </div>
     <div id="tip"></div>
   </div>
   <div id="film"><video id="fv" playsinline webkit-playsinline preload="none"></video><button id="skip" type="button">跳过</button></div>
 </div>
+<nav id="se"><span>厨师咪的图</span><a data-g="new">新版 PNG</a><a data-g="old">之前那版</a></nav>
 <nav id="sa"><span>小咪</span><a data-c="chef">厨师</a><a data-c="office">上班</a><a data-c="sleep">睡觉</a><a data-c="study">学习</a><a data-c="water">喝水</a><a data-c="bath">洗澡</a><a data-c="baby">宝宝</a></nav>
 <nav id="sb"><span>灯里</span><a data-m="up">上飘</a><a data-m="float">飘浮</a><a data-m="fall">下落</a><a data-m="tw">闪烁</a><a data-m="seq">亮片</a><a data-m="ring">光圈</a></nav>
 <nav id="sc"><span>咪名</span><a data-f="a">字形 A</a><a data-f="b">字形 B</a><span class="gap">大小</span><a data-s="26">小</a><a data-s="30">中</a><a data-s="34">大</a></nav>
@@ -160,6 +162,9 @@ const CATS={
   bath:{n:'洗澡咪',scene:'bath',at:[.535,.41],d:'戴着浴帽的小咪，泡澡一定带上小黄鸭'},
   baby:{n:'宝宝咪',scene:'crib',at:[.514,.545],d:'裹在小被子里的小咪，奶嘴从不离嘴'}}
 let ck=CATS[Q.get('cat')]?Q.get('cat'):'chef'
+/* 厨师咪有两版图：new = 雀 12-30 晚发的新版透明 PNG；old = 之前页面上那版（照她 12-30 白天发的 12-23 毛绒图做的）。放在一起对照 */
+let cv=Q.get('cv')==='old'?'old':'new'
+const catImg=c=>c==='chef'&&cv==='old'?'img/c_chef0.webp?v=10':`img/c_${c}.webp?v=9`
 const HOME0=Q.get('home'),homeUrl=()=>HOME0||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?scene='+CATS[ck].scene
 const wrap=$('wrap'),home=$('home'),sheet=$('sheet'),cat=$('cat'),film=$('film'),fv=$('fv'),tip=$('tip'),nm=$('nm'),k=$('k')
 const touch=matchMedia('(pointer:coarse)').matches
@@ -171,7 +176,7 @@ fit();addEventListener('resize',fit)
 /* 咪名：颜色定了浅粉（雀 12-30）。字形还没定，底部第二排切：a = 手写感细字，b = 照现版细线字做的；大小也放了三档 */
 const NC={p:'#FFD0E2',o:'#FFDEBA',w:'#FFFFFF'}, NS=['26','30','34']
 let nf=Q.get('nf')==='a'?'a':'b', nc=NC[Q.get('nc')]?Q.get('nc'):'p', ns=NS.includes(Q.get('ns'))?Q.get('ns'):'30'
-/* 两个版本：claim = 碰一碰之后（欢迎视频 → 黑幕「领养小咪」→ 领养成功）；buy = 还没有这只咪（咪名 + 两行说明 + 领券购买 / 已购买，去激活） */
+/* 两个版本：claim = 碰一碰之后（欢迎视频 → 黑幕「领养小咪」→ 领养成功）；buy = 还没有这只咪（咪名 + 两行说明 + 领券购买） */
 let ver=Q.get('ver')==='buy'?'buy':'claim', state='home'
 /* 灯里的动向。位置都是固定的一组数，全部落在光柱里面：光柱在高度 y（以小咪中心为 0）处的半宽 = 23 + 137 ×（y + cy）÷（cy + 100） */
 const MS=['up','float','fall','tw','seq','ring']
@@ -195,15 +200,16 @@ let mk=MS.includes(Q.get('m'))?Q.get('m'):'up'
     h+=`<div class="sq" style="left:${f(x,0)}px;top:${f(y,0)}px;--x:${f(r()*28-14,0)}px;--t:${f(6+r()*5)}s;--d:${f(-r()*11)}s;--o:${f(.7+r()*.3,2)}"><i style="width:${f(z)}px;height:${f(round?z:z*.58)}px;border-radius:${round?'50%':'1.2px'};--c:${C[i%5]};--r:${f(r()*180,0)}deg;--t2:${f(1.3+r()*1.4)}s;--d2:${f(-r()*2)}s"></i></div>`}
   $('m_seq').innerHTML=h})()
 function setM(m){mk=m;sheet.classList.remove(...MS.map(x=>'m-'+x));sheet.classList.add('m-'+m);for(const a of document.querySelectorAll('#sb a'))a.classList.toggle('on',a.dataset.m===m)}
-function url(){history.replaceState(null,'','?cat='+ck+'&ver='+ver+'&m='+mk+'&nf='+nf+'&ns='+ns)}
+function url(){history.replaceState(null,'','?cat='+ck+(cv==='old'?'&cv=old':'')+'&ver='+ver+'&m='+mk+'&nf='+nf+'&ns='+ns)}
 function paint(){nm.style.setProperty('--nm',`url(img/n_${ck}_${nf}.webp?v=9)`);nm.style.setProperty('--nc',NC[nc]);nm.style.setProperty('--nh',ns+'px')
   for(const a of document.querySelectorAll('#sa a'))a.classList.toggle('on',a.dataset.c===ck)
+  $('se').classList.toggle('on',ck==='chef');for(const a of document.querySelectorAll('#se a'))a.classList.toggle('on',a.dataset.g===cv)
   for(const a of document.querySelectorAll('#sc a'))a.classList.toggle('on',a.dataset.f===nf||a.dataset.s===ns)
   for(const a of document.querySelectorAll('#sw a[data-v]'))a.classList.toggle('on',a.dataset.v===ver);url()}
 function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);paint()}
 setM(mk);setVer(ver)
 /* 换一只咪：图、咪名、说明、小家场景、欢迎视频一起换 */
-function setCat(c){ck=c;const o=CATS[c];cat.src=`img/c_${c}.webp?v=9`;cat.alt=o.n;nm.setAttribute('aria-label',o.n)
+function setCat(c){ck=c;const o=CATS[c];cat.src=catImg(c);cat.alt=o.n;nm.setAttribute('aria-label',o.n)
   $('d').innerHTML=o.d+'<br>带它回家，碰一碰手机，它就来陪你认真生活'
   wrap.style.setProperty('--tx',((o.at[0]-.5)*390).toFixed(0)+'px');wrap.style.setProperty('--ty',(o.at[1]*H+28-H*.39).toFixed(0)+'px')
   if(home.dataset.c!==c){home.dataset.c=c;home.src=homeUrl()}
@@ -252,14 +258,17 @@ $('x').addEventListener('click',close)
 $('scrim').addEventListener('click',close)
 $('dim').addEventListener('click',close)
 $('b1').addEventListener('click',()=>say('演示：这里跳去领券购买'))
-$('b2').addEventListener('click',()=>say('演示：这里接碰一碰激活'))
 $('b3').addEventListener('click',adopt)
 /* 进来先看到小家和一句提示；?show=1 直接展开黑幕（截图、比效果用）。其余六只的图过两秒在后台先载好 */
-setTimeout(()=>{for(const c in CATS)for(const u of [`img/c_${c}.webp?v=9`,`img/n_${c}_${nf}.webp?v=9`])new Image().src=u},2500)
+setTimeout(()=>{for(const c in CATS)for(const u of [`img/c_${c}.webp?v=9`,`img/n_${c}_${nf}.webp?v=9`])new Image().src=u;new Image().src='img/c_chef0.webp?v=10'},2500)
 setCat(ck)
+for(const a of document.querySelectorAll('#se a'))a.addEventListener('click',()=>{if(a.dataset.g===cv){show();return}
+  cv=a.dataset.g;const go=()=>{cat.src=catImg('chef');paint();return cat.decode?cat.decode().catch(()=>{}):Promise.resolve()}
+  if(state==='sheet'){sheet.classList.add('swapc');setTimeout(()=>go().then(()=>sheet.classList.remove('swapc')),170)}else go().then(show)})
 let fired=false
 function first(){if(fired)return;fired=true;if(Q.get('show')==='1')open();else $('hint').classList.add('on')}
-;(cat.decode?cat.decode().catch(()=>{}):Promise.resolve()).then(()=>{home.addEventListener('load',()=>setTimeout(first,900),{once:true});setTimeout(first,5000)})
+let homeUp=false;home.addEventListener('load',()=>{homeUp=true},{once:true})
+;(cat.decode?cat.decode().catch(()=>{}):Promise.resolve()).then(()=>{if(homeUp)setTimeout(first,900);else home.addEventListener('load',()=>setTimeout(first,900),{once:true});setTimeout(first,5000)})
 </script>
 </body>
 </html>

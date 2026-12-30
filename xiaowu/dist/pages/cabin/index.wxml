@@ -111,6 +111,7 @@
   />
   <cabin-recent-tasks wx:if="{{stage && stage.kind === 'recent'}}" tasks="{{stage.tasks}}" bind:close="closeStage" />
   <cabin-go-focus wx:if="{{stage && stage.kind === 'focus'}}" bind:done="enterFocus" />
+  <cabin-breakdown wx:if="{{stage && stage.kind === 'breakdown'}}" title="{{stage.title}}" steps="{{stage.steps}}" bind:close="closeStage" />
 
   <cabin-sheet wx:if="{{notice}}" title="{{notice.title}}" bind:close="closeNotice">
     <view class="notice__body">{{notice.body}}</view>

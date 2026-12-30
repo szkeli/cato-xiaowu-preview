@@ -1,5 +1,12 @@
-<view class="note {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
+<view class="note {{black ? 'note--black' : ''}} {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
   <view class="note__mask" />
+  <block wx:if="{{black}}">
+    <view class="note__x" style="top: {{closeTop}}px"><image src="/assets/cabin/close-white.svg" /></view>
+    <view class="note__head">
+      <image class="note__letter" src="{{letter.src}}" style="width: {{letter.width}}px" />
+      <view class="note__sub">{{sub}}</view>
+    </view>
+  </block>
   <view class="note__glare" />
   <view class="note__center">
     <view class="note__zoom" style="transform: scale({{scale}})">

@@ -12,6 +12,7 @@
     "cabin-check-in": "/components/cabin-check-in/index",
     "cabin-recent-tasks": "/components/cabin-recent-tasks/index",
     "cabin-go-focus": "/components/cabin-go-focus/index",
+    "cabin-breakdown": "/components/cabin-breakdown/index",
     "cabin-wardrobe": "/components/cabin-wardrobe/index"
   }
 }

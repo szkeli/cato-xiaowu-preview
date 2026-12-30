@@ -8,6 +8,9 @@ const LOCAL_ASSETS = globalThis.__CABIN_ASSETS_DIR__ ?? '素材当前/'
 const params = new URLSearchParams(globalThis.location?.search ?? '')
 const pick = (name, fallback) => params.get(name) ?? fallback
 
+// 大画面用哪一套样子：?look=black（默认，黑幕 + 字形 B 的标题）或 old（小程序线上的样子）。组件从本地存储里读。
+try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-look', JSON.stringify({ v: pick('look', 'black') === 'old' ? 'old' : 'black' })) } catch {}
+
 let seq = 100
 const id = (prefix) => `${prefix}_${(seq += 1)}`
 const now = () => new Date()
@@ -32,6 +35,8 @@ const shortcuts = [
   { id: 's_habit', kind: 'habit', text: '习惯打卡', recordId: null, invalidReason: null, progress: null },
   { id: 's_recent', kind: 'recent_tasks', text: '最近任务', recordId: null },
   { id: 's_focus', kind: 'go_focus', text: '去专注', recordId: null },
+  // 网页版里新加的：任务拆解（小程序线上没有）
+  { id: 's_break', kind: 'text', text: '帮我把搬家拆一下', recordId: null },
   { id: 's_t1', kind: 'text', text: '10 分钟后提醒我喝水', recordId: null },
   { id: 's_t2', kind: 'text', text: '今天还剩什么安排', recordId: null },
   { id: 's_t3', kind: 'text', text: '我准备开始做事了', recordId: null },
@@ -221,6 +226,8 @@ function trigger(request) {
   const input = body(request)
   const shortcut = shortcuts.find((item) => item.id === input.shortcutId) ?? shortcuts.find((item) => item.id === plushes[0].shortcutId)
   if (!shortcut) return { kind: 'error', status: 'rejected', reason: 'shortcut_missing', message: '这条指令不在了' }
+  const split = shortcut.kind === 'text' && /把[「“"']?(.+?)[」”"']?(?:这件事)?拆/.exec(shortcut.text)
+  if (split) return { kind: 'breakdown', status: 'done', title: split[1], steps: ['先站起来', '把要用的东西拿到手边', `只做 2 分钟「${split[1]}」`] }
   if (shortcut.kind === 'text') return { kind: 'text', status: 'accepted', reach: 'reachable' }
   if (shortcut.kind === 'recent_tasks') return { kind: 'recent_tasks', status: 'done', tasks: recentTasks() }
   if (shortcut.kind === 'go_focus') return { kind: 'go_focus', status: 'done', preset }

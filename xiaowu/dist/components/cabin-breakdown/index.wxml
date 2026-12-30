@@ -1,0 +1,34 @@
+<view class="bk {{leaving ? 'bk--leave' : ''}}" catchtouchmove="noop" bindtouchstart="down" bindtouchend="up">
+  <view class="bk__mask" />
+  <view class="bk__x" style="top: {{closeTop}}px" catchtap="leave"><image src="/assets/cabin/close-white.svg" /></view>
+  <view class="bk__head">
+    <image class="bk__letter" src="{{letter.src}}" style="width: {{letter.width}}px" />
+    <view class="bk__sub">{{finished ? '「' + title + '」拆完啦' : '先不想「' + title + '」，做完在它身上划一刀'}}</view>
+  </view>
+  <view class="bk__stack" style="transform: scale({{scale}})">
+    <view wx:for="{{cards}}" wx:key="index" class="card card--{{item.state}}">
+      <view class="card__in" style="animation-delay: {{260 + index * 230}}ms">
+        <view class="card__shadow" />
+        <block wx:if="{{item.state === 'cut'}}">
+          <view wx:for="{{halves}}" wx:for-item="half" wx:key="*this" class="card__half card__half--{{half}}">
+            <view class="card__paper">
+              <view class="card__no">{{index + 1}}</view>
+              <view class="card__text {{item.small ? 'card__text--small' : ''}}">{{item.text}}</view>
+            </view>
+            <view class="card__tape"><image src="/assets/cabin/paw-white.svg" /></view>
+          </view>
+          <view class="card__slash" />
+        </block>
+        <block wx:else>
+          <view class="card__paper" catchtap="cut" data-index="{{index}}">
+            <view class="card__no">{{index + 1}}</view>
+            <view class="card__text {{item.small ? 'card__text--small' : ''}}">{{item.text}}</view>
+          </view>
+          <view class="card__tape"><image src="/assets/cabin/paw-white.svg" /></view>
+        </block>
+      </view>
+    </view>
+    <view wx:if="{{finished}}" class="bk__done">都做完啦</view>
+  </view>
+  <view class="bk__foot">{{finished ? '' : '在便签上划一刀，或点一下它'}}</view>
+</view>

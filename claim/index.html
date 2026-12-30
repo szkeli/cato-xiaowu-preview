@@ -54,22 +54,24 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 /* 演示用的提示和底部切换，不是产品界面 */
 #tip{position:absolute;left:50%;top:calc(var(--h,848px)*.795 + 66px);z-index:7;transform:translateX(-50%);padding:8px 16px;border-radius:15px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.82);font-size:12px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
 #tip.on{opacity:1}
-#sw{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
-#sw a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#sw a.on{background:#6B5A66;color:#FAF7FC}
+#sw,#sc{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
+#sw a,#sc a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sw a.on,#sc a.on{background:#6B5A66;color:#FAF7FC}
 #sw a.re{border-left:1px solid rgba(107,90,102,.25);border-radius:0;margin-left:2px}
+#sc{bottom:35px}
+#sc span{display:block;padding:6px 4px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
 </style>
 </head>
 <body>
 <div id="wrap">
   <iframe id="home" title="猫猫小屋" allow="autoplay; fullscreen"></iframe>
   <div id="catch"></div>
-  <button id="chip" type="button" aria-label="厨师咪"><img alt="" src="img/chef4_s.webp?v=4"></button>
+  <button id="chip" type="button" aria-label="厨师咪"><img alt="" src="img/chef4_s.webp?v=5"></button>
   <div id="sheet" class="buy" role="dialog" aria-modal="true">
     <div id="scrim"></div>
-    <img id="cat" alt="厨师咪" src="img/chef4.webp?v=4">
+    <img id="cat" alt="厨师咪" src="img/chef4.webp?v=5">
     <button id="x" class="fade" type="button" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
-    <div id="txt" class="fade"><div id="k">恭喜领养</div><img id="nm" alt="厨师咪" src="img/name_chef.webp?v=4"></div>
+    <div id="txt" class="fade"><div id="k">恭喜领养</div><img id="nm" alt="厨师咪"></div>
     <div id="btns" class="fade">
       <button type="button" class="pri b-buy" id="b1">领券购买</button>
       <button type="button" class="sec b-buy" id="b2">已购买，去激活</button>
@@ -79,6 +81,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
   </div>
   <div id="film"><video id="fv" playsinline webkit-playsinline preload="none"></video></div>
 </div>
+<nav id="sc"><span>咪名颜色</span><a data-n="1">1</a><a data-n="2">2</a><a data-n="3">3</a><a data-n="4">4</a><a data-n="5">5</a><a data-n="6">6</a><a data-n="0">原</a></nav>
 <nav id="sw"><a data-v="buy">版本一 购买</a><a data-v="claim">版本二 领取</a><a class="re" id="fl">欢迎视频</a><a class="re" href="v1.html">旧版</a></nav>
 <script>
 const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id)
@@ -96,7 +99,14 @@ home.src=HOME
 /* 两个版本：buy = 还没有这只咪（领券购买 / 已购买，去激活）；claim = 碰一碰之后领取（恭喜领养 + 领取小咪） */
 let ver=Q.get('ver')==='claim'?'claim':'buy', state='home'
 function mark(){for(const a of document.querySelectorAll('#sw a[data-v]'))a.className=a.dataset.v===ver?'on':''}
-function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);mark();history.replaceState(null,'','?ver='+v)}
+/* 咪名的颜色（演示用，底部第二排切）：1 白字亮粉边 2 奶黄字亮粉边 3 亮粉字白边 4 亮粉字奶黄边 5 浅橙字无描边 6 亮粉字无描边 0 原来的浅粉边 */
+let nc=/^[0-6]$/.test(Q.get('nc')||'')?Q.get('nc'):'1'
+function url(){history.replaceState(null,'','?ver='+ver+'&nc='+nc)}
+function setNc(n){nc=n;$('nm').src='img/name_chef_'+n+'.webp?v=5';for(const a of document.querySelectorAll('#sc a'))a.className=a.dataset.n===n?'on':'';url()}
+setNc(nc)
+for(let n=0;n<7;n++)new Image().src='img/name_chef_'+n+'.webp?v=5'
+for(const a of document.querySelectorAll('#sc a'))a.addEventListener('click',()=>{if(state==='film')return;setNc(a.dataset.n);if(state==='home')open()})
+function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);mark();url()}
 setVer(ver)
 function open(){if(state!=='home')return;state='sheet';sheet.classList.add('on');preFilm()}
 function close(){if(state!=='sheet')return;state='home';sheet.classList.remove('on');tip.classList.remove('on')}

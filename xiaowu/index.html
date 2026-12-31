@@ -90,7 +90,7 @@ $('rt').innerHTML = RTS.map(([value, label]) => `<button data-rt="${value}">${la
 $('rt').onclick = (event) => { const rt = event.target.dataset.rt; if (rt) { state.rt = rt; load() } }
 $('lt').innerHTML = LTS.map(([value, label]) => `<button data-lt="${value}">${label}</button>`).join('')
 $('lt').onclick = (event) => { const lt = event.target.dataset.lt; if (lt) { state.lt = lt; load() } }
-$('again').onclick = () => load()
+$('again').onclick = () => fresh().then(load)
 $('more').onclick = () => document.body.classList.toggle('open')
 $('stage').addEventListener('click', (event) => { if (event.target.id === 'stage') document.body.classList.remove('open') })
 
@@ -113,8 +113,20 @@ function load() {
   const chrome = small() ? '&chrome=0&statusBar=44&safeBottom=20' : ''
   $('app').src = `emulator.html?size=${size}${chrome}&home=${state.home}&tasks=${state.tasks}&look=${state.look}&ck=${state.ck === 'video' ? 'bless' : state.ck}&ckv=${state.ck === 'video' ? 1 : 0}&line=${state.line}&rt=${state.rt}&lt=${state.lt}&t=${Date.now()}#/${state.page}`
 }
+
+// 刚发布的版本刷新就能看到：先向服务器核对代码文件有没有变，再打开小程序（最多等 4 秒）
+async function fresh() {
+  const check = (url) => fetch(url, { cache: 'no-cache' }).then((r) => r.ok ? r : null).catch(() => null)
+  const all = async () => {
+    const info = await check('info.json').then((r) => r?.json()).catch(() => null)
+    const files = (info?.files ?? []).filter((f) => /\.(js|json|wxml|wxss)$|cabin-recent-tasks\//.test(f)).map((f) => 'dist/' + f)
+    await Promise.all(['mock.mjs', 'client/main.js', 'client/shell.css', ...files].map((f) => check(f).then((r) => r?.arrayBuffer()).catch(() => null)))
+  }
+  await Promise.race([all(), new Promise((done) => setTimeout(done, 4000))])
+}
 addEventListener('resize', fit)
-load()
+fit()
+fresh().then(load)
 </script>
 </body>
 </html>

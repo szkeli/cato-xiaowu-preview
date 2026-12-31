@@ -1,29 +1,40 @@
-<view class="wv {{playing ? 'wv--playing' : ''}} {{done ? 'wv--done' : ''}} {{leaving ? 'wv--leave' : ''}}" catchtap="leave" catchtouchmove="hold">
+<view class="wv {{playing ? 'wv--playing' : ''}} {{frozen ? 'wv--frozen' : ''}} {{done ? 'wv--done' : ''}} {{leaving ? 'wv--leave' : ''}}" catchtap="tap" catchtouchmove="hold">
   <view class="wv__bg" />
-  <video
-    wx:if="{{!fallback}}"
-    class="wv__video"
-    src="{{src}}"
-    autoplay
-    muted
-    controls="{{false}}"
-    show-center-play-btn="{{false}}"
-    show-play-btn="{{false}}"
-    show-fullscreen-btn="{{false}}"
-    show-progress="{{false}}"
-    show-loading="{{false}}"
-    enable-progress-gesture="{{false}}"
-    show-background-playback-button="{{false}}"
-    object-fit="cover"
-    bindtimeupdate="onTime"
-    bindended="onEnded"
-    binderror="onError"
-  />
-  <image wx:else class="wv__still" src="{{still}}" mode="aspectFill" />
-  <view class="wv__shade" />
+  <!-- 拍立得：先铺满整屏放视频；喝水那一刻定格，整张缩成一张拍立得 -->
+  <view class="wv__card">
+    <view class="wv__photo">
+      <!-- 定格图垫在视频下面（同一帧），视频一拿掉就露出来 -->
+      <image class="wv__still" src="{{still}}" mode="aspectFill" />
+      <video
+        wx:if="{{!frozen && !fallback}}"
+        class="wv__video"
+        src="{{src}}"
+        autoplay
+        muted
+        controls="{{false}}"
+        show-center-play-btn="{{false}}"
+        show-play-btn="{{false}}"
+        show-fullscreen-btn="{{false}}"
+        show-progress="{{false}}"
+        show-loading="{{false}}"
+        enable-progress-gesture="{{false}}"
+        show-background-playback-button="{{false}}"
+        object-fit="cover"
+        bindtimeupdate="onTime"
+        bindended="freeze"
+        binderror="onError"
+      />
+    </view>
+    <view class="wv__strip">
+      <image class="wv__doodle wv__doodle--l" src="{{doodleL}}" />
+      <view class="wv__caption">{{caption}}</view>
+      <image class="wv__doodle wv__doodle--r" src="{{doodleR}}" />
+    </view>
+  </view>
+  <view class="wv__flash" />
   <view class="wv__x" style="top: {{closeTop}}px" catchtap="leave"><image src="/assets/cabin/close-white.svg" /></view>
   <view class="wv__text">
+    <view class="wv__sub">恭喜完成</view>
     <image class="wv__letter" src="{{letter}}" />
-    <view class="wv__sub">{{sub}}</view>
   </view>
 </view>

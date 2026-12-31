@@ -20,13 +20,19 @@ const lastPart = (url, back = 0) => new URL(url).pathname.split('/').filter(Bool
 
 // ---------- 习惯 ----------
 
+// 黑幕版通用的 10 张（别的习惯随机播）
+const COMMON_ART = ['done', 'popper', 'trophy', 'gong', 'thumb', 'sparkler', 'dance', 'kick', 'victory', 'cheer']
+
 const habits = [
   { recordId: 'h_water', title: '喝水', kind: 'habit', progress: { current: 3, target: 8, unit: '杯', completed: false } },
   { recordId: 'h_medicine', title: '吃维生素', kind: 'habit', progress: { current: 0, target: 1, unit: null, completed: false } },
   { recordId: 'h_words', title: '背单词', kind: 'habit', progress: { current: 0, target: 1, unit: null, completed: false } },
   { recordId: 'h_sport', title: '运动 30 分钟', kind: 'habit', progress: { current: 0, target: 1, unit: null, completed: false } },
+  { recordId: 'h_poop', title: '拉粑粑', kind: 'habit', progress: { current: 0, target: 1, unit: null, completed: false } },
   { recordId: 'h_read', title: '睡前阅读', kind: 'recurring', progress: null },
   { recordId: 'h_sleep', title: '早睡', kind: 'habit', progress: { current: 0, target: 1, unit: null, completed: false } },
+  { recordId: 'h_skin', title: '护肤', kind: 'habit', progress: { current: 0, target: 1, unit: null, completed: false } },
+  { recordId: 'h_money', title: '记账', kind: 'habit', progress: { current: 0, target: 1, unit: null, completed: false } },
 ]
 
 // ---------- 指令 ----------
@@ -252,10 +258,14 @@ async function loadManifest() {
   const probe = document.createElement('video')
   const av1 = probe.canPlayType('video/mp4; codecs="av01.0.08M.10"') !== ''
   if (!av1) for (const scene of manifest.scenes) scene.video = scene.video.replace('/av1/', '/hevc/')
-  // 黑幕版：喝水换成 3D 毛绒动图（透明底），线上版还是原来的 2D 表情包
+  // 黑幕版：换成 12-31 重做的 2D 动态表情包。五个定稿的类别各一张，别的习惯从 10 张通用的里随机挑
   if (pick('look', 'black') !== 'old' && manifest.checkIn) {
-    manifest.checkIn.water = ['checkin/water3d.webp']
-    if (!local) new Image().src = `${ASSETS}/checkin/water3d.webp`   // 先拉下来，碰一下时不用等
+    const art = (name) => `checkin/v2/${name}.webp`
+    Object.assign(manifest.checkIn, {
+      water: [art('water')], poop: [art('poop')], medicine: [art('medicine')], sport: [art('sport')], study: [art('study')],
+      common: COMMON_ART.map(art),
+    })
+    if (!local) for (const name of ['water', 'poop', 'medicine', 'sport', 'study']) new Image().src = `${ASSETS}/${art(name)}`   // 先拉下来，碰一下时不用等
   }
   return manifest
 }

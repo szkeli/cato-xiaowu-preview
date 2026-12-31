@@ -40,6 +40,7 @@ body.small #more{display:block;position:fixed;z-index:8;right:10px;top:calc(8px 
     <div class="row"><span>进哪一页</span><div class="seg" id="page"></div></div>
     <div class="row"><span>大画面（习惯打卡、最近任务）的样子</span><div class="seg" id="look"></div></div>
     <div class="row"><span>习惯打卡的思路（黑幕版里）</span><div class="seg" id="ck"></div></div>
+    <div class="row"><span>表情包的白色描边（黑幕版里）</span><div class="seg" id="line"></div></div>
     <div class="row"><span>首页场景</span><select id="home"></select></div>
     <div class="row"><span>「最近任务」里有几件事</span><select id="tasks"></select></div>
     <button id="again">从头再来</button>
@@ -54,10 +55,11 @@ const TASKS = [['3', '3 件，都在今天'], ['1', '1 件'], ['0', '没有安�
 const $ = (id) => document.getElementById(id)
 const LOOKS = [['black', '黑幕版（新）'], ['old', '线上版']]
 const CKS = [['bless', '小咪祝福'], ['stamp', '盖章']]
+const LINES = [['1', '有白边'], ['0', '无白边']]
 // 祝福版的字图和关闭按钮先拿下来：不然第一次打卡时图还没到，字会晚出来
 for (const n of ['poop', 'medicine', 'sport', 'study', 'other', 'done', 'trophy', 'gong', 'thumb', 'sparkler', 'dance', 'kick', 'flower', 'cheer', 'water-a', 'water-a0', 'water-b', ...'0123456789'.split('').map((d) => 'num-' + d)]) new Image().src = `dist/assets/cabin/lettering/bless-${n}.png`
 new Image().src = 'dist/assets/cabin/close-white.svg'
-const state = { page: PAGES[0][1], home: 'desk', tasks: '3', look: 'black', ck: 'bless' }
+const state = { page: PAGES[0][1], home: 'desk', tasks: '3', look: 'black', ck: 'bless', line: '1' }
 const saved = new URLSearchParams(location.hash.slice(1))
 for (const key of Object.keys(state)) if (saved.get(key)) state[key] = saved.get(key)
 
@@ -74,6 +76,8 @@ $('look').innerHTML = LOOKS.map(([value, label]) => `<button data-look="${value}
 $('look').onclick = (event) => { const look = event.target.dataset.look; if (look) { state.look = look; load() } }
 $('ck').innerHTML = CKS.map(([value, label]) => `<button data-ck="${value}">${label}</button>`).join('')
 $('ck').onclick = (event) => { const ck = event.target.dataset.ck; if (ck) { state.ck = ck; load() } }
+$('line').innerHTML = LINES.map(([value, label]) => `<button data-line="${value}">${label}</button>`).join('')
+$('line').onclick = (event) => { const line = event.target.dataset.line; if (line) { state.line = line; load() } }
 $('again').onclick = () => load()
 $('more').onclick = () => document.body.classList.toggle('open')
 $('stage').addEventListener('click', (event) => { if (event.target.id === 'stage') document.body.classList.remove('open') })
@@ -89,10 +93,11 @@ function load() {
   for (const button of $('page').children) button.classList.toggle('on', button.dataset.path === state.page)
   for (const button of $('look').children) button.classList.toggle('on', button.dataset.look === state.look)
   for (const button of $('ck').children) button.classList.toggle('on', button.dataset.ck === state.ck)
+  for (const button of $('line').children) button.classList.toggle('on', button.dataset.line === state.line)
   history.replaceState(null, '', '#' + new URLSearchParams(state))
   const size = small() ? `${innerWidth}x${innerHeight}` : '393x852'
   const chrome = small() ? '&chrome=0&statusBar=44&safeBottom=20' : ''
-  $('app').src = `emulator.html?size=${size}${chrome}&home=${state.home}&tasks=${state.tasks}&look=${state.look}&ck=${state.ck}&t=${Date.now()}#/${state.page}`
+  $('app').src = `emulator.html?size=${size}${chrome}&home=${state.home}&tasks=${state.tasks}&look=${state.look}&ck=${state.ck}&line=${state.line}&t=${Date.now()}#/${state.page}`
 }
 addEventListener('resize', fit)
 load()

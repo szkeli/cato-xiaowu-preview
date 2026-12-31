@@ -262,7 +262,8 @@ async function loadManifest() {
   if (!av1) for (const scene of manifest.scenes) scene.video = scene.video.replace('/av1/', '/hevc/')
   // 黑幕版：换成 12-31 重做的 2D 动态表情包。五个定稿的类别各一张，别的习惯从 10 张通用的里随机挑
   if (pick('look', 'black') !== 'old' && manifest.checkIn) {
-    const art = (name) => `checkin/v2/${name}.webp`
+    // 表情包的白边：?line=1（默认，有白边）或 0（去掉白边的那一套，动作完全一样）
+    const art = (name) => `checkin/${pick('line', '1') === '0' ? 'v2-noline' : 'v2'}/${name}.webp`
     Object.assign(manifest.checkIn, {
       water: [art('water')], poop: [art('poop')], medicine: [art('medicine')], sport: [art('sport')], study: [art('study')],
       common: COMMON_ART.map(art),

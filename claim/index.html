@@ -14,7 +14,8 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #home{position:absolute;inset:0;width:100%;height:100%;border:0;background:#3A3140}
 /* 小屋上面盖一层透明的：点任何地方都算碰了一下小咪 */
 #catch{position:absolute;inset:0;z-index:2}
-/* ── 展开层。流程（雀 12-30）：先放欢迎视频 → 黑幕「领养小咪」→ 「领养成功」，这时背景就是这只咪的小家。
+/* ── 展开层。流程（雀 12-30）：先放欢迎视频 → 黑幕「进入小屋」→ 「领养成功」，这时背景就是这只咪的小家。
+   12-31 雀：激活这一屏的按钮从「领养小咪」改成「进入小屋」，去掉右上角的叉叉，用户只有「进入小屋」这一条路（点黑幕空白处也不关）；购买版不动。
    黑幕这一屏：很实的黑幕；小咪站在一束聚光灯里；下面一行小字、细的单色咪名、一个和小咪同色的按钮。
    打开：小咪在屏幕正中由小到大淡入，灯同时亮起；名字、按钮稍晚一点在原地淡入。关闭：原地淡出。 ── */
 #sheet{position:absolute;inset:0;z-index:5;pointer-events:none}
@@ -53,6 +54,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #sheet.on.done #cat{transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,0px))) scale(.58);opacity:0;transition:transform .62s cubic-bezier(.5,0,.6,1),opacity .5s ease-in .1s}
 #x{position:absolute;left:332px;top:57px;width:40px;height:40px;border-radius:50%;padding:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 #x:active{background:rgba(255,255,255,.26)}
+#sheet.claim #x{display:none}
 /* 文字：一行小字 + 咪名（细的单色字，没有描边）；购买版没有小字，咪名下面多两行说明。离小咪近一点（雀 12-30） */
 #txt{position:absolute;left:0;right:0;top:calc(var(--cy) + 116px);text-align:center}
 .buy #txt{top:calc(var(--cy) + 124px)}
@@ -116,7 +118,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
       <div id="d"></div></div>
     <div id="btns" class="fade">
       <button type="button" class="pri b-buy" id="b1">领券购买</button>
-      <button type="button" class="pri b-claim" id="b3">领养小咪</button>
+      <button type="button" class="pri b-claim" id="b3">进入小屋</button>
     </div>
     <div id="tip"></div>
   </div>
@@ -237,8 +239,10 @@ for(const a of document.querySelectorAll('#sv a'))a.addEventListener('click',()=
   if(state!=='home'){state='home';sheet.classList.remove('on','done');k.textContent='恭喜领养'}
   play()})
 $('x').addEventListener('click',close)
-$('scrim').addEventListener('click',close)
-$('dim').addEventListener('click',close)
+/* 激活（claim）这一屏只能点「进入小屋」：点黑幕空白处不关；购买版照旧点空白处关掉 */
+const tapOut=()=>{if(ver==='buy')close()}
+$('scrim').addEventListener('click',tapOut)
+$('dim').addEventListener('click',tapOut)
 $('b1').addEventListener('click',()=>say('演示：这里跳去领券购买'))
 $('b3').addEventListener('click',adopt)
 /* 进来先看到小家和一句提示；?show=1 直接展开黑幕（截图、比效果用）。其余六只的图过两秒在后台先载好 */

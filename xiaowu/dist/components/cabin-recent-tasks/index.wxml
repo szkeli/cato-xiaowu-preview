@@ -1,5 +1,5 @@
 <view class="note {{black ? 'note--black' : ''}} {{row ? 'note--row' : ''}} {{dots ? 'note--dots' : ''}} {{memo || (still && !row) ? 'note--memo' : ''}} {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
-  <view class="note__mask" style="{{row && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}" />
+  <view class="note__mask" style="{{black && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}" />
   <block wx:if="{{black}}">
     <view class="note__x" style="top: {{closeTop}}px"><image src="/assets/cabin/close-white.svg" /></view>
   </block>
@@ -13,7 +13,7 @@
       <view class="note__kicker">{{note.kicker}}</view>
       <view class="note__string">
         <view class="note__tape">
-          <view class="note__tape-in" style="{{row && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}">
+          <view class="note__tape-in" style="{{black && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}">
             <image class="note__paw" src="/assets/cabin/paw-white.svg" />
             <text>{{note.before}}</text>
             <text wx:if="{{note.count}}" class="note__num">{{note.count}}</text>
@@ -25,7 +25,7 @@
             wx:for="{{note.rows}}"
             wx:key="recordId"
             class="fold {{index % 2 ? 'fold--alt' : ''}} {{index === 0 ? 'fold--first' : ''}} {{index === note.rows.length - 1 ? 'fold--last' : ''}}"
-            style="animation-delay: {{leaving ? (note.rows.length - 1 - index) * 110 : 330 + index * 250}}ms"
+            style="animation-delay: {{leaving ? (note.rows.length - 1 - index) * 110 : startAt + index * 250}}ms"
           >
             <image wx:if="{{row}}" class="fold__art" src="{{item.no}}" />
             <view wx:else class="fold__no">{{index + 1}}</view>
@@ -35,7 +35,7 @@
               <view wx:if="{{memo && item.memo}}" class="fold__memo">{{item.memo}}</view>
             </view>
           </view>
-          <view wx:if="{{!note.count}}" class="fold fold--first fold--last fold--empty" style="animation-delay: {{leaving ? 0 : 330}}ms">想到什么，跟咪说一句就记上</view>
+          <view wx:if="{{!note.count}}" class="fold fold--first fold--last fold--empty" style="animation-delay: {{leaving ? 0 : startAt}}ms">想到什么，跟咪说一句就记上</view>
         </view>
       </view>
       <view wx:if="{{!black}}" class="note__tip" style="animation-delay: {{opened}}ms">

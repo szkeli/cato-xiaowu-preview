@@ -96,7 +96,7 @@ function recentTasks() {
       { ...today('收拾换季的衣服，把冬天的厚外套送去干洗', 260, 3), memo: '毛衣叠好收进箱，不穿的捐掉' },
     ]
   }
-  if (kind === 'tomorrow') return [later('晨会', '09:30', 1), later('给妈妈打电话', '12:30', 2)]
+  if (kind === 'tomorrow') return [later('晨会', '09:30', 1), later('给妈妈打电话', '12:30', 2), later('取体检报告', '15:00', 3)]
   if (kind === 'mixed') return [all[0], later('晨会', '09:30', 2), later('体检', '14:00', 3)]
   return all.slice(0, Math.max(0, Math.min(3, Number(kind) || 0)))
 }

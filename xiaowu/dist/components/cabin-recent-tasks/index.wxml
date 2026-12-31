@@ -1,4 +1,4 @@
-<view class="note {{black ? 'note--black' : ''}} {{row ? 'note--row' : ''}} {{fine ? 'note--fine' : ''}} {{dots ? 'note--dots' : ''}} {{memo || (still && !fine) ? 'note--memo' : ''}} {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
+<view class="note {{black ? 'note--black' : ''}} {{row ? 'note--row' : ''}} {{dots ? 'note--dots' : ''}} {{memo || (still && !row) ? 'note--memo' : ''}} {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
   <view class="note__mask" />
   <block wx:if="{{black}}">
     <view class="note__x" style="top: {{closeTop}}px"><image src="/assets/cabin/close-white.svg" /></view>
@@ -27,7 +27,7 @@
             class="fold {{index % 2 ? 'fold--alt' : ''}} {{index === 0 ? 'fold--first' : ''}} {{index === note.rows.length - 1 ? 'fold--last' : ''}}"
             style="animation-delay: {{leaving ? (note.rows.length - 1 - index) * 110 : 330 + index * 250}}ms"
           >
-            <image wx:if="{{fine}}" class="fold__art" src="{{item.no}}" />
+            <image wx:if="{{row}}" class="fold__art" src="{{item.no}}" />
             <view wx:else class="fold__no">{{index + 1}}</view>
             <view class="fold__body">
               <view class="fold__time"><text>{{item.time}}</text><text wx:if="{{item.note}}" class="fold__left">{{item.note}}</text></view>

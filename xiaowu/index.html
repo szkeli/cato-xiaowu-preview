@@ -53,11 +53,11 @@ body.small #more{display:block;position:fixed;z-index:8;right:10px;top:calc(8px 
 <script>
 const PAGES = [['小屋', 'pages/cabin/index'], ['日程', 'pages/cabin-timeline/index'], ['记录', 'pages/cabin-records/index'], ['专注', 'pages/focus/index'], ['指令管理', 'pages/cabin-shortcuts/index']]
 const HOMES = [['desk', '书桌'], ['loft', '阁楼'], ['bath', '浴室'], ['office', '深夜工位'], ['chef', '清晨面包房'], ['read', '飘窗夜读'], ['crib', '摇篮'], ['kitchen', '晨光厨房']]
-const TASKS = [['3', '3 件，没有备忘'], ['memo', '3 件，有备忘，文字长一点'], ['long', '3 件，任务名很长，有备忘'], ['five', '5 件，长短都有'], ['1', '1 件'], ['0', '没有安排'], ['tomorrow', '今天的做完了，只剩明天的'], ['mixed', '今天 1 件，明天 2 件']]
+const TASKS = [['3', '3 件，没有备忘'], ['memo', '3 件，有备忘，文字长一点'], ['long', '3 件，任务名很长，有备忘'], ['1', '1 件'], ['0', '没有安排'], ['tomorrow', '今天的做完了，只剩明天的'], ['mixed', '今天 1 件，明天 2 件']]
 const $ = (id) => document.getElementById(id)
 const LOOKS = [['black', '黑幕版（新）'], ['old', '线上版']]
 const CKS = [['bless', '小咪祝福'], ['stamp', '盖章'], ['video', '喝水视频（新）']]
-const RTS = [['row', '花体序号（新）'], ['bold', '粗字（上一版）'], ['stack', '时间在上（最早的）']]
+const RTS = [['row', '定稿'], ['stack', '最早的（时间在上）']]
 const LTS = [['wrap', '折成两行'], ['dots', '一行 + 省略号']]
 const LINES = [['1', '有白边'], ['0', '无白边']]
 // 祝福版的字图和关闭按钮先拿下来：不然第一次打卡时图还没到，字会晚出来
@@ -68,6 +68,8 @@ fetch('dist/components/cabin-check-in-video/water.mp4').catch(() => {}); new Ima
 const state = { page: PAGES[0][1], home: 'desk', tasks: '3', look: 'black', ck: 'bless', line: '1', rt: 'row', lt: 'wrap' }
 const saved = new URLSearchParams(location.hash.slice(1))
 for (const key of Object.keys(state)) if (saved.get(key)) state[key] = saved.get(key)
+if (state.rt === 'bold') state.rt = 'row'
+if (state.tasks === 'five') state.tasks = '3'
 
 function fill(select, options, key) {
   select.innerHTML = options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')

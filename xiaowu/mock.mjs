@@ -15,7 +15,7 @@ try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin', JSON.s
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin-video', JSON.stringify({ v: pick('ckv', '0') === '1' ? '1' : '0' })) } catch {}
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-look', JSON.stringify({ v: pick('look', 'black') === 'old' ? 'old' : 'black' })) } catch {}
 // 最近任务的排版：?rt=row（默认，一件一排）或 stack（时间在上、任务在下，原来的排法）
-try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-recent', JSON.stringify({ v: ['stack', 'bold'].includes(pick('rt', 'row')) ? pick('rt', 'row') : 'row' })) } catch {}
+try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-recent', JSON.stringify({ v: pick('rt', 'row') === 'stack' ? 'stack' : 'row' })) } catch {}
 // 最近任务的任务名太长时：?lt=wrap（默认，最多两行）或 dots（一行 + 省略号）
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-recent-long', JSON.stringify({ v: pick('lt', 'wrap') === 'dots' ? 'dots' : 'wrap' })) } catch {}
 
@@ -84,25 +84,16 @@ function recentTasks() {
   const all = [today('交周报', 40, 1), today('和设计对一下详情页', 150, 2), today('取快递', 260, 3)]
   if (kind === 'memo') {
     return [
-      { ...today('陪妈妈去医院复查', 40, 1), memo: '带上医保卡和检查单，先到三楼取号，记得问药还要吃多久' },
-      { ...today('买周末露营要用的东西', 150, 2), memo: '露营灯、防潮垫、一次性餐具，再买两大瓶水和一点水果' },
-      { ...today('收拾换季的衣服', 260, 3), memo: '厚外套送去干洗，毛衣叠好放进收纳箱，不穿的挑出来捐掉' },
+      { ...today('陪妈妈去医院复查', 40, 1), memo: '带医保卡和检查单，先到三楼取号，记得问药还要吃多久' },
+      { ...today('买周末露营要用的东西', 150, 2), memo: '露营灯、防潮垫、两套一次性餐具，再买两大瓶水和一点水果' },
+      { ...today('收拾换季的衣服', 260, 3), memo: '厚外套送去干洗，毛衣叠好收进箱，不穿的挑出来捐掉' },
     ]
   }
   if (kind === 'long') {
     return [
-      { ...today('带爸妈去医院做体检，顺便把上次的药一起开好', 40, 1), memo: '带上医保卡和检查单，先到三楼取号，记得问药还要吃多久' },
-      { ...today('去超市买周末露营要用的东西和路上吃的零食', 150, 2), memo: '露营灯、防潮垫、一次性餐具，再买两大瓶水和一点水果' },
-      { ...today('收拾换季的衣服，把冬天的厚外套送去干洗', 260, 3), memo: '毛衣叠好放进收纳箱，不穿的挑出来捐掉' },
-    ]
-  }
-  if (kind === 'five') {
-    return [
-      today('交周报', 40, 1),
-      { ...today('陪妈妈去医院复查', 110, 2), memo: '带上医保卡和检查单，先到三楼取号' },
-      today('去超市买周末露营要用的东西和路上吃的零食', 200, 3),
-      today('取快递', 290, 4),
-      { ...today('收拾换季的衣服', 350, 5), memo: '厚外套送去干洗，不穿的挑出来捐掉' },
+      { ...today('带爸妈去医院做体检，顺便把上次的药一起开好', 40, 1), memo: '带医保卡和检查单，先到三楼取号，记得问药还要吃多久' },
+      { ...today('去超市买周末露营要用的东西和路上吃的零食', 150, 2), memo: '露营灯、防潮垫、两套一次性餐具，再买两大瓶水和一点水果' },
+      { ...today('收拾换季的衣服，把冬天的厚外套送去干洗', 260, 3), memo: '毛衣叠好收进箱，不穿的捐掉' },
     ]
   }
   if (kind === 'tomorrow') return [later('晨会', '09:30', 1), later('给妈妈打电话', '12:30', 2)]

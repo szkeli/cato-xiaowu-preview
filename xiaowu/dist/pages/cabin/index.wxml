@@ -101,6 +101,7 @@
   </block>
   <cabin-habit-picker wx:if="{{picker}}" selected="{{picker.selected}}" bind:pick="pickHabit" bind:create="createHabit" bind:close="closePicker" />
 
+  <cabin-check-in-video wx:for="{{waterVideos}}" wx:key="id" progress="{{item.progress}}" bind:close="closeStage" />
   <cabin-check-in
     wx:for="{{checkIns}}"
     wx:key="id"

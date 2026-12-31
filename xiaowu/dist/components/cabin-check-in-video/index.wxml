@@ -1,0 +1,29 @@
+<view class="wv {{playing ? 'wv--playing' : ''}} {{done ? 'wv--done' : ''}} {{leaving ? 'wv--leave' : ''}}" catchtap="leave" catchtouchmove="hold">
+  <view class="wv__bg" />
+  <video
+    wx:if="{{!fallback}}"
+    class="wv__video"
+    src="{{src}}"
+    autoplay
+    muted
+    controls="{{false}}"
+    show-center-play-btn="{{false}}"
+    show-play-btn="{{false}}"
+    show-fullscreen-btn="{{false}}"
+    show-progress="{{false}}"
+    show-loading="{{false}}"
+    enable-progress-gesture="{{false}}"
+    show-background-playback-button="{{false}}"
+    object-fit="cover"
+    bindtimeupdate="onTime"
+    bindended="onEnded"
+    binderror="onError"
+  />
+  <image wx:else class="wv__still" src="{{still}}" mode="aspectFill" />
+  <view class="wv__shade" />
+  <view class="wv__x" style="top: {{closeTop}}px" catchtap="leave"><image src="/assets/cabin/close-white.svg" /></view>
+  <view class="wv__text">
+    <image class="wv__letter" src="{{letter}}" />
+    <view class="wv__sub">{{sub}}</view>
+  </view>
+</view>

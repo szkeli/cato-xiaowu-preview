@@ -10,6 +10,7 @@
     "cabin-habit-picker": "/components/cabin-habit-picker/index",
     "cabin-voice-panel": "/components/cabin-voice-panel/index",
     "cabin-check-in": "/components/cabin-check-in/index",
+    "cabin-check-in-video": "/components/cabin-check-in-video/index",
     "cabin-recent-tasks": "/components/cabin-recent-tasks/index",
     "cabin-go-focus": "/components/cabin-go-focus/index",
     "cabin-breakdown": "/components/cabin-breakdown/index",

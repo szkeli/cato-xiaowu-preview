@@ -11,6 +11,8 @@ const pick = (name, fallback) => params.get(name) ?? fallback
 // 大画面用哪一套样子：?look=black（默认，黑幕 + 字形 B 的标题）或 old（小程序线上的样子）。组件从本地存储里读。
 // 习惯打卡的思路：?ck=stamp（默认，盖章）或 bless（小咪祝福：浅粉大字直接在黑幕上，不盖章；旧链接里的 plain 也是它）
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin', JSON.stringify({ v: ['bless', 'plain'].includes(pick('ck', 'stamp')) ? pick('ck', 'stamp') : 'stamp' })) } catch {}
+// 喝水视频（雀 12-31 的另一种思路）：?ckv=1 时喝水打卡放一段小视频，别的习惯照 ck 那一套
+try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin-video', JSON.stringify({ v: pick('ckv', '0') === '1' ? '1' : '0' })) } catch {}
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-look', JSON.stringify({ v: pick('look', 'black') === 'old' ? 'old' : 'black' })) } catch {}
 
 let seq = 100

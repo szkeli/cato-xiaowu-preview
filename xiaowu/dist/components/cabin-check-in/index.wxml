@@ -1,9 +1,9 @@
-<view class="show {{black ? 'show--black' : ''}} {{solid ? 'show--3d' : ''}} {{done ? 'show--done' : ''}} {{leaving ? 'show--leave' : ''}} {{cont ? 'show--cont' : ''}} {{leaving && more ? 'show--next' : ''}}" style="--to-x: {{toX}}px; --to-y: {{toY}}px" catchtap="leave" catchtouchmove="leave">
+<view class="show {{black ? 'show--black' : ''}} {{solid ? 'show--3d' : ''}} {{done ? 'show--done' : ''}} {{leaving ? 'show--leave' : ''}} {{cont ? 'show--cont' : ''}} {{bless ? 'show--bless' : ''}} {{leaving && more ? 'show--next' : ''}}" style="--to-x: {{toX}}px; --to-y: {{toY}}px" catchtap="leave" catchtouchmove="leave">
   <view class="show__mask" />
   <block wx:if="{{black}}">
     <view class="show__dim" />
     <view class="show__x" style="top: {{closeTop}}px" catchtap="tapClose"><image src="/assets/cabin/close-white.svg" /></view>
-    <view class="show__head">
+    <view wx:if="{{!bless}}" class="show__head">
       <image class="show__letter" src="{{letter.src}}" style="width: {{letter.width}}px" />
       <view class="show__sub">{{sub}}</view>
     </view>
@@ -11,12 +11,17 @@
   <view class="show__group">
     <view class="show__shake" style="transform: scale({{scale}})">
       <view class="show__kicker">{{kicker}}</view>
+      <view wx:if="{{bless}}" class="show__bubble">
+        <text wx:for="{{blessChars}}" wx:key="index" class="show__bubble-char show__bubble-char--{{index}}">{{item}}</text>
+        <view class="show__bubble-tail" />
+      </view>
       <view class="show__hero">
         <view class="show__glow" />
         <view class="show__shadow" />
         <image class="show__cat" src="{{image}}" mode="aspectFit" />
       </view>
       <view class="show__name" style="font-size: {{nameSize}}px">{{title}}</view>
+      <view wx:if="{{bless}}" class="show__line">{{blessLine}}</view>
       <view class="show__press">
         <view class="show__ring" />
         <image wx:if="{{black}}" class="show__seal" src="{{seal}}" />

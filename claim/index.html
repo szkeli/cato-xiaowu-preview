@@ -16,6 +16,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #catch{position:absolute;inset:0;z-index:2}
 /* ── 展开层。流程（雀 12-30）：先放欢迎视频 → 黑幕「进入小屋」→ 「领养成功」，这时背景就是这只咪的小家。
    12-31 雀：激活这一屏的按钮从「领养小咪」改成「进入小屋」，去掉右上角的叉叉，用户只有「进入小屋」这一条路（点黑幕空白处也不关）；购买版不动。
+   12-31 雀：「做好的视频直接贴到线上版本，让我在那里可以预览」——学习咪新版（第 15 轮，5 秒）、宝宝咪、喝水咪（这两只的第一条欢迎视频，5 秒）放上来。
    黑幕这一屏：很实的黑幕；小咪站在一束聚光灯里；下面一行小字、细的单色咪名、一个和小咪同色的按钮。
    打开：小咪在屏幕正中由小到大淡入，灯同时亮起；名字、按钮稍晚一点在原地淡入。关闭：原地淡出。 ── */
 #sheet{position:absolute;inset:0;z-index:5;pointer-events:none}
@@ -94,6 +95,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #se.on{display:flex}
 #sv{bottom:95px;display:none}
 #sv.on{display:flex}
+#sv.lo{bottom:65px}
 #sa a{padding:6px 7px}
 #sa a.nf::after{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;margin-left:3px;vertical-align:2px;background:currentColor;opacity:.45}
 #sw span,#sa span,#se span,#sv span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
@@ -131,22 +133,24 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 <script>
 const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id)
 /* 七只咪（雀 12-30 发的新版透明正视图）。scene = 悦琳小家里这只咪的场景；at = 那个场景里小咪的脸在画面的哪里（取自她的 scenes.js），
-   领养成功时毛绒小咪就缩到那儿去；film = 欢迎视频（还没做的留空，直接到黑幕）；d = 购买版咪名下的第一行说明（草稿） */
+   领养成功时毛绒小咪就缩到那儿去；film = 欢迎视频（还没做的留空，直接到黑幕）；film2 = 新版动画，fdef = 默认放哪一版；d = 购买版咪名下的第一行说明（草稿） */
 const CATS={
-  chef:{n:'厨师咪',scene:'chef',at:[.515,.36],film:'chef',d:'住在面包房里的小咪，最拿手的是烤面包'},
+  chef:{n:'厨师咪',scene:'chef',at:[.515,.36],film:'chef',film2:'chef2',fdef:'old',d:'住在面包房里的小咪，最拿手的是烤面包'},
   office:{n:'上班咪',scene:'office',at:[.59,.42],film:'office',d:'一上班就转圈圈眼的小咪，但从不缺勤'},
   sleep:{n:'睡觉咪',scene:'loft',at:[.53,.40],d:'抱着糖果枕头的小咪，最会好好睡觉'},
-  study:{n:'学习咪',scene:'read',at:[.505,.456],film:'read',d:'戴圆眼镜的小咪，一翻开书就停不下来'},
-  water:{n:'喝水咪',scene:'kitchen',at:[.52,.42],d:'灵感很多的小咪，走到哪都带着水壶'},
+  study:{n:'学习咪',scene:'read',at:[.505,.456],film:'read',film2:'read2',fdef:'new',d:'戴圆眼镜的小咪，一翻开书就停不下来'},
+  water:{n:'喝水咪',scene:'kitchen',at:[.52,.42],film:'water',d:'灵感很多的小咪，走到哪都带着水壶'},
   bath:{n:'洗澡咪',scene:'bath',at:[.535,.41],d:'戴着浴帽的小咪，泡澡一定带上小黄鸭'},
-  baby:{n:'宝宝咪',scene:'crib',at:[.514,.545],d:'裹在小被子里的小咪，奶嘴从不离嘴'}}
+  baby:{n:'宝宝咪',scene:'crib',at:[.514,.545],film:'baby',d:'裹在小被子里的小咪，奶嘴从不离嘴'}}
 let ck=CATS[Q.get('cat')]?Q.get('cat'):'chef'
 /* 厨师咪有两版图：new = 雀 12-30 晚发的新版透明 PNG；old = 之前页面上那版（照她 12-30 白天发的 12-23 毛绒图做的）。放在一起对照 */
 let cv=Q.get('cv')==='old'?'old':'new'
 /* 厨师咪的欢迎视频有两版（雀 12-31 要的「新版动画」选项）：old = 12-29 第一版（推纸箱、递面包）；new = 12-31 第 12 轮正式版
-   （端着面包山 → 回头星星眼，10 秒）。两版放完都一样接黑幕「领养小咪」，用来看放完以后接激活是什么样 */
-let fvv=Q.get('film')==='new'?'new':'old'
-const filmKey=()=>ck==='chef'&&fvv==='new'?'chef2':CATS[ck].film
+   （端着面包山 → 回头星星眼，10 秒）。两版放完都一样接黑幕，用来看放完以后接激活是什么样。
+   学习咪也有两版：old = 12-29 第一版（推纸箱、递本子）；new = 12-31 第 15 轮（推书箱、几本书一起倒、一本扣到头上，5 秒），默认放新版。
+   换一只咪时回到那只咪的默认版；?film=new / old 只管打开页面时那一只 */
+let fvv=['new','old'].includes(Q.get('film'))?Q.get('film'):(CATS[ck].fdef||'old')
+const filmKey=()=>CATS[ck].film2&&fvv==='new'?CATS[ck].film2:CATS[ck].film
 const catImg=c=>c==='chef'&&cv==='old'?'img/c_chef0.webp?v=10':`img/c_${c}.webp?v=9`
 const HOME0=Q.get('home'),homeUrl=()=>HOME0||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?scene='+CATS[ck].scene
 const wrap=$('wrap'),home=$('home'),sheet=$('sheet'),cat=$('cat'),film=$('film'),fv=$('fv'),tip=$('tip'),nm=$('nm'),k=$('k')
@@ -179,16 +183,16 @@ let ver=Q.get('ver')==='buy'?'buy':'claim', state='home'
   P.forEach(([x,y],i)=>{const z=zs[i%2][i>>1],o=os[i%2][i>>1]
     h+=`<div class="fl" style="left:${f(x-z/2)}px;top:${f(y-z/2)}px;--x:${f(5+r()*9,0)}px;--t:${f(5+r()*6)}s;--d:${f(-r()*10)}s"><b style="--y:${f(4+r()*9,0)}px;--t2:${f(4+r()*5)}s;--d2:${f(-r()*8)}s"><i style="width:${f(z)}px;height:${f(z)}px;--o:${f(o,2)};--t3:${f(2.2+r()*3)}s${z>3?';filter:blur(.8px)':''}"></i></b></div>`})
   $('m_float').innerHTML=h})()
-function url(){history.replaceState(null,'','?cat='+ck+(cv==='old'?'&cv=old':'')+(ck==='chef'&&fvv==='new'?'&film=new':'')+'&ver='+ver)}
+function url(){history.replaceState(null,'','?cat='+ck+(cv==='old'?'&cv=old':'')+(CATS[ck].film2&&fvv!==(CATS[ck].fdef||'old')?'&film='+fvv:'')+'&ver='+ver)}
 function paint(){nm.style.setProperty('--nm',`url(img/n_${ck}_b.webp?v=12)`);nm.style.setProperty('--nc',NC)
   for(const a of document.querySelectorAll('#sa a'))a.classList.toggle('on',a.dataset.c===ck)
-  $('sv').classList.toggle('on',ck==='chef');for(const a of document.querySelectorAll('#sv a'))a.classList.toggle('on',a.dataset.f===fvv)
+  $('sv').classList.toggle('on',!!CATS[ck].film2);$('sv').classList.toggle('lo',ck!=='chef');for(const a of document.querySelectorAll('#sv a'))a.classList.toggle('on',a.dataset.f===fvv)
   $('se').classList.toggle('on',ck==='chef');for(const a of document.querySelectorAll('#se a'))a.classList.toggle('on',a.dataset.g===cv)
   for(const a of document.querySelectorAll('#sw a[data-v]'))a.classList.toggle('on',a.dataset.v===ver);url()}
 function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);paint()}
 setVer(ver)
 /* 换一只咪：图、咪名、说明、小家场景、欢迎视频一起换 */
-function setCat(c){ck=c;const o=CATS[c];cat.src=catImg(c);cat.alt=o.n;nm.setAttribute('aria-label',o.n)
+function setCat(c){if(c!==ck)fvv=CATS[c].fdef||'old';ck=c;const o=CATS[c];cat.src=catImg(c);cat.alt=o.n;nm.setAttribute('aria-label',o.n)
   $('d').innerHTML=o.d+'<br>带它回家，碰一碰手机，它就来陪你认真生活'
   wrap.style.setProperty('--tx',((o.at[0]-.5)*390).toFixed(0)+'px');wrap.style.setProperty('--ty',(o.at[1]*H+28-H*.39).toFixed(0)+'px')
   if(home.dataset.c!==c){home.dataset.c=c;home.src=homeUrl()}
@@ -231,7 +235,7 @@ function play(){if(state==='film'){try{fv.currentTime=0;fv.play()}catch(e){};ret
 $('catch').addEventListener('click',play)
 $('fl').addEventListener('click',play)
 $('skip').addEventListener('click',()=>endFilm(false))
-/* 欢迎视频换一版（只有厨师咪有两版）：换好就从头放，放完接黑幕 */
+/* 欢迎视频换一版（厨师咪、学习咪有两版）：换好就从头放，放完接黑幕 */
 for(const a of document.querySelectorAll('#sv a'))a.addEventListener('click',()=>{const f=a.dataset.f
   if(f!==fvv){fvv=f;filmLoaded=false;try{fv.pause()}catch(e){};fv.removeAttribute('src');fv.poster=`v/welcome-${filmKey()}-poster.webp`;paint()}
   if(state==='film'){state='home';film.classList.remove('on')}

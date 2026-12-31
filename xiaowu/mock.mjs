@@ -14,6 +14,8 @@ try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin', JSON.s
 // 喝水视频（雀 12-31 的另一种思路）：?ckv=1 时喝水打卡放一段小视频，别的习惯照 ck 那一套
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin-video', JSON.stringify({ v: pick('ckv', '0') === '1' ? '1' : '0' })) } catch {}
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-look', JSON.stringify({ v: pick('look', 'black') === 'old' ? 'old' : 'black' })) } catch {}
+// 最近任务的排版：?rt=row（默认，一件一排）或 stack（时间在上、任务在下，原来的排法）
+try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-recent', JSON.stringify({ v: pick('rt', 'row') === 'stack' ? 'stack' : 'row' })) } catch {}
 
 let seq = 100
 const id = (prefix) => `${prefix}_${(seq += 1)}`
@@ -68,13 +70,23 @@ function clock(date) {
 /** ?tasks=3（默认）、0、1、2、tomorrow（今天的都做完了）、mixed（今天和明天都有） */
 function recentTasks() {
   const kind = pick('tasks', '3')
-  const at = (minutes) => new Date(Math.ceil((Date.now() + minutes * 60_000) / 300_000) * 300_000)
+  // 傍晚以后和清早打开，就当现在是手机框上写的 9:41：不然示例会排到凌晨去
+  const hour = new Date().getHours()
+  const demoNow = hour >= 8 && hour < 18 ? Date.now() : new Date().setHours(9, 41, 0, 0)
+  const at = (minutes) => new Date(Math.ceil((demoNow + minutes * 60_000) / 300_000) * 300_000)
   const today = (title, minutes, index) => {
     const start = at(minutes)
-    return { recordId: `t_${index}`, title, startAt: iso(start), timeText: clock(start), minutesLeft: Math.round((start - Date.now()) / 60_000) }
+    return { recordId: `t_${index}`, title, startAt: iso(start), timeText: clock(start), minutesLeft: Math.round((start - demoNow) / 60_000) }
   }
   const later = (title, time, index) => ({ recordId: `t_${index}`, title, startAt: null, timeText: `明天 ${time}`, minutesLeft: null })
   const all = [today('交周报', 40, 1), today('和设计对一下详情页', 150, 2), today('取快递', 260, 3)]
+  if (kind === 'memo') {
+    return [
+      { ...today('陪妈妈去医院复查', 40, 1), memo: '带上医保卡和检查单，先到三楼取号，记得问药还要吃多久' },
+      { ...today('买周末露营要用的东西', 150, 2), memo: '露营灯、防潮垫、一次性餐具，再买两大瓶水和一点水果' },
+      { ...today('收拾换季的衣服', 260, 3), memo: '厚外套送去干洗，毛衣叠好放进收纳箱，不穿的挑出来捐掉' },
+    ]
+  }
   if (kind === 'tomorrow') return [later('晨会', '09:30', 1), later('给妈妈打电话', '12:30', 2)]
   if (kind === 'mixed') return [all[0], later('晨会', '09:30', 2), later('体检', '14:00', 3)]
   return all.slice(0, Math.max(0, Math.min(3, Number(kind) || 0)))

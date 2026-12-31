@@ -42,6 +42,7 @@ body.small #more{display:block;position:fixed;z-index:8;right:10px;top:calc(8px 
     <div class="row"><span>习惯打卡的思路（黑幕版里）</span><div class="seg" id="ck"></div></div>
     <div class="row"><span>表情包的白色描边（黑幕版里）</span><div class="seg" id="line"></div></div>
     <div class="row"><span>首页场景</span><select id="home"></select></div>
+    <div class="row"><span>最近任务的排版（黑幕版里）</span><div class="seg" id="rt"></div></div>
     <div class="row"><span>「最近任务」里有几件事</span><select id="tasks"></select></div>
     <button id="again">从头再来</button>
     <div id="foot"><b>长按</b>底部的「习惯打卡」：把所有打卡动图连着放一遍（5 个类别 + 10 张随机，约 1 分钟，不会真的记打卡）；点一下屏幕跳到下一张，点左上角的叉停下。<br><br>咪的视频用的是悦琳演示里的原片，目前只有待机动作。「帮我把搬家拆一下」这条指令（任务拆解）是网页版里新加的，小程序线上还没有。</div>
@@ -51,17 +52,18 @@ body.small #more{display:block;position:fixed;z-index:8;right:10px;top:calc(8px 
 <script>
 const PAGES = [['小屋', 'pages/cabin/index'], ['日程', 'pages/cabin-timeline/index'], ['记录', 'pages/cabin-records/index'], ['专注', 'pages/focus/index'], ['指令管理', 'pages/cabin-shortcuts/index']]
 const HOMES = [['desk', '书桌'], ['loft', '阁楼'], ['bath', '浴室'], ['office', '深夜工位'], ['chef', '清晨面包房'], ['read', '飘窗夜读'], ['crib', '摇篮'], ['kitchen', '晨光厨房']]
-const TASKS = [['3', '3 件，都在今天'], ['1', '1 件'], ['0', '没有安排'], ['tomorrow', '今天的做完了，只剩明天的'], ['mixed', '今天 1 件，明天 2 件']]
+const TASKS = [['3', '3 件，没有备忘'], ['memo', '3 件，有备忘，文字长一点'], ['1', '1 件'], ['0', '没有安排'], ['tomorrow', '今天的做完了，只剩明天的'], ['mixed', '今天 1 件，明天 2 件']]
 const $ = (id) => document.getElementById(id)
 const LOOKS = [['black', '黑幕版（新）'], ['old', '线上版']]
 const CKS = [['bless', '小咪祝福'], ['stamp', '盖章'], ['video', '喝水视频（新）']]
+const RTS = [['row', '一件一排（新）'], ['stack', '时间在上（原来的）']]
 const LINES = [['1', '有白边'], ['0', '无白边']]
 // 祝福版的字图和关闭按钮先拿下来：不然第一次打卡时图还没到，字会晚出来
 for (const n of ['poop', 'medicine', 'sport', 'study', 'other', 'done', 'trophy', 'gong', 'thumb', 'sparkler', 'dance', 'kick', 'flower', 'cheer', 'water-a', 'water-a0', 'water-b', ...'0123456789'.split('').map((d) => 'num-' + d)]) new Image().src = `dist/assets/cabin/lettering/bless-${n}.png`
 new Image().src = 'dist/assets/cabin/close-white.svg'
 // 喝水视频（新）：小视频和字图也先拿下来，点了就能放
 fetch('dist/components/cabin-check-in-video/water.mp4').catch(() => {}); new Image().src = 'dist/components/cabin-check-in-video/lettering.png'
-const state = { page: PAGES[0][1], home: 'desk', tasks: '3', look: 'black', ck: 'bless', line: '1' }
+const state = { page: PAGES[0][1], home: 'desk', tasks: '3', look: 'black', ck: 'bless', line: '1', rt: 'row' }
 const saved = new URLSearchParams(location.hash.slice(1))
 for (const key of Object.keys(state)) if (saved.get(key)) state[key] = saved.get(key)
 
@@ -80,6 +82,8 @@ $('ck').innerHTML = CKS.map(([value, label]) => `<button data-ck="${value}">${la
 $('ck').onclick = (event) => { const ck = event.target.dataset.ck; if (ck) { state.ck = ck; load() } }
 $('line').innerHTML = LINES.map(([value, label]) => `<button data-line="${value}">${label}</button>`).join('')
 $('line').onclick = (event) => { const line = event.target.dataset.line; if (line) { state.line = line; load() } }
+$('rt').innerHTML = RTS.map(([value, label]) => `<button data-rt="${value}">${label}</button>`).join('')
+$('rt').onclick = (event) => { const rt = event.target.dataset.rt; if (rt) { state.rt = rt; load() } }
 $('again').onclick = () => load()
 $('more').onclick = () => document.body.classList.toggle('open')
 $('stage').addEventListener('click', (event) => { if (event.target.id === 'stage') document.body.classList.remove('open') })
@@ -96,10 +100,11 @@ function load() {
   for (const button of $('look').children) button.classList.toggle('on', button.dataset.look === state.look)
   for (const button of $('ck').children) button.classList.toggle('on', button.dataset.ck === state.ck)
   for (const button of $('line').children) button.classList.toggle('on', button.dataset.line === state.line)
+  for (const button of $('rt').children) button.classList.toggle('on', button.dataset.rt === state.rt)
   history.replaceState(null, '', '#' + new URLSearchParams(state))
   const size = small() ? `${innerWidth}x${innerHeight}` : '393x852'
   const chrome = small() ? '&chrome=0&statusBar=44&safeBottom=20' : ''
-  $('app').src = `emulator.html?size=${size}${chrome}&home=${state.home}&tasks=${state.tasks}&look=${state.look}&ck=${state.ck === 'video' ? 'bless' : state.ck}&ckv=${state.ck === 'video' ? 1 : 0}&line=${state.line}&t=${Date.now()}#/${state.page}`
+  $('app').src = `emulator.html?size=${size}${chrome}&home=${state.home}&tasks=${state.tasks}&look=${state.look}&ck=${state.ck === 'video' ? 'bless' : state.ck}&ckv=${state.ck === 'video' ? 1 : 0}&line=${state.line}&rt=${state.rt}&t=${Date.now()}#/${state.page}`
 }
 addEventListener('resize', fit)
 load()

@@ -1,12 +1,12 @@
-<view class="show {{black ? 'show--black' : ''}} {{leaving ? 'show--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
+<view class="show {{black ? 'show--black' : ''}} {{solid ? 'show--3d' : ''}} {{done ? 'show--done' : ''}} {{leaving ? 'show--leave' : ''}}" style="--to-x: {{toX}}px; --to-y: {{toY}}px" catchtap="leave" catchtouchmove="leave">
   <view class="show__mask" />
   <block wx:if="{{black}}">
+    <view class="show__dim" />
     <view class="show__x" style="top: {{closeTop}}px"><image src="/assets/cabin/close-white.svg" /></view>
     <view class="show__head">
       <image class="show__letter" src="{{letter.src}}" style="width: {{letter.width}}px" />
       <view class="show__sub">{{sub}}</view>
     </view>
-    <view class="show__foot">点一下收起</view>
   </block>
   <view class="show__group">
     <view class="show__shake" style="transform: scale({{scale}})">

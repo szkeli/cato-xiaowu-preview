@@ -107,6 +107,8 @@
     title="{{stage.title}}"
     image="{{stage.image}}"
     progress="{{stage.progress}}"
+    face-x="{{face.x}}"
+    face-y="{{face.y}}"
     bind:close="closeStage"
   />
   <cabin-recent-tasks wx:if="{{stage && stage.kind === 'recent'}}" tasks="{{stage.tasks}}" bind:close="closeStage" />

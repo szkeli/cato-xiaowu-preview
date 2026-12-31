@@ -252,6 +252,11 @@ async function loadManifest() {
   const probe = document.createElement('video')
   const av1 = probe.canPlayType('video/mp4; codecs="av01.0.08M.10"') !== ''
   if (!av1) for (const scene of manifest.scenes) scene.video = scene.video.replace('/av1/', '/hevc/')
+  // 黑幕版：喝水换成 3D 毛绒动图（透明底），线上版还是原来的 2D 表情包
+  if (pick('look', 'black') !== 'old' && manifest.checkIn) {
+    manifest.checkIn.water = ['checkin/water3d.webp']
+    if (!local) new Image().src = `${ASSETS}/checkin/water3d.webp`   // 先拉下来，碰一下时不用等
+  }
   return manifest
 }
 

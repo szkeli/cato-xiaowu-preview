@@ -53,9 +53,9 @@ const HOMES = [['desk', '书桌'], ['loft', '阁楼'], ['bath', '浴室'], ['off
 const TASKS = [['3', '3 件，都在今天'], ['1', '1 件'], ['0', '没有安排'], ['tomorrow', '今天的做完了，只剩明天的'], ['mixed', '今天 1 件，明天 2 件']]
 const $ = (id) => document.getElementById(id)
 const LOOKS = [['black', '黑幕版（新）'], ['old', '线上版']]
-const CKS = [['bless', '祝福 · 白气泡'], ['plain', '祝福 · 不要气泡'], ['stamp', '盖章']]
-// 祝福版气泡里的字和关闭按钮先拿下来：不然第一次打卡时图还没到，会先看到一个空气泡
-for (const n of ['water', 'poop', 'medicine', 'sport', 'study', 'other']) for (const t of ['', '-ink']) new Image().src = `dist/assets/cabin/lettering/bless-${n}${t}.png`
+const CKS = [['bless', '小咪祝福'], ['stamp', '盖章']]
+// 祝福版的字图和关闭按钮先拿下来：不然第一次打卡时图还没到，字会晚出来
+for (const n of ['poop', 'medicine', 'sport', 'study', 'other', 'done', 'trophy', 'gong', 'thumb', 'sparkler', 'dance', 'kick', 'flower', 'cheer', 'water-a', 'water-a0', 'water-b', ...'0123456789'.split('').map((d) => 'num-' + d)]) new Image().src = `dist/assets/cabin/lettering/bless-${n}.png`
 new Image().src = 'dist/assets/cabin/close-white.svg'
 const state = { page: PAGES[0][1], home: 'desk', tasks: '3', look: 'black', ck: 'bless' }
 const saved = new URLSearchParams(location.hash.slice(1))

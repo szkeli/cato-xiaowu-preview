@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>习惯打卡 · 动态表情包（第 4 轮）</title>
+<title>习惯打卡 · 动态表情包（第 5 轮）</title>
 <style>
 body{margin:0;background:#141313;color:#f5f2f3;font-family:-apple-system,"PingFang SC",sans-serif;padding:20px 14px 60px}
 h1{font-size:18px;margin:0 0 4px}p{color:#a79ea2;font-size:13px;line-height:1.6;margin:0 0 18px}
@@ -10,11 +10,11 @@ figure{margin:0;background:#1d1b1c;border-radius:14px;padding:8px 8px 10px;text-
 img{width:100%;aspect-ratio:1;display:block}figcaption{font-size:13px;margin-top:4px;color:#d9d2d5}
 </style></head><body>
 <h1>习惯打卡 · 动态表情包</h1>
-<p>全部透明底、40 帧 / 秒、一圈 3 秒多，结尾接回开头。打卡画面里：五个类别各用自己那张，其他习惯从下面 10 张里随机播一张。</p>
+<p>全部透明底、40 帧 / 秒、一圈 2–3.8 秒，结尾接回开头；第 5 轮把每张的节奏改成各不相同（不再都是「蓄力 → 爆发 → 震荡」）。打卡画面里：五个类别各用自己那张，其他习惯从下面 10 张里随机播一张。</p>
 <h2>五个定稿类别</h2><div class="g" id="a"></div>
 <h2>其他习惯随机播的 10 张</h2><div class="g" id="b"></div>
 <script>
-const A=[['study','学习'],['sport','运动'],['water','喝水'],['poop','粑粑'],['medicine','吃药']],B=[['done','打勾板'],['popper','礼花筒'],['trophy','奖杯'],['gong','敲锣'],['thumb','大拇指'],['sparkler','仙女棒'],['dance','跳舞'],['kick','飞踢「待办」'],['victory','比耶'],['cheer','啦啦队']];
-const put=(id,list)=>document.getElementById(id).innerHTML=list.map(([f,n],i)=>`<figure><img loading="lazy" src="assets/checkin/v2/${f}.webp" alt="${n}"><figcaption>${id==='b'?(i+1)+' ':''}${n}</figcaption></figure>`).join('');
+const A=[['study','学习'],['sport','运动'],['water','喝水'],['poop','粑粑'],['medicine','吃药']],B=[['done','打勾板'],['popper','礼花筒'],['trophy','奖杯'],['gong','敲锣'],['thumb','大拇指'],['sparkler','仙女棒'],['dance','跳舞'],['kick','飞踢「待办」'],['flower','送小花'],['cheer','啦啦队']];
+const put=(id,list)=>document.getElementById(id).innerHTML=list.map(([f,n],i)=>`<figure><img loading="lazy" src="assets/checkin/v2/${f}.webp?v=5" alt="${n}"><figcaption>${id==='b'?(i+1)+' ':''}${n}</figcaption></figure>`).join('');
 put('a',A);put('b',B);
 </script></body></html>

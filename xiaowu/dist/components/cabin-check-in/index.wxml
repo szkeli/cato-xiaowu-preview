@@ -1,4 +1,4 @@
-<view class="show {{black ? 'show--black' : ''}} {{solid ? 'show--3d' : ''}} {{done ? 'show--done' : ''}} {{leaving ? 'show--leave' : ''}} {{cont ? 'show--cont' : ''}} {{bless ? 'show--bless' : ''}} {{plain ? 'show--plain' : ''}} {{leaving && more ? 'show--next' : ''}}" style="--to-x: {{toX}}px; --to-y: {{toY}}px" catchtap="leave" catchtouchmove="leave">
+<view class="show {{black ? 'show--black' : ''}} {{solid ? 'show--3d' : ''}} {{done ? 'show--done' : ''}} {{leaving ? 'show--leave' : ''}} {{cont ? 'show--cont' : ''}} {{bless ? 'show--bless' : ''}} {{leaving && more ? 'show--next' : ''}}" style="--to-x: {{toX}}px; --to-y: {{toY}}px" catchtap="leave" catchtouchmove="leave">
   <view class="show__mask" />
   <block wx:if="{{black}}">
     <view class="show__dim" />
@@ -11,8 +11,15 @@
   <view class="show__group">
     <view class="show__shake" style="transform: scale({{scale}})">
       <view class="show__kicker">{{kicker}}</view>
-      <view wx:if="{{bless}}" class="show__bubble">
-        <image class="show__bubble-letter" src="{{blessLetter}}" />
+      <view wx:if="{{bless}}" class="show__wish">
+        <block wx:if="{{water}}">
+          <view class="show__wish-row">
+            <image wx:for="{{water.digits}}" wx:key="index" class="show__wish-num" src="{{item.src}}" style="width: {{item.w}}px; height: {{water.a.h}}px" />
+            <image src="{{water.a.src}}" style="width: {{water.a.w}}px; height: {{water.a.h}}px" />
+          </view>
+          <image class="show__wish-b" src="{{water.b.src}}" style="width: {{water.b.w}}px; height: {{water.b.h}}px" />
+        </block>
+        <image wx:else class="show__wish-letter" src="{{blessLetter}}" />
       </view>
       <view class="show__hero">
         <view class="show__glow" />

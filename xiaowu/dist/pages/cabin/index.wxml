@@ -107,6 +107,7 @@
     kicker="{{item.kicker}}"
     title="{{item.title}}"
     image="{{item.image}}"
+    art="{{item.art}}"
     progress="{{item.progress}}"
     reel="{{item.reel || ''}}"
     more="{{!!item.more}}"

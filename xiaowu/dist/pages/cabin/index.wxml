@@ -52,7 +52,7 @@
 
     <scroll-view wx:if="{{quickShown}}" class="quick" scroll-x enable-flex enhanced show-scrollbar="{{false}}">
       <view class="quick__track">
-        <view wx:for="{{shortcuts}}" wx:key="id" class="quick__pill {{item.invalidReason ? 'quick__pill--off' : ''}}" data-index="{{index}}" bindtap="tapShortcut" bindlongpress="openShortcuts">
+        <view wx:for="{{shortcuts}}" wx:key="id" class="quick__pill {{item.invalidReason ? 'quick__pill--off' : ''}}" data-index="{{index}}" bindtap="tapShortcut" bindlongpress="holdShortcut">
           <image wx:if="{{item.kind !== 'text'}}" class="quick__star" src="/assets/cabin/star.svg" />
           <text>{{item.text}}</text>
           <text wx:if="{{item.progress && item.progress.target > 1}}" class="quick__count">{{item.progress.current}}/{{item.progress.target}}</text>
@@ -102,14 +102,19 @@
   <cabin-habit-picker wx:if="{{picker}}" selected="{{picker.selected}}" bind:pick="pickHabit" bind:create="createHabit" bind:close="closePicker" />
 
   <cabin-check-in
-    wx:if="{{stage && stage.kind === 'checkIn'}}"
-    kicker="{{stage.kicker}}"
-    title="{{stage.title}}"
-    image="{{stage.image}}"
-    progress="{{stage.progress}}"
+    wx:for="{{checkIns}}"
+    wx:key="id"
+    kicker="{{item.kicker}}"
+    title="{{item.title}}"
+    image="{{item.image}}"
+    progress="{{item.progress}}"
+    reel="{{item.reel || ''}}"
+    more="{{!!item.more}}"
+    cont="{{!!item.cont}}"
     face-x="{{face.x}}"
     face-y="{{face.y}}"
     bind:close="closeStage"
+    bind:stop="stopStages"
   />
   <cabin-recent-tasks wx:if="{{stage && stage.kind === 'recent'}}" tasks="{{stage.tasks}}" bind:close="closeStage" />
   <cabin-go-focus wx:if="{{stage && stage.kind === 'focus'}}" bind:done="enterFocus" />

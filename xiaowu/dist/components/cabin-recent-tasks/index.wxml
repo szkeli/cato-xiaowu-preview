@@ -11,9 +11,9 @@
         <view class="note__sub">{{sub}}</view>
       </view>
       <view class="note__kicker">{{note.kicker}}</view>
-      <view class="note__string">
+      <view class="note__string" style="{{black && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}">
         <view class="note__tape">
-          <view class="note__tape-in" style="{{black && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}">
+          <view class="note__tape-in">
             <image class="note__paw" src="/assets/cabin/paw-white.svg" />
             <text>{{note.before}}</text>
             <text wx:if="{{note.count}}" class="note__num">{{note.count}}</text>

@@ -56,7 +56,7 @@ const HOMES = [['desk', '书桌'], ['loft', '阁楼'], ['bath', '浴室'], ['off
 const TASKS = [['3', '3 件，没有备忘'], ['memo', '3 件，有备忘，文字长一点'], ['long', '3 件，任务名很长，有备忘'], ['1', '1 件'], ['0', '没有安排'], ['tomorrow', '今天的做完了，只剩明天的'], ['mixed', '今天 1 件，明天 2 件']]
 const $ = (id) => document.getElementById(id)
 const LOOKS = [['black', '黑幕版（新）'], ['old', '线上版']]
-const CKS = [['bless', '小咪祝福'], ['stamp', '盖章'], ['video', '喝水视频（新）']]
+const CKS = [['bless', '小咪祝福'], ['stamp', '盖章'], ['video', '打卡视频（新）']]
 const RTS = [['row', '定稿'], ['stack', '最早的（时间在上）']]
 const LTS = [['wrap', '折成两行'], ['dots', '一行 + 省略号']]
 const LINES = [['1', '有白边'], ['0', '无白边']]
@@ -65,6 +65,7 @@ for (const n of ['poop', 'medicine', 'sport', 'study', 'other', 'done', 'trophy'
 new Image().src = 'dist/assets/cabin/close-white.svg'
 // 喝水视频（新）：小视频和字图也先拿下来，点了就能放
 fetch('dist/components/cabin-check-in-video/water.mp4').catch(() => {}); new Image().src = 'dist/components/cabin-check-in-video/lettering.png'
+fetch('dist/components/cabin-check-in-video/study.mp4').catch(() => {}); new Image().src = 'dist/components/cabin-check-in-video/lettering-study.png'
 const state = { page: PAGES[0][1], home: 'desk', tasks: '3', look: 'black', ck: 'bless', line: '1', rt: 'row', lt: 'wrap' }
 const saved = new URLSearchParams(location.hash.slice(1))
 for (const key of Object.keys(state)) if (saved.get(key)) state[key] = saved.get(key)

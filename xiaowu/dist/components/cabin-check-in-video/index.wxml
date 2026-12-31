@@ -30,6 +30,13 @@
     </view>
     <view class="wv__strip">
       <image class="wv__doodle wv__doodle--l" src="{{doodleL}}" />
+      <!-- 今天的日期：手写体数字（字形 B，暖灰），像在拍立得白边上用笔写的 -->
+      <view class="wv__date">
+        <block wx:for="{{date}}" wx:key="index">
+          <image wx:if="{{item.src}}" class="wv__dg" src="{{item.src}}" style="width: {{item.w}}px" />
+          <view wx:else class="wv__dot" />
+        </block>
+      </view>
       <image class="wv__doodle wv__doodle--r" src="{{doodleR}}" />
     </view>
   </view>

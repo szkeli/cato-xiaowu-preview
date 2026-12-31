@@ -1,4 +1,4 @@
-<view class="note {{black ? 'note--black' : ''}} {{row ? 'note--row' : ''}} {{memo ? 'note--memo' : ''}} {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
+<view class="note {{black ? 'note--black' : ''}} {{row ? 'note--row' : ''}} {{fine ? 'note--fine' : ''}} {{dots ? 'note--dots' : ''}} {{memo || (still && !fine) ? 'note--memo' : ''}} {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
   <view class="note__mask" />
   <block wx:if="{{black}}">
     <view class="note__x" style="top: {{closeTop}}px"><image src="/assets/cabin/close-white.svg" /></view>
@@ -27,7 +27,8 @@
             class="fold {{index % 2 ? 'fold--alt' : ''}} {{index === 0 ? 'fold--first' : ''}} {{index === note.rows.length - 1 ? 'fold--last' : ''}}"
             style="animation-delay: {{leaving ? (note.rows.length - 1 - index) * 110 : 330 + index * 250}}ms"
           >
-            <view class="fold__no">{{index + 1}}</view>
+            <image wx:if="{{fine}}" class="fold__art" src="{{item.no}}" />
+            <view wx:else class="fold__no">{{index + 1}}</view>
             <view class="fold__body">
               <view class="fold__time"><text>{{item.time}}</text><text wx:if="{{item.note}}" class="fold__left">{{item.note}}</text></view>
               <view class="fold__title {{item.long ? 'fold__title--long' : ''}}">{{item.title}}</view>
@@ -39,7 +40,7 @@
       </view>
       <view class="note__tip" style="animation-delay: {{opened}}ms">
         <text>点一下收起</text>
-        <view wx:if="{{!memo}}" class="note__bar"><view class="note__bar-in" style="animation-duration: {{autoClose}}ms; animation-delay: {{opened}}ms" /></view>
+        <view wx:if="{{!still}}" class="note__bar"><view class="note__bar-in" style="animation-duration: {{autoClose}}ms; animation-delay: {{opened}}ms" /></view>
       </view>
     </view>
   </view>

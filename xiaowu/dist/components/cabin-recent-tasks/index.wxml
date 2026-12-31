@@ -38,9 +38,9 @@
           <view wx:if="{{!note.count}}" class="fold fold--first fold--last fold--empty" style="animation-delay: {{leaving ? 0 : 330}}ms">想到什么，跟咪说一句就记上</view>
         </view>
       </view>
-      <view class="note__tip" style="animation-delay: {{opened}}ms">
+      <view wx:if="{{!black}}" class="note__tip" style="animation-delay: {{opened}}ms">
         <text>点一下收起</text>
-        <view wx:if="{{!still}}" class="note__bar"><view class="note__bar-in" style="animation-duration: {{autoClose}}ms; animation-delay: {{opened}}ms" /></view>
+        <view class="note__bar"><view class="note__bar-in" style="animation-duration: {{autoClose}}ms; animation-delay: {{opened}}ms" /></view>
       </view>
     </view>
   </view>

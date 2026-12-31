@@ -83,16 +83,18 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
 #tip.on{opacity:1}
 #hint{position:absolute;left:50%;bottom:calc(var(--h,848px)*.2);z-index:3;transform:translateX(-50%);padding:9px 18px;border-radius:16px;background:rgba(250,247,252,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#6B5A66;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
 #hint.on{opacity:1}
-#sw,#sa,#se{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
-#sw a,#sa a,#se a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#sw a.on,#sa a.on,#se a.on{background:#6B5A66;color:#FAF7FC}
+#sw,#sa,#se,#sv{position:fixed;left:50%;bottom:5px;white-space:nowrap;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(250,247,252,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(43,37,64,.18);font-size:11px;line-height:1}
+#sw a,#sa a,#se a,#sv a{display:block;padding:6px 9px;border-radius:11px;color:#6B5A66;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sw a.on,#sa a.on,#se a.on,#sv a.on{background:#6B5A66;color:#FAF7FC}
 #sw a.re{border-left:1px solid rgba(107,90,102,.25);border-radius:0 11px 11px 0;margin-left:2px}
 #sa{bottom:35px}
 #se{bottom:65px;display:none}
 #se.on{display:flex}
+#sv{bottom:95px;display:none}
+#sv.on{display:flex}
 #sa a{padding:6px 7px}
 #sa a.nf::after{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;margin-left:3px;vertical-align:2px;background:currentColor;opacity:.45}
-#sw span,#sa span,#se span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
+#sw span,#sa span,#se span,#sv span{display:block;padding:6px 2px 6px 9px;color:#6B5A66;opacity:.7;letter-spacing:.04em}
 #sw span.gap{border-left:1px solid rgba(107,90,102,.25);margin-left:4px}
 </style>
 </head>
@@ -120,6 +122,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointe
   </div>
   <div id="film"><video id="fv" playsinline webkit-playsinline preload="none"></video><button id="skip" type="button">跳过</button></div>
 </div>
+<nav id="sv"><span>欢迎视频</span><a data-f="old">原版</a><a data-f="new">新版动画</a></nav>
 <nav id="se"><span>厨师咪的图</span><a data-g="new">新版 PNG</a><a data-g="old">之前那版</a></nav>
 <nav id="sa"><span>小咪</span><a data-c="chef">厨师</a><a data-c="office">上班</a><a data-c="sleep">睡觉</a><a data-c="study">学习</a><a data-c="water">喝水</a><a data-c="bath">洗澡</a><a data-c="baby">宝宝</a></nav>
 <nav id="sw"><a id="fl">▶ 从头播放</a><span class="gap">直接看</span><a data-v="claim">领养黑幕</a><a data-v="buy">购买版</a><a class="re" href="v12.html">上一版</a></nav>
@@ -138,6 +141,10 @@ const CATS={
 let ck=CATS[Q.get('cat')]?Q.get('cat'):'chef'
 /* 厨师咪有两版图：new = 雀 12-30 晚发的新版透明 PNG；old = 之前页面上那版（照她 12-30 白天发的 12-23 毛绒图做的）。放在一起对照 */
 let cv=Q.get('cv')==='old'?'old':'new'
+/* 厨师咪的欢迎视频有两版（雀 12-31 要的「新版动画」选项）：old = 12-29 第一版（推纸箱、递面包）；new = 12-31 第 12 轮正式版
+   （端着面包山 → 回头星星眼，10 秒）。两版放完都一样接黑幕「领养小咪」，用来看放完以后接激活是什么样 */
+let fvv=Q.get('film')==='new'?'new':'old'
+const filmKey=()=>ck==='chef'&&fvv==='new'?'chef2':CATS[ck].film
 const catImg=c=>c==='chef'&&cv==='old'?'img/c_chef0.webp?v=10':`img/c_${c}.webp?v=9`
 const HOME0=Q.get('home'),homeUrl=()=>HOME0||'https://yuelin-huang.github.io/cato-xiaowu-preview/hyl/Cab2HomeV20.dc.html?scene='+CATS[ck].scene
 const wrap=$('wrap'),home=$('home'),sheet=$('sheet'),cat=$('cat'),film=$('film'),fv=$('fv'),tip=$('tip'),nm=$('nm'),k=$('k')
@@ -170,9 +177,10 @@ let ver=Q.get('ver')==='buy'?'buy':'claim', state='home'
   P.forEach(([x,y],i)=>{const z=zs[i%2][i>>1],o=os[i%2][i>>1]
     h+=`<div class="fl" style="left:${f(x-z/2)}px;top:${f(y-z/2)}px;--x:${f(5+r()*9,0)}px;--t:${f(5+r()*6)}s;--d:${f(-r()*10)}s"><b style="--y:${f(4+r()*9,0)}px;--t2:${f(4+r()*5)}s;--d2:${f(-r()*8)}s"><i style="width:${f(z)}px;height:${f(z)}px;--o:${f(o,2)};--t3:${f(2.2+r()*3)}s${z>3?';filter:blur(.8px)':''}"></i></b></div>`})
   $('m_float').innerHTML=h})()
-function url(){history.replaceState(null,'','?cat='+ck+(cv==='old'?'&cv=old':'')+'&ver='+ver)}
+function url(){history.replaceState(null,'','?cat='+ck+(cv==='old'?'&cv=old':'')+(ck==='chef'&&fvv==='new'?'&film=new':'')+'&ver='+ver)}
 function paint(){nm.style.setProperty('--nm',`url(img/n_${ck}_b.webp?v=12)`);nm.style.setProperty('--nc',NC)
   for(const a of document.querySelectorAll('#sa a'))a.classList.toggle('on',a.dataset.c===ck)
+  $('sv').classList.toggle('on',ck==='chef');for(const a of document.querySelectorAll('#sv a'))a.classList.toggle('on',a.dataset.f===fvv)
   $('se').classList.toggle('on',ck==='chef');for(const a of document.querySelectorAll('#se a'))a.classList.toggle('on',a.dataset.g===cv)
   for(const a of document.querySelectorAll('#sw a[data-v]'))a.classList.toggle('on',a.dataset.v===ver);url()}
 function setVer(v){ver=v;sheet.classList.remove('buy','claim');sheet.classList.add(v);paint()}
@@ -182,7 +190,7 @@ function setCat(c){ck=c;const o=CATS[c];cat.src=catImg(c);cat.alt=o.n;nm.setAttr
   $('d').innerHTML=o.d+'<br>带它回家，碰一碰手机，它就来陪你认真生活'
   wrap.style.setProperty('--tx',((o.at[0]-.5)*390).toFixed(0)+'px');wrap.style.setProperty('--ty',(o.at[1]*H+28-H*.39).toFixed(0)+'px')
   if(home.dataset.c!==c){home.dataset.c=c;home.src=homeUrl()}
-  filmLoaded=false;try{fv.pause()}catch(e){};fv.removeAttribute('src');fv.poster=o.film?`v/welcome-${o.film}-poster.webp`:'';paint()}
+  filmLoaded=false;try{fv.pause()}catch(e){};fv.removeAttribute('src');fv.poster=o.film?`v/welcome-${filmKey()}-poster.webp`:'';paint()}
 for(const a of document.querySelectorAll('#sa a')){if(!CATS[a.dataset.c].film){a.classList.add('nf');a.title='欢迎视频还没做'}
   a.addEventListener('click',()=>{const c=a.dataset.c;if(c===ck){show();return}
     if(state==='film')endFilm(true)
@@ -205,7 +213,7 @@ for(const a of document.querySelectorAll('#sw a[data-v]'))a.addEventListener('cl
   if(state==='home'||state==='film')setVer(v);show()})
 /* 欢迎视频：碰一碰（点屏幕 / 点「从头播放」）先整屏放它，放完接黑幕「领养小咪」 */
 const AV1=fv.canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'
-const filmUrl=c=>'v/welcome-'+CATS[ck].film+'-'+c+'.mp4?v=1'
+const filmUrl=c=>'v/welcome-'+filmKey()+'-'+c+'.mp4?v=1'
 let filmLoaded=false
 function preFilm(){if(filmLoaded||!CATS[ck].film)return;filmLoaded=true;fv.preload='auto';fv.src=filmUrl(Q.get('codec')||(AV1?'av1':'hevc'));fv.load()}
 function endFilm(toHome){if(state!=='film')return;state='home';film.classList.remove('on');setTimeout(()=>{try{fv.pause()}catch(e){}},450)
@@ -221,6 +229,13 @@ function play(){if(state==='film'){try{fv.currentTime=0;fv.play()}catch(e){};ret
 $('catch').addEventListener('click',play)
 $('fl').addEventListener('click',play)
 $('skip').addEventListener('click',()=>endFilm(false))
+/* 欢迎视频换一版（只有厨师咪有两版）：换好就从头放，放完接黑幕 */
+for(const a of document.querySelectorAll('#sv a'))a.addEventListener('click',()=>{const f=a.dataset.f
+  if(f!==fvv){fvv=f;filmLoaded=false;try{fv.pause()}catch(e){};fv.removeAttribute('src');fv.poster=`v/welcome-${filmKey()}-poster.webp`;paint()}
+  if(state==='film'){state='home';film.classList.remove('on')}
+  if(state==='done')clearTimeout(doneT)
+  if(state!=='home'){state='home';sheet.classList.remove('on','done');k.textContent='恭喜领养'}
+  play()})
 $('x').addEventListener('click',close)
 $('scrim').addEventListener('click',close)
 $('dim').addEventListener('click',close)

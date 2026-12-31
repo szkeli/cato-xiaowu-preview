@@ -9,8 +9,8 @@ const params = new URLSearchParams(globalThis.location?.search ?? '')
 const pick = (name, fallback) => params.get(name) ?? fallback
 
 // 大画面用哪一套样子：?look=black（默认，黑幕 + 字形 B 的标题）或 old（小程序线上的样子）。组件从本地存储里读。
-// 习惯打卡的思路：?ck=stamp（默认，盖章）或 bless（小咪祝福：气泡四个大字，不盖章）
-try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin', JSON.stringify({ v: pick('ck', 'stamp') === 'bless' ? 'bless' : 'stamp' })) } catch {}
+// 习惯打卡的思路：?ck=stamp（默认，盖章）、bless（小咪祝福：白气泡四个大字，不盖章）或 plain（小咪祝福：不要气泡，浅粉大字直接在黑幕上）
+try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-checkin', JSON.stringify({ v: ['bless', 'plain'].includes(pick('ck', 'stamp')) ? pick('ck', 'stamp') : 'stamp' })) } catch {}
 try { globalThis.localStorage?.setItem('wxstorage:cabin:preview-look', JSON.stringify({ v: pick('look', 'black') === 'old' ? 'old' : 'black' })) } catch {}
 
 let seq = 100

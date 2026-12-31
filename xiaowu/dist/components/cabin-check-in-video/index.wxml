@@ -1,7 +1,9 @@
-<view class="wv {{playing ? 'wv--playing' : ''}} {{frozen ? 'wv--frozen' : ''}} {{done ? 'wv--done' : ''}} {{leaving ? 'wv--leave' : ''}}" catchtap="tap" catchtouchmove="hold">
-  <view class="wv__bg" />
-  <!-- 拍立得：先铺满整屏放视频；喝水那一刻定格，整张缩成一张拍立得 -->
+<view class="wv {{playing ? 'wv--playing' : ''}} {{frozen ? 'wv--frozen' : ''}} {{shrunk ? 'wv--shrunk' : ''}} {{done ? 'wv--done' : ''}} {{leaving ? 'wv--leave' : ''}}" catchtap="tap" catchtouchmove="hold">
+  <!-- 黑幕：和领养画面同一块（半透明深灰 + 模糊，后面隐约是小屋） -->
+  <view class="wv__scrim" />
+  <!-- 拍立得：先铺满整屏放视频；喝水那一刻定格，停一拍，再缩成一张拍立得 -->
   <view class="wv__card">
+    <image class="wv__paper" src="{{paper}}" mode="scaleToFill" />
     <view class="wv__photo">
       <!-- 定格图垫在视频下面（同一帧），视频一拿掉就露出来 -->
       <image class="wv__still" src="{{still}}" mode="aspectFill" />
@@ -24,10 +26,10 @@
         bindended="freeze"
         binderror="onError"
       />
+      <view class="wv__gloss" />
     </view>
     <view class="wv__strip">
       <image class="wv__doodle wv__doodle--l" src="{{doodleL}}" />
-      <view class="wv__caption">{{caption}}</view>
       <image class="wv__doodle wv__doodle--r" src="{{doodleR}}" />
     </view>
   </view>

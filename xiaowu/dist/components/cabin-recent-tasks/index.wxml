@@ -1,5 +1,5 @@
 <view class="note {{black ? 'note--black' : ''}} {{row ? 'note--row' : ''}} {{dots ? 'note--dots' : ''}} {{memo || (still && !row) ? 'note--memo' : ''}} {{leaving ? 'note--leave' : ''}}" catchtap="leave" catchtouchmove="leave">
-  <view class="note__mask" style="{{row && leaving ? 'animation-delay: ' + peelAt + 'ms' : ''}}" />
+  <view class="note__mask" style="{{row && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}" />
   <block wx:if="{{black}}">
     <view class="note__x" style="top: {{closeTop}}px"><image src="/assets/cabin/close-white.svg" /></view>
   </block>
@@ -13,13 +13,12 @@
       <view class="note__kicker">{{note.kicker}}</view>
       <view class="note__string">
         <view class="note__tape">
-          <view class="note__tape-in" style="{{row && leaving ? 'animation-delay: ' + peelAt + 'ms' : ''}}">
+          <view class="note__tape-in" style="{{row && leaving ? 'animation-delay: ' + lastAt + 'ms' : ''}}">
             <image class="note__paw" src="/assets/cabin/paw-white.svg" />
             <text>{{note.before}}</text>
             <text wx:if="{{note.count}}" class="note__num">{{note.count}}</text>
             <text wx:if="{{note.count}}">{{note.after}}</text>
           </view>
-          <view wx:if="{{row}}" class="note__peel" style="animation-delay: {{peelAt}}ms" />
         </view>
         <view class="note__paper">
           <view
